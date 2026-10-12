@@ -40,6 +40,7 @@
 #include <common/compatibility.h>
 
 #include <iostream>
+#include <memory>
 #include <sstream>
 #include <string>
 #include <cstring>
@@ -197,25 +198,28 @@ enum result_t create_resource_dump(device_attributes_t device_attrs,
 {
     try
     {
-        auto dump_command = new mft::resource_dump::DumpCommand{device_attrs, segment_params, depth};
+        std::unique_ptr<mft::resource_dump::DumpCommand> dump_command{
+          new mft::resource_dump::DumpCommand{device_attrs, segment_params, depth}};
         dump_command->execute();
 
         istream& parsed_stream = dump_command->get_native_stream();
         const size_t parsed_size = dump_command->get_dumped_size();
 
-        dump_data->dump_obj = static_cast<void*>(dump_command);
-        dump_data->data = new unsigned char[parsed_size];
+        std::unique_ptr<unsigned char[]> parsed_data{new unsigned char[parsed_size]};
 
         if (__BYTE_ORDER != __BIG_ENDIAN && dump_data->endianess == endianess_t::RD_BIG_ENDIAN)
         {
             auto big_endian_data = dump_command->get_big_endian_string();
-            memcpy(dump_data->data, big_endian_data.c_str(), parsed_size);
+            memcpy(parsed_data.get(), big_endian_data.c_str(), parsed_size);
         }
         else
         {
-            parsed_stream.read(reinterpret_cast<char*>(dump_data->data), parsed_size);
+            parsed_stream.read(reinterpret_cast<char*>(parsed_data.get()), parsed_size);
         }
 
+        // Ownership passes to the caller only once nothing can throw anymore, see destroy_resource_dump.
+        dump_data->dump_obj = static_cast<void*>(dump_command.release());
+        dump_data->data = parsed_data.release();
         dump_data->size = parsed_size;
         return RD_OK;
     }
