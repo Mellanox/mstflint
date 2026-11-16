@@ -43,7 +43,10 @@
 #include <linux/delay.h>
 #include "mst_kernel.h"
 
-#include <linux/device/class.h>
+/* The fallthrough pseudo-keyword exists since kernel 5.4. */
+#ifndef fallthrough
+#define fallthrough do {} while (0)
+#endif
 
 #if defined(class_create) && !defined(CONFIG_HAVE_CLASS_CREATE_1_ARG)
 /* old macro version */
