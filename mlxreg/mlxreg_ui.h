@@ -65,10 +65,13 @@ public:
     ParseStatus HandleOption(string name, string value);
     void run(int agc, char** argv);
 
-private:
+protected:
     void initCmdParser();
     void printHelp();
+    static void printFlagLine(const char flag_s, string flag_l, string param, string desc);
     void paramValidate();
+    // Print nothing here; a derived UI can add its options to the help.
+    virtual void printHelpExtra() {}
     bool askUser(const char* question);
 
     // Helper class template for ADB-dependent operations

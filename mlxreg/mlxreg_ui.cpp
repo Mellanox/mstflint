@@ -301,13 +301,12 @@ void MlxRegUi::initCmdParser()
     AddOptions(
       GEN_CMD_BUFFER_FLAG, GEN_CMD_BUFFER_FLAG_SHORT, "DeviceType",
       "Generate register buffer without sending to device (offline operation, no device required, only valid for GET/SET with --reg_name). DeviceType: HCA|Switch|Retimer|GPU");
-    _cmdParser.AddRequester(this);
 }
 
 /************************************
  * Function: printFlagLine
  ************************************/
-static void printFlagLine(const char flag_s, string flag_l, string param, string desc)
+void MlxRegUi::printFlagLine(const char flag_s, string flag_l, string param, string desc)
 {
     string sflags_s(1, flag_s);
     if (sflags_s != " ")
@@ -357,6 +356,7 @@ void MlxRegUi::printHelp()
                   "Print the fields of a given reg access (must have reg_name)");
     printFlagLine(OP_SHOW_REGS_FLAG_SHORT,  OP_SHOW_REGS_FLAG, "", "Print all available reg access'");
     printFlagLine(FORCE_FLAG_SHORT,         FORCE_FLAG,        "", "Non-interactive mode, answer yes to all questions");
+    printHelpExtra();
     printFlagLine(OVERWRITE_FLAG_SHORT, OVERWRITE_FLAG, "",
                   "Set only specified fields, set unspecified fields to zero (only valid for SET command)");
     printFlagLine(FULL_PATH_FLAG_SHORT, FULL_PATH_FLAG, "", "Show field names with full hierarchical path");
@@ -1475,6 +1475,8 @@ void MlxRegUi::MlxRegUiImpl<dynamic>::run()
 
 void MlxRegUi::run(int argc, char** argv)
 {
+    // Registered here, not in initCmdParser(), so that a derived UI can add options in its constructor.
+    _cmdParser.AddRequester(this);
     ParseStatus rc = _cmdParser.ParseOptions(argc, argv);
 
     if (rc == PARSE_OK_WITH_EXIT)

@@ -99,7 +99,10 @@ protected:
     bool isRegSizeSupported(string regName);
     int sendMaccessReg(u_int16_t regId, int method, std::vector<u_int32_t>& data);
     int sendMaccessReg(u_int16_t regId, int method, void* data, uint32_t size);
-    void initAdb(string extAdbFile);
+    void initAdb(string extAdbFile, PrmAdbType deviceType);
+#ifndef MST_UL // extension point; builds without MST_UL define it
+    void loadEmbeddedAdb(PrmAdbType deviceType);
+#endif
 
     /* Data Members */
     mfile* _mf;

@@ -79,7 +79,7 @@ _MlxRegLib_impl<dynamic>::_MlxRegLib_impl(mfile* mf, string extAdbFile, bool isE
                 extAdbFile = PrmAdbDB::getDefaultDBName(deviceType);
             }
         }
-        initAdb(extAdbFile);
+        initAdb(extAdbFile, deviceType);
     }
     catch (MlxRegException& adbInitExp)
     {
@@ -177,7 +177,7 @@ bool _MlxRegLib_impl<dynamic>::isDeviceSupported(mfile* mf)
 }
 
 template<bool dynamic>
-void _MlxRegLib_impl<dynamic>::initAdb(string extAdbFile)
+void _MlxRegLib_impl<dynamic>::initAdb(string extAdbFile, PrmAdbType deviceType)
 {
     _adb = new Adb();
     if (extAdbFile != "")
@@ -189,7 +189,12 @@ void _MlxRegLib_impl<dynamic>::initAdb(string extAdbFile)
     }
     else
     {
+#ifndef MST_UL
+        loadEmbeddedAdb(deviceType);
+#else
+        (void)deviceType;
         throw MlxRegException("No Adabe was provided, please provide Adabe file to continue");
+#endif
     }
 }
 
