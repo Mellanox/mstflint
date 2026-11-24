@@ -345,6 +345,16 @@ void FwManagementCdbCommander::RunImage(bool performInit)
     {
         // due to switching fw banks, the status isn't being updated and we get an error while waiting for it
     }
+    catch (const CmisCdbAccessException& e)
+    {
+        const bool wasUnknownStatus = e.GetCdbStatus() == CmisCdbAccess::CDB_STATUS_PREVIOUS_CMD_NOT_ABORTED ||
+                                      e.GetCdbStatus() == CmisCdbAccess::CDB_STATUS_CMD_CHECKING_TIME_OUT ||
+                                      e.GetCdbStatus() == CmisCdbAccess::CDB_STATUS_CMD_NOT_COMPATIBLE;
+        if (!wasUnknownStatus)
+        {
+            throw;
+        }
+    }
     if (performInit)
     {
         cout << "Done." << endl;
@@ -357,8 +367,30 @@ void FwManagementCdbCommander::CommitImage()
     QueryStatus();
 
     cout << "Committing FW image..." << endl;
-    _fwMngCableAccess.SendCommand(FWManagementCdbAccess::CDB_COMMIT_FW_IMAGE);
+    SendCommitCommand(false);
     cout << "Done." << endl;
+}
+
+void FwManagementCdbCommander::SendCommitCommand(bool isAfterRun)
+{
+    try
+    {
+        _fwMngCableAccess.SendCommand(FWManagementCdbAccess::CDB_COMMIT_FW_IMAGE);
+    }
+    catch (const CmisCdbAccessException& e)
+    {
+        if (!_fwMngCableAccess.IsModuleInLowPower())
+        {
+            throw;
+        }
+        string error = string(e.what()) + " The module is in low power mode, so it did not commit the FW image.";
+        if (isAfterRun)
+        {
+            error += " It runs the new FW image, but returns to the previous image at its next reset.";
+        }
+        error += " Put the module in high power and commit again (--commit_module_image).";
+        throw CmisCdbAccessException(error, e.GetCdbStatus());
+    }
 }
 
 void FwManagementCdbCommander::ActivateImage()
@@ -379,7 +411,7 @@ void FwManagementCdbCommander::ActivateImage()
         EnterPassword();
     }
     QueryStatus();
-    _fwMngCableAccess.SendCommand(FWManagementCdbAccess::CDB_COMMIT_FW_IMAGE);
+    SendCommitCommand(true);
 
     cout << "Done." << endl;
 }
