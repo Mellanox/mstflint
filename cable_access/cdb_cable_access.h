@@ -62,12 +62,14 @@ static CdbStatusToErrorMap _cdbStatusMap;
 class CmisCdbAccessException : public exception
 {
 public:
-    CmisCdbAccessException(const string& msg);
+    CmisCdbAccessException(const string& msg, cdb_status_code cdbStatus = 0);
     virtual ~CmisCdbAccessException() throw(){};
     virtual const char* what() const throw();
+    cdb_status_code GetCdbStatus() const { return _cdbStatus; }
 
 private:
     string _msg;
+    cdb_status_code _cdbStatus;
     CmisCdbAccessException();
 };
 
@@ -107,6 +109,9 @@ public:
     } PayloadMethod;
 
     static const u_int16_t CDB_LPL_PAYLOAD_MAX_SIZE;
+    static const cdb_status_code CDB_STATUS_PREVIOUS_CMD_NOT_ABORTED = 0x43;
+    static const cdb_status_code CDB_STATUS_CMD_CHECKING_TIME_OUT = 0x44;
+    static const cdb_status_code CDB_STATUS_CMD_NOT_COMPATIBLE = 0x47;
 
     explicit CmisCdbAccess(string mstDevName, mfile* mf = NULL, bool clearCompletionFlag = false);
     virtual ~CmisCdbAccess(){};
@@ -127,6 +132,7 @@ public:
     virtual u_int32_t GetMaxPayloadSizeInBytes(PayloadMethod payloadMethod);
     bool IsActivationWANeeded() { return _isIgnoreCompletionTimeOut || IsOuiRequiringActivationWA(); }
     void OverrideCommandCompletionWaitingTime(u_int32_t waitTime);
+    bool IsModuleInLowPower();
 
 protected:
     enum CMISVersion
@@ -190,6 +196,9 @@ protected:
     static const u_int16_t CDB_PASSWORD_ENTRY_AREA_ADDRESS;
     static const u_int16_t CDB_IMPLEMENTED_BANKS_ADDRESS;
     static const u_int16_t CDB_OUI_ADDRESS;
+    static const u_int16_t CDB_MODULE_STATE_ADDRESS;
+    static const u_int8_t MODULE_STATE_LOW_PWR = 1;
+    static const u_int8_t CMIS_REVISION_4_0 = 0x40;
 };
 
 class FWManagementCdbAccess : public CmisCdbAccess
