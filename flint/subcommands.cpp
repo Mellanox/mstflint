@@ -3443,13 +3443,12 @@ FlintStatus BurnSubCommand::PerformBurn(std::vector<u_int8_t>& fwImage, std::vec
             cableCommander.CommitImage();
         }
     }
-    catch (const std::exception& e)
+    catch (const CmisCdbAccessException& e)
     {
         DPRINTF(("BurnSubCommand::PerformBurn cable burn failed with erro =%s\n", e.what()));
-        string err = "got unknown status (0x43) in response to cdb command.";
         string err2 = "time out while waiting for command completion.";
         string err3 = "Cable access R/W failed status: 4. ";
-        if (e.what() == err || e.what() == err3)
+        if (e.GetCdbStatus() == CmisCdbAccess::CDB_STATUS_PREVIOUS_CMD_NOT_ABORTED || e.what() == err3)
         {
             return FLINT_BURN_ERROR;
         }
@@ -3457,6 +3456,12 @@ FlintStatus BurnSubCommand::PerformBurn(std::vector<u_int8_t>& fwImage, std::vec
         {
             return FLINT_BURN_TO;
         }
+        cerr << e.what() << endl;
+        return FLINT_FAILED;
+    }
+    catch (const std::exception& e)
+    {
+        MLXFWOPS_LOG_DEBUG("cable burn failed with erro =%s", e.what());
         cerr << e.what() << endl;
         return FLINT_FAILED;
     }
