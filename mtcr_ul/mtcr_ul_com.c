@@ -2780,7 +2780,6 @@ static int mtcr_i2c_open(mfile* mf, const char* name)
 
     if ((mf->fd = open(name, O_RDWR | O_SYNC)) < 0)
     {
-        safe_free(&mf);
         MTCR_LOG_DEBUG("mtcr_i2c_open: failed to open %s: %s", name, strerror(errno));
         return -1;
     }
@@ -3095,7 +3094,7 @@ static MType mtcr_parse_name(const char* name, int* force, unsigned* domain_p, u
     }
 
 #ifdef ENABLE_MST_DEV_I2C
-    if (strstr(name, "/dev/i2c") || strstr(name, "i2c-"))
+    if (!strncmp(name, "/dev/i2c-", strlen("/dev/i2c-")) || !strncmp(name, "i2c-", strlen("i2c-")))
     {
         *force = 0;
         return MST_DEV_I2C;
@@ -4233,14 +4232,13 @@ mfile* mopen_ul_int(const char* name, u_int32_t adv_opt)
             {
                 goto open_failed;
             }
+            return mf;
         }
-        return mf;
-#else
+#endif /* ENABLE_MST_DEV_I2C */
         if (!is_cable_device(name))
         {
             return mf;
         }
-#endif /* ENABLE_MST_DEV_I2C */
 #else
         return mf;
 #endif /* CABLES_SUPPORT */

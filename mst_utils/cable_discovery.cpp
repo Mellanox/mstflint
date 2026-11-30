@@ -102,7 +102,7 @@ void ClearCableDeviceFiles()
 
     struct dirent* entry;
     while ((entry = readdir(dir)) != NULL) {
-        if (strstr(entry->d_name, "cable_") == NULL || strstr(entry->d_name, VMDL_DEVICE_STR) == NULL) {
+        if (strstr(entry->d_name, "cable_") == NULL && strstr(entry->d_name, VMDL_DEVICE_STR) == NULL) {
             continue;
         }
         std::string path = MSTFLINT_DEV_DIR + entry->d_name;
