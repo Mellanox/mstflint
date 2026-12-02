@@ -69,8 +69,7 @@ def cmd_exec(cmd, device, write_line):
     p = subprocess.Popen(cmd,
                          stdin=subprocess.PIPE,
                          stdout=subprocess.PIPE,
-                         universal_newlines=True,
-                         shell=True)
+                         universal_newlines=True)
     for line in p.stdout:
         # Skip section prints
         if "=====" in line or "section=mstdump" in line:
@@ -107,10 +106,12 @@ def parse_args(argv=None):
 def run_mstregdump(mstdump_args, write_line):
     # the device is positional and the i2c secondary follows it, so the flag has
     # to be placed before them rather than appended
-    full_str = "-full" if mstdump_args.full else ""
-    i2c_secondary_str = str(mstdump_args.i2c_secondary) if mstdump_args.i2c_secondary else ""
-
-    mstregdump_cmd = "%s %s %s %s" % (DUMP_EXEC, full_str, mstdump_args.device, i2c_secondary_str)
+    mstregdump_cmd = [DUMP_EXEC]
+    if mstdump_args.full:
+        mstregdump_cmd.append("-full")
+    mstregdump_cmd.append(str(mstdump_args.device))
+    if mstdump_args.i2c_secondary:
+        mstregdump_cmd.append(str(mstdump_args.i2c_secondary))
     return cmd_exec(mstregdump_cmd, mstdump_args.device, write_line)
 
 ######################################################################
