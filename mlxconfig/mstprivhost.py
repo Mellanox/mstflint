@@ -36,6 +36,7 @@ from __future__ import print_function
 import argparse
 import os
 import subprocess
+from shlex import quote as _shquote
 import sys
 import tempfile
 import re
@@ -174,14 +175,14 @@ class PrivilegeMgr(object):
 
     def initParams(self):
         priv_other_host = False
-        cmd = self.QUERY_NVGC_CMD_LINE % (self._device)
+        cmd = self.QUERY_NVGC_CMD_LINE % (_shquote(self._device))
         exit_code, stdout, stderr = self._exec_cmd(cmd)
         if not exit_code:
             priv_other_host = self.getFieldFromReg(
                 stdout, "priv_nv_other_host")
             if priv_other_host == 1:
                 self._isARM = True
-                cmd = self.QUERY_MMHI_CMD_LINE % (self._device)
+                cmd = self.QUERY_MMHI_CMD_LINE % (_shquote(self._device))
                 exit_code, stdout, stderr = self._exec_cmd(cmd)
                 if not exit_code:
                     self._current_host = self.getFieldFromReg(
@@ -197,7 +198,7 @@ class PrivilegeMgr(object):
 
     def isHwAccessDisabled(self):
         hw_disable = 0
-        cmd = self.QUERY_HW_ACCESS_STATUS % (self._device)
+        cmd = self.QUERY_HW_ACCESS_STATUS % (_shquote(self._device))
         exit_code, stdout, _ = self._exec_cmd(cmd)
         if not exit_code:
             hw_disable = int(stdout.splitlines()[4].split('|')[1], 16) & 0xff
@@ -323,7 +324,7 @@ class PrivilegeMgr(object):
         # UpdateTlvFile file for query
         self.updateTlvFile(host_index, True)
         # Run query operation
-        cmd = self.QUERY_CMD_LINE % (self._device, self._file_name)
+        cmd = self.QUERY_CMD_LINE % (_shquote(self._device), _shquote(self._file_name))
         exit_code, stdout, _ = self._exec_cmd(cmd)
         # A TLV that was never written reads back with rc 0 and its default
         # value, so a failure means the level is unknown and must not be shown
@@ -337,7 +338,7 @@ class PrivilegeMgr(object):
         self.updateTlvFile(host_index, disable_info)
         if not disable_info:
             info("configuring device...", end='', hide=self._disable_out)
-        cmd = self.CONFIG_CMD_LINE % (self._device, self._file_name)
+        cmd = self.CONFIG_CMD_LINE % (_shquote(self._device), _shquote(self._file_name))
         exit_code, stdout, stderr = self._exec_cmd(cmd)
         if not disable_info:
             if not exit_code:
@@ -364,7 +365,7 @@ class PrivilegeMgr(object):
         self.updateTlvFile(host_index)
         # Send the new configuration by mlxconfig
         info("configuring device...", end='', hide=self._disable_out)
-        cmd = self.CONFIG_CMD_LINE % (self._device, self._file_name)
+        cmd = self.CONFIG_CMD_LINE % (_shquote(self._device), _shquote(self._file_name))
         exit_code, stdout, stderr = self._exec_cmd(cmd)
         if not exit_code:
             self.printCmd("Done!")
@@ -392,7 +393,7 @@ class PrivilegeMgr(object):
 
     def validate(self):
         # get device ID
-        cmd_line = self.MCRA_CMD_LINE % self._device
+        cmd_line = self.MCRA_CMD_LINE % _shquote(self._device)
         exit_code, stdout, _ = self._exec_cmd(cmd_line)
         if exit_code != 0:
             raise PrivilegeException("Unknown device '%s'!" % self._device)
