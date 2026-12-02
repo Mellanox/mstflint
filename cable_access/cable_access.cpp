@@ -328,6 +328,16 @@ bool cableAccess::isResetSupported()
     return true;
 }
 
+bool cableAccess::isOverI2C()
+{
+#ifdef ENABLE_MST_DEV_I2C
+    MType tp = mcables_get_tp(_mf);
+    return tp == MST_DEV_I2C || tp == MST_USB_DIMAX;
+#else
+    return false;
+#endif
+}
+
 bool cableAccess::resetCableModule(bool verbose)
 {
     if (!isBurnSupported() || !isResetSupported())

@@ -289,6 +289,7 @@
     void setBurnFlow(bool isBurnFlow);
     bool resetCable();
     bool isSecondary();
+    bool isOverI2C();
  
  private:
     bool resetCableModule(bool verbose);

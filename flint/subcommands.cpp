@@ -3248,6 +3248,11 @@ FlintStatus BurnSubCommand::ResetModule(string device)
         reportErr(true, "%s", cblAccess.getLastErrMsg().c_str());
         return FLINT_FAILED;
     }
+    if (cblAccess.isOverI2C())
+    {
+        printf("-W- Reset module is not supported over I2C, please reset the module manually.\n");
+        return FLINT_SUCCESS;
+    }
     if (!cblAccess.resetCable())
     {
         reportErr(true, "%s", cblAccess.getLastErrMsg().c_str());
