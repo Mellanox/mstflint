@@ -1503,7 +1503,7 @@ void GenericCommander::binTLV2TLVConf(const vector<u_int32_t>& binTLV, std::shar
     tlv = _dbManager->getTLVByIdAndClass(id, tlvClassTemp);
     if (!tlv)
     {
-        throw MlxcfgException("TLV (0x%08x) not found in DB: class %d, id=%d", type.tlv_type_dw.tlv_type_dw,
+        throw MlxcfgException("TLV (0x%08x) not found in DB: class %d, id=%d", mft_be32_to_cpu(binTLV[1]),
                               (u_int32_t)tlvClassTemp, id);
     }
     // set attrs

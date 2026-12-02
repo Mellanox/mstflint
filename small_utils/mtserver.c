@@ -661,7 +661,7 @@ int parse_i2c_cmd(char* buf,
                   u_int8_t* data,
                   char* err_msg)
 {
-    char* p_arr[5];
+    char* p_arr[6]; // the loop below fills p_arr[1..args_num], args_num up to 5
     u_int8_t args_num;
     int i;
 
