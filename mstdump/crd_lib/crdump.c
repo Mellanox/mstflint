@@ -246,6 +246,8 @@ int crd_init(OUT crd_ctxt_t** context,
         rc = crd_count_tlv_blocks_and_dwords(mf, tlv_start_address, &sp2_block_count, &sp2_number_of_dwords);
         if (rc)
         {
+            free(*context);
+            *context = NULL;
             return rc;
         }
     }
@@ -254,6 +256,7 @@ int crd_init(OUT crd_ctxt_t** context,
     if (rc)
     {
         free(*context);
+        *context = NULL;
         return rc;
     }
 
@@ -263,6 +266,7 @@ int crd_init(OUT crd_ctxt_t** context,
     {
         CRD_DEBUG("Failed to allocate memmory for csv blocks\n");
         free(*context);
+        *context = NULL;
         return CRD_MEM_ALLOCATION_ERR;
     }
 
@@ -288,6 +292,7 @@ int crd_init(OUT crd_ctxt_t** context,
 
 Cleanup:
     crd_free(*context);
+    *context = NULL;
     return rc;
 }
 
@@ -709,7 +714,7 @@ static uint32_t crd_get_sp2_start_block(IN dm_dev_id_t dev_type)
 }
 static int crd_count_blocks(IN char* csv_file_path, OUT u_int32_t* block_count, u_int8_t read_single_dword)
 {
-    char tmp[1024] = {0x0};
+    char tmp[CRD_MAXLINESIZE + 1] = {0x0}; // +1 for the terminator
     char arr[CRD_MAXFLDS][CRD_MAXFLDSIZE];
     int field_count = 0;
     *block_count = 0;
@@ -775,7 +780,7 @@ static int crd_count_double_word(IN mfile* mf,
     u_int32_t len = 0;
     u_int32_t i = 0;
     char enable_addr[100] = {0};
-    char tmp[1024] = {0x0};
+    char tmp[CRD_MAXLINESIZE + 1] = {0x0}; // +1 for the terminator
     char arr[CRD_MAXFLDS][CRD_MAXFLDSIZE];
 
     *number_of_dwords = 0;
