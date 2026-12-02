@@ -550,10 +550,11 @@ static int mtcr_pcicr_mclose(mfile* mf)
 {
     if (mf)
     {
-        if (mf->bar_virtual_addr)
+        if (mf->bar_virtual_addr && mf->bar_virtual_addr != MAP_FAILED)
         {
             munmap(mf->bar_virtual_addr, MTCR_MAP_SIZE);
         }
+        mf->bar_virtual_addr = NULL;
         if (mf->fd > 0)
         {
             close(mf->fd);
@@ -4603,7 +4604,7 @@ static int get_inband_dev_from_pci(char* inband_dev, char* pci_dev)
             continue;
         }
         snprintf(subdirname, DEV_DIR_MAX_SIZE - 1, "%s/%.100s/device", dirname, dir->d_name);
-        link_size = readlink(subdirname, linkname, DEV_DIR_MAX_SIZE);
+        link_size = readlink(subdirname, linkname, DEV_DIR_MAX_SIZE - 1);
 
         if (link_size < BDF_NAME_SIZE)
         {
@@ -4612,6 +4613,7 @@ static int get_inband_dev_from_pci(char* inband_dev, char* pci_dev)
              */
             continue;
         }
+        linkname[link_size] = '\0'; // readlink() does not terminate
         dev_type = mtcr_parse_name(&linkname[link_size - BDF_NAME_SIZE], &curr_force, &curr_domain, &curr_bus, &curr_dev, &curr_func);
 
         if ((domain == curr_domain) && (bus == curr_bus) && (dev == curr_dev) && (func == curr_func))

@@ -38,7 +38,7 @@
 #include "mtcr_int_defs.h"
 #include "nvtoolslogger/nvtoolslogger_c.h"
 
-#define IB_SMP_DATA_SIZE 48
+#define IB_SMP_DATA_SIZE 64 // SMP data field size
 
 /* Description -   */
 /* Size in bytes - 12 */
