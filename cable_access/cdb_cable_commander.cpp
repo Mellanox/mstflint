@@ -198,6 +198,11 @@ void FwManagementCdbCommander::DealWithSignalDuringBurn()
     if (sig)
     {
         _fwMngCableAccess.SendCommand(FWManagementCdbAccess::CDB_COMPLETE_FW_DOWNLOAD);
+        // Re-raising skips ~CmisCdbAccess, so drop the ELS routing here.
+        if (_fwMngCableAccess.IsVMDLUseELS())
+        {
+            _fwMngCableAccess.SetVMDLUseELS(false);
+        }
         mft_restore_and_raise();
     }
     else
