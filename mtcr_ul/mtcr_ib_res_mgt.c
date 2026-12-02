@@ -36,7 +36,7 @@
 #include "packets_common.h"
 #include <string.h>
 
-#define IB_SMP_DATA_SIZE 48
+#define IB_SMP_DATA_SIZE 64 // SMP data field size
 
 #define DBG_PRINTF(...)                   \
     do                                    \
