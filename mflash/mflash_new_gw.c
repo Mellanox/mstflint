@@ -270,7 +270,7 @@ static int
         mset_addr_space(mfl->mf, AS_RECOVERY);
     }
     int rc = 0;
-    if (!mfl)
+    if (!mfl || buff_dword_sz < 0 || buff_dword_sz > MFLASH_GW_DATA_MAX_DWORDS)
     {
         return MFE_BAD_PARAMS;
     }

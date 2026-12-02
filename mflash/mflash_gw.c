@@ -222,7 +222,7 @@ static int
   cntx_exec_cmd_set(mflash* mfl, u_int32_t gw_cmd, u_int32_t* buff, int buff_dword_sz, u_int32_t* addr, char* msg)
 {
     int rc = 0;
-    if (!mfl)
+    if (!mfl || buff_dword_sz < 0 || buff_dword_sz > MFLASH_GW_DATA_MAX_DWORDS)
     {
         return MFE_BAD_PARAMS;
     }
