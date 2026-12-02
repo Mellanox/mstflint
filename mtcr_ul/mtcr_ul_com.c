@@ -2757,7 +2757,6 @@ static int mtcr_i2c_open(mfile* mf, const char* name)
 
     if ((mf->fd = open(name, O_RDWR | O_SYNC)) < 0)
     {
-        safe_free(&mf);
         MTCR_LOG_DEBUG("mtcr_i2c_open: failed to open %s: %s", name, strerror(errno));
         return -1;
     }
