@@ -291,6 +291,7 @@
     bool isSecondary();
     bool isVirtualModuleDevice(bool& isVmdl);
     bool lockVmdlElsSemaphore(bool useEls);
+    bool isOverI2C();
  
  private:
     bool resetCableModule(bool verbose);
