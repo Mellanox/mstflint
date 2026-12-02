@@ -383,7 +383,7 @@ int cntx_st_spi_block_write_ex(mflash* mfl,
     }
 
     // sanity check ??? remove ???
-    if (blk_size != (u_int32_t)mfl->attr.block_write)
+    if (blk_size != (u_int32_t)mfl->attr.block_write || blk_size > sizeof(buff))
     {
         return MFE_BAD_PARAMS;
     }
