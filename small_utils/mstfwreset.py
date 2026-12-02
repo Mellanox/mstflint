@@ -1356,6 +1356,8 @@ def resetPciAddr(device, devicesSD, driverObj, cmdLineArgs):
             for root_pci_device in root_pci_devices:
                 logger.info('root_pci_device={0}'.format(root_pci_device.dbdf))
 
+    busIdsSD = []
+    devListsSD = []
     # relevant for ppc(p7) TODO check power8/9 shouldn't use mst-save/load
     if isWindows is False:
         logger.info('Save PCI Configuration space ...')
@@ -1376,8 +1378,6 @@ def resetPciAddr(device, devicesSD, driverObj, cmdLineArgs):
             if not isPPC:
                 root_pci_devices_by_dbdf[pciDev] = root_pci_devices_by_dbdf[busId]
         # Socket Direct - save all buses and PCI configuration for all "other" devices in SD
-        busIdsSD = []
-        devListsSD = []
         for deviceSD in devicesSD:
             busIdSD = mlxfwreset_utils.getDevDBDF(deviceSD, logger)
             busIdsSD.append(busIdSD)
@@ -3174,6 +3174,10 @@ def main():
                                help=':  query: Query reset Level.\n status: Query pending FW and NVCONFIG changes.\n'
                                     ' reset: Execute reset.\n reset_fsm_register: Reset the fsm register.')
     args = parser.parse_args()
+
+    # the device name ends up in shell commands (mlxfwreset_utils.cmdExec)
+    if args.device is not None and not re.match(r'^[\w:./@-]+$', args.device):
+        parser.error("invalid device name '%s'" % args.device)
 
     device = args.device
     global device_global
