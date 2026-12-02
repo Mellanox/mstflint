@@ -575,6 +575,7 @@ td_fw_result_t td_fw_read_diodes(mfile* mf, int diode_idx, int* diodes_read, td_
             {
                 // if one fails all fails
                 free(data);
+                *data_p = NULL;
                 *diodes_read = 0;
                 return rc;
             }

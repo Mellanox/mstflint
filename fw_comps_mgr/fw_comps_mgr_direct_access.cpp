@@ -86,6 +86,11 @@ bool DirectComponentAccess::accessComponent(u_int32_t updateHandle,
     {
         maxDataSize = INBAND_MAX_REG_SIZE - MCDA_REG_HEADER;
     }
+    if (maxDataSize < (int)sizeof(u_int32_t))
+    {
+        _lastFwError = FWCOMPS_BAD_PARAM;
+        return false;
+    }
     std::vector<u_int32_t> dataToRW(maxDataSize, 0);
     while (leftSize > 0)
     {

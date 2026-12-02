@@ -266,6 +266,8 @@ extern "C"
                     free((*registerNamesArray)[j]);
                 }
                 free(*registerNamesArray);
+                *registerNamesArray = NULL;
+                *numRegisters = 0;
                 return MST_ERROR_FAILED_TO_ALLOCATE_MEMORY;
             }
             std::memcpy((*registerNamesArray)[i], registerVector[i].c_str(), registerVector[i].size() + 1);

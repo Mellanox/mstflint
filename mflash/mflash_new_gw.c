@@ -270,7 +270,7 @@ static int
         mset_addr_space(mfl->mf, AS_RECOVERY);
     }
     int rc = 0;
-    if (!mfl)
+    if (!mfl || buff_dword_sz < 0 || buff_dword_sz > MFLASH_GW_DATA_MAX_DWORDS)
     {
         return MFE_BAD_PARAMS;
     }
@@ -433,7 +433,7 @@ int new_gw_st_spi_block_write_ex(mflash* mfl,
     }
 
     // sanity check ??? remove ???
-    if (blk_size != (u_int32_t)mfl->attr.block_write)
+    if (blk_size != (u_int32_t)mfl->attr.block_write || blk_size > sizeof(buff))
     {
         return MFE_BAD_PARAMS;
     }

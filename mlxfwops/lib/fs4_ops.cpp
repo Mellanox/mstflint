@@ -343,6 +343,7 @@ bool Fs4Operations::openEncryptedImageAccess(const char* encrypted_image_path)
     if (!_encrypted_image_io_access->open(encrypted_image_path, false, false))
     {
         delete _encrypted_image_io_access;
+        _encrypted_image_io_access = (FImage*)NULL;
         return errmsg("Failed to open image %s", encrypted_image_path);
     }
     return true;

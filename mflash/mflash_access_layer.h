@@ -45,6 +45,7 @@
 
 #include "mflash_common_structs.h"
 #define MAX_FLASH_PROG_SEM_RETRY_CNT 40
+#define MFLASH_GW_DATA_MAX_DWORDS 4 // GW data field holds one 16-byte block
 
 #ifdef ESS
 #define MREAD4(offs, val)       \
