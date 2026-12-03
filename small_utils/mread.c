@@ -112,5 +112,5 @@ int main(int ac, char* av[])
 
     mclose(mf);
     printf("Read 0x%08x:0x%08x\n", addr, val);
-    return rc;
+    return 0;
 }
