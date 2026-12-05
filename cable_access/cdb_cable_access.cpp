@@ -40,7 +40,10 @@
 #include "common/tools_time.h"
 #include "common/tools_endianness.h"
 
-CmisCdbAccessException::CmisCdbAccessException(const string& msg) : _msg(msg) {}
+CmisCdbAccessException::CmisCdbAccessException(const string& msg, cdb_status_code cdbStatus) :
+    _msg(msg), _cdbStatus(cdbStatus)
+{
+}
 const char* CmisCdbAccessException::what() const throw()
 {
     return _msg.c_str();
@@ -61,6 +64,7 @@ const u_int16_t CmisCdbAccess::CDB_PAGE_INDEX_IN_ADDRESS = 0x0100;
 const u_int16_t CmisCdbAccess::CDB_PASSWORD_ENTRY_AREA_ADDRESS = 0x7A;
 const u_int16_t CmisCdbAccess::CDB_IMPLEMENTED_BANKS_ADDRESS = 0x018E;
 const u_int16_t CmisCdbAccess::CDB_OUI_ADDRESS = 0x0091;
+const u_int16_t CmisCdbAccess::CDB_MODULE_STATE_ADDRESS = 0x0003;
 
 void CmisCdbAccess::CreateStatusMap()
 {
@@ -71,8 +75,11 @@ void CmisCdbAccess::CreateStatusMap()
     _cdbStatusMap[0b01000000] = make_pair(false, "Failed, no specific failure.");
     _cdbStatusMap[0b01000001] = make_pair(false, "Unsupported CDB command.");
     _cdbStatusMap[0b01000010] = make_pair(false, "Input parameters error.");
+    _cdbStatusMap[0b01000011] = make_pair(false, "Previous CDB command was not properly aborted.");
+    _cdbStatusMap[0b01000100] = make_pair(false, "CDB command checking time out.");
     _cdbStatusMap[0b01000101] = make_pair(false, "CdbChkCode error.");
-    _cdbStatusMap[0b01000110] = make_pair(false, "Unsupported Token type error.");
+    _cdbStatusMap[0b01000110] = make_pair(false, "Password error, insufficient privilege.");
+    _cdbStatusMap[0b01000111] = make_pair(false, "Command not compatible with the module operating status.");
     _cdbStatusMap[0b01110110] = make_pair(false, "Token type mismatch error.");
     _cdbStatusMap[0b01110111] = make_pair(false, "Token parameters mismatch error.");
     _cdbStatusMap[0b01111000] = make_pair(false, "Token Cryptographic Signature error.");
@@ -348,7 +355,7 @@ void CmisCdbAccess::CheckStatus()
 
         if (status->second.first == false)
         {
-            throw CmisCdbAccessException(status->second.second);
+            throw CmisCdbAccessException(status->second.second, cdbCommandStatusByte);
         }
     }
     else
@@ -491,6 +498,20 @@ u_int32_t CmisCdbAccess::ReadDWord(u_int32_t address)
     u_int32_t data = *((u_int32_t*)output.data());
     CABLE_CDB_LOG_DEBUG("Reading from cable dword: address %#x, data %#x, ", address, data);
     return data;
+}
+
+bool CmisCdbAccess::IsModuleInLowPower()
+{
+    try
+    {
+        u_int8_t cmisRevision = (u_int8_t)(ReadDWord(CDB_CMIS_REVISION_ADDRESS) & 0xff);
+        u_int8_t moduleState = (u_int8_t)((ReadDWord(CDB_MODULE_STATE_ADDRESS) >> 1) & 0x7);
+        return cmisRevision >= CMIS_REVISION_4_0 && moduleState == MODULE_STATE_LOW_PWR;
+    }
+    catch (const CmisCdbAccessException&)
+    {
+        return false;
+    }
 }
 
 u_int8_t CmisCdbAccess::CalcChkCode(PayloadMethod payloadMethod, const vector<u_int8_t>& payload)

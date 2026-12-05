@@ -251,6 +251,8 @@ FlagMetaData::FlagMetaData()
 #endif
     _flags.push_back(new Flag("", "output_file", 1));
     _flags.push_back(new Flag("", "user_password", 1));
+    _flags.push_back(new Flag("", "module_password", 1));
+    _flags.push_back(new Flag("", "module_vendor_data", 1));
     _flags.push_back(new Flag("", "cert_chain_index", 1));
     _flags.push_back(new Flag("", "component_type", 1));
     _flags.push_back(new Flag("", "pending", 0));
@@ -928,6 +930,8 @@ void Flint::initCmdParser()
     AddOptions("openssl_key_id", ' ', "<string>", "deprecated");
     AddOptions("output_file", ' ', "<string>", "output file name for exporting the public key from PEM/BIN");
     AddOptions("user_password", ' ', "<string>", "the HSM user password string in order to work with HSM device");
+    AddOptions("module_password", ' ', "<string>", "the module password to enable locked operations.");
+    AddOptions("module_vendor_data", ' ', "<string>", "path to vendor data file for module fw update.");
     AddOptions("cert_uuid", ' ', "cert_uuid", "the uuid of the required certificate");
 #ifdef __WIN__
     AddOptions("cpu_util",
