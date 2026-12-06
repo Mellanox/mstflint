@@ -91,6 +91,8 @@
 
 #define PCIE_LINKS_FLAG "show_links"
 #define PCIE_LINKS_FLAG_SHORT ' '
+#define PCIE_PRESETS_FLAG "show_pcie_presets"
+#define PCIE_PRESETS_FLAG_SHORT ' '
 #define MODULE_INFO_FLAG "show_module"
 #define MODULE_INFO_FLAG_SHORT 'm'
 #define BER_FLAG "show_counters"
@@ -532,6 +534,7 @@ enum OPTION_TYPE
     SAVE_LASER_SETPOINT,
     HANDLE_ELS_OPERATION,
     AMBER_REWRITE,
+    SHOW_PCIE_PRESETS,
 
     // Any new function's index should be added before FUNCTION_LAST in this enum
     FUNCTION_LAST
@@ -679,6 +682,7 @@ public:
     void showExternalPhy();
     void showPcie();
     void showPcieLinks();
+    void showPciePresets();
     void showOperationalInfo();
     void showCountersInfo();
     virtual void collectAMBER(AmberOutput output = AmberOutput::Csv);
@@ -723,6 +727,9 @@ public:
     u_int32_t getApsuParamValue(const APSU_CONFIG_PARAM& param, const string& userValue);
     void startSlrgPciScan(u_int32_t numOfLanesToUse);
     void initValidDPNList();
+    bool isPciePresetsSupported();
+    void buildPciePresetsSection(DPN& dpn, MlxlinkCmdPrint& presetsCmd);
+    string getPciePresetStr(const string& presetField, const string& validField);
     void updateDPNDomain();
     u_int32_t readBitFromField(const string& fieldName, u_int32_t bitIndex);
     string getSupportedFecForSpeed(const string& speed);
@@ -876,6 +883,7 @@ public:
     MlxlinkCmdPrint _extPhyInfoCmd;
     MlxlinkCmdPrint _linkBlameInfoCmd;
     MlxlinkCmdPrint _validPcieLinks;
+    vector<MlxlinkCmdPrint> _pciePresetsCmds;
     MlxlinkCmdPrint _cableDumpRawCmd;
     MlxlinkCmdPrint _cableDDMCmd;
     MlxlinkCmdPrint _portGroupMapping;

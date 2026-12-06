@@ -492,6 +492,31 @@
 
 #define PROGRESS_DONE 100
 
+enum PCIE_PORT_TYPE
+{
+    PORT_TYPE_EP = 0,
+    PORT_TYPE_US = 5,
+    PORT_TYPE_DS = 6
+};
+
+// SLTP gen_speed index. Selects which PCIe speed the preset fields describe; it
+// is not SLTP lane_speed, which the PRM marks reserved for PCIe.
+enum SLTP_GEN_SPEED
+{
+    SLTP_GEN_SPEED_CURRENT = 0,
+    SLTP_GEN_SPEED_GEN3 = 1,
+    SLTP_GEN_SPEED_GEN4 = 2,
+    SLTP_GEN_SPEED_GEN5 = 3,
+    SLTP_GEN_SPEED_GEN6 = 4
+};
+
+const u_int32_t PCIE_PRESET_FIELD_LEN = 12;
+// Distinct from N/A, which this table reserves for a read that failed.
+const char* const PCIE_PRESET_NOT_SELECTED = "-";
+// SLTP answered, but says its readout is not valid: the preset_valid bits read 0 for a reason
+// that is not "no preset was selected".
+const char* const PCIE_PRESET_READOUT_INVALID = "invalid";
+
 struct DPN
 {
     DPN()
@@ -500,14 +525,23 @@ struct DPN
         pcieIndex = 0;
         node = 0;
         bdf = "";
+        portType = PORT_TYPE_EP;
+        widthActive = 0;
     }
 
-    DPN(u_int32_t _depth, u_int32_t _pcieIndex, u_int32_t _node, string _bdf)
+    DPN(u_int32_t _depth,
+        u_int32_t _pcieIndex,
+        u_int32_t _node,
+        string _bdf,
+        u_int32_t _portType = PORT_TYPE_EP,
+        u_int32_t _widthActive = 0)
     {
         depth = _depth;
         pcieIndex = _pcieIndex;
         node = _node;
         bdf = _bdf;
+        portType = _portType;
+        widthActive = _widthActive;
     }
 
     bool operator==(const DPN& dpn) const
@@ -519,6 +553,10 @@ struct DPN
     u_int32_t pcieIndex;
     u_int32_t node;
     string bdf;
+    // Both come from the MPEIN read the DPN walk already performs, and both are
+    // otherwise unrecoverable afterwards: nothing re-reads MPEIN per link.
+    u_int32_t portType;
+    u_int32_t widthActive;
 };
 
 struct PcieErrType
@@ -675,13 +713,6 @@ enum PMAOS_OPER_STATUS
     PMAOS_OPER_MODULE_PLUGGED_WITH_ERROR = 3,
     PMAOS_OPER_PLUGGED_DISABLED = 4,
     PMAOS_OPER_UNKNOWN = 5
-};
-
-enum PCIE_PORT_TYPE
-{
-    PORT_TYPE_EP = 0,
-    PORT_TYPE_US = 5,
-    PORT_TYPE_DS = 6
 };
 
 const u_int32_t MAX_NUM_OF_HOST_SWITCH = 4;

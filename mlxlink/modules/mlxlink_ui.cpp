@@ -139,6 +139,8 @@ void MlxlinkUi::printSynopsisQueries()
     printf(IDENT "QUERIES:\n");
     MlxlinkRecord::printFlagLine(PCIE_LINKS_FLAG_SHORT, PCIE_LINKS_FLAG, "",
                                  "Show valid PCIe links (with --" PORT_TYPE_FLAG " PCIE)");
+    MlxlinkRecord::printFlagLine(PCIE_PRESETS_FLAG_SHORT, PCIE_PRESETS_FLAG, "",
+                                 "Show PCIe selected presets (with --" PORT_TYPE_FLAG " PCIE, 5nm devices only)");
     MlxlinkRecord::printFlagLine(PLR_INFO_FLAG_SHORT, PLR_INFO_FLAG, "", "Show PLR Info");
     MlxlinkRecord::printFlagLine(APSU_INFO_FLAG_SHORT, APSU_INFO_FLAG, "", "Show APSU (ILT/RTS) Info");
     MlxlinkRecord::printFlagLine(KR_INFO_FLAG_SHORT, KR_INFO_FLAG, "", "Show KR Info");
@@ -724,10 +726,22 @@ void MlxlinkUi::validateMandatoryParams()
     {
         throw MlxRegException("The --" PCIE_LINKS_FLAG " option is valid only with --port_type PCIE");
     }
-    if (_userInput._links &&
-        (_userInput._showEyeInfo || _userInput._showSltp || _userInput._showCounters || _userInput._showSlrp))
+    if (_userInput._pciePresets && _userInput._portType != "PCIE")
+    {
+        throw MlxRegException("The --" PCIE_PRESETS_FLAG " option is valid only with --port_type PCIE");
+    }
+    if (_userInput._links && (_userInput._showEyeInfo || _userInput._showSltp || _userInput._showCounters ||
+                              _userInput._showSlrp || _userInput._pciePresets))
     {
         throw MlxRegException("No options allowed to use while querying --" PCIE_LINKS_FLAG);
+    }
+    // showPcie() returns before showPcieState(), so the other queries would print a section
+    // sized from lane and link state that nothing filled. --database is rejected for a different
+    // reason: the preset GETs never set c_db, so it would be accepted and silently ignored.
+    if (_userInput._pciePresets && (_userInput._showEyeInfo || _userInput._showSltp || _userInput._showCounters ||
+                                    _userInput._showSlrp || _userInput._extendedPcie || _userInput._db))
+    {
+        throw MlxRegException("No options allowed to use while querying --" PCIE_PRESETS_FLAG);
     }
     if ((_userInput._labelPort == 0) && (_userInput._portType != "PCIE") && !_userInput._elsModuleProvided)
     {
@@ -1661,6 +1675,7 @@ void MlxlinkUi::initCmdParser()
                "list currently supported only with --" PAOS_FLAG " (-a))");
     AddOptions(ELS_MODULE_FLAG, ELS_MODULE_FLAG_SHORT, "module_index", "CPO-ELS module index for laser operations flows");
     AddOptions(PCIE_LINKS_FLAG, PCIE_LINKS_FLAG_SHORT, "", "Show valid PCIe links");
+    AddOptions(PCIE_PRESETS_FLAG, PCIE_PRESETS_FLAG_SHORT, "", "Show PCIe selected presets");
     AddOptions(EXTENDED_PCIE_FLAG, EXTENDED_PCIE_FLAG_SHORT, "", "Show extended PCIe link info");
     AddOptions(BER_FLAG, BER_FLAG_SHORT, "", "Show BER Info");
     AddOptions(EYE_OPENING_FLAG, EYE_OPENING_FLAG_SHORT, "", "Show Eye Opening Info");
@@ -1942,6 +1957,9 @@ void MlxlinkUi::commandsCaller()
                 break;
             case SHOW_PCIE_LINKS:
                 _mlxlinkCommander->showPcieLinks();
+                break;
+            case SHOW_PCIE_PRESETS:
+                _mlxlinkCommander->showPciePresets();
                 break;
             case SEND_BER_COLLECT:
                 _mlxlinkCommander->collectBER();
@@ -2494,6 +2512,13 @@ ParseStatus MlxlinkUi::HandleOption(string name, string value)
     {
         addCmd(SHOW_PCIE_LINKS);
         _userInput._links = true;
+        return PARSE_OK;
+    }
+    else if (name == PCIE_PRESETS_FLAG)
+    {
+        addCmd(SHOW_PCIE_PRESETS);
+        _userInput._pciePresets = true;
+        _userInput._uniquePcieCmds++;
         return PARSE_OK;
     }
     else if (name == EXTENDED_PCIE_FLAG)

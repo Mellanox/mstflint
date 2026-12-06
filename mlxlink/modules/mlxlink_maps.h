@@ -339,6 +339,7 @@ private:
     void initPpttSpeedMapping();
     void initPprmOperationRecoveryMapping();
     void initPprmRecoveryStatusMapping();
+    void initPciePresetMapping();
     void initCableTypeForTableView();
     void initTableHeaders();
     void initPlrRejectModeMapping();
@@ -555,6 +556,7 @@ public:
     std::map<u_int32_t, u_int32_t> _ppttSpeedMapping;
     std::map<u_int32_t, std::string> _pprmOperRecovery;
     std::map<u_int32_t, std::string> _pprmRecoveryStatus;
+    std::map<u_int32_t, std::string> _pciePresetMapping;
     std::map<u_int32_t, u_int32_t> _ppcntGroups;
     std::map<u_int32_t, std::string> _fecModeActiveForTableDispaly;
     std::map<u_int32_t, std::string> _cableTypeForTableDisplay;
