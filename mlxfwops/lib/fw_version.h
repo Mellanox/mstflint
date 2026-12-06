@@ -110,7 +110,6 @@ protected:
     unsigned short int _minor;
     unsigned short int _subminor;
     std::string _devBranchTag;
-    virtual std::string get_master_version(const std::string& format, bool even_subminor = false) const;
 
 private:
     bool is_master_branch() const;
