@@ -1272,14 +1272,13 @@ void MlxRegUi::MlxRegUiImpl<dynamic>::run()
             throw MlxRegException("Device is not supported");
         }
 
-        _mlxRegLib = new typename MlxRegUiImpl<dynamic>::MlxRegLib(_ui->_mf, _ui->_extAdbFile, _ui->_isExternal);
+        _ui->newRegLib(_mlxRegLib, _ui->_mf, PrmAdbType::PRM_ADB_TYPE_UNKNOWN);
     }
     else
     {
         // For --gen_cmd_buffer, create MlxRegLib without device (offline mode)
         PrmAdbType deviceType = stringToPrmAdbType(_ui->_gen_cmd_buffer_device_type);
-        _mlxRegLib =
-          new typename MlxRegUiImpl<dynamic>::MlxRegLib(NULL, _ui->_extAdbFile, _ui->_isExternal, deviceType);
+        _ui->newRegLib(_mlxRegLib, NULL, deviceType);
     }
 
     std::vector<typename MlxRegUiImpl<dynamic>::AdbInstance*> regFields;
@@ -1433,6 +1432,16 @@ void MlxRegUi::MlxRegUiImpl<dynamic>::run()
         default:
             break;
     }
+}
+
+void MlxRegUi::newRegLib(_MlxRegLib_impl<true>*& lib, mfile* mf, PrmAdbType deviceType)
+{
+    lib = new _MlxRegLib_impl<true>(mf, _extAdbFile, _isExternal, deviceType);
+}
+
+void MlxRegUi::newRegLib(_MlxRegLib_impl<false>*& lib, mfile* mf, PrmAdbType deviceType)
+{
+    lib = new _MlxRegLib_impl<false>(mf, _extAdbFile, _isExternal, deviceType);
 }
 
 void MlxRegUi::run(int argc, char** argv)

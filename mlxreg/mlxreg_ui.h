@@ -72,6 +72,9 @@ protected:
     void paramValidate();
     // Print nothing here; a derived UI can add its options to the help.
     virtual void printHelpExtra() {}
+    // Creates run()'s register library; a derived UI can create a derived library.
+    virtual void newRegLib(_MlxRegLib_impl<true>*& lib, mfile* mf, PrmAdbType deviceType);
+    virtual void newRegLib(_MlxRegLib_impl<false>*& lib, mfile* mf, PrmAdbType deviceType);
     bool askUser(const char* question);
 
     // Helper class template for ADB-dependent operations

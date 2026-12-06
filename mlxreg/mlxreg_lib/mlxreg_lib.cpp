@@ -59,6 +59,12 @@ const int _MlxRegLib_impl<dynamic>::SLEEP_INTERVAL = 100;
 template<bool dynamic>
 _MlxRegLib_impl<dynamic>::_MlxRegLib_impl(mfile* mf, string extAdbFile, bool isExternal, PrmAdbType deviceType)
 {
+    init(mf, extAdbFile, isExternal, deviceType);
+}
+
+template<bool dynamic>
+void _MlxRegLib_impl<dynamic>::init(mfile* mf, string extAdbFile, bool isExternal, PrmAdbType deviceType)
+{
     _mf = mf;
     _isExternal = isExternal;
     _currentNode = nullptr;
@@ -86,6 +92,7 @@ _MlxRegLib_impl<dynamic>::_MlxRegLib_impl(mfile* mf, string extAdbFile, bool isE
         if (_adb)
         {
             delete _adb;
+            _adb = nullptr;
         }
         throw adbInitExp;
     }
@@ -189,13 +196,14 @@ void _MlxRegLib_impl<dynamic>::initAdb(string extAdbFile, PrmAdbType deviceType)
     }
     else
     {
-#ifndef MST_UL
         loadEmbeddedAdb(deviceType);
-#else
-        (void)deviceType;
-        throw MlxRegException("No Adabe was provided, please provide Adabe file to continue");
-#endif
     }
+}
+
+template<bool dynamic>
+void _MlxRegLib_impl<dynamic>::loadEmbeddedAdb(PrmAdbType)
+{
+    throw MlxRegException("No Adabe was provided, please provide Adabe file to continue");
 }
 
 /************************************
