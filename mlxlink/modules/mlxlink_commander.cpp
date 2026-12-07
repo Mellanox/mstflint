@@ -5313,13 +5313,15 @@ void MlxlinkCommander::initValidDPNList()
             }
             if (valid && getFieldValue("port_type") == PORT_TYPE_EP)
             {
-                _validDpns.push_back(DPN(0, pcieIndex, 0, getBDFStr(getFieldValue("bdf0"))));
+                _validDpns.push_back(DPN(0, pcieIndex, 0, getBDFStr(getFieldValue("bdf0")), getFieldValue("port_type"),
+                                         getFieldValue("link_width_active")));
             }
             else
             {
                 if (valid && getFieldValue("port_type") == PORT_TYPE_US)
                 {
-                    _validDpns.push_back(DPN(0, pcieIndex, 0, getBDFStr(getFieldValue("bdf0"))));
+                    _validDpns.push_back(DPN(0, pcieIndex, 0, getBDFStr(getFieldValue("bdf0")),
+                                             getFieldValue("port_type"), getFieldValue("link_width_active")));
                 }
                 for (depth = 1; depth < maxDepth; depth++)
                 {
@@ -5328,13 +5330,17 @@ void MlxlinkCommander::initValidDPNList()
                         sendPrmReg(ACCESS_REG_MPEIN, REG_GET, "depth=%d,pcie_index=%d,node=%d", depth, pcieIndex, 0);
                         if (getFieldValue("port_type") == PORT_TYPE_DS)
                         {
-                            _validDpns.push_back(DPN(depth, pcieIndex, 0, getBDFStr(getFieldValue("bdf0"))));
+                            _validDpns.push_back(DPN(depth, pcieIndex, 0, getBDFStr(getFieldValue("bdf0")),
+                                                     getFieldValue("port_type"),
+                                                     getFieldValue("link_width_active")));
                             for (node = 1; node < maxNumOfDsPort; node++)
                             {
                                 try
                                 {
                                     sendPrmReg(ACCESS_REG_MPEIN, REG_GET, "depth=%d,pcie_index=%d,node=%d", depth, pcieIndex, node);
-                                    _validDpns.push_back(DPN(depth, pcieIndex, node, getBDFStr(getFieldValue("bdf0"))));
+                                    _validDpns.push_back(DPN(depth, pcieIndex, node, getBDFStr(getFieldValue("bdf0")),
+                                                             getFieldValue("port_type"),
+                                                             getFieldValue("link_width_active")));
                                 }
                                 catch (...)
                                 {
@@ -5419,11 +5425,219 @@ void MlxlinkCommander::showPcieLinks()
     }
 }
 
+bool MlxlinkCommander::isPciePresetsSupported()
+{
+    // 5nm only, although the 7nm SLTP page carries the preset fields too: the page union is
+    // walked with its conditions off, so gen_speed and the preset fields always resolve to the
+    // 5nm offsets, which a 7nm part does not share.
+    return _productTechnology == PRODUCT_5NM;
+}
+
+string MlxlinkCommander::getPciePresetStr(const string& presetField, const string& validField)
+{
+    if (!getFieldValue(validField))
+    {
+        return PCIE_PRESET_NOT_SELECTED;
+    }
+
+    u_int32_t preset = getFieldValue(presetField);
+    map<u_int32_t, string>::iterator presetIt = _mlxlinkMaps->_pciePresetMapping.find(preset);
+    // Not getStrByValue(): it renders an unmapped value as N/A, which this table reserves
+    // for a read that failed. The field is 4 bits, so 11..15 are encodable although the spec
+    // names only P0..P10; they keep the P prefix rather than printing as a bare number, which
+    // would read as a different kind of value.
+    return (presetIt != _mlxlinkMaps->_pciePresetMapping.end()) ? presetIt->second : "P" + to_string(preset);
+}
+
+void MlxlinkCommander::buildPciePresetsSection(DPN& dpn, MlxlinkCmdPrint& presetsCmd)
+{
+    const u_int32_t presetGens[] = {SLTP_GEN_SPEED_GEN3, SLTP_GEN_SPEED_GEN4, SLTP_GEN_SPEED_GEN5, SLTP_GEN_SPEED_GEN6};
+    const char* const presetGenNames[] = {"Gen3", "Gen4", "Gen5", "Gen6"};
+    const u_int32_t numOfGens = sizeof(presetGens) / sizeof(presetGens[0]);
+
+    // Resolved here rather than through getLocalPortFromMPIR(), which swallows a failed
+    // MPIR and returns port 0 - that would report another link's presets under this
+    // heading. A throw here is caught per link by the caller.
+    sendPrmReg(ACCESS_REG_MPIR, REG_GET, "depth=%d,pcie_index=%d,node=%d", dpn.depth, dpn.pcieIndex, dpn.node);
+    // restored by the caller: updateField() injects _localPort into every later request, so
+    // leaving it on the last link walked would misaddress whatever runs after this report.
+    // MPIR splits the 10-bit port, and updateField() re-splits it on the way out.
+    _localPort = getFieldValue("local_port") | (getFieldValue("lp_msb") << 8);
+
+    char title[128];
+    snprintf(title, sizeof(title), "PCIe Selected Presets - depth %d, pcie_index %d, node %d (%s)", dpn.depth,
+             dpn.pcieIndex, dpn.node, (dpn.portType == PORT_TYPE_US) ? "Upstream Port" : "Downstream Port");
+
+    vector<string> headerCells;
+    for (u_int32_t gen = 0; gen < numOfGens; gen++)
+    {
+        headerCells.push_back(
+          MlxlinkRecord::addSpace(string(presetGenNames[gen]) + " Local", PCIE_PRESET_FIELD_LEN, false));
+        headerCells.push_back(
+          MlxlinkRecord::addSpace(string(presetGenNames[gen]) + " Remote", PCIE_PRESET_FIELD_LEN, false));
+    }
+
+    u_int32_t failedReads = 0;
+    string firstFailure = "";
+    vector<string> laneRows;
+    for (u_int32_t lane = 0; lane < dpn.widthActive; lane++)
+    {
+        vector<string> laneCells;
+        for (u_int32_t gen = 0; gen < numOfGens; gen++)
+        {
+            string localPreset = NA_FIELD_VALUE;
+            string remotePreset = NA_FIELD_VALUE;
+            try
+            {
+                sendPrmReg(ACCESS_REG_SLTP, REG_GET, "lane=%d,gen_speed=%d", lane, presetGens[gen]);
+                // read directly, not through a --db-aware readout check: these GETs never set
+                // c_db, so such a check would answer false and mask the invalid readout
+                if (!getFieldValue("status"))
+                {
+                    // the preset_valid bits are 0 here too, so without this the cells would read
+                    // as "firmware selected no preset" on a link that simply has not trained
+                    localPreset = PCIE_PRESET_READOUT_INVALID;
+                    remotePreset = PCIE_PRESET_READOUT_INVALID;
+                }
+                else
+                {
+                    localPreset = getPciePresetStr("local_preset", "local_preset_valid");
+                    remotePreset = getPciePresetStr("remote_preset", "remote_preset_valid");
+                }
+            }
+            catch (const std::exception& exc)
+            {
+                // No field is read from the parser buffer after a failed send: request and
+                // reply share it, so a read here would return a plausible zero.
+                failedReads++;
+                if (firstFailure.empty())
+                {
+                    firstFailure = exc.what();
+                }
+            }
+            laneCells.push_back(MlxlinkRecord::addSpace(localPreset, PCIE_PRESET_FIELD_LEN, false));
+            laneCells.push_back(MlxlinkRecord::addSpace(remotePreset, PCIE_PRESET_FIELD_LEN, false));
+        }
+        laneRows.push_back(getStringFromVector(laneCells));
+    }
+
+    // The presets genuinely differ between lanes on real hardware, so a single row is printed
+    // only when every lane agrees. Text-only: the row label reaches JSON verbatim, where a key
+    // set that changes with the data defeats a consumer indexing by lane.
+    bool oneAnswerForTheLink = !MlxlinkRecord::jsonFormat && laneRows.size() > 1;
+    for (size_t lane = 1; oneAnswerForTheLink && lane < laneRows.size(); lane++)
+    {
+        oneAnswerForTheLink = laneRows[lane] == laneRows.front();
+    }
+
+    setPrintTitle(presetsCmd, title, (oneAnswerForTheLink ? 1 : (u_int32_t)laneRows.size()) + 2);
+    // Status and Legend open every section, the down link included: the key set would otherwise
+    // change shape with the link state, and a --json consumer reading Legend for a down link
+    // would find nothing there.
+    const string linkStatus = dpn.widthActive ?
+                                to_string(dpn.widthActive) + (dpn.widthActive == 1 ? " lane active" : " lanes active") :
+                                "Link is down, no trained lanes to report";
+    setPrintVal(presetsCmd, "Status", linkStatus, ANSI_COLOR_RESET, true, true, false);
+    setPrintVal(presetsCmd, "Legend", getStringFromVector(headerCells), ANSI_COLOR_RESET, true, true, true);
+
+    if (oneAnswerForTheLink)
+    {
+        setPrintVal(presetsCmd, "All " + to_string(laneRows.size()) + " lanes", laneRows.front(), ANSI_COLOR_RESET,
+                    true, true, true);
+    }
+    else
+    {
+        for (size_t lane = 0; lane < laneRows.size(); lane++)
+        {
+            setPrintVal(presetsCmd, "Lane " + to_string(lane), laneRows[lane], ANSI_COLOR_RESET, true, true, true);
+        }
+    }
+
+    if (failedReads)
+    {
+        // Aggregated per link: one message per failed read would repeat the same transport
+        // error up to lanes x speeds times for a single unreachable link.
+        _allUnhandledErrors += "Reading PCIe presets for link [" + to_string(dpn.depth) + ", " +
+                               to_string(dpn.pcieIndex) + ", " + to_string(dpn.node) + "] failed for " +
+                               to_string(failedReads) + " of " + to_string(dpn.widthActive * numOfGens) +
+                               " lane/speed combinations, first error: " + firstFailure + "\n";
+    }
+}
+
+void MlxlinkCommander::showPciePresets()
+{
+    if (!isPciePresetsSupported())
+    {
+        // recorded, not thrown: commandsCaller() has no try/catch, so a throw escapes run()
+        // before its errors section and before the JSON block, leaving --json with no document
+        _allUnhandledErrors += "PCIe presets are supported only for 5nm devices\n";
+        return;
+    }
+
+    // nothing else resets this vector, so a second call would reprint every earlier section
+    _pciePresetsCmds.clear();
+
+    initValidDPNList();
+
+    const bool linkSelected = _userInput._sendDpn || _userInput._portSpecified;
+    u_int32_t switchPorts = 0;
+    u_int32_t origLocalPort = _localPort;
+    for (u_int32_t i = 0; i < _validDpns.size(); i++)
+    {
+        // --depth/--pcie_index/--node narrows to one link, as it does for --show_links; -p narrows
+        // the same way because labelToLocalPort() has already resolved it to its DPN
+        if (linkSelected && !(_validDpns[i] == _dpn))
+        {
+            continue;
+        }
+        if (_validDpns[i].portType != PORT_TYPE_US && _validDpns[i].portType != PORT_TYPE_DS)
+        {
+            continue;
+        }
+        switchPorts++;
+        try
+        {
+            MlxlinkCmdPrint presetsCmd;
+            buildPciePresetsSection(_validDpns[i], presetsCmd);
+            _pciePresetsCmds.push_back(presetsCmd);
+        }
+        catch (const std::exception& exc)
+        {
+            // Scoped to this link on purpose: the surrounding PCIe views wrap the whole
+            // walk in one try, so one bad link costs every link after it.
+            _allUnhandledErrors += "Showing PCIe presets for link [" + to_string(_validDpns[i].depth) + ", " +
+                                   to_string(_validDpns[i].pcieIndex) + ", " + to_string(_validDpns[i].node) +
+                                   "] raised the following exception: " + string(exc.what()) + "\n";
+        }
+        if (linkSelected)
+        {
+            break;
+        }
+    }
+    _localPort = origLocalPort;
+
+    if (!switchPorts)
+    {
+        MlxlinkRecord::printWar(linkSelected ? "The selected PCIe link is not an upstream or downstream port" :
+                                               "No upstream or downstream PCIe ports were detected on this device",
+                                _jsonRoot);
+        return;
+    }
+
+    if (_pciePresetsCmds.empty())
+    {
+        // every eligible link failed; the errors section carries the reason per link
+        return;
+    }
+
+    printOuptputVector(_pciePresetsCmds);
+}
+
 void MlxlinkCommander::showPcie()
 {
     try
     {
-        if (_userInput._links)
+        if (_userInput._links || _userInput._pciePresets)
         {
             return;
         }
@@ -9024,6 +9238,10 @@ void MlxlinkCommander::prepareJsonOut()
     _extPhyInfoCmd.toJsonFormat(_jsonRoot);
     _linkBlameInfoCmd.toJsonFormat(_jsonRoot);
     _validPcieLinks.toJsonFormat(_jsonRoot);
+    for (auto& pciePresetsCmd : _pciePresetsCmds)
+    {
+        pciePresetsCmd.toJsonFormat(_jsonRoot);
+    }
     _portGroupMapping.toJsonFormat(_jsonRoot);
     _plrInfoCmd.toJsonFormat(_jsonRoot);
     _apsuInfoCmd.toJsonFormat(_jsonRoot);

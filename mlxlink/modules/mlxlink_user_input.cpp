@@ -80,6 +80,7 @@ UserInput::UserInput()
     _linkModeForce = false;
     _pcie = false;
     _links = false;
+    _pciePresets = false;
     _showSltp = false;
     _showSlrp = false;
     _showCounters = false;

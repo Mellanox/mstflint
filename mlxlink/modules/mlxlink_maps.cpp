@@ -2362,6 +2362,24 @@ void MlxlinkMaps::initHostClassMapping()
     _hostClass[7] = "Reserved";
 }
 
+void MlxlinkMaps::initPciePresetMapping()
+{
+    // PCIe link-equalisation presets P0-P10 as defined by the PCIe base spec. The PRM
+    // gives local_preset/remote_preset no enum, so 11-15 are reserved and are printed
+    // by the caller as their raw value rather than mapped here.
+    _pciePresetMapping[0] = "P0";
+    _pciePresetMapping[1] = "P1";
+    _pciePresetMapping[2] = "P2";
+    _pciePresetMapping[3] = "P3";
+    _pciePresetMapping[4] = "P4";
+    _pciePresetMapping[5] = "P5";
+    _pciePresetMapping[6] = "P6";
+    _pciePresetMapping[7] = "P7";
+    _pciePresetMapping[8] = "P8";
+    _pciePresetMapping[9] = "P9";
+    _pciePresetMapping[10] = "P10";
+}
+
 void MlxlinkMaps::initPmpeModuleStatusMapping()
 {
     _pmpeModuleStatusForTableDisplay[PMPE_MODULE_STATUS_PLUGGED_ENABLED] = "PLUGGED_EN";
@@ -2404,6 +2422,7 @@ MlxlinkMaps::MlxlinkMaps()
     initHostClassMapping();
     initPprmOperationRecoveryMapping();
     initPprmRecoveryStatusMapping();
+    initPciePresetMapping();
     initPmpeModuleStatusMapping();
     initElsMapping();
     initNvlinkPhy6CauseListMapping();

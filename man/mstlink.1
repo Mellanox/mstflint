@@ -43,6 +43,9 @@ QUERIES:
 \fB\-\-show_links\fR
 : Show valid PCIe links (PCIE only)
 .TP
+\fB\-\-show_pcie_presets\fR
+: Show the PCIe link-equalization presets selected on each lane of every upstream and downstream port, per PCIe speed (PCIE only). Supported on 5nm devices only.
+.TP
 \fB\-m\fR |\-\-show_module
 : Show Module Info. When combined with \-\-cable, shows the module pre-coding info (Host/Line Tx/Rx operational status)
 .TP
@@ -185,6 +188,10 @@ PCIe queries (supported on HCA, CPU and Switches that advertise PCIe management)
 List valid PCIe links:
 .IP
 mstlink \fB\-d\fR <device> \fB\-\-port_type\fR PCIE \fB\-\-show_links\fR
+.IP
+Show the selected PCIe presets for every upstream and downstream port (5nm devices only):
+.IP
+mstlink \fB\-d\fR <device> \fB\-\-port_type\fR PCIE \fB\-\-show_pcie_presets\fR
 .IP
 Show PCIe operational info for a specific link:
 .IP
