@@ -2258,7 +2258,7 @@ static struct mst_dev_data* mst_device_create(enum dev_type type, struct pci_dev
     }
 
     dev->type = type;
-    dev->pci_dev = pdev;
+    dev->pci_dev = pci_dev_get(pdev);
     mutex_init(&dev->lock);
 
     dev->vpd_cap_addr = pci_find_capability(pdev, PCI_CAP_ID_VPD);
@@ -2305,6 +2305,7 @@ static struct mst_dev_data* mst_device_create(enum dev_type type, struct pci_dev
 
     return dev;
 out:
+    pci_dev_put(dev->pci_dev);
     kfree(dev);
     return NULL;
 }
@@ -2321,6 +2322,7 @@ static void mst_device_destroy(struct mst_dev_data* dev)
     class_destroy(dev->cl);
     unregister_chrdev_region(dev->my_dev, 1);
     list_del(&dev->list);
+    pci_dev_put(dev->pci_dev);
     kfree(dev);
 }
 
