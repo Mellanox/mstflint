@@ -1167,6 +1167,8 @@ out:
     return res;
 }
 
+static int page_unpin(struct mst_dev_data* dev);
+
 static int page_pin(struct mst_dev_data* dev, struct page_info_st* page_info)
 {
     unsigned long page_pointer_start = page_info->page_pointer_start;
@@ -1174,7 +1176,6 @@ static int page_pin(struct mst_dev_data* dev, struct page_info_st* page_info)
     unsigned int pages_size = page_amount * PAGE_SIZE;
     unsigned long end_of_buffer = page_pointer_start + pages_size;
     unsigned int gup_flags = FOLL_WRITE;
-    int page_mapped_counter = 0;
     int page_counter = 0;
     int total_pinned = 0;
 
@@ -1211,6 +1212,8 @@ static int page_pin(struct mst_dev_data* dev, struct page_info_st* page_info)
     /* Go over the user memory buffer and pin user pages in memory. */
     while (total_pinned < page_amount)
     {
+        int page_mapped_counter = 0;
+
         /* Save the current number of pages to pin */
         int num_pages = page_amount - total_pinned;
 
@@ -1226,7 +1229,9 @@ static int page_pin(struct mst_dev_data* dev, struct page_info_st* page_info)
         int pinned_pages = get_user_pages_fast(current_ptr, num_pages, gup_flags, current_pages);
         if (pinned_pages < 1)
         {
-            kfree(dev->dma_page.page_list);
+            /* Release the pages pinned and mapped by the earlier rounds. */
+            dev->dma_page.allocated_pages = total_pinned;
+            page_unpin(dev);
             return -EFAULT;
         }
 
@@ -1237,11 +1242,20 @@ static int page_pin(struct mst_dev_data* dev, struct page_info_st* page_info)
             int current_page = total_pinned + page_mapped_counter;
 
             /* Get the dma address. */
-            dev->dma_page.dma_addr[current_page] = dma_map_page(&dev->pci_dev->dev, current_pages[current_page], 0, PAGE_SIZE, DMA_BIDIRECTIONAL);
+            dev->dma_page.dma_addr[current_page] = dma_map_page(&dev->pci_dev->dev, current_pages[page_mapped_counter], 0, PAGE_SIZE, DMA_BIDIRECTIONAL);
             /* Do we get a valid dma address ? */
             if (dma_mapping_error(&dev->pci_dev->dev, dev->dma_page.dma_addr[current_page]))
             {
                 printk(KERN_ERR "Failed to get DMA addresses\n");
+
+                /* Release the pages of this round that are pinned but not mapped, then the mapped ones. */
+                while (page_mapped_counter < pinned_pages)
+                {
+                    put_page(current_pages[page_mapped_counter]);
+                    page_mapped_counter++;
+                }
+                dev->dma_page.allocated_pages = current_page;
+                page_unpin(dev);
                 return -EINVAL;
             }
 
@@ -1298,6 +1312,7 @@ static int page_unpin(struct mst_dev_data* dev)
     }
 
     /* All the pages are clean. */
+    kfree(dev->dma_page.page_list);
     dev->dma_page.page_list = NULL;
     dev->dma_page.allocated_pages = 0;
 
