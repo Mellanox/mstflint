@@ -1429,6 +1429,11 @@ static int mst_ioctl(struct inode* inode, struct file* file, unsigned int opcode
      * for serializing (HW is capable of handling parallel requests)
      */
 #define IS_LOCK_NEEDED(dev) (!(dev->type == PCIMEM && (opcode == MST_READ4 || opcode == MST_WRITE4)))
+    /*
+     * hw_lock keeps the PCIMEM mapping alive while it is used without dev->lock,
+     * against PCI removal. PCIMEM_INIT and PCIMEM_STOP take it for writing.
+     */
+#define IS_HW_LOCK_NEEDED(dev) (dev->type == PCIMEM && opcode != PCIMEM_INIT && opcode != PCIMEM_STOP)
 
     /*
      * make sure the device is available since it
@@ -1444,6 +1449,10 @@ static int mst_ioctl(struct inode* inode, struct file* file, unsigned int opcode
             {
                 mutex_lock(&dev->lock);
             }
+            if (IS_HW_LOCK_NEEDED(dev))
+            {
+                down_read(&dev->hw_lock);
+            }
             break;
         }
     }
@@ -1453,6 +1462,13 @@ static int mst_ioctl(struct inode* inode, struct file* file, unsigned int opcode
         mst_err("failed to find device with major=%d\n", imajor(inode));
         res = -ENODEV;
         goto fin_err;
+    }
+
+    /* The PCI device was removed (e.g. hotplug or sysfs remove) and is not back yet. */
+    if (!dev->pci_dev)
+    {
+        res = -ENODEV;
+        goto fin;
     }
 
     switch (opcode)
@@ -1926,6 +1942,7 @@ static int mst_ioctl(struct inode* inode, struct file* file, unsigned int opcode
                 goto fin;
             }
 
+            down_write(&dev->hw_lock);
             /* unmap previously mapped device if it was not stopped properly */
             if (dev->hw_addr)
             {
@@ -1940,12 +1957,14 @@ static int mst_ioctl(struct inode* inode, struct file* file, unsigned int opcode
 
             if (!dev->hw_addr)
             {
+                up_write(&dev->hw_lock);
                 mst_err("could not map device memory\n");
                 res = -EFAULT;
                 goto fin;
             }
 
             dev->initialized = 1;
+            up_write(&dev->hw_lock);
             break;
         }
 
@@ -1964,6 +1983,7 @@ static int mst_ioctl(struct inode* inode, struct file* file, unsigned int opcode
                 goto fin;
             }
 
+            down_write(&dev->hw_lock);
             if (cur->hw_addr)
             {
                 iounmap(cur->hw_addr);
@@ -1971,6 +1991,7 @@ static int mst_ioctl(struct inode* inode, struct file* file, unsigned int opcode
 
             cur->hw_addr = NULL;
             dev->initialized = 0;
+            up_write(&dev->hw_lock);
             break;
 
         case PCI_CONNECTX_WA:
@@ -2185,6 +2206,10 @@ static int mst_ioctl(struct inode* inode, struct file* file, unsigned int opcode
     }
 
 fin:
+    if (IS_HW_LOCK_NEEDED(dev))
+    {
+        up_read(&dev->hw_lock);
+    }
     if (IS_LOCK_NEEDED(dev))
     {
         mutex_unlock(&dev->lock);
@@ -2274,7 +2299,11 @@ static struct mst_dev_data* mst_device_create(enum dev_type type, struct pci_dev
 
     dev->type = type;
     dev->pci_dev = pci_dev_get(pdev);
+    dev->domain = pci_domain_nr(pdev->bus);
+    dev->bus_nr = pdev->bus->number;
+    dev->devfn = pdev->devfn;
     mutex_init(&dev->lock);
+    init_rwsem(&dev->hw_lock);
 
     dev->vpd_cap_addr = pci_find_capability(pdev, PCI_CAP_ID_VPD);
 
@@ -2342,6 +2371,96 @@ static void mst_device_destroy(struct mst_dev_data* dev)
 }
 
 /****************************************************/
+/*
+ * PCI remove and rescan.
+ *
+ * The device nodes are created once, at module load, and outlive the PCI
+ * device they were created for: a sysfs remove or a hotplug event frees the
+ * struct pci_dev, and a rescan allocates a new one at the same address.
+ * Detach the node when its device is removed, so that ioctls return -ENODEV
+ * instead of using freed memory, and attach a PCICONF node again to the new
+ * device when a device with the same domain:bus:dev.fn comes back.
+ *
+ * PCIMEM nodes are not re-attached: when the device is added back its BARs
+ * are not assigned yet, and may still move. They stay detached until the
+ * module is reloaded.
+ */
+static void mst_detach_pci_dev(struct mst_dev_data* dev)
+{
+    mutex_lock(&dev->lock);
+    down_write(&dev->hw_lock);
+
+    if (dev->hw_addr)
+    {
+        iounmap(dev->hw_addr);
+        dev->hw_addr = NULL;
+    }
+    page_unpin(dev); /* no-op unless DMA pages are pinned */
+    pci_dev_put(dev->pci_dev);
+    dev->pci_dev = NULL;
+
+    up_write(&dev->hw_lock);
+    mutex_unlock(&dev->lock);
+
+    mst_info("%s: PCI device removed\n", dev->name);
+}
+
+static void mst_attach_pci_dev(struct mst_dev_data* dev, struct pci_dev* pdev)
+{
+    mutex_lock(&dev->lock);
+    dev->pci_dev = pci_dev_get(pdev);
+    dev->vpd_cap_addr = pci_find_capability(pdev, PCI_CAP_ID_VPD);
+    dev->wo_addr = is_wo_gw(pdev, dev->addr_reg);
+    dev->functional_vsc_offset = pci_find_capability(pdev, VENDOR_SPECIFIC_CAP_ID);
+    _update_vsc_type(dev);
+    dev->spaces_support_status = SS_UNINITIALIZED;
+    mutex_unlock(&dev->lock);
+
+    mst_info("%s: PCI device is back\n", dev->name);
+}
+
+static bool mst_pci_dev_matches(struct mst_dev_data* dev, struct pci_dev* pdev)
+{
+    if ((dev->type != PCICONF) || (dev->domain != pci_domain_nr(pdev->bus)) || (dev->bus_nr != pdev->bus->number) || (dev->devfn != pdev->devfn))
+    {
+        return false;
+    }
+
+    /* Same devices mst_init() creates a node for. */
+    return !pdev->is_virtfn && (pci_match_id(supported_pci_devices, pdev) || pci_match_id(mst_livefish_pci_table, pdev));
+}
+
+static int mst_pci_notify(struct notifier_block* nb, unsigned long action, void* data)
+{
+    struct pci_dev* pdev = to_pci_dev(data);
+    struct mst_dev_data* dev = NULL;
+
+    if (pdev->vendor != MST_MELLANOX_PCI_VENDOR)
+    {
+        return NOTIFY_DONE;
+    }
+
+    /* mst_devices only changes at module load and unload. */
+    list_for_each_entry(dev, &mst_devices, list)
+    {
+        if ((action == BUS_NOTIFY_DEL_DEVICE) && (dev->pci_dev == pdev))
+        {
+            mst_detach_pci_dev(dev);
+        }
+        else if ((action == BUS_NOTIFY_ADD_DEVICE) && !dev->pci_dev && mst_pci_dev_matches(dev, pdev))
+        {
+            mst_attach_pci_dev(dev, pdev);
+        }
+    }
+
+    return NOTIFY_DONE;
+}
+
+static struct notifier_block mst_pci_nb = {
+  .notifier_call = mst_pci_notify,
+};
+
+/****************************************************/
 static int __init mst_init(void)
 {
     struct pci_dev* pdev = NULL;
@@ -2349,6 +2468,11 @@ static int __init mst_init(void)
 
     mst_info("%s - version %s\n", mst_driver_string, mst_driver_version);
 
+    /* Hold off PCI removal and rescan until the notifier is registered, so that no removal of a device
+       found here is missed. */
+#if KERNEL_VERSION(3, 14, 0) <= LINUX_VERSION_CODE
+    pci_lock_rescan_remove();
+#endif
     while ((pdev = pci_get_device(MST_MELLANOX_PCI_VENDOR, PCI_ANY_ID, pdev)) != NULL)
     {
         if (!pci_match_id(supported_pci_devices, pdev) && !pci_match_id(mst_livefish_pci_table, pdev))
@@ -2389,12 +2513,19 @@ static int __init mst_init(void)
         }
     }
 
+    bus_register_notifier(&pci_bus_type, &mst_pci_nb);
+#if KERNEL_VERSION(3, 14, 0) <= LINUX_VERSION_CODE
+    pci_unlock_rescan_remove();
+#endif
+
     return 0;
 }
 
 static void __exit mst_cleanup(void)
 {
     struct mst_dev_data *cur, *temp;
+
+    bus_unregister_notifier(&pci_bus_type, &mst_pci_nb);
 
     /* free all mst_devices */
     list_for_each_entry_safe(cur, temp, &mst_devices, list)
