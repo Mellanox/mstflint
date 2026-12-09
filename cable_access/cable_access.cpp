@@ -369,7 +369,8 @@ bool cableAccess::isSecondary()
     bool isSecondary = false;
     if (is_secondary(_mf, &isSecondary) != MCABLES_OK)
     {
-        throw std::runtime_error("Failed to get the module state from the cable");
+        // PMAOS is not readable when the modules are SW controlled; treat the cable as primary, like MFT.
+        return false;
     }
     return isSecondary;
 }
