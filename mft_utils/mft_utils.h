@@ -64,6 +64,8 @@ void trim(string& str, const string& chars = "\t\n\v\f\r ");
 string ltrim_copy(string str, const string& chars = "\t\n\v\f\r ");
 string rtrim_copy(string str, const string& chars = "\t\n\v\f\r ");
 string trim_copy(string str, const string& chars = "\t\n\v\f\r ");
+// RFC 4180: a field holding , " CR or LF is quoted, and its inner quotes are doubled
+string csvEscape(const string& field);
 
 void to_lowercase(string& str);
 void to_uppercase(string& str);
@@ -91,6 +93,7 @@ void WriteNamedFilesToDirectory(const string& dirPath, const vector<pair<string,
 bool ToVector(string& str, vector<u_int8_t>& vec);
 
 int IsDirectory(const string& path);
+bool HasDirectoryWritePermission(const string& dirPath);
 int IsRegularFile(const string& path);
 int IsSymlink(const string& path);
 void MkDirIfNotExists(const string& path);
