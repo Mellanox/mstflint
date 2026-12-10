@@ -43,6 +43,14 @@ AM_CPPFLAGS = \
 
 AM_CPPFLAGS += $(JSON_CFLAGS)
 
+# Must match modules/Makefile.am: mlxlink_main.cpp reaches the HFT headers too
+if ENABLE_HFT
+AM_CPPFLAGS += \
+    -isystem $(top_srcdir)/ext_libs/spdlog/include -DFMT_HEADER_ONLY \
+    -isystem $(top_srcdir)/ext_libs/valijson/include -DVALIJSON_USE_EXCEPTIONS=1
+CXXFLAGS += $(CXX17_STD)
+endif
+
 AM_CXXFLAGS = -Wall -W -DMST_UL -g -MP -MD -pipe
 
 bin_PROGRAMS = mstlink

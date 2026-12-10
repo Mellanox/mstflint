@@ -938,6 +938,29 @@ AS_IF([test "x$enable_remote" = "xyes"],
 AC_SUBST(MST_CLIENT_DIR)
 AC_SUBST(MST_SERVICE_DIR)
 
+# High Frequency Telemetry in mstlink. Off by default: it validates its config
+# with valijson, which needs C++17, so mlxlink/ is raised to C++17 only when it
+# is enabled. ENABLE_HFT changes the layout of MlxlinkCommander, so it is set
+# tree-wide for every translation unit to agree on it.
+AC_MSG_CHECKING(--enable-hft argument)
+AC_ARG_ENABLE(hft,
+    AS_HELP_STRING([--enable-hft], [enable High Frequency Telemetry in mstlink, requires --enable-adb-generic-tools and C++17 [default=disabled]]),
+    [enable_hft="$enableval"],
+    [enable_hft="no"]
+)
+AC_MSG_RESULT($enable_hft)
+if test "x$enable_hft" = "xyes"; then
+    if test "x$enable_adb_generic_tools" != "xyes"; then
+        AC_MSG_ERROR([--enable-hft requires --enable-adb-generic-tools: HFT is part of mstlink])
+    fi
+    if test "x$have_cxx17" != "xyes"; then
+        AC_MSG_ERROR([--enable-hft requires a C++17 compiler: valijson, which validates the HFT config, is C++17])
+    fi
+    CFLAGS="$CFLAGS -DENABLE_HFT"
+    CXXFLAGS="$CXXFLAGS -DENABLE_HFT"
+fi
+AM_CONDITIONAL(ENABLE_HFT, [test "x$enable_hft" = "xyes"])
+
 AM_CFLAGS="-Wall"
 AM_CXXFLAGS="-Wall"
 

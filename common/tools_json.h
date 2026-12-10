@@ -64,7 +64,19 @@
  std::string GetStrValue(const Json::Value& value, const std::string& fieldName, bool isMandatory, bool isNumber);
  u_int32_t GetUIntFromStrValue(const Json::Value& value, const std::string& fieldName, bool isMandatory);
  u_int32_t GetUIntValue(const Json::Value& value, const std::string& fieldName, bool isMandatory);
- 
+ // Renders the lines of the text around line and column, with a caret under the column, each line starting with a
+ // newline so it can be appended to a message; empty if the location is outside the text
+ std::string FormatSourceLocation(const std::string& text, int lineNum, int column);
+ // Resolves a JSON pointer such as /profiles/0/registers/1 to the value it names, or nullptr if it names none
+ const Json::Value* ResolveJsonPointer(const Json::Value& root, const std::string& pointer);
+ // Renders a byte offset into the text like FormatSourceLocation; empty if the offset is past the end of the text
+ std::string FormatTextOffset(const std::string& text, size_t offset);
+ // Renders where a value parsed from the text starts, like FormatSourceLocation; empty if value is null or has no
+ // position in the text
+ std::string FormatJsonValueLocation(const std::string& text, const Json::Value* value);
+ // Same as FormatJsonValueLocation, for the value a JSON pointer names under root
+ std::string FormatJsonPointerLocation(const std::string& text, const Json::Value& root, const std::string& pointer);
+
  } // namespace common
  } // namespace mft
  } // namespace nbu
