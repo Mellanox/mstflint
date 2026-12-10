@@ -76,6 +76,9 @@ protected:
     virtual void validateLinkTrainingParams();
     virtual void validatePeriodicEqParams();
     virtual void validateMultiPortInfoParams();
+#ifdef ENABLE_HFT // Remove this guard once mstflint builds as C++17; HFT needs C++17 for valijson
+    virtual void validateHftParams();
+#endif
     virtual void validateBkvParams();
     virtual void validatePrrParams();
     virtual void validatePlrParams();

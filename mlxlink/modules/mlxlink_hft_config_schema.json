@@ -1,0 +1,179 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "mlxlink HFT config",
+  "description": "Defines HFT profiles and triggers, and selects which of them are enabled.",
+  "type": "object",
+  "properties": {
+    "enabledProfiles": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/name" },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "enabledTriggers": {
+      "description": "At most 64",
+      "type": "array",
+      "items": { "$ref": "#/definitions/name" },
+      "maxItems": 64,
+      "uniqueItems": true
+    },
+    "profiles": {
+      "description": "Profiles that enabledProfiles selects from",
+      "type": "array",
+      "items": { "$ref": "#/definitions/profile" }
+    },
+    "triggers": {
+      "description": "Triggers that enabledTriggers selects from",
+      "type": "array",
+      "items": { "$ref": "#/definitions/trigger" }
+    }
+  },
+  "required": ["enabledProfiles", "profiles"],
+  "additionalProperties": false,
+
+  "definitions": {
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+
+    "fieldName": {
+      "description": "A register field by its full path from the register, including union branches, e.g. page_select, dword[3] or counter_set.phys_layer_cntrs_ext.link_down_events",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_]+(\\[[0-9]+\\])?(\\.[A-Za-z0-9_]+(\\[[0-9]+\\])?)*$"
+    },
+
+    "expression": {
+      "description": "Expression over register fields, referenced as <register alias>.<field name>, using C operators and prev()/signed()",
+      "type": "string",
+      "minLength": 1
+    },
+
+    "inputValue": {
+      "description": "Unsigned 32-bit value; strings accept decimal, 0x-prefixed hex or 0-prefixed octal",
+      "if": { "type": "integer" },
+      "then": { "minimum": 0, "maximum": 4294967295 },
+      "else": { "type": "string", "pattern": "^(0[xX][0-9a-fA-F]+|0[0-7]*|[1-9][0-9]*)$" }
+    },
+
+    "input": {
+      "type": "object",
+      "properties": {
+        "field": { "$ref": "#/definitions/fieldName" },
+        "value": { "$ref": "#/definitions/inputValue" }
+      },
+      "required": ["field", "value"],
+      "additionalProperties": false
+    },
+
+    "register": {
+      "type": "object",
+      "properties": {
+        "registerName": {
+          "description": "PRM register name, e.g. PDDR or SLTPv2",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_]+$"
+        },
+        "alias": {
+          "description": "Name expressions use for this register, needed when it is read more than once with different inputs; defaults to registerName in lowercase",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_]+$"
+        },
+        "inputs": {
+          "description": "Index fields set before the register is read; the local port, module and pnat are set automatically",
+          "type": "array",
+          "items": { "$ref": "#/definitions/input" }
+        }
+      },
+      "required": ["registerName"],
+      "additionalProperties": false
+    },
+
+    "formattedValue": {
+      "type": "object",
+      "properties": {
+        "formatString": {
+          "description": "fmt format string, with one replacement field per input, e.g. {}E-{} or {:#x}",
+          "type": "string"
+        },
+        "inputs": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/expression" },
+          "minItems": 1
+        }
+      },
+      "required": ["formatString", "inputs"],
+      "additionalProperties": false
+    },
+
+    "valueToOutput": {
+      "type": "object",
+      "properties": {
+        "name": { "$ref": "#/definitions/name" },
+        "value": {
+          "description": "An expression string, or a formatted value object",
+          "if": { "type": "string" },
+          "then": { "$ref": "#/definitions/expression" },
+          "else": { "$ref": "#/definitions/formattedValue" }
+        }
+      },
+      "required": ["name", "value"],
+      "additionalProperties": false
+    },
+
+    "validation": {
+      "description": "Precondition for a profile: the registers are read once and the condition must hold",
+      "type": "object",
+      "properties": {
+        "registers": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/register" },
+          "minItems": 1
+        },
+        "condition": { "$ref": "#/definitions/expression" }
+      },
+      "required": ["registers", "condition"],
+      "additionalProperties": false
+    },
+
+    "profile": {
+      "type": "object",
+      "properties": {
+        "profileName": { "$ref": "#/definitions/name" },
+        "description": { "type": "string" },
+        "validations": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/validation" }
+        },
+        "registers": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/register" },
+          "minItems": 1
+        },
+        "valuesToOutput": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/valueToOutput" }
+        }
+      },
+      "required": ["profileName", "description", "registers"],
+      "additionalProperties": false
+    },
+
+    "trigger": {
+      "type": "object",
+      "properties": {
+        "triggerName": { "$ref": "#/definitions/name" },
+        "description": { "type": "string" },
+        "registers": {
+          "description": "Registers the trigger reads; one identical to a profile's register is read once",
+          "type": "array",
+          "items": { "$ref": "#/definitions/register" },
+          "minItems": 1
+        },
+        "trigger": { "$ref": "#/definitions/expression" }
+      },
+      "required": ["triggerName", "description", "trigger"],
+      "additionalProperties": false
+    }
+  }
+}

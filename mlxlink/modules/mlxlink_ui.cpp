@@ -33,6 +33,7 @@
  */
 
 #include "mlxlink_ui.h"
+#include "mft_utils/mft_utils.h"
 #include <mlxreg/mlxreg_lib/mlxreg_parser.h>
 #include <algorithm>
 #include <set>
@@ -635,6 +636,37 @@ void MlxlinkUi::printSynopsisCommands()
     MlxlinkRecord::printFlagLine(FORCE_YES_FLAG_SHORT, FORCE_YES_FLAG, "",
                                  "Non-interactive mode, answer yes to all questions");
     MlxlinkRecord::printFlagLine(PLANE_FLAG_SHORT, PLANE_FLAG, "plane", "Plane port access, starts from 1");
+
+#ifdef ENABLE_HFT // Remove this guard once mstflint builds as C++17; HFT needs C++17 for valijson
+    MlxlinkRecord::printFlagLine(HFT_FLAG_SHORT, HFT_FLAG, "", "Enable HFT mode");
+    printf(IDENT);
+    MlxlinkRecord::printFlagLine(HFT_CONFIG_FLAG_SHORT, HFT_CONFIG_FLAG, "config.json",
+                                 "Path to HFT JSON configuration file (Required)");
+    printf(IDENT);
+    MlxlinkRecord::printFlagLine(HFT_TOTAL_SAMPLES_FLAG_SHORT, HFT_TOTAL_SAMPLES_FLAG, "samples",
+                                 "Total number of samples (Required)");
+    printf(IDENT);
+    MlxlinkRecord::printFlagLine(HFT_SAMPLES_AFTER_TRIGGER_FLAG_SHORT, HFT_SAMPLES_AFTER_TRIGGER_FLAG, "samples",
+                                 "Samples to collect after trigger (Optional - default 0)");
+    printf(IDENT);
+    MlxlinkRecord::printFlagLine(HFT_FREQUENCY_FLAG_SHORT, HFT_FREQUENCY_FLAG, "interval",
+                                 "Sampling interval in milliseconds (Required)");
+    printf(IDENT);
+    MlxlinkRecord::printFlagLine(
+      HFT_TRIGGER_ROUNDS_FLAG_SHORT, HFT_TRIGGER_ROUNDS_FLAG, "rounds",
+      "Rounds to run, each a capture started by a trigger; later triggers in the capture "
+      "are recorded but don't start new rounds (Optional - default run indefinitely until Ctrl+C)");
+    printf(IDENT);
+    MlxlinkRecord::printFlagLine(HFT_OUTPUT_DIR_FLAG_SHORT, HFT_OUTPUT_DIR_FLAG, "dir",
+                                 "Output directory (Optional - default print to console)");
+    printf(IDENT);
+    MlxlinkRecord::printFlagLine(HFT_OUTPUT_ON_EXIT_FLAG_SHORT, HFT_OUTPUT_ON_EXIT_FLAG, "",
+                                 "Save output on Ctrl+C (Optional - default false)");
+    printf(IDENT);
+    MlxlinkRecord::printFlagLine(HFT_VALIDATE_CONFIG_FLAG_SHORT, HFT_VALIDATE_CONFIG_FLAG, "",
+                                 "Validate the config file and exit");
+    printf("\n");
+#endif
 }
 
 void MlxlinkUi::printSynopsis()
@@ -1040,6 +1072,94 @@ void MlxlinkUi::validatePeriodicEqParams()
         }
     }
 }
+
+#ifdef ENABLE_HFT // Remove this guard once mstflint builds as C++17; HFT needs C++17 for valijson
+void MlxlinkUi::validateHftParams()
+{
+    bool validateConfig = _userInput._hftValidateConfig;
+    bool configPathProvided = !_userInput._hftConfigPath.empty();
+    bool generalHftFlags = _userInput._hftTotalSamplesProvided || _userInput._hftFrequencyProvided ||
+                           _userInput._hftSamplesAfterTriggerProvided || _userInput._hftTriggerRoundsProvided ||
+                           !_userInput._hftOutputDir.empty() || _userInput._hftOutputOnInterrupt;
+    bool anyHftSubFlag = validateConfig || configPathProvided || generalHftFlags;
+
+    if (!_userInput._hft)
+    {
+        if (anyHftSubFlag)
+        {
+            throw MlxRegException("HFT flags require --" HFT_FLAG);
+        }
+        return;
+    }
+
+    if (_sendRegFuncMap.size() != 1 || _sendRegFuncMap[0] != RUN_HFT)
+    {
+        throw MlxRegException("--" HFT_FLAG " cannot be combined with other commands or queries");
+    }
+
+    if (!configPathProvided)
+    {
+        throw MlxRegException("--" HFT_CONFIG_FLAG " is required with --" HFT_FLAG);
+    }
+
+    if (validateConfig && generalHftFlags)
+    {
+        throw MlxRegException("--" HFT_VALIDATE_CONFIG_FLAG " cannot be combined with other HFT sub-flags");
+    }
+
+    string jsonSuffix = ".json";
+    if (_userInput._hftConfigPath.size() < jsonSuffix.size() ||
+        _userInput._hftConfigPath.compare(_userInput._hftConfigPath.size() - jsonSuffix.size(), jsonSuffix.size(),
+                                          jsonSuffix) != 0)
+    {
+        throw MlxRegException("--" HFT_CONFIG_FLAG " must be a .json file");
+    }
+    if (!mft_utils::IsRegularFile(_userInput._hftConfigPath))
+    {
+        throw MlxRegException("--" HFT_CONFIG_FLAG " file not found: " + _userInput._hftConfigPath);
+    }
+
+    if (validateConfig)
+    {
+        // No need to validate other flags
+        return;
+    }
+
+    if (!_userInput._hftTotalSamplesProvided || _userInput._hftTotalSamples < 1)
+    {
+        throw MlxRegException("--" HFT_TOTAL_SAMPLES_FLAG " is required and must be >= 1");
+    }
+
+    if (!_userInput._hftFrequencyProvided || _userInput._hftFrequency < 10)
+    {
+        throw MlxRegException("--" HFT_FREQUENCY_FLAG " is required and must be >= 10");
+    }
+
+    if (_userInput._hftSamplesAfterTriggerProvided &&
+        (_userInput._hftSamplesAfterTrigger < 1 || _userInput._hftSamplesAfterTrigger >= _userInput._hftTotalSamples))
+    {
+        throw MlxRegException("--" HFT_SAMPLES_AFTER_TRIGGER_FLAG
+                              " must be greater than 1 and less than --" HFT_TOTAL_SAMPLES_FLAG);
+    }
+
+    if (_userInput._hftTriggerRoundsProvided && _userInput._hftTriggerRounds < 1)
+    {
+        throw MlxRegException("--" HFT_TRIGGER_ROUNDS_FLAG " must be >= 1");
+    }
+
+    if (!_userInput._hftOutputDir.empty())
+    {
+        if (!mft_utils::IsDirectory(_userInput._hftOutputDir))
+        {
+            throw MlxRegException("--" HFT_OUTPUT_DIR_FLAG " must be an existing directory");
+        }
+        if (!mft_utils::HasDirectoryWritePermission(_userInput._hftOutputDir))
+        {
+            throw MlxRegException("No write permission for --" HFT_OUTPUT_DIR_FLAG ": " + _userInput._hftOutputDir);
+        }
+    }
+}
+#endif
 
 void MlxlinkUi::validateModulePRBSParams()
 {
@@ -1659,6 +1779,9 @@ void MlxlinkUi::paramValidate()
     validateElsParams();
     validateAmberCollectParams();
     validateMultiPortInfoParams();
+#ifdef ENABLE_HFT // Remove this guard once mstflint builds as C++17; HFT needs C++17 for valijson
+    validateHftParams();
+#endif
 }
 
 void MlxlinkUi::initCmdParser()
@@ -1898,6 +2021,24 @@ void MlxlinkUi::initCmdParser()
     AddOptions(CONSTANT_ROLE_FLAG, CONSTANT_ROLE_FLAG_SHORT, "EN/DS",
                "Keep primary/secondary role constant [EN(enable)/DS(disable)]");
 
+#ifdef ENABLE_HFT // Remove this guard once mstflint builds as C++17; HFT needs C++17 for valijson
+    AddOptions(HFT_FLAG, HFT_FLAG_SHORT, "", "Enable HFT mode");
+    AddOptions(HFT_CONFIG_FLAG, HFT_CONFIG_FLAG_SHORT, "config.json", "Path to HFT JSON configuration file (Required)");
+    AddOptions(HFT_TOTAL_SAMPLES_FLAG, HFT_TOTAL_SAMPLES_FLAG_SHORT, "samples", "Total number of samples (Required)");
+    AddOptions(HFT_SAMPLES_AFTER_TRIGGER_FLAG, HFT_SAMPLES_AFTER_TRIGGER_FLAG_SHORT, "samples",
+               "Samples to collect after trigger (Optional - default 0)");
+    AddOptions(HFT_FREQUENCY_FLAG, HFT_FREQUENCY_FLAG_SHORT, "interval",
+               "Sampling interval in milliseconds (Required)");
+    AddOptions(HFT_TRIGGER_ROUNDS_FLAG, HFT_TRIGGER_ROUNDS_FLAG_SHORT, "rounds",
+               "Rounds to run, each a capture started by a trigger; later triggers in the capture "
+               "are recorded but don't start new rounds (Optional - default run indefinitely until Ctrl+C)");
+    AddOptions(HFT_OUTPUT_DIR_FLAG, HFT_OUTPUT_DIR_FLAG_SHORT, "dir",
+               "Output directory (Optional - default print to console)");
+    AddOptions(HFT_OUTPUT_ON_EXIT_FLAG, HFT_OUTPUT_ON_EXIT_FLAG_SHORT, "",
+               "Save output on Ctrl+C (Optional - default false)");
+    AddOptions(HFT_VALIDATE_CONFIG_FLAG, HFT_VALIDATE_CONFIG_FLAG_SHORT, "", "Validate the config file and exit");
+#endif
+
     _cmdParser.AddRequester(this);
 }
 
@@ -2099,6 +2240,11 @@ void MlxlinkUi::commandsCaller()
             case HANDLE_ELS_OPERATION:
                 _mlxlinkCommander->handleElsOperation();
                 break;
+#ifdef ENABLE_HFT // Remove this guard once mstflint builds as C++17; HFT needs C++17 for valijson
+            case RUN_HFT:
+                _mlxlinkCommander->runHft();
+                break;
+#endif
             default:
                 break;
         }
@@ -3081,6 +3227,65 @@ ParseStatus MlxlinkUi::HandleOption(string name, string value)
         _userInput._uniqueCmds++;
         return PARSE_OK;
     }
+#ifdef ENABLE_HFT // Remove this guard once mstflint builds as C++17; HFT needs C++17 for valijson
+    else if (name == HFT_FLAG)
+    {
+        addCmd(RUN_HFT);
+        _userInput._hft = true;
+        _userInput._uniqueCmds++;
+        return PARSE_OK;
+    }
+    else if (name == HFT_CONFIG_FLAG)
+    {
+        validateNonEmptyValue(value, "--" HFT_CONFIG_FLAG);
+        _userInput._hftConfigPath = value;
+        return PARSE_OK;
+    }
+    else if (name == HFT_TOTAL_SAMPLES_FLAG)
+    {
+        checkStrLength(value);
+        RegAccessParser::strToUint32((char*)value.c_str(), _userInput._hftTotalSamples);
+        _userInput._hftTotalSamplesProvided = true;
+        return PARSE_OK;
+    }
+    else if (name == HFT_FREQUENCY_FLAG)
+    {
+        checkStrLength(value);
+        RegAccessParser::strToUint32((char*)value.c_str(), _userInput._hftFrequency);
+        _userInput._hftFrequencyProvided = true;
+        return PARSE_OK;
+    }
+    else if (name == HFT_SAMPLES_AFTER_TRIGGER_FLAG)
+    {
+        checkStrLength(value);
+        RegAccessParser::strToUint32((char*)value.c_str(), _userInput._hftSamplesAfterTrigger);
+        _userInput._hftSamplesAfterTriggerProvided = true;
+        return PARSE_OK;
+    }
+    else if (name == HFT_TRIGGER_ROUNDS_FLAG)
+    {
+        checkStrLength(value);
+        RegAccessParser::strToUint32((char*)value.c_str(), _userInput._hftTriggerRounds);
+        _userInput._hftTriggerRoundsProvided = true;
+        return PARSE_OK;
+    }
+    else if (name == HFT_OUTPUT_DIR_FLAG)
+    {
+        validateNonEmptyValue(value, "--" HFT_OUTPUT_DIR_FLAG);
+        _userInput._hftOutputDir = value;
+        return PARSE_OK;
+    }
+    else if (name == HFT_OUTPUT_ON_EXIT_FLAG)
+    {
+        _userInput._hftOutputOnInterrupt = true;
+        return PARSE_OK;
+    }
+    else if (name == HFT_VALIDATE_CONFIG_FLAG)
+    {
+        _userInput._hftValidateConfig = true;
+        return PARSE_OK;
+    }
+#endif
     return PARSE_ERROR;
 }
 
@@ -3115,8 +3320,8 @@ int MlxlinkUi::run(int argc, char** argv)
         }
     }
 
-    // Remove SHOW_PDDR command if ELS flags are specified
-    if (_userInput._elsModuleProvided)
+    // Remove SHOW_PDDR command if ELS or HFT flags are specified
+    if (_userInput._elsModuleProvided || _userInput._hft)
     {
         removeCmd(SHOW_PDDR);
     }
