@@ -94,6 +94,7 @@ private:
     void QueryStatus();
     void EnterPassword();
     bool IsActivationNeeded();
+    void SendCommitCommand(bool isAfterRun);
     void SendFwChunk(CmisCdbAccess::PayloadMethod payloadMethod,
                      vector<u_int8_t>::const_iterator fwChunk,
                      u_int32_t chunkSize,
