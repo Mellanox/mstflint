@@ -125,7 +125,8 @@ enum class CshSectionType
     DPA_ATOC_MAGIC_ID = 0x44504141,                     // "DPAA"
     DPA_ATOC_PAGES_HASHES_MAGIC_ID = 0x44504853,        // "DPHS"
     DPA_ATOC_PAGES_LOCKED_HASHES_MAGIC_ID = 0x44485351, // "DHSQ"
-    CRDUMP_MASK_DATA_MAGIC_ID = 0x444D504D              // "DMPM"
+    CRDUMP_MASK_DATA_MAGIC_ID = 0x444D504D,             // "DMPM"
+    DBG_FW_INI_MAGIC_ID = 0x44424649                    // "DBFI"
 };
 
 inline u_int32_t ToU32(CshSectionType type)

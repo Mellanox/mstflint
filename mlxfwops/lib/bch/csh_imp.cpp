@@ -385,7 +385,8 @@ const std::map<CshSectionType, string>& NcoreSectionNamesMap()
       {CshSectionType::DPA_ATOC_MAGIC_ID, "DPA_ATOC"},
       {CshSectionType::DPA_ATOC_PAGES_HASHES_MAGIC_ID, "DPA_ATOC_PAGES_HASHES"},
       {CshSectionType::DPA_ATOC_PAGES_LOCKED_HASHES_MAGIC_ID, "DPA_ATOC_PAGES_LOCKED_HASHES"},
-      {CshSectionType::CRDUMP_MASK_DATA_MAGIC_ID, "CRDUMP_MASK_DATA"}};
+      {CshSectionType::CRDUMP_MASK_DATA_MAGIC_ID, "CRDUMP_MASK_DATA"},
+      {CshSectionType::DBG_FW_INI_MAGIC_ID, "DBG_FW_INI"}};
     return namesMap;
 }
 
