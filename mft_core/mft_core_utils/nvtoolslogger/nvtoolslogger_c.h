@@ -51,6 +51,8 @@ extern "C"
 
     void mft_log_set_level(int layer, int severity);
 
+    int mft_log_is_enabled(int layer, int severity);
+
 #ifdef __cplusplus
 }
 #endif

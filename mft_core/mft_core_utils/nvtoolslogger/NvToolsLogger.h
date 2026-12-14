@@ -110,6 +110,8 @@ public:
 
     void setLevel(Layer layer, Severity severity);
 
+    bool isEnabled(Layer layer, Severity severity) const;
+
 private:
     NvToolsLogger();
     ~NvToolsLogger();

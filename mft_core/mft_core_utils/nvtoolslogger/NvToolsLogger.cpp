@@ -469,6 +469,22 @@ struct NvToolsLogger::Impl
 
         _loggers[idx] = logger;
     }
+
+    bool isEnabled(int layer, int severity) const
+    {
+        if (layer < 0 || layer >= MFT_LAYER_COUNT)
+        {
+            return false;
+        }
+        // "off" is a layer setting, not a message severity; spdlog would report it as always enabled.
+        if (severity < MFT_SEV_DEBUG || severity > MFT_SEV_FATAL)
+        {
+            return false;
+        }
+
+        const auto& logger = _loggers[layer];
+        return logger && logger->should_log(toSpdlogLevel(severity));
+    }
 };
 
 NvToolsLogger& NvToolsLogger::getInstance()
@@ -553,6 +569,11 @@ void NvToolsLogger::setLevel(Layer layer, Severity severity)
     _impl->setLevel(layer, severity);
 }
 
+bool NvToolsLogger::isEnabled(Layer layer, Severity severity) const
+{
+    return _impl->isEnabled(static_cast<int>(layer), static_cast<int>(severity));
+}
+
 } // namespace nvtoolslogger
 
 extern "C" void mft_log(int layer, int severity, const char* file, int line, const char* func, const char* message)
@@ -603,4 +624,12 @@ extern "C" void mft_log_set_level(int layer, int severity)
     }
     nvtoolslogger::NvToolsLogger::getInstance().setLevel(static_cast<nvtoolslogger::Layer>(layer),
                                                          static_cast<nvtoolslogger::Severity>(severity));
+}
+
+extern "C" int mft_log_is_enabled(int layer, int severity)
+{
+    return nvtoolslogger::NvToolsLogger::getInstance().isEnabled(static_cast<nvtoolslogger::Layer>(layer),
+                                                                 static_cast<nvtoolslogger::Severity>(severity)) ?
+             1 :
+             0;
 }
