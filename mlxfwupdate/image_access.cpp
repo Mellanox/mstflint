@@ -793,7 +793,7 @@ int ImageAccess::fillQueryItemFromBuffer(const string& fname,
     }
 
     memset(&img_query, 0, sizeof(img_query));
-    if (!_imgFwOps->FwQuery(&img_query, true))
+    if (!_imgFwOps->FwQuery(&img_query, true, true))
     {
         _errMsg = "Failed to query " + (string)_imgFwOps->err();
         _log += _errMsg;
