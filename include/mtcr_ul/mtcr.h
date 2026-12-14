@@ -210,6 +210,12 @@ void set_fwctl_dev(char* fwctl_dev, u_int32_t domain, u_int8_t bus, u_int8_t dev
 void open_fwctl_dev(mfile* mf, u_int32_t domain, u_int8_t bus, u_int8_t dev, u_int8_t func);
 /* 0 when this mfile was opened over fwctl: that open has no path to CR space. 1 otherwise. */
 int is_cr_space_accessible(mfile* mf);
+/* Takes the flash programming semaphore through MSEM when PRM goes over fwctl. Returns ME_OK, ME_SEM_LOCKED when
+ * another owner kept it for max_retries tries, or ME_NOT_IMPLEMENTED when the VSEC semaphore should be used. */
+int msem_flash_lock(mfile* mf, unsigned int max_retries);
+/* Frees the flash semaphore taken by msem_flash_lock(), or any holder's with force (clear semaphore). Returns
+ * ME_NOT_IMPLEMENTED when MSEM is not in use. */
+int msem_flash_unlock(mfile* mf, int force);
 
 #ifdef __cplusplus
 }

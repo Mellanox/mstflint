@@ -180,7 +180,8 @@ static int unlock_flash_programing_sem(mflash* mfl)
     int rc = 0;
     if (mfl->opts[MFO_FW_ACCESS_TYPE_BY_MFILE] == ATBM_ICMD || mfl->opts[MFO_FW_ACCESS_TYPE_BY_MFILE] == ATBM_INBAND)
     {
-        rc = trm_unlock(mfl->trm, TRM_RES_FLASH_PROGRAMING);
+        rc = mfl->opts[MFO_IGNORE_SEM_LOCK] ? trm_force_unlock(mfl->trm, TRM_RES_FLASH_PROGRAMING) :
+                                              trm_unlock(mfl->trm, TRM_RES_FLASH_PROGRAMING);
         if (rc && rc != TRM_STS_RES_NOT_SUPPORTED)
         {
             return MFE_SEM_LOCKED;

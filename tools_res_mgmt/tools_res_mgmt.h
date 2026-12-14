@@ -107,6 +107,13 @@ extern "C"
     trm_sts trm_unlock(trm_ctx trm, trm_resourse res);
 
     /*
+     * Release a tools resource even when another process holds it (-clear_semaphore)
+     * Parameter (res) - resource to release.
+     * Return TOOLS_STS_OK if the resource was released.
+     */
+    trm_sts trm_force_unlock(trm_ctx trm, trm_resourse res);
+
+    /*
      * Translate tools_sem_mgmt_sts status code to a human readable string.
      * Parameter (status) - status code to translate.
      * Return descriptive string.

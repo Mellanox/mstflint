@@ -2484,7 +2484,7 @@ bool FwCompsMgr::force_clear_flash_semaphore()
         MLXFWOPS_LOG_DEBUG("Failed to create TRM context for flash semaphore cleanup.");
         return false;
     }
-    trm_rc = trm_unlock(_trm, TRM_RES_FLASH_PROGRAMING);
+    trm_rc = trm_force_unlock(_trm, TRM_RES_FLASH_PROGRAMING);
     trm_destroy(_trm);
     _trm = NULL;
     if (trm_rc)
