@@ -108,6 +108,10 @@ public:
     void logf(Layer layer, Severity severity, const char* file, int line, const char* func, const char* fmt, ...)
       __attribute__((format(printf, 7, 8)));
 
+    void setLevel(Layer layer, Severity severity);
+
+    bool isEnabled(Layer layer, Severity severity) const;
+
 private:
     NvToolsLogger();
     ~NvToolsLogger();
