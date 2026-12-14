@@ -49,6 +49,8 @@ extern "C"
 
     void mft_log_fmt(int layer, int severity, const char* file, int line, const char* func, const char* fmt, ...);
 
+    void mft_log_set_level(int layer, int severity);
+
 #ifdef __cplusplus
 }
 #endif

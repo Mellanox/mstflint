@@ -118,6 +118,13 @@ _lib.mft_log.argtypes = [
 ]
 _lib.mft_log.restype = None
 
+# extern "C" void mft_log_set_level(int layer, int severity)
+_lib.mft_log_set_level.argtypes = [
+    ctypes.c_int,      # layer
+    ctypes.c_int,      # severity
+]
+_lib.mft_log_set_level.restype = None
+
 
 class Logger:
     """Pythonic facade over the native nvtoolslogger C ABI."""
@@ -154,3 +161,8 @@ class Logger:
     @classmethod
     def fatal(cls, layer, message):
         cls._log_internal(layer, Severity.FATAL, message)
+
+    @staticmethod
+    def set_level(layer, severity):
+        """Apply a tool's log flag to one layer for this run only; see NvToolsLogger::setLevel."""
+        _lib.mft_log_set_level(int(layer), int(severity))

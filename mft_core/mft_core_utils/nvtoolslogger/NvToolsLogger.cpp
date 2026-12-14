@@ -224,6 +224,8 @@ struct NvToolsLogger::Impl
 {
     bool _initialized;
     std::array<std::shared_ptr<spdlog::logger>, MFT_LAYER_COUNT> _loggers;
+    // Created on first use and shared by every overridden layer, as initialize() shares its sinks.
+    spdlog::sink_ptr _overrideSink;
 
     Impl() : _initialized(false) {}
 
@@ -445,6 +447,28 @@ struct NvToolsLogger::Impl
         }
         logger->log(spdlog::source_loc{file, line, func}, toSpdlogLevel(severity), message);
     }
+
+    void setLevel(nvtoolslogger::Layer layer, nvtoolslogger::Severity severity)
+    {
+        int idx = static_cast<int>(layer);
+        // The meta layer follows whether the session logs at all, so it is never overridden.
+        if (idx <= static_cast<int>(nvtoolslogger::Layer::LOGGER) || idx >= MFT_LAYER_COUNT)
+        {
+            return;
+        }
+
+        if (!_overrideSink)
+        {
+            _overrideSink = std::make_shared<spdlog::sinks::stderr_color_sink_st>();
+        }
+
+        auto logger = std::make_shared<spdlog::logger>(std::string(nvtoolslogger::getLayerName(layer)), _overrideSink);
+        logger->set_level(toSpdlogLevel(severity));
+        logger->set_pattern(LOG_PATTERN_STANDARD);
+        logger->flush_on(spdlog::level::err);
+
+        _loggers[idx] = logger;
+    }
 };
 
 NvToolsLogger& NvToolsLogger::getInstance()
@@ -523,6 +547,12 @@ void NvToolsLogger::logf(Layer layer, Severity severity, const char* file, int l
     _impl->log(static_cast<int>(layer), static_cast<int>(severity), file, line, func, buffer);
 }
 
+void NvToolsLogger::setLevel(Layer layer, Severity severity)
+{
+    ErrnoGuard errnoGuard;
+    _impl->setLevel(layer, severity);
+}
+
 } // namespace nvtoolslogger
 
 extern "C" void mft_log(int layer, int severity, const char* file, int line, const char* func, const char* message)
@@ -559,4 +589,18 @@ extern "C" void mft_log_fmt(int layer, int severity, const char* file, int line,
 
     nvtoolslogger::NvToolsLogger::getInstance().log(static_cast<nvtoolslogger::Layer>(layer),
                                              static_cast<nvtoolslogger::Severity>(severity), buffer, file, line, func);
+}
+
+extern "C" void mft_log_set_level(int layer, int severity)
+{
+    if (layer < 0 || layer >= MFT_LAYER_COUNT)
+    {
+        return;
+    }
+    if (severity < MFT_SEV_DEBUG || severity > MFT_SEV_NONE)
+    {
+        return;
+    }
+    nvtoolslogger::NvToolsLogger::getInstance().setLevel(static_cast<nvtoolslogger::Layer>(layer),
+                                                         static_cast<nvtoolslogger::Severity>(severity));
 }
