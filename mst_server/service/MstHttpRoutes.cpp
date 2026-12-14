@@ -35,6 +35,7 @@
 
 #include <openssl/crypto.h>
 
+#include <iostream>
 #include <string>
 #include <vector>
 
@@ -65,7 +66,13 @@ void register_routes(MstApp& app, MstServerService& service)
             OPENSSL_cleanse(&passphrase[0], passphrase.size());
             if (accepted)
             {
-                std::string token = generate_token();
+                const std::string token = generate_token();
+                // Crow's logging is off by default, so report a generate_token() failure here.
+                if (token.empty())
+                {
+                    std::cerr << "-E- /login: failed to generate a random token" << std::endl;
+                    return error_response(500, "cannot issue a session token");
+                }
                 {
                     std::lock_guard<std::mutex> lock(auth.tokens_mutex);
                     auth.active_tokens.insert(token);

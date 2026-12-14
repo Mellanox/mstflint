@@ -222,6 +222,15 @@ std::string generate_token()
     return generate_random_hex(32);
 }
 
+crow::LogLevel http_log_level(const char* env_value)
+{
+    if (env_value == nullptr || env_value[0] < '1' || env_value[0] > '5' || env_value[1] != '\0')
+    {
+        return crow::LogLevel::Critical;
+    }
+    return static_cast<crow::LogLevel>(env_value[0] - '1');
+}
+
 std::string extract_bearer_token(const crow::request& req)
 {
     const std::string& auth = req.get_header_value("Authorization");

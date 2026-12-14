@@ -156,7 +156,7 @@ int run_server(int port, std::string& passphrase, int ready_fd)
 
     mstserver::http::register_routes(app, service);
 
-    app.loglevel(crow::LogLevel::Warning);
+    app.loglevel(mstserver::http::http_log_level(std::getenv("NVTOOLSLOGGER_LEVEL")));
     app.port(static_cast<uint16_t>(port)).multithreaded();
 
     std::future<void> serving;
