@@ -365,6 +365,9 @@ class DriversSafetyCheckManager:
     def is_upstream_port(self, dbdf):
         return self.get_pcie_device_type(dbdf) == PcieDeviceType.UPSTREAM_PORT
 
+    def _is_drivers_scan_needed(self, upstream_dbdf):
+        return self.is_upstream_port(upstream_dbdf)
+
     def is_downstream_port(self, dbdf):
         return self.get_pcie_device_type(dbdf) == PcieDeviceType.DOWNSTREAM_PORT
 
@@ -521,9 +524,7 @@ class DriversSafetyCheckManager:
                 if MstDevObj is not None:
                     MstDevObj.close()
 
-            drivers_scan_needed = False
-            if self.is_upstream_port(upstream_dbdf):
-                drivers_scan_needed = True
+            drivers_scan_needed = self._is_drivers_scan_needed(upstream_dbdf)
 
             if drivers_scan_needed:
                 self._logger.debug("Upstream DBDF: {}".format(upstream_dbdf))
@@ -566,9 +567,7 @@ class DriversSafetyCheckManager:
         _, _, upstream_bus, upstream_device, _ = self._reg_access_obj.sendMPIR(depth=0, pcie_index=pcie_index, node=0)
         upstream_dbdf = "{0}:{1:02x}:{2:02x}.0".format(domain, upstream_bus, upstream_device)
 
-        drivers_scan_needed = False
-        if self.is_upstream_port(upstream_dbdf):
-            drivers_scan_needed = True
+        drivers_scan_needed = self._is_drivers_scan_needed(upstream_dbdf)
 
         # Store upstream DBDF and PCIe index mapping
         if upstream_dbdf not in self._upstream_dbdfs:
@@ -618,9 +617,9 @@ class DriversSafetyCheckManager:
         (rc, pci_list, stderr) = cmdExec(cmd)
         if rc:
             raise RuntimeError(str(stderr))
+        aux_dbdf_candidates = [line.strip().split()[0] for line in pci_list.splitlines()]  # for example: 82:00.0 Infiniband controller...
 
-        for line in pci_list.splitlines():
-            aux_dbdf_candidate = line.strip().split()[0]  # for example: 82:00.0 Infiniband controller...
+        for aux_dbdf_candidate in aux_dbdf_candidates:
             try:
                 v3_aux_str = self.get_V3_field_from_vpd(aux_dbdf_candidate)
             except Exception as error:

@@ -169,7 +169,7 @@ def getDevDBDF(device, logger=None):
         for line in out.split('\n'):
             l = line.split()
             if (len(l) > 1) and (device in l[0]) and ("seg:bus:dev.fn" in l[1]):
-                bdf = line.split('=')[1]
+                bdf = line.split('=')[1].strip()
         if not bdf:
             raise RuntimeError("Failed to get device PCI Address")
         return bdf
