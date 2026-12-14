@@ -40,6 +40,7 @@
 #define WINBOND_3V_NAME "W25Qxxx"
 #define WINBOND_1V8_NAME "W25QxxxNW"
 #define ATMEL_NAME "AT25DFxxx"
+#define RENESAS_1V8_NAME "AT25SLxxx"
 #define S25FLXXXP_NAME "S25FLXXXP"
 #define S25FL116K_NAME "S25FL11xx"
 #define MACRONIX_NAME "MX25L16xxx"
@@ -51,6 +52,7 @@
 #define MACRONIX_1V8_NAME "MX25Uxxx"
 #define GIGA_3V_NAME "GD25LBxxx"
 #define GIGA_1V8_NAME "GD25LBxxxMF"
+#define GIGA_WIDE_RANGE_NAME "GD25WQxxx"
 #define ISSI_HUAWEY_NAME "IS25WPxxx"
 #define ISSI_NAME "IS25LPxxx"
 
@@ -80,6 +82,7 @@ typedef enum flash_memory_type
     FMT_WINBOND_IQ = 0x60,
     FMT_WINBOND_IM = 0x80,
     FMT_ATMEL = 0x2,
+    FMT_AT25SL_QL = 0x3, // ID byte 0x68 = 011 01000: family code 3 (bits 7:5), density code 8 (bits 4:0)
     FMT_N25QXXX = 0xba,
     FMT_N25QUXXX = 0xbb,
     FMT_S25FLXXXP = 0x02,
@@ -91,6 +94,7 @@ typedef enum flash_memory_type
     FVT_GD25QXXX = 0x40,
     FVT_GD25LBXXX = 0x60,
     FVT_GD25LFXXX = 0x63,
+    FVT_GD25WQXXX = 0x65,
 } flash_memory_type_t;
 
 typedef enum flash_densities

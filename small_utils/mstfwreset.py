@@ -65,7 +65,7 @@ try:
     from mlxfwresetlib.mlxfwreset_mlnxdriver import DriverUnknownMode
     from mlxfwresetlib.mlxfwreset_mlnxdriver import MlnxDriverFactory, MlnxDriverLinux
     from mlxfwresetlib.mlxfwreset_status_checker import FirmwareResetStatusChecker
-    from mlxfwresetlib.logger import LoggerFactory
+    from mlxfwresetlib.logger import LoggerFactory, mlxpci_log_level
     from mlxfwresetlib.cmd_reg_mfrl import CmdRegMfrl, CmdNotSupported, ResetReqMethod
     from mlxfwresetlib.cmd_reg_mcam import CmdRegMcam
     from mlxfwresetlib.cmd_reg_mroq import CmdRegMroq
@@ -100,6 +100,62 @@ hot_reset_flow = None
 drivers_safety_check_manager = None
 rp_pio_dpc_block_checker = None
 hotplug_enabled = False
+
+# Same directory mtcr uses for its own lock files (LOCK_FILE_DIR in mtcr_com_defs.h)
+DEVICE_LOCK_DIR = "/tmp/mstflint_lockfiles"
+device_locks = []
+
+
+# Only these change the device; query and status are read-only and take no lock.
+RESET_COMMANDS = ("reset", "reset_fsm_register")
+
+
+def adapter_lock_key(dbdf):
+    """One lock per adapter: drop the function so every function of the chip shares the key."""
+    return dbdf.rsplit('.', 1)[0].lower()
+
+
+def device_lock_key(device):
+    """The adapter lock key of a device given by any of its aliases."""
+    try:
+        return adapter_lock_key(mlxfwreset_utils.getDevDBDF(device, logger))
+    except Exception as e:
+        logger.debug("no PCI address for {0} ({1}), locking on the device name".format(device, e))
+        return device
+
+
+def lock_device(mf, device_key):
+    """Refuse to run while the device is already being reset.
+
+    On Windows this is the ToolsSync named semaphore, which flint and
+    mlxfwmanager take as well. On Linux it is an exclusive flock and it excludes
+    other mlxfwreset runs only. The kernel drops it when the process ends, so a
+    reset that is killed does not leave the device locked.
+    """
+    if platform.system() == "Windows":
+        from tools_sync import ToolsSync
+        return ToolsSync(mf).lock()
+
+    import fcntl
+    lock_file = os.path.join(DEVICE_LOCK_DIR, re.sub(r'\W', '_', device_key) + "_" + PROG)
+    logger.debug("taking the device lock {0}".format(lock_file))
+    try:
+        os.makedirs(DEVICE_LOCK_DIR, exist_ok=True)
+        fd = os.open(lock_file, os.O_CREAT | os.O_RDWR, 0o666)
+    except OSError as e:
+        logger.warning("Failed to create the device lock {0} ({1}), continuing without it".format(lock_file, e))
+        return True
+
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except (IOError, OSError) as e:
+        logger.info("the device lock {0} is held by another {1} ({2})".format(lock_file, PROG, e))
+        os.close(fd)
+        return False
+
+    logger.info("took the device lock {0}".format(lock_file))
+    device_locks.append(fd)  # hold the lock until the process ends
+    return True
 
 
 class SyncOwner():
@@ -142,8 +198,9 @@ MLNX_DEVICES += [
     dict(name="Spectrum-4", devid=0x254, status_config_not_done=(0x100010, 0)),
     dict(name="Spectrum-5", devid=0x270, status_config_not_done=(0x100010, 0)),
     dict(name="Spectrum-5-RMA", devid=0x271, status_config_not_done=(0x100010, 0)),
-    dict(name="Spectrum-6", devid=0x274, status_config_not_done=(0x110010, 0)),
-    dict(name="Spectrum-6-RMA", devid=0x275, status_config_not_done=(0x110010, 0)),
+    dict(name="Spectrum-6", devid=0x274, status_config_not_done=(0x200010, 0)),
+    dict(name="Spectrum-6-RMA", devid=0x275, status_config_not_done=(0x200010, 0)),
+
 ]
 
 BLUEFIELD4_PCI_DEVICE_ID = [0xA2DF]
@@ -1165,16 +1222,17 @@ def runPPCPciResetModule(path, busIds):
     cmd = "insmod %s pci_dev=%s" % (path, busIdStr)
     logger.debug(cmd)
     (rc, out, err) = cmdExec(cmd)
+    # check if failure is related to SELinux
+    if rc != 0 and "Permission denied" in err:
+        chconCmd = "chcon -t modules_object_t %s" % path
+        (rc, out, err) = cmdExec(chconCmd)
+        if rc != 0:
+            return (False, err)
+        (rc, out, err) = cmdExec(cmd)
+    # The module resets the PCI while it loads, so a failed reset fails insmod and leaves the module unloaded.
     if rc != 0:
-        # check if failure is related to SELinux
-        if "Permission denied" in err:
-            chconCmd = "chcon -t modules_object_t %s" % path
-            (rc, out, err) = cmdExec(chconCmd)
-            if rc != 0:
-                return (False, err)
-            (rc, out, err) = cmdExec(cmd)
-            if rc != 0:
-                return (False, err)
+        logger.debug("insmod failed, rc=%d: %s" % (rc, err))
+        return (False, err)
     return (True, "")
 
 ######################################################################
@@ -1203,20 +1261,13 @@ def resetPciAddrPPC(busIds):
 
     logger.debug('Load the module "mst_ppc_pci_reset"')
     (foundModule, path) = getPciModulePath()
-    if foundModule:
-        (res, err) = runPPCPciResetModule(path, busIds)
-        if not res:
-            raise RuntimeError(
-                "Failed to load pci reset module, make sure kernel-mft is installed properly: %s" % err)
-    else:
-        foundWorkingModule = False
-        for p in path:
-            (res, err) = runPPCPciResetModule(path, busIds)
-            if res:
-                foundWorkingModule = True
-                break
-        if not foundWorkingModule:
-            raise RuntimeError("Can not find the module: %s" % pciModuleName)
+    if not foundModule:
+        # path holds the reason the module was not found.
+        raise RuntimeError(path)
+    (res, err) = runPPCPciResetModule(path, busIds)
+    if not res:
+        raise RuntimeError(
+            "Failed to load the pci reset module or to reset the PCI, see dmesg for the reason: %s" % err.strip())
 
     logger.debug('Unload the module "mst_ppc_pci_reset"')
     cmd = "rmmod mst_ppc_pci_reset"
@@ -1324,7 +1375,7 @@ def resetPciAddr(device, devicesSD, driverObj, cmdLineArgs):
             pci_device_bridge3 = PciOpsObj.getPciBridgeAddr(pci_device_bridge2)
 
             pci_devices_to_poll_devid.append(pci_device_bridge3)
-            root_pci_device = PCIDeviceFactory().get(pci_device_bridge3, "debug")
+            root_pci_device = PCIDeviceFactory().get(pci_device_bridge3, mlxpci_log_level())
             root_pci_devices.append(root_pci_device)
             if not isPPC:
                 root_pci_devices_by_dbdf[DevDBDF] = root_pci_device
@@ -1336,7 +1387,7 @@ def resetPciAddr(device, devicesSD, driverObj, cmdLineArgs):
                     pci_device_bridge3 = PciOpsObj.getPciBridgeAddr(pci_device_bridge2)
 
                     pci_devices_to_poll_devid.append(pci_device_bridge3)
-                    root_pci_device = PCIDeviceFactory().get(pci_device_bridge3, "debug")
+                    root_pci_device = PCIDeviceFactory().get(pci_device_bridge3, mlxpci_log_level())
                     root_pci_devices_by_dbdf[dbdf] = root_pci_device
         else:
             for dev in [device] + devicesSD:
@@ -1345,7 +1396,7 @@ def resetPciAddr(device, devicesSD, driverObj, cmdLineArgs):
 
                 if not isPPC:  # PPC can run on VM (no PCI bridge device)
                     pci_device_bridge = PciOpsObj.getPciBridgeAddr(dbdf)
-                    root_pci_device = PCIDeviceFactory().get(pci_device_bridge, "debug")
+                    root_pci_device = PCIDeviceFactory().get(pci_device_bridge, mlxpci_log_level())
                     root_pci_devices.append(root_pci_device)
                     root_pci_devices_by_dbdf[dbdf] = root_pci_device
 
@@ -1368,7 +1419,7 @@ def resetPciAddr(device, devicesSD, driverObj, cmdLineArgs):
         # for each PF/VF save its configuration space
         pci_device_dict = {}
         for pciDev in devList:
-            pci_device_object = PCIDeviceFactory().get(pciDev, "debug")
+            pci_device_object = PCIDeviceFactory().get(pciDev, mlxpci_log_level())
             pci_device_dict[pciDev] = pci_device_object
             PciOpsObj.savePCIConfigurationSpace(pciDev, pci_device_object)
 
@@ -1385,7 +1436,7 @@ def resetPciAddr(device, devicesSD, driverObj, cmdLineArgs):
             logger.debug('Socket Direct List is {0}'.format(busIdSD_list))
             logger.debug("Saving socket direct list ...")
             for pciDev in busIdSD_list:
-                pci_device_object = PCIDeviceFactory().get(pciDev, "debug")
+                pci_device_object = PCIDeviceFactory().get(pciDev, mlxpci_log_level())
                 pci_device_dict[pciDev] = pci_device_object
                 PciOpsObj.savePCIConfigurationSpace(pciDev, pci_device_object)
 
@@ -1704,11 +1755,6 @@ def assert_supported_psid(devid, mfrl, mroq, tool_owner_support, command):
             mfrl.disable_unsupported_reset_levels()
             mroq.disable_all_syncs()
 
-            # 'status' only reports what the device needs, so let it run and recommend a power cycle
-            # instead of failing the query.
-            if command != "status" and mroq.mroq_is_supported() and not mfrl.is_any_reset_level_supported(mroq.is_any_sync_supported(tool_owner_support)):
-                raise RuntimeError("No reset level is supported")
-
 ######################################################################
 # Description: Send MFRL to FW in Multihost setup
 ######################################################################
@@ -1987,18 +2033,42 @@ def is_xen_dom0():
         return False
 
 
+def has_hypervisor_cpu_flag():
+    # The CPUID hypervisor bit stays set when the hypervisor hides its vendor signature (e.g. QEMU kvm=off), and lscpu then omits "Hypervisor vendor".
+    try:
+        with open("/proc/cpuinfo") as cpuinfo:
+            for line in cpuinfo:
+                if line.startswith("flags"):
+                    return "hypervisor" in line.split()
+    except (IOError, OSError) as e:
+        logger.debug("Could not read /proc/cpuinfo: {0}".format(e))
+    return False
+
+
+VM_NOT_SUPPORTED_MSG = "The tool is not supported on virtual machines"
+
+
+def is_virtual_machine(args):
+    # Not implemented for FreeBSD and Windows
+    if args.skip_vm_check is not False or platform.system() != "Linux" \
+            or "ppc64" in platform.machine() or is_xen_dom0():
+        return False
+    rc, out, _ = cmdExec('lscpu')
+    if rc == 0:
+        has_hypervisor_vendor = "Hypervisor vendor" in out
+    else:
+        logger.debug(
+            "Failed to execute 'lscpu' command rc = {0}".format(rc))
+        has_hypervisor_vendor = False
+    has_hypervisor_flag = has_hypervisor_cpu_flag()
+    logger.debug("VM check: lscpu hypervisor vendor={0}, cpuinfo hypervisor flag={1}".format(
+        has_hypervisor_vendor, has_hypervisor_flag))
+    return has_hypervisor_vendor or has_hypervisor_flag
+
+
 def assert_not_vm(args, command):
-    # Exit in case of virtual-machine (not implemented for FreeBSD and Windows)
-    if args.skip_vm_check is False and command == "reset" and platform.system() == "Linux" \
-            and "ppc64" not in platform.machine() and not is_xen_dom0():
-        rc, out, _ = cmdExec('lscpu')
-        if rc == 0:
-            if "Hypervisor vendor" in out:
-                raise RuntimeError(
-                    "The tool is not supported on virtual machines")
-        else:
-            logger.debug(
-                "Failed to execute 'lscpu' command rc = {0}".format(rc))
+    if command == "reset" and is_virtual_machine(args):
+        raise RuntimeError(VM_NOT_SUPPORTED_MSG)
 
 
 def reboot_all_flow(args):
@@ -2272,8 +2342,9 @@ def hotResetflow(device, reset_level, reset_type, reset_sync, pci_reset_request_
 
 
 def execResLvl(device, reset_level, reset_type, reset_sync, pci_reset_request_method, cmdLineArgs, mfrl, mrsi):
-    if reset_level == mfrl.LIVE_PATCH:
-        logger.debug('Sending MFRL register to reset only the ARM side (LIVE_PATCH)')
+    if reset_level == mfrl.LIVE_PATCH or reset_type == mfrl.NETWORK_RESET:
+        logger.debug('Sending MFRL register ({0})'.format(
+            'network reset' if reset_type == mfrl.NETWORK_RESET else 'LIVE_PATCH'))
         send_reset_cmd_to_fw(mfrl, reset_level, reset_type, SyncOwner.TOOL, pci_reset_request_method)
     elif reset_level in [mfrl.PCI_RESET, mfrl.WARM_REBOOT]:
         if reset_sync == SyncOwner.DRIVER and reset_level is mfrl.PCI_RESET:
@@ -2336,11 +2407,13 @@ def map2DevPath(device):
     d = map2DevPathAux(output, device)
     if d is not None:
         return d
-    # if not found and the device starts with 0000 try again with 0000
+    # mst status prints the address with its domain, so retry a bus:dev.fn with the domain
     if deviceStartsWith00000:
         d = map2DevPathAux(output, "0000:" + device)
-        if d is not None:
-            return d
+    elif mlxfwreset_utils.isDevBDFFormat(device):
+        d = map2DevPathAux(output, mlxfwreset_utils.addDomainToAddress(device))
+    if d is not None:
+        return d
     raise RuntimeError(
         "Can not find path of the provided mst device: " + device)
 
@@ -2536,7 +2609,11 @@ def status_command(device, mfrl, is_any_sync_supported, sync_2_only_supported, d
         description_action = reset_info['reset_type']
         skip_pci_reset = is_any_sync_supported is None
         default_level = mfrl.default_reset_level(is_any_sync_supported, skip_pci_reset, sync_2_only_supported)
-        default_type = mfrl.default_reset_type()
+        try:
+            default_type = mfrl.default_reset_type()
+        except CmdNotSupported:
+            # Every reset-type is disabled on a VM, where the default level is live patch, which takes none.
+            default_type = None
         if default_level == CmdRegMfrl.PCI_RESET:
             default_sync = get_default_reset_sync(devid, default_level, mroq, is_pcie_switch, tool_owner_support)
             if mroq is not None and mroq.mroq_is_supported():
@@ -2545,6 +2622,8 @@ def status_command(device, mfrl, is_any_sync_supported, sync_2_only_supported, d
                 default_method = ResetReqMethod.LINK_DISABLE
             command_required = "%s -d %s reset --level %d --type %d --sync %d --method %d" % (
                 PROG, device, default_level, default_type, default_sync, default_method)
+        elif default_type is None:
+            command_required = "%s -d %s reset --level %d" % (PROG, device, default_level)
         else:
             command_required = "%s -d %s reset --level %d --type %d" % (
                 PROG, device, default_level, default_type)
@@ -2595,6 +2674,8 @@ def status_command(device, mfrl, is_any_sync_supported, sync_2_only_supported, d
 # Description: provide host/nic reset flow
 ######################################################################
 
+NO_RESET_LEVEL_MSG = "No reset level is supported - a full power cycle is required"
+
 
 def reset_flow_host(device, args, command):
     # open reg access obj
@@ -2610,7 +2691,7 @@ def reset_flow_host(device, args, command):
     global FWResetStatusChecker
     global rp_pio_dpc_block_checker
 
-    assert_not_vm(args, command)
+    is_vm = is_virtual_machine(args)
 
     if platform.system() == "Linux":  # Convert ib-device , net-device to mst-device(mst started) or pci-device
         if IS_MSTFLINT:
@@ -2636,7 +2717,7 @@ def reset_flow_host(device, args, command):
     RegAccessObj = regaccess.RegAccess(MstDevObj)
     CmdifObj = cmdif.CmdIf(MstDevObj)
 
-    mfrl = CmdRegMfrl(RegAccessObj, logger)
+    mfrl = CmdRegMfrl(RegAccessObj, logger, is_vm)
     # mpcir = CmdRegMpcir(RegAccessObj)
     mcam = CmdRegMcam(RegAccessObj)
     mrsi = CmdRegMrsi(RegAccessObj)
@@ -2648,12 +2729,9 @@ def reset_flow_host(device, args, command):
             "%s is not supported for device in Flash Recovery mode" % PROG)
 
     # Check if other process is accessing the device (burning the device)
-    # Supported on Windows OS only
-    if platform.system() == "Windows":
-        from tools_sync import ToolsSync
-        if ToolsSync(MstDevObj.mf).lock() == False:
-            raise RuntimeError(
-                "Other tool is accessing the device! Please try again later")
+    if command in RESET_COMMANDS and not lock_device(MstDevObj.mf, adapter_lock_key(DevDBDF)):
+        raise RuntimeError(
+            "Other tool is accessing the device! Please try again later")
 
     # Socket Direct - Create a list of command i/f for all "other" devices
     global CmdifObjsSD
@@ -2710,14 +2788,20 @@ def reset_flow_host(device, args, command):
     if devDict['name'] == "BlueField4":
         global is_bluefield4
         is_bluefield4 = True
-    reset_type = mfrl.default_reset_type() if args.reset_type is None else args.reset_type
+    if args.reset_type is not None:
+        reset_type = args.reset_type
+    elif is_vm:
+        # Every reset-type is disabled on a VM, and live patch, the only level it can run, takes none.
+        reset_type = CmdRegMfrl.FULL_CHIP
+    else:
+        reset_type = mfrl.default_reset_type()
 
     mst_driver_is_loaded = False
     if platform.system() == "Linux":
         if isModuleLoaded("mstflint_access"):
             mst_driver_is_loaded = True
 
-    mroq = CmdRegMroq(reset_type, RegAccessObj, mcam, logger, mst_driver_is_loaded)
+    mroq = CmdRegMroq(reset_type, RegAccessObj, mcam, logger, mst_driver_is_loaded, is_vm=is_vm)
 
     logger.debug("rp_pio_dpc_block: apply_rp_pio_dpc_restrictions=%s pci_op=%s DevDBDF=%s",
                  apply_rp_pio_dpc_restrictions, PciOpsObj, DevDBDF)
@@ -2737,31 +2821,37 @@ def reset_flow_host(device, args, command):
 
     is_pcie_switch = is_pcie_switch_device(devid)
     sync_2_only_supported = False
+    no_reset_level_supported = False
     if mroq.mroq_is_supported():
-        if not mfrl.is_any_reset_level_supported(mroq.is_any_sync_supported(tool_owner_support)):
-            # 'status' only reports what the device needs, so let it run and recommend a power cycle
-            # instead of failing the query.
-            if command != "status":
-                raise RuntimeError("No reset level is supported")
-
         sync_2_only_supported = mroq.is_sync2_only_supported(tool_owner_support)
         if sync_2_only_supported:
             logger.debug("Sync 2 is the only supported sync, will not be the default.")
 
     assert_supported_psid(devid, mfrl, mroq, tool_owner_support, command)  # leaving for BWC, to be removed
 
+    # assert_supported_psid() can disable reset levels and syncs, so what the device supports
+    # is only settled once it has run.
+    if mroq.mroq_is_supported():
+        no_reset_level_supported = not mfrl.is_any_reset_level_supported(mroq.is_any_sync_supported(tool_owner_support))
+
     if command == "query":
+        if no_reset_level_supported:
+            # A reset-type applies only to a reset-level, so with no reset-level none is supported.
+            mfrl.disable_all_reset_levels_and_types()
         if mroq.mroq_is_supported():
-            print("The following query is relevant only for reset-type {}:\n".format(reset_type))
+            if not is_vm:  # a VM has no reset-type the query could be relevant for
+                print("The following query is relevant only for reset-type {}:\n".format(reset_type))
             print(mfrl.query_text(mroq.is_any_sync_supported(tool_owner_support), sync_2_only_supported))
             mroq.print_query_text(is_pcie_switch, tool_owner_support, sync_2_only_supported)
         else:
-            print(mfrl.query_text())
+            print(mfrl.query_text(mcam.is_any_sync_supported(tool_owner_support)))
             print(mcam.reset_sync_query_text(tool_owner_support))
         if rp_pio_dpc_block_checker:
             rp_pio_dpc_block_checker.print_warning()
         if mcam.is_mrsi_supported():
             print(mrsi.query_text(is_bluefield))
+        if no_reset_level_supported:
+            print("-I- {0}.".format(NO_RESET_LEVEL_MSG))
 
     elif command == "status":
         if mroq.mroq_is_supported():
@@ -2773,6 +2863,11 @@ def reset_flow_host(device, args, command):
                        json_output=args.json_output)
 
     elif command == "reset":
+        if no_reset_level_supported:
+            # Nothing to reset is a state of the device, not a failure of the command, so this
+            # reports and exits 0 rather than erroring out.
+            raise NoError(NO_RESET_LEVEL_MSG)
+
         if mroq.mroq_is_supported():
             is_any_sync_supported = mroq.is_any_sync_supported(tool_owner_support)
             skip_pci_reset = False
@@ -2781,7 +2876,11 @@ def reset_flow_host(device, args, command):
             skip_pci_reset = True
         reset_level = mfrl.default_reset_level(is_any_sync_supported, skip_pci_reset, sync_2_only_supported) if args.reset_level is None else args.reset_level
 
-        if mfrl.is_reset_type_supported(reset_type) is False:  # reset level and method's support is determined by the reset type, therfore we first need to check for reset type support
+        if is_vm:
+            if args.reset_type is not None:
+                raise RuntimeError("Reset-type '{0}' is not supported on a virtual machine, only reset-level {1} (live patch) is supported".format(
+                    reset_type, CmdRegMfrl.LIVE_PATCH))
+        elif mfrl.is_reset_type_supported(reset_type) is False:  # reset level and method's support is determined by the reset type, therfore we first need to check for reset type support
             raise RuntimeError(
                 "Reset-type '{0}' is not supported in the current state of this device".format(reset_type))
 
@@ -2943,12 +3042,9 @@ def reset_flow_switch(device, args, command):
         raise RuntimeError("Switch FW reset is not supported via IB")
 
     # Check if other process is accessing the device (burning the device)
-    # Supportted on Windows OS only
-    if platform.system() == "Windows":
-        from tools_sync import ToolsSync
-        if ToolsSync(MstDevObj.mf).lock() == False:
-            raise RuntimeError(
-                "Other tool is accessing the device! Please try again later")
+    if command in RESET_COMMANDS and not lock_device(MstDevObj.mf, device_lock_key(device)):
+        raise RuntimeError(
+            "Other tool is accessing the device! Please try again later")
 
     logger.info('Create FWResetStatusChecker')
     FWResetStatusChecker = FirmwareResetStatusChecker(RegAccessObj)
@@ -3133,14 +3229,15 @@ def main():
     options_group.add_argument('--skip_socket_direct',
                                action="store_true",
                                help=argparse.SUPPRESS)
-    # log level
-    options_group.add_argument('--log',
-                               choices=['critical', 'error',
-                                        'warning', 'info', 'debug'],
-                               help=argparse.SUPPRESS)
     # hidden flag for skipping VM check
     options_group.add_argument('--skip_vm_check',
                                action="store_true",
+                               help=argparse.SUPPRESS)
+    # log level: forces the reset_tools layer to this severity for this run only,
+    # overriding the logger config.
+    options_group.add_argument('--log',
+                               choices=['critical', 'error',
+                                        'warning', 'info', 'debug'],
                                help=argparse.SUPPRESS)
 
     def check_positive_float(val):
@@ -3173,10 +3270,15 @@ def main():
                                         "s", "status"],
                                help=':  query: Query reset Level.\n status: Query pending FW and NVCONFIG changes.\n'
                                     ' reset: Execute reset.\n reset_fsm_register: Reset the fsm register.')
+    # --all resets every device on the host, so it is the one option that is not accepted abbreviated
+    for arg in sys.argv[1:]:
+        name = arg.split('=', 1)[0]
+        if len(name) > 2 and name != '--all' and '--all'.startswith(name):
+            parser.error("unrecognized arguments: %s (--all must be spelled in full)" % arg)
     args = parser.parse_args()
 
     # the device name ends up in shell commands (mlxfwreset_utils.cmdExec)
-    if args.device is not None and not re.match(r'^[\w:./@-]+$', args.device):
+    if args.device is not None and not re.match(r'^[\w:./@-][\w:./@#,-]*$', args.device):
         parser.error("invalid device name '%s'" % args.device)
 
     device = args.device
@@ -3202,6 +3304,8 @@ def main():
     logger.debug("Ignore drivers: {0}".format(args.ignore_list))
 
     if args.all:
+        if args.device is not None:
+            raise RuntimeError("--all applies to every device on the host, it cannot be used with --device/-d")
         if command != "reset":
             raise RuntimeError("--all flag is only supported with the 'reset' command")
         assert_not_vm(args, command)

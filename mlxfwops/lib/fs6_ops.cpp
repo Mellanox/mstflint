@@ -2361,6 +2361,12 @@ bool Fs6Operations::FwSetAccessKey(hw_key_t userKey, ProgressCallBack progressFu
 {
     return Unsupported(__FUNCTION__);
 }
+// dbg_fw_ini is type 0x30 in older images and has the magic ID DBFI in newer ones; either ID finds either form.
+static bool IsDbgFwIni(u_int32_t type)
+{
+    return type == FS3_DBG_FW_INI || type == ToU32(CshSectionType::DBG_FW_INI_MAGIC_ID);
+}
+
 // FS6 keeps what FS3/FS4 held in iTOC sections inside the CSH components. The section's owning
 // partition and size come from the CSH metadata; ReadCshSectionInfo does the addressing.
 bool Fs6Operations::FwGetSection(u_int32_t sectType, std::vector<u_int8_t>& sectInfo, bool stripedImage)
@@ -2387,7 +2393,8 @@ bool Fs6Operations::FwGetSection(u_int32_t sectType, std::vector<u_int8_t>& sect
         vector<BinarySectionMetadata>& sections = comp->csh->GetSections();
         for (vector<BinarySectionMetadata>::iterator section = sections.begin(); section != sections.end(); ++section)
         {
-            if (section->GetSectionType() != sectType)
+            bool sameDbgFwIni = IsDbgFwIni(sectType) && IsDbgFwIni(section->GetSectionType());
+            if (section->GetSectionType() != sectType && !sameDbgFwIni)
             {
                 continue;
             }
@@ -2401,12 +2408,12 @@ bool Fs6Operations::FwGetSection(u_int32_t sectType, std::vector<u_int8_t>& sect
                               static_cast<u_int32_t>(section->GetSectionSize()),
                               static_cast<u_int32_t>(partitionSize));
             }
-            if (!ReadCshSectionInfo(comp->partitionType, static_cast<CshSectionType>(sectType),
-                                    section->GetSectionSize(), sectInfo, comp->chainNumber))
+            if (!ReadCshSectionInfo(comp->partitionType, section->GetSectionTypeStrong(), section->GetSectionSize(),
+                                    sectInfo, comp->chainNumber))
             {
                 return false;
             }
-            if (sectType == FS3_DBG_FW_INI)
+            if (IsDbgFwIni(sectType))
             {
                 // Same host dword order Fs4Operations stores it in; unzipDataFile swaps it back.
                 TOCPUn(sectInfo.data(), sectInfo.size() / 4);

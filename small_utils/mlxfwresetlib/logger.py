@@ -33,9 +33,19 @@
 import logging
 
 
+_MLXPCI_LOG_LEVEL = 'critical'
+
+
+def mlxpci_log_level():
+    return _MLXPCI_LOG_LEVEL
+
+
 class LoggerFactory(object):
 
-    def get(self, name, level):
+    def get(self, name, level=None):
+
+        global _MLXPCI_LOG_LEVEL
+        _MLXPCI_LOG_LEVEL = level if level is not None else 'critical'
 
         if level is None:
             log_level = logging.CRITICAL

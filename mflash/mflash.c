@@ -499,6 +499,10 @@ flash_info_t g_flash_info_arr[] = {{"M25PXxx", FV_ST, FMT_ST_M25PX, FD_LEGACY, M
                                    {WINBOND_3V_NAME, FV_WINBOND, FMT_WINBOND_IQ, 1 << FD_256, MCS_STSPI, SFC_4SSE, FSS_4KB, 1, 1, 1, 0, 0, 1, 0, 0},
   
                                    {ATMEL_NAME, FV_ATMEL, FMT_ATMEL, FD_LEGACY, MCS_STSPI, SFC_SSE, FSS_4KB, 0, 0, 0, 0, 0, 0, 0, 0},
+                                   // Renesas AT25SL0641C (JEDEC ID 0x01681f) and AT25QL0641C (0x81681f) share this row. A JEDEC ID has a vendor, a
+                                   // type and a capacity byte. For vendor 0x1f the type byte holds the type in bits 7:5 and the capacity in bits 4:0,
+                                   // so mflash ignores the capacity byte (0x01/0x81), the only byte where these IDs differ.
+                                   {RENESAS_1V8_NAME, FV_ATMEL, FMT_AT25SL_QL, 1 << FD_64, MCS_STSPI, SFC_SSE, FSS_4KB, 1, 1, 1, 1, 1, 1, 0, 0},
                                    {S25FLXXXP_NAME, FV_S25FLXXXX, FMT_S25FLXXXP, FD_LEGACY, MCS_STSPI, SFC_SE, FSS_64KB, 0, 0, 0, 0, 0, 0, 0, 0},
                                    {S25FL116K_NAME, FV_S25FLXXXX, FMT_S25FL116K, FD_LEGACY, MCS_STSPI, SFC_SSE, FSS_4KB, 1, 1, 1, 1, 0, 0, 0, 0},
                                    {MACRONIX_NAME, FV_MX25K16XXX, FMT_MX25K16XXX, FD_LEGACY, MCS_STSPI, SFC_SSE, FSS_4KB, 1, 1, 1, 0, 0, 0, 0, 0},
@@ -529,7 +533,8 @@ flash_info_t g_flash_info_arr[] = {{"M25PXxx", FV_ST, FMT_ST_M25PX, FD_LEGACY, M
                                    {GIGA_3V_NAME, FV_GD25QXXX, FVT_GD25QXXX, 1 << FD_256, MCS_STSPI, SFC_4SSE, FSS_4KB, 1, 1, 1, 0, 0, 0, 0, 0},
                                    {GIGA_3V_NAME, FV_GD25QXXX, FVT_GD25QXXX, 1 << FD_128, MCS_STSPI, SFC_SSE, FSS_4KB, 1, 1, 1, 1, 1, 0, 0, 0},
                                    /* https://www.gigadevice.com.cn/Public/Uploads/uploadfile/files/20231213/DS-01012-GD25LB512MF-Rev1.0.pdf */
-                                   {GIGA_1V8_NAME, FV_GD25QXXX, FVT_GD25LBXXX, 1 << FD_512, MCS_STSPI, SFC_4SSE, FSS_4KB, 1, 1, 1, 1, 1, 0, 0, 0}};
+                                   {GIGA_1V8_NAME, FV_GD25QXXX, FVT_GD25LBXXX, 1 << FD_512, MCS_STSPI, SFC_4SSE, FSS_4KB, 1, 1, 1, 1, 1, 0, 0, 0},
+                                   {GIGA_WIDE_RANGE_NAME, FV_GD25QXXX, FVT_GD25WQXXX, 1 << FD_64, MCS_STSPI, SFC_SSE, FSS_4KB, 1, 1, 1, 1, 1, 1, 0, 0}};
 
 int cntx_sst_get_log2size(u_int8_t density, int* log2spi_size)
 {
@@ -1271,6 +1276,10 @@ int get_flash_info_for_atmel(u_int32_t jedec_id, u_int8_t* type, u_int8_t* densi
 
         case 0x7:
             *density = 0x16;
+            break;
+
+        case 0x8:
+            *density = 0x17;
             break;
 
         default:
@@ -3583,6 +3592,39 @@ const char* mf_err2str(int err_code)
     }
 }
 
+const char* mf_vendor2str(u_int8_t vendor)
+{
+    switch (vendor)
+    {
+        case FV_ST:
+            return "MICRON";
+
+        case FV_SST:
+            return "SST";
+
+        case FV_WINBOND:
+            return "WINBOND";
+
+        case FV_ATMEL:
+            return "ATMEL";
+
+        case FV_S25FLXXXX:
+            return "CYPRESS";
+
+        case FV_MX25K16XXX:
+            return "MACRONIX";
+
+        case FV_IS25LPXXX:
+            return "ISSI";
+
+        case FV_GD25QXXX:
+            return "GIGADEVICE";
+
+        default:
+            return "UNKNOWN";
+    }
+}
+
 #ifndef UEFI_BUILD
 int trm2mfe_err(trm_sts rc)
 {
@@ -3833,6 +3875,18 @@ int is_gigadevice_gd25q256d(mflash* mfl)
     return mfl->attr.vendor == FV_GD25QXXX && mfl->attr.type == FVT_GD25QXXX && mfl->attr.log2_bank_size == FD_256;
 }
 
+// JEDEC ID 0x1765c8
+int is_gigadevice_gd25wq64h(mflash* mfl)
+{
+    return mfl->attr.vendor == FV_GD25QXXX && mfl->attr.type == FVT_GD25WQXXX && mfl->attr.log2_bank_size == FD_64;
+}
+
+// JEDEC ID 0x01681f (AT25SL0641C) or 0x81681f (AT25QL0641C)
+int is_renesas_at25sl_ql0641c(mflash* mfl)
+{
+    return mfl->attr.vendor == FV_ATMEL && mfl->attr.type == FMT_AT25SL_QL && mfl->attr.log2_bank_size == FD_64;
+}
+
 int is_macronix_mx25u51294g_mx25u51294gxdi08_wrapper(mflash* mfl)
 {
     return is_macronix_mx25u51294g_mx25u51294gxdi08(mfl->attr.vendor, mfl->attr.type, mfl->attr.log2_bank_size, mfl->attr.series_code);
@@ -3909,10 +3963,11 @@ int mf_read_modify_status_winbond(mflash* mfl, u_int8_t bank_num, u_int8_t is_fi
         status = status >> 8;
     }
     /* Write register status */
-    if (is_gigadevice_gd25lfxxx_512(mfl) || is_gigadevice_gd25q256d(mfl))
+    if (is_gigadevice_gd25lfxxx_512(mfl) || is_gigadevice_gd25q256d(mfl) || is_gigadevice_gd25wq64h(mfl))
     {
-        // 0x31 can't write SR1 on these parts (GD25LF512MF: not a WRSR opcode; GD25Q256D: writes SR2), so use the
-        // standard WRSR (01h). GD25LF512MF always writes SR1&2 (see above); on GD25Q256D a single byte writes SR1 only.
+        // 0x31 can't write SR1 on these parts (GD25LF512MF: not a WRSR opcode; GD25Q256D, GD25WQ64H: writes SR2), so
+        // use the standard WRSR (01h). GD25LF512MF always writes SR1&2 (see above); on GD25Q256D and GD25WQ64H a
+        // single byte writes SR1 only.
         rc = mfl->f_spi_write_status_reg(mfl, status, SFC_WRSR, bytes_to_write);
     }
     else if (mfl->attr.vendor == FV_GD25QXXX)
@@ -4039,11 +4094,36 @@ int set_tb_for_ISSI_is25wj032(mflash* mfl, u_int8_t tb, u_int8_t bank_num)
     return mf_read_modify_status_winbond(mfl, bank_num, 1, bp_msb_bits, BP_OFFSET + BP_SIZE, 2);
 }
 
+void mf_get_dummy_cycles_range(mflash* mfl, u_int8_t* min_cycles, u_int8_t* max_cycles)
+{
+    *min_cycles = MIN_NUM_OF_CYCLES;
+    *max_cycles = MAX_NUM_OF_CYCLES;
+    if (is_gigadevice_gd25wq64h(mfl))
+    {
+        *min_cycles = MIN_NUM_OF_CYCLES_FOR_MX25UXXX_IS25LPXXX;
+        *max_cycles = MAX_NUM_OF_CYCLES_FOR_GD25WQXXX;
+    }
+    else if (is_macronix_special_case_for_dummy_cycles(mfl) || is_gigadevice_gd25lfxxx_512(mfl) ||
+             is_renesas_at25sl_ql0641c(mfl))
+    {
+        *min_cycles = MIN_NUM_OF_CYCLES_FOR_MX25UXXX_IS25LPXXX;
+        *max_cycles = MAX_NUM_OF_CYCLES_FOR_MX25UXXX;
+    }
+    else if (is_issi_special_case_for_dummy_cycles(mfl))
+    {
+        *min_cycles = MIN_NUM_OF_CYCLES_FOR_MX25UXXX_IS25LPXXX;
+    }
+}
+
 int mf_set_dummy_cycles_direct_access(mflash* mfl, u_int8_t num_of_cycles)
 {
-    u_int8_t lower_bound = (is_macronix_special_case_for_dummy_cycles(mfl) || is_issi_special_case_for_dummy_cycles(mfl) || is_gigadevice_gd25lfxxx_512(mfl)) ? MIN_NUM_OF_CYCLES_FOR_MX25UXXX_IS25LPXXX  : MIN_NUM_OF_CYCLES;
-    u_int8_t upper_bound = (is_macronix_special_case_for_dummy_cycles(mfl) || is_gigadevice_gd25lfxxx_512(mfl)) ? MAX_NUM_OF_CYCLES_FOR_MX25UXXX : MAX_NUM_OF_CYCLES;
-    if (!mfl || num_of_cycles < lower_bound || num_of_cycles > upper_bound)
+    if (!mfl)
+    {
+        return MFE_BAD_PARAMS;
+    }
+    u_int8_t lower_bound = 0, upper_bound = 0;
+    mf_get_dummy_cycles_range(mfl, &lower_bound, &upper_bound);
+    if (num_of_cycles < lower_bound || num_of_cycles > upper_bound)
     {
         return MFE_BAD_PARAMS;
     }
@@ -4072,11 +4152,18 @@ int mf_set_dummy_cycles_direct_access(mflash* mfl, u_int8_t num_of_cycles)
                                            DUMMY_CYCLE_OFFSET_ISSI_IS25LPXXX, DUMMY_CYCLES_BIT_LEN_ISSI_IS25LPXXX, 1);
             CHECK_RC(rc);
         }
-        else if (is_gigadevice_gd25lfxxx_512(mfl))
+        else if (is_gigadevice_gd25lfxxx_512(mfl) || is_renesas_at25sl_ql0641c(mfl))
         {
             rc = mf_read_modify_status_new(mfl, bank, SFC_RDSR3_MX25K16XXX_GD25LFXXX, SFC_WRSR3_MX25K16XXX_GD25LFXXX,
                                            num_of_cycles, DUMMY_CYCLES_OFFSET_GIGADEVICE_GD25LFXXX,
                                            DUMMY_CYCLES_BIT_LEN_GIGADEVICE_GD25LFXXX, 1);
+            CHECK_RC(rc);
+        }
+        else if (is_gigadevice_gd25wq64h(mfl))
+        {
+            rc = mf_read_modify_status_new(mfl, bank, SFC_RDSR3_MX25K16XXX_GD25LFXXX, SFC_WRSR3_MX25K16XXX_GD25LFXXX,
+                                           num_of_cycles, DUMMY_CYCLES_OFFSET_GIGADEVICE_GD25WQXXX,
+                                           DUMMY_CYCLES_BIT_LEN_GIGADEVICE_GD25WQXXX, 1);
             CHECK_RC(rc);
         }
         else
@@ -4116,11 +4203,17 @@ int mf_get_dummy_cycles_direct_access(mflash* mfl, u_int8_t* dummy_cycles_p)
         rc = mf_get_param_int(mfl, dummy_cycles_p, SFC_RDRP_ISSI_IS25LPXXX, DUMMY_CYCLE_OFFSET_ISSI_IS25LPXXX,
                               DUMMY_CYCLES_BIT_LEN_ISSI_IS25LPXXX, 1, 0);
     }
-    else if (is_gigadevice_gd25lfxxx_512(mfl))
+    else if (is_gigadevice_gd25lfxxx_512(mfl) || is_renesas_at25sl_ql0641c(mfl))
     {
         rc =
           mf_get_param_int(mfl, dummy_cycles_p, SFC_RDSR3_MX25K16XXX_GD25LFXXX,
                            DUMMY_CYCLES_OFFSET_GIGADEVICE_GD25LFXXX, DUMMY_CYCLES_BIT_LEN_GIGADEVICE_GD25LFXXX, 1, 0);
+    }
+    else if (is_gigadevice_gd25wq64h(mfl))
+    {
+        rc =
+          mf_get_param_int(mfl, dummy_cycles_p, SFC_RDSR3_MX25K16XXX_GD25LFXXX,
+                           DUMMY_CYCLES_OFFSET_GIGADEVICE_GD25WQXXX, DUMMY_CYCLES_BIT_LEN_GIGADEVICE_GD25WQXXX, 1, 1);
     }
     else
     {
@@ -4128,6 +4221,11 @@ int mf_get_dummy_cycles_direct_access(mflash* mfl, u_int8_t* dummy_cycles_p)
     }
 
     return rc;
+}
+
+static int is_common_driver_strength_layout(mflash* mfl)
+{
+    return mfl->attr.vendor == FV_WINBOND || is_gigadevice_gd25wq64h(mfl) || is_renesas_at25sl_ql0641c(mfl);
 }
 
 int mf_set_driver_strength_direct_access(mflash* mfl, u_int8_t driver_strength)
@@ -4144,7 +4242,7 @@ int mf_set_driver_strength_direct_access(mflash* mfl, u_int8_t driver_strength)
 
     for (; bank < mfl->attr.banks_num; bank++)
     {
-        if (mfl->attr.vendor == FV_WINBOND)
+        if (is_common_driver_strength_layout(mfl))
         {
             rc = mf_read_modify_status_new(mfl, bank, SFC_RDSR3_WINBOND,        /* mflash, bank num, status-register-3 read cmd */
                                            SFC_WRSR3_WINBOND, driver_strength,  /* status-register-3 write cmd, driver-strength new val */
@@ -4230,7 +4328,7 @@ int mf_get_driver_strength_direct_access(mflash* mfl, u_int8_t* driver_strength_
 
     int rc = MFE_OK;
 
-    if (mfl->attr.vendor == FV_WINBOND)
+    if (is_common_driver_strength_layout(mfl))
     {
         rc = mf_get_param_int(mfl, driver_strength_p, SFC_RDSR3_WINBOND, /* mflash, output pointer, status-register-3 read cmd */
                               DRIVER_STRENGTH_OFFSET_WINBOND,            /* driver-strength bit offset */
@@ -4322,7 +4420,7 @@ int mf_set_quad_en_direct_access(mflash* mfl, u_int8_t quad_en)
 
     for (bank = 0; bank < mfl->attr.banks_num; bank++)
     {
-        if (is_ISSI_is25wj032f(mfl) ||
+        if (is_ISSI_is25wj032f(mfl) || is_renesas_at25sl_ql0641c(mfl) ||
             (mfl->attr.vendor == FV_WINBOND && (mfl->attr.type == FMT_WINBOND_3V || mfl->attr.type == FMT_WINBOND_IQ ||
                                                 mfl->attr.type == FMT_WINBOND_IM)))
         {
@@ -4344,7 +4442,7 @@ int mf_set_quad_en_direct_access(mflash* mfl, u_int8_t quad_en)
             rc = mf_read_modify_status_winbond(mfl, bank, 1, quad_en, QUAD_EN_OFFSET_ISSI_MACRONIX, 1);
             CHECK_RC(rc);
         }
-        else if (is_gigadevice_gd25q256d(mfl))
+        else if (is_gigadevice_gd25q256d(mfl) || is_gigadevice_gd25wq64h(mfl))
         {
             // QE lives in SR2, so read-modify-write SR2 itself to keep SRP1 and the OTP lock bits intact.
             rc = mf_read_modify_status_new(mfl, bank, SFC_RDSR2, SFC_WRSR2, quad_en, QUAD_EN_OFFSET_GIGABYTE, 1, 1);
@@ -4379,7 +4477,8 @@ int mf_get_quad_en_direct_access(mflash* mfl, u_int8_t* quad_en_p)
         *quad_en_p = 1;
         return MFE_OK;
     }
-    if ((mfl->attr.vendor == FV_WINBOND) || (mfl->attr.vendor == FV_S25FLXXXX) || is_ISSI_is25wj032f(mfl))
+    if ((mfl->attr.vendor == FV_WINBOND) || (mfl->attr.vendor == FV_S25FLXXXX) || is_ISSI_is25wj032f(mfl) ||
+        is_renesas_at25sl_ql0641c(mfl))
     {
         return mf_get_param_int(mfl, quad_en_p, SFC_RDSR2, QUAD_EN_OFFSET_WINBOND_CYPRESS, 1, 1, 1);
     }
@@ -4391,7 +4490,7 @@ int mf_get_quad_en_direct_access(mflash* mfl, u_int8_t* quad_en_p)
     {
         return mf_get_param_int(mfl, quad_en_p, SFC_RDSR, QUAD_EN_OFFSET_ISSI_MACRONIX, 1, 1, 1);
     }
-    else if (is_gigadevice_gd25q256d(mfl))
+    else if (is_gigadevice_gd25q256d(mfl) || is_gigadevice_gd25wq64h(mfl))
     {
         return mf_get_param_int(mfl, quad_en_p, SFC_RDSR2, QUAD_EN_OFFSET_GIGABYTE, 1, 1, 1);
     }
@@ -4499,6 +4598,14 @@ int update_protect_info_for_cmp_flashes(mflash* mfl, write_protect_info_t* prote
     return rc;
 }
 
+// Macronix keeps TB in the configuration register and ISSI keeps TBS in the function register, both OTP.
+// MX25U51294G keeps TB in SR1, and IS25WJ032F has no TB bit (BP[4:3] select top/bottom); both are rewritable.
+static int is_tbs_otp_flash(mflash* mfl)
+{
+    return (mfl->attr.vendor == FV_MX25K16XXX && !is_macronix_mx25u51294g_mx25u51294gxdi08_wrapper(mfl)) ||
+           (mfl->attr.vendor == FV_IS25LPXXX && !is_ISSI_is25wj032f(mfl));
+}
+
 int mf_set_write_protect_direct_access(mflash* mfl, u_int8_t bank_num, write_protect_info_t* protect_info)
 {
     u_int32_t protect_mask = 0, log2_sect_num;
@@ -4552,7 +4659,7 @@ int mf_set_write_protect_direct_access(mflash* mfl, u_int8_t bank_num, write_pro
             return MFE_EXCEED_SUBSECTORS_MAX_NUM;
         }
     }
-    if ((mfl->attr.vendor == FV_MX25K16XXX && !is_macronix_mx25u51294g_mx25u51294gxdi08_wrapper(mfl)) || mfl->attr.vendor == FV_IS25LPXXX)
+    if (is_tbs_otp_flash(mfl))
     {
         rc = mf_get_write_protect(mfl, bank_num, &cur_protect_info);
         CHECK_RC(rc);

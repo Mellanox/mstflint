@@ -133,6 +133,7 @@ EXTERN_C_START
 #define MIN_NUM_OF_CYCLES 1
 #define MAX_NUM_OF_CYCLES_FOR_MX25UXXX 3
 #define MIN_NUM_OF_CYCLES_FOR_MX25UXXX_IS25LPXXX 0
+#define MAX_NUM_OF_CYCLES_FOR_GD25WQXXX 1
 
 typedef struct gpio_toggle_conf_cx6
 {
@@ -268,6 +269,7 @@ int mf_set_dummy_cycles(mflash* mfl, u_int8_t num_of_cycles);
 int mf_get_dummy_cycles(mflash* mfl, u_int8_t* num_of_cycles);
 int is_macronix_special_case_for_dummy_cycles(mflash* mfl);
 int is_issi_special_case_for_dummy_cycles(mflash* mfl);
+void mf_get_dummy_cycles_range(mflash* mfl, u_int8_t* min_cycles, u_int8_t* max_cycles);
 int is_WINBOND_60MB_bottom_protection_supported(uint8_t vendor, uint8_t type, uint8_t log2_bank_size);
 int is_ISSI_60MB_bottom_protection_supported(uint8_t vendor, uint8_t type, uint8_t log2_bank_size);
 int is_ISSI_is25wj032f_by_jedec_id(uint32_t jedec_id);
@@ -298,6 +300,9 @@ dm_dev_id_t mf_get_dm_dev_id(mflash* mfl);
 //
 const char* mf_err2str(int err_code);
 
+// JEDEC manufacturer ID (the low byte of the JEDEC ID) to vendor name.
+const char* mf_vendor2str(u_int8_t vendor);
+
 void mf_flash_list(char* flash_list, int flash_arr_size);
 int mf_get_write_protect_direct_access(mflash* mfl, u_int8_t bank_num, write_protect_info_t* protect_info);
 int mf_set_write_protect_direct_access(mflash* mfl, u_int8_t bank_num, write_protect_info_t* protect_info);
@@ -314,6 +319,8 @@ int mf_read_sfdp_table(mflash* mfl, uint32_t address, uint8_t bytes_num, bool sw
 int is_macronix_mx25u51245g(mflash* mfl);
 int is_gigadevice_gd25lfxxx_512(mflash* mfl);
 int is_gigadevice_gd25q256d(mflash* mfl);
+int is_gigadevice_gd25wq64h(mflash* mfl);
+int is_renesas_at25sl_ql0641c(mflash* mfl);
 int is_macronix_mx25u51294g_mx25u51294gxdi08_wrapper(mflash* mfl);
 int is_macronix_mx25u51294g_mx25u51294gxdi08(uint8_t vendor,
                                              uint16_t type,

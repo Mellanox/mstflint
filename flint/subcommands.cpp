@@ -50,6 +50,7 @@
 
 #include "mtcr.h"
 #include "mlxfwops/lib/components/fs_cert_ops.h"
+#include "common/bit_slice.h"
 #include <common/compatibility.h>
 #include <fw_comps_mgr/fw_comps_mgr.h>
 #include <mlxfwops/lib/fw_version.h>
@@ -3174,6 +3175,12 @@ FlintStatus BurnSubCommand::BurnCMISCable()
 
     if (!_flintParams.image.empty())
     {
+        // Checked before the image is parsed, the same as a LinkX burn: a package is the wrong input
+        // whatever the cable is.
+        if (IsFirmwarePackage(_flintParams.image))
+        {
+            return FLINT_FAILED;
+        }
         if (burnFlow == CableBurnFlow::Burn3rdParty)
         {
             if (!readFromFile(_flintParams.image, fwImage))
@@ -7367,6 +7374,9 @@ FlintStatus HwSubCommand::printAttr(const ext_flash_attr_t& attr)
                 return FLINT_FAILED;
         }
     }
+
+    // The JEDEC ID is byte-swapped, so the vendor is its low byte.
+    printf("  Vendor                  %s\n", mf_vendor2str(EXTRACT(attr.jedec_id, 0, 8)));
 
     return FLINT_SUCCESS;
 }
