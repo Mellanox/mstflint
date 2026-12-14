@@ -298,6 +298,9 @@ dm_dev_id_t mf_get_dm_dev_id(mflash* mfl);
 //
 const char* mf_err2str(int err_code);
 
+// JEDEC manufacturer ID (the low byte of the JEDEC ID) to vendor name.
+const char* mf_vendor2str(u_int8_t vendor);
+
 void mf_flash_list(char* flash_list, int flash_arr_size);
 int mf_get_write_protect_direct_access(mflash* mfl, u_int8_t bank_num, write_protect_info_t* protect_info);
 int mf_set_write_protect_direct_access(mflash* mfl, u_int8_t bank_num, write_protect_info_t* protect_info);

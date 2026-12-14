@@ -3583,6 +3583,39 @@ const char* mf_err2str(int err_code)
     }
 }
 
+const char* mf_vendor2str(u_int8_t vendor)
+{
+    switch (vendor)
+    {
+        case FV_ST:
+            return "MICRON";
+
+        case FV_SST:
+            return "SST";
+
+        case FV_WINBOND:
+            return "WINBOND";
+
+        case FV_ATMEL:
+            return "ATMEL";
+
+        case FV_S25FLXXXX:
+            return "CYPRESS";
+
+        case FV_MX25K16XXX:
+            return "MACRONIX";
+
+        case FV_IS25LPXXX:
+            return "ISSI";
+
+        case FV_GD25QXXX:
+            return "GIGADEVICE";
+
+        default:
+            return "UNKNOWN";
+    }
+}
+
 #ifndef UEFI_BUILD
 int trm2mfe_err(trm_sts rc)
 {
