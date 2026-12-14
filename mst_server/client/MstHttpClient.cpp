@@ -697,6 +697,15 @@ Result<ICmdResponse> MstHttpClient::SendICMD(const std::string& device_name, con
     }
     if (res->status != 200)
     {
+        // The device failed the command: hand its status and syndrome to the
+        // caller. Any other error (or a server that predates the format) stays a
+        // plain failure.
+        ICmdResponse failed;
+        if (ParseIcmdFailure(res->body, &failed.status, &failed.syndrome))
+        {
+            failed.data = request.data;
+            return Result<ICmdResponse>::Ok(failed);
+        }
         return Result<ICmdResponse>::Err(ERR_DEVICE_SEND_ICMD_FAILED, res->body);
     }
 

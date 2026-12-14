@@ -221,6 +221,9 @@ extern "C"
     /* Firmware                                                                   */
     /* ========================================================================== */
 
+    /* Returns 0, mtcr's ICMD status (ME_ICMD_*, positive) when the device failed
+       the command, with its syndrome in *out_syndrome, or -1 when the request
+       did not get an answer. */
     int mst_http_client_send_icmd(mst_http_client_t client,
                                   const char* device,
                                   uint32_t opcode,

@@ -568,7 +568,7 @@ extern "C"
         {
             *out_syndrome = r.value.syndrome;
         }
-        return 0;
+        return r.value.status;
     }
 
     int mst_http_client_access_register(mst_http_client_t client,

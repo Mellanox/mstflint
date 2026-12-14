@@ -459,12 +459,13 @@ int mtcr_remote_icmd_send_command(mfile* mf, int opcode, void* data, int data_si
     }
     rc = mst_http_client_send_icmd(rctx->client, rctx->device, (u_int32_t)opcode, (char*)data, data_size,
                                    skip_write, &syndrome);
-    mf->icmd.syndrome = (int)syndrome;
-    if (rc == 0)
+    if (rc > 0)
     {
-        return ME_OK;
+        /* The device's own ICMD status, as the legacy socket transport returns it. */
+        mf->icmd.syndrome = (int)syndrome;
+        return rc;
     }
-    return syndrome ? (int)syndrome : ME_ERROR;
+    return (rc == 0) ? ME_OK : ME_ERROR;
 }
 
 #else /* !ENABLE_MTCR_REMOTE */

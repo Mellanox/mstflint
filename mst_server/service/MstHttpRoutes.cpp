@@ -555,6 +555,7 @@ void register_routes(MstApp& app, MstServerService& service)
     // --- Firmware: ICMD ---
     // Query params: device, opcode, skip_write. Body: raw binary data (application/octet-stream).
     // Response: 4 bytes syndrome (uint32) + remaining bytes = output data (application/octet-stream).
+    // A command the device failed: 500 with FormatIcmdFailure(status, syndrome) as the body.
     CROW_ROUTE(app, "/device/icmd")
       .methods(crow::HTTPMethod::Post)(
         [&service](const crow::request& req)
@@ -580,6 +581,10 @@ void register_routes(MstApp& app, MstServerService& service)
             if (!r.success)
             {
                 return error_response(500, r.error.message);
+            }
+            if (r.value.status != 0)
+            {
+                return error_response(500, mstserver::FormatIcmdFailure(r.value.status, r.value.syndrome));
             }
             std::string out;
             out.append(reinterpret_cast<const char*>(&r.value.syndrome), sizeof(uint32_t));

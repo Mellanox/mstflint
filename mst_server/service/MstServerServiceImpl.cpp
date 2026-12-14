@@ -534,18 +534,18 @@ Result<ICmdResponse> MstServerServiceImpl::SendICMD(const std::string& device_na
     }
     std::lock_guard<std::mutex> device_lock(device->op_mutex);
     mfile* mf = device->mf;
+    // mtcr writes the syndrome only when the FW fails a command, and the handle is
+    // shared by every client, so a failure before the FW runs would otherwise
+    // report an earlier command's syndrome.
+    mf->icmd.syndrome = 0;
     int ret = icmd_send_command(mf, request.opcode, request.data, request.data_size, request.skip_write);
-    if (!ret)
-    {
-        ICmdResponse response;
-        response.data = request.data;
-        response.syndrome = mf->icmd.syndrome;
-        return Result<ICmdResponse>::Ok(response);
-    }
-    else
-    {
-        return Result<ICmdResponse>::Err(static_cast<ErrorCode>(mf->icmd.syndrome), "Failed to send ICMD");
-    }
+    // A failed command still returns its status and syndrome, for the route to
+    // report as the legacy mtserver's "E <status> <syndrome>" reply does.
+    ICmdResponse response;
+    response.data = request.data;
+    response.syndrome = mf->icmd.syndrome;
+    response.status = ret;
+    return Result<ICmdResponse>::Ok(response);
 }
 
 Result<RegAccessResponse> MstServerServiceImpl::AccessRegister(const std::string& device_name,
