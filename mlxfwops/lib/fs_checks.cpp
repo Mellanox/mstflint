@@ -32,10 +32,8 @@
  */
 
 #include "fs_checks.h"
-#ifndef UEFI_BUILD
 #include <iostream>
 #include <sstream>
-#endif
 
 const char* FsChecks::AlignmentUserMessage =
   "An update is needed for the flash layout.\n"
@@ -160,7 +158,6 @@ void FsChecks::UpdateContext(FwOperations** devFwOps, FwOperations::ExtBurnParam
     }
 }
 
-#if !defined(UEFI_BUILD)
 string AddIdentToString(const string& ident, const string& s)
 {
     std::stringstream ss;
@@ -201,5 +198,3 @@ void FsChecks::GetUserQuestions(vector<string>& questions, const string& ident)
         questions.push_back(AddIdentToString(ident, question));
     }
 }
-
-#endif

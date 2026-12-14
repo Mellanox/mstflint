@@ -44,7 +44,6 @@ static const char* base64_chars[2] = {"ABCDEFGHIJKLMNOPQRSTUVWXYZ"
                                       "0123456789"
                                       "-_"};
 
-#ifndef UEFI_BUILD
 #define DPRINTF(args)                            \
     do                                           \
     {                                            \
@@ -57,9 +56,6 @@ static const char* base64_chars[2] = {"ABCDEFGHIJKLMNOPQRSTUVWXYZ"
             fflush(stdout);                      \
         }                                        \
     } while (0)
-#else
-#define DPRINTF(...)
-#endif
 
 size_t Hex64Manipulations::pos_of_char(const unsigned char chr)
 {

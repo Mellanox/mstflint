@@ -400,9 +400,7 @@ public:
     virtual bool getBFBComponentsVersions(std::map<std::string, std::string>& name_to_version, bool pending);
     void getSupportedHwId(u_int32_t** supportedHwId, u_int32_t& supportedHwIdNum);
     
-#ifndef UEFI_BUILD
     static bool CheckPemKeySize(const string privPemFileStr, u_int32_t& keySize);
-#endif
     class MLXFWOP_API RomInfo : FlintErrMsg
     {
     public:

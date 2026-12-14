@@ -37,10 +37,6 @@
 #include <compatibility.h>
 #include "tools_layouts/reg_access_hca_layouts.h"
 
-#ifdef UEFI_BUILD
-#include <mft_uefi_common.h>
-#endif
-
 #ifdef __WIN__
 
 #ifdef MLXFWOP_EXPORTS
@@ -55,9 +51,7 @@
 #define MLXFWOPCALL
 #endif
 
-#ifndef UEFI_BUILD
 #define EFIAPI
-#endif
 
 #define SPECTRUM_HW_ID 585
 #define SPECTRUM2_HW_ID 590

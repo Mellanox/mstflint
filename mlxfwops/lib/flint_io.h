@@ -54,9 +54,7 @@
 #include "flint_base.h"
 #include <mflash.h>
 
-#ifndef UEFI_BUILD
 #include <mft_sig_handler.h>
-#endif
 
 #include <string>
 #include <vector>
@@ -267,11 +265,7 @@ protected:
 
     void check_uefi_build()
     {
-#ifndef UEFI_BUILD
         throw;
-#else
-        return;
-#endif
     }
 
     bool _is_image_in_odd_chunks;
@@ -439,11 +433,7 @@ public:
 
     virtual bool open(const char*, bool, bool)
     {
-#ifndef UEFI_BUILD
         throw;
-#else
-        return false;
-#endif
     }
 
     virtual void close();

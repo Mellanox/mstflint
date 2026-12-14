@@ -69,11 +69,9 @@ const char* file_handle_type_to_str(fw_hndl_type_t type);
 #include <mfaerr.h>
 #endif
 
-#if !defined(UEFI_BUILD)
 #if !defined(NO_OPEN_SSL)
 #include <mlxsign_lib/mlxsign_lib.h>
 #endif // NO_OPEN_SSL
-#endif // UEFI_BUILD
 
 #ifndef __WIN__
 #define OP_NOT_SUPPORTED EOPNOTSUPP
@@ -2314,7 +2312,6 @@ bool FwOperations::ReadBinFile(const char* fimage, vector<u_int8_t>& file_data)
 
 bool FwOperations::ReadBinFile(const char* fimage, u_int8_t*& file_data, int& file_size)
 {
-#ifndef UEFI_BUILD
     FILE* fh;
 
     if ((fh = fopen(fimage, "rb")) == NULL)
@@ -2348,9 +2345,6 @@ bool FwOperations::ReadBinFile(const char* fimage, u_int8_t*& file_data, int& fi
     }
     fclose(fh);
     return true;
-#else
-    return errmsg("Not implemented.\n");
-#endif
 }
 
 void FwOperations::SetDevFlags(chip_type_t chipType, u_int32_t devType, fw_img_type_t fwType, bool& ibDev, bool& ethDev)
@@ -3242,7 +3236,7 @@ void FwOperations::PrintSectionRange(VerifyCallBack verifyCallBackFunc,
     report_callback(verifyCallBackFunc, ss.str().c_str());
 }
 
-#if !defined(UEFI_BUILD) && !defined(NO_OPEN_SSL)
+#if !defined(NO_OPEN_SSL)
 bool FwOperations::CheckPemKeySize(const string privPemFileStr, u_int32_t& keySize)
 {
     MlxSignRSA rsa;

@@ -52,16 +52,8 @@
 #include "mflash/mflash_access_layer.h"
 #include "dev_mgt/tools_dev_types.h"
 #include <tools_layouts/reg_access_switch_layouts.h>
-#ifndef UEFI_BUILD
 #include <mft_sig_handler.h>
 #include "mad_ifc/mad_ifc.h"
-#else
-/* no signal handling. */
-static void mft_signal_set_handling(int isOn)
-{
-    return;
-}
-#endif
 
 #include <errno.h>
 #include <cstdarg>
@@ -1106,7 +1098,7 @@ reg_access_status_t FwCompsMgr::getGI(mfile* mf, mgirReg* gi)
 
     mget_mdevs_type(mf, &tp);
     mft_signal_set_handling(1);
-#if !defined(UEFI_BUILD) && !defined(NO_INBAND)
+#if !defined(NO_INBAND)
     if ((tp == MST_IB) && !supports_reg_access_gmp(mf, MACCESS_REG_METHOD_GET)) {
         rc = (reg_access_status_t)mad_ifc_general_info_hw(mf, &gi->hw_info);
         if (rc) {
@@ -1204,9 +1196,7 @@ FwCompsMgr::FwCompsMgr(mfile* mf, DeviceTypeT devType, int deviceIndex)
     _deviceIndex = deviceIndex;
     _accessObj = NULL;
     _mircCaps = false;
-#ifndef UEFI_BUILD
     _trm = NULL;
-#endif
     _linkXDeviceSize = 0;
     _linkXDeviceIndex = 0;
     _autoUpdate = false;
@@ -1239,7 +1229,6 @@ FwCompsMgr::FwCompsMgr(const char* devname, DeviceTypeT devType, int deviceIndex
     _activation_delay_sec = 0;
     _rejectedIndex = -1;
     _isDelayedActivationCommandSent = false;
-#ifndef UEFI_BUILD
     if (getenv(MTCR_IB_TIMEOUT_VAR) == NULL) {
         _clearSetEnv = true;
 #if defined(_WIN32) || defined(_WIN64) || defined(__MINGW64__) || defined(__MINGW32__)
@@ -1248,12 +1237,9 @@ FwCompsMgr::FwCompsMgr(const char* devname, DeviceTypeT devType, int deviceIndex
         setenv(MTCR_IB_TIMEOUT_VAR, MTCR_IB_TIMEOUT_VAL, 1);
 #endif
     }
-#endif
     _hwDevId = 0;
     _mircCaps = false;
-#ifndef UEFI_BUILD
     _trm = NULL;
-#endif
     _lastError = FWCOMPS_SUCCESS;
     mfile* mf = mopen(devname);
     if (!mf) {
@@ -1289,14 +1275,11 @@ FwCompsMgr::FwCompsMgr(uefi_Dev_t* uefi_dev, uefi_dev_extra_t* uefi_extra)
     _isDelayedActivationCommandSent = false;
     _deviceType = FwCompsMgr::DEVICE_UNKNOWN;
     _deviceIndex = 0;
-#ifndef UEFI_BUILD
     _trm = NULL;
-#endif
     initialize(mf);
 }
 FwCompsMgr::~FwCompsMgr()
 {
-#ifndef UEFI_BUILD
     unlock_flash_semaphore();
     if (_clearSetEnv) {
 #if defined(_WIN32) || defined(_WIN64) || defined(__MINGW64__) || defined(__MINGW32__)
@@ -1305,7 +1288,7 @@ FwCompsMgr::~FwCompsMgr()
         unsetenv(MTCR_IB_TIMEOUT_VAR);
 #endif
     }
-#endif
+
     if (_mf) {
         const bool haveHandle = _handleGenerated && (_updateHandle != 0);
         const bool fsmActive = (_lastFsmCtrl.control_state != FSMST_IDLE);
@@ -1863,7 +1846,6 @@ u_int32_t FwCompsMgr::getFwSupport()
     _secureHostState = 0x0;
 
     _isDmaSupported = false;
-#ifndef UEFI_BUILD
     if (getenv("FW_CTRL") != NULL) {
         return 1;
     }
@@ -1873,9 +1855,7 @@ u_int32_t FwCompsMgr::getFwSupport()
          */
         devid = 0;
     }
-#else
-    devid = _hwDevId;
-#endif
+
     devid = EXTRACT(devid, 0, 16);
     reg_access_hca_mcam_reg_ext mcam;
     memset(&mcam, 0, sizeof(mcam));
@@ -2448,7 +2428,6 @@ unsigned char* FwCompsMgr::getErrMsg(fw_comps_error_t err, bool withDeviceIndex)
 
 bool FwCompsMgr::lock_flash_semaphore()
 {
-#ifndef UEFI_BUILD
     int     rc = 0;
     trm_sts trm_rc = trm_create(&_trm, _mf);
     if (trm_rc) {
@@ -2460,24 +2439,21 @@ bool FwCompsMgr::lock_flash_semaphore()
         _lastError = FWCOMPS_FAIL_TO_LOCK_FLASH_SEMAPHORE;
         return false;
     }
-#endif
+
     return true;
 }
 
 void FwCompsMgr::unlock_flash_semaphore()
 {
-#ifndef UEFI_BUILD
     if (_trm != NULL) {
         trm_unlock(_trm, TRM_RES_FLASH_PROGRAMING);
         trm_destroy(_trm);
         _trm = NULL;
     }
-#endif
 }
 
 bool FwCompsMgr::force_clear_flash_semaphore()
 {
-#ifndef UEFI_BUILD
     trm_sts trm_rc = trm_create(&_trm, _mf);
     if (trm_rc)
     {
@@ -2492,7 +2468,6 @@ bool FwCompsMgr::force_clear_flash_semaphore()
         MLXFWOPS_LOG_DEBUG("Failed to clear flash semaphore.");
         return false;
     }
-#endif
     return true;
 }
 
@@ -2528,7 +2503,6 @@ bool FwCompsMgr::CleanupLocks()
 
 void FwCompsMgr::deal_with_signal()
 {
-#ifndef UEFI_BUILD
     int sig;
     sig = mft_signal_is_fired();
     if (sig) {
@@ -2541,7 +2515,6 @@ void FwCompsMgr::deal_with_signal()
         raise(sig);
     }
     mft_signal_set_handling(0);
-#endif
     return;
 }
 

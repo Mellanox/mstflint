@@ -44,34 +44,8 @@
 #include "common/bit_slice.h"
 #include "common/tools_time.h"
 
-#ifndef UEFI_BUILD
 #include <mft_sig_handler.h>
 #include "mad_ifc/mad_ifc.h"
-#else
-#include <mft_uefi_common.h>
-#include <uefi_c.h>
-// no signal handling.
-static void mft_signal_set_handling(int isOn)
-{
-    return;
-}
-
-static int allocate_uefi_dma_memory_page(mfile* mf, mtcr_alloc_page* user_alloc_page)
-{
-    u_int32_t rc = 0;
-    u_int64_t pa;
-    u_int64_t va;
-
-    rc = ((f_dma_alloc)((mf->context).fw_cmd_dma))((uefi_Dev_t*)(mf->context.fw_cmd_context), &pa, &va);
-    if (rc)
-    {
-        return rc;
-    }
-    user_alloc_page->pa = pa;
-    user_alloc_page->va = va;
-    return rc;
-}
-#endif
 
 #ifndef PAGE_SIZE
 #define PAGE_SIZE 0x1000
@@ -124,15 +98,11 @@ bool DMAComponentAccess::allocateMemory()
 {
     mtcr_page_info page_info;
 
-#ifndef UEFI_BUILD
     if (get_dma_pages(_mf, &page_info, FMPT_ALLOCATED_LIST_LENGTH))
     {
         MLXFWOPS_LOG_ERROR("failed to get %d DMA pages from the driver", (int)FMPT_ALLOCATED_LIST_LENGTH);
         return false;
     }
-#else
-    return false;
-#endif
 
     for (int page_counter = 0; page_counter < FMPT_ALLOCATED_LIST_LENGTH; page_counter++)
     {
@@ -199,10 +169,8 @@ bool DMAComponentAccess::accessComponent(u_int32_t updateHandle,
     _stoppedByCaller = false;
     _lastFwError = FWCOMPS_SUCCESS;
     _lastRegisterAccessStatus = ME_REG_ACCESS_OK;
-#ifndef UEFI_BUILD
     try
     {
-#endif
         //* Allocating memory on first access only (lazy allocation)
         if (_allocatedListVect.empty())
         {
@@ -348,28 +316,17 @@ bool DMAComponentAccess::accessComponent(u_int32_t updateHandle,
             }
             nIteration++;
             int newPercentage = (((data_size - leftSize) * 100) / data_size);
-#ifdef UEFI_BUILD
-            if (newPercentage > progressPercentage && progressFuncAdv && progressFuncAdv->uefi_func)
+
+            if (newPercentage > progressPercentage && progressFuncAdv && progressFuncAdv->func)
             {
                 progressPercentage = newPercentage;
-                if (progressFuncAdv->uefi_func((int)newPercentage))
+                if (progressFuncAdv->func(progressPercentage, stage, PROG_WITH_PRECENTAGE, progressFuncAdv->opaque))
                 {
                     setLastError(FWCOMPS_ABORTED);
+                    _stoppedByCaller = true;
                     return false;
                 }
             }
-#else
-        if (newPercentage > progressPercentage && progressFuncAdv && progressFuncAdv->func)
-        {
-            progressPercentage = newPercentage;
-            if (progressFuncAdv->func(progressPercentage, stage, PROG_WITH_PRECENTAGE, progressFuncAdv->opaque))
-            {
-                setLastError(FWCOMPS_ABORTED);
-                _stoppedByCaller = true;
-                return false;
-            }
-        }
-#endif
         }
 
         if (progressFuncAdv && progressFuncAdv->func)
@@ -383,7 +340,6 @@ bool DMAComponentAccess::accessComponent(u_int32_t updateHandle,
         }
         MLXFWOPS_LOG_DEBUG("END ");
         return true;
-#ifndef UEFI_BUILD
     }
     catch (std::exception& e)
     {
@@ -391,5 +347,4 @@ bool DMAComponentAccess::accessComponent(u_int32_t updateHandle,
         setLastError(FWCOMPS_GENERAL_ERR);
         return false;
     }
-#endif
 }

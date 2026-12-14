@@ -148,14 +148,12 @@ void report_err(char err_buff[MAX_ERR_STR_LEN], const char* format, ...)
 
 void report_warn(const char* format, ...)
 {
-#ifndef UEFI_BUILD
     va_list args;
     va_start(args, format);
     printf("\n-W- ");
     vfprintf(stdout, format, args);
     printf(" %s", "\n");
     va_end(args);
-#endif
 }
 
 bool FlintErrMsg::errmsg(const char* format, ...)
@@ -231,67 +229,3 @@ int FlintErrMsg::errmsgWCode(int errorCode, const char* format, ...)
     _errCode = errorCode;
     return errorCode;
 }
-
-#ifdef UEFI_BUILD
-
-void* operator new(size_t size)
-{
-    void* p;
-    p = malloc(size);
-    return p;
-}
-
-void* operator new[](size_t size)
-{
-    void* p;
-    p = malloc(size);
-    return p;
-}
-
-// delete operator overloaded
-void operator delete(void* p)
-{
-    free(p);
-}
-
-void operator delete[](void* p)
-{
-    free(p);
-}
-
-namespace std
-{
-void __throw_bad_alloc(void)
-{
-    // TODO: Check what happens when there is no mem or replace this exit with goto
-    goto hell;
-hell:
-    goto hell;
-}
-
-void __throw_length_error(const char*)
-{
-    // TODO: Check what happens when there is no mem or replace this exit with goto
-    goto hell;
-hell:
-    goto hell;
-}
-
-void __throw_out_of_range(const char*)
-{
-    // TODO: Check what happens when there is no mem or replace this exit with goto
-    goto hell;
-hell:
-    goto hell;
-}
-} // namespace std
-
-int goto_function()
-{
-    goto hell;
-hell:
-    return 0;
-}
-extern "C" void __cxa_pure_virtual(void){};
-
-#endif

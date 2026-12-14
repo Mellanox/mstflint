@@ -48,9 +48,7 @@
 #include "common/package_error_codes.h"
 #include "mlxfwops/uefi_c/mft_uefi_common.h"
 #include "mlxfwops/lib/mlxfwops_com.h"
-#ifndef UEFI_BUILD
 #include "tools_res_mgmt/tools_res_mgmt.h"
-#endif
 
 using namespace std;
 
@@ -787,9 +785,7 @@ private:
     u_int8_t _activation_delay_sec;
     int _rejectedIndex;
     bool _isDelayedActivationCommandSent;
-#ifndef UEFI_BUILD
     trm_ctx _trm;
-#endif
     u_int8_t _secureHostState;
 };
 #endif /* USER_MLXFWOPS_LIB_FW_COMPS_MGR_H_ */

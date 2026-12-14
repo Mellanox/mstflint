@@ -160,7 +160,6 @@ int sx_block_write_by_type(mflash* mfl, u_int32_t addr, u_int32_t size, u_int8_t
 
 static int lock_flash_programing_sem(mflash* mfl)
 {
-#ifndef UEFI_BUILD
     int rc = 0;
     if (mfl->opts[MFO_FW_ACCESS_TYPE_BY_MFILE] == ATBM_ICMD || mfl->opts[MFO_FW_ACCESS_TYPE_BY_MFILE] == ATBM_INBAND)
     {
@@ -170,13 +169,11 @@ static int lock_flash_programing_sem(mflash* mfl)
             return MFE_SEM_LOCKED;
         }
     }
-#endif
     return MFE_OK;
 }
 
 static int unlock_flash_programing_sem(mflash* mfl)
 {
-#ifndef UEFI_BUILD
     int rc = 0;
     if (mfl->opts[MFO_FW_ACCESS_TYPE_BY_MFILE] == ATBM_ICMD || mfl->opts[MFO_FW_ACCESS_TYPE_BY_MFILE] == ATBM_INBAND)
     {
@@ -186,7 +183,6 @@ static int unlock_flash_programing_sem(mflash* mfl)
             return MFE_SEM_LOCKED;
         }
     }
-#endif
     return MFE_OK;
 }
 

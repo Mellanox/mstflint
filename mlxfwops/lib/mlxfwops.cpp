@@ -36,9 +36,6 @@
 #include "mlxfwops.h"
 #include "fw_ops.h"
 #include "fs_checks.h"
-#ifdef UEFI_BUILD
-#include "uefi_c.h"
-#endif
 
 #define ERR_BUFF_SIZE 1024
 
@@ -127,133 +124,6 @@ MLXFWOP_API int MLXFWOPCALL mlxfw_open_cable(mlxfwops_t** mlxfwops_p, char* hand
 }
 #endif
 
-#ifdef UEFI_BUILD
-
-MLXFWOP_API int MLXFWOPCALL mlxfw_open_uefi(mlxfwops_t** mlxfwops_p,
-                                            uefi_Dev_t* dev,
-                                            f_fw_cmd fw_cmd_func,
-                                            f_dma_alloc dma_func,
-                                            uefi_dev_info_t* dev_info)
-{
-    uefi_dev_extra_t dev_extra;
-    memset(&dev_extra, 0, sizeof(dev_extra));
-    dev_extra.fw_cmd_func = fw_cmd_func;
-    dev_extra.dma_func = dma_func;
-    dev_extra.dev_info = (uefi_dev_info_t)*dev_info;
-    return mlxfw_open_int(mlxfwops_p, dev, (void*)&dev_extra, (char*)NULL, FHT_UEFI_DEV, (char*)NULL, 0);
-}
-
-MLXFWOP_API int MLXFWOPCALL mlxfw_set_print(mlxfwops_t* mlxfwops, f_prog_func_str print_func)
-{
-    if (mlxfwops == NULL)
-    {
-        return MLXFW_BAD_PARAM_ERR;
-    }
-    return !static_cast<FwOperations*>((void*)mlxfwops)->FwSetPrint(print_func);
-}
-
-MLXFWOP_API const char* MLXFWOPCALL mlxfw_err2str(int err)
-{
-    switch (err)
-    {
-        case 0:
-            return "";
-
-        case MLXFW_ERR:
-            return "General Error";
-
-        case MLXFW_MEM_ERR:
-            return "Memory allocation Error";
-
-        case MLXFW_ERR_IN_STR:
-            return "Error in String";
-
-        case MLXFW_PSID_MISMATCH_ERR:
-            return "PSID Mismatch";
-
-        case MLXFW_FLASH_WRITE_ERR:
-            return "Flash write Failed";
-
-        case MLXFW_NO_VALID_IMAGE_ERR:
-            return "No valid image found";
-
-        case MLXFW_MULTIPLE_VALID_IMAGES_ERR:
-            return "More than one valid image found";
-
-        case MLXFW_BAD_CRC_ERR:
-            return "Bad CRC";
-
-        case MLXFW_BAD_CHECKSUM_ERR:
-            return "Bad Checksum";
-
-        case MLXFW_SECTION_TOO_LARGE_ERR:
-            return "Section too large";
-
-        case MLXFW_SECTION_CORRUPTED_ERR:
-            return "Section is corrupted";
-
-        case MLXFW_IMAGE_NOT_FS_ERR:
-            return "Image is not failsafe";
-
-        case MLXFW_IMAGE_TOO_LARGE_ERR:
-            return "Image too large";
-
-        case MLXFW_IMAGE_FORMAT_ERR:
-            return "Incompatible image format";
-
-        case MLXFW_DEVICE_IMAGE_MISMATCH_ERR:
-            return "FW image does not match device";
-
-        case MLXFW_IMAGE_CORRUPTED_ERR:
-            return "FW image corrupted";
-
-        case MLXFW_FS_INFO_MISMATCH_ERR:
-            return "Failsafe information mismatch";
-
-        case MLXFW_DEV_ID_ERR:
-            return "Unsupported device ID";
-
-        case MLXFW_UNSUPPORTED_BIN_VER_ERR:
-            return "Unsupported binary version";
-
-        case MLXFW_NO_VALID_ITOC_ERR:
-            return "No valid ITOC found";
-
-        case MLXFW_NO_MFG_ERR:
-            return "No MFG_INFO section found";
-
-        case MLXFW_UNKNOWN_SECT_VER_ERR:
-            return "Unknown Section Version";
-
-        case MLXFW_OCR_ERR:
-            return "-ocr flag must be specified";
-
-        case MLXFW_OPEN_OCR_ERR:
-            return "Failed to open device for flash direct access";
-
-        case MLXFW_FW_ALREADY_UPDATED_ERR:
-            return "FW already updated";
-
-        case MLXFW_ROM_UPDATE_IN_IMAGE_ERR:
-            return "Failed to update Exp-ROM in image";
-
-        case MLXFW_GET_SECT_ERR:
-            return "Failed to get Section";
-
-        case MLXFW_UPDATE_SECT_ERR:
-            return "Failed to update section";
-
-        case MLXFW_BAD_PARAM_ERR:
-            return "Bad parameter";
-        case MLXFW_FS_CHECKS_ERR:
-            return "Fixes are needed for Flash layout, an error occurred while preparing the operation";
-        default:
-            return "Unknown Error";
-    }
-}
-
-#endif
-
 MLXFWOP_API int MLXFWOPCALL mlxfw_burn(mlxfwops_t* dev_mlxfwops,
                                        mlxfwops_t* img_mlxfwops,
                                        u_int8_t force_version,
@@ -305,12 +175,8 @@ MLXFWOP_API int MLXFWOPCALL mlxfw_query(mlxfwops_t* mlxfwops, fw_info_t* fw_info
     {
         return MLXFW_BAD_PARAM_ERR;
     }
-#ifdef UEFI_BUILD
-    // skip reading ROM in UEFI due to performance issues
-    return (static_cast<FwOperations*>((void*)mlxfwops)->FwQuery(fw_info, false) == true) ? MLXFW_OK : MLXFW_ERR_IN_STR;
-#else
+
     return (static_cast<FwOperations*>((void*)mlxfwops)->FwQuery(fw_info, true) == true) ? MLXFW_OK : MLXFW_ERR_IN_STR;
-#endif
 }
 
 MLXFWOP_API const char* MLXFWOPCALL mlxfw_exp_rom_type_to_str(u_int16_t type)

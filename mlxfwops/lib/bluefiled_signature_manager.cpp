@@ -48,7 +48,7 @@ bool BluefieldFwOperationsSignatureManager::AddSignature(mfile* mf,
                                                          u_int32_t imageOffset)
 {
     (void)imageOffset;
-#if !defined(UEFI_BUILD) && !defined(NO_OPEN_SSL)
+#if !defined(NO_OPEN_SSL)
     if (mf->tp == MST_SOFTWARE)
     {
         const unsigned int KEYLENGTH = 64;

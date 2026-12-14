@@ -255,9 +255,7 @@ enum IntelFlashStatus
     FS_BlockError = 0x3F
 };
 
-#ifndef UEFI_BUILD
 static int trm2mfe_err(trm_sts rc);
-#endif
 
 int my_memset(void* dst, u_int8_t data, u_int32_t len)
 {
@@ -2852,7 +2850,6 @@ int get_dev_info(mflash* mfl)
     /* Special case for MLNX OS getting dev_id using REG MGIR */
     if (dev_flags & MDEVS_MLNX_OS)
     {
-#ifndef UEFI_BUILD
         reg_access_status_t rc;
         struct reg_access_hca_mgir_ext mgir;
         memset(&mgir, 0, sizeof(mgir));
@@ -2870,11 +2867,6 @@ int get_dev_info(mflash* mfl)
         }
         mfl->attr.hw_dev_id = dev_id;
         mfl->attr.rev_id = 0; /* WA: MGIR should have also hw_rev_id and then we can use it. */
-#else
-        /* no MLNX_OS in UEFI, no mgir register in UEFI package */
-        /* we should never reach here */
-        return MFE_UNKOWN_ACCESS_TYPE;
-#endif
     }
     else
     {
@@ -3174,14 +3166,12 @@ int mf_open_fw(mflash* mfl, flash_params_t* flash_params, int num_of_banks)
         rc = get_dev_info(mfl);
         CHECK_RC(rc);
 
-#ifndef UEFI_BUILD
         trm_sts trm_rc;
         trm_rc = trm_create(&(mfl->trm), mfl->mf);
         if (trm_rc)
         {
             return trm2mfe_err(trm_rc);
         }
-#endif
 
         mfl->opts[MFO_NUM_OF_BANKS] = spi_get_num_of_flashes(num_of_banks);
         rc = spi_update_num_of_banks(mfl, num_of_banks);
@@ -3359,13 +3349,11 @@ void mf_close(mflash* mfl)
     {
         mclose(mfl->mf);
     }
-#ifndef UEFI_BUILD
     if (mfl->trm)
     {
         trm_destroy(mfl->trm);
         mfl->trm = (trm_ctx)NULL;
     }
-#endif
     free(mfl);
     return;
 }
@@ -3625,7 +3613,6 @@ const char* mf_vendor2str(u_int8_t vendor)
     }
 }
 
-#ifndef UEFI_BUILD
 int trm2mfe_err(trm_sts rc)
 {
     switch (rc)
@@ -3643,7 +3630,6 @@ int trm2mfe_err(trm_sts rc)
             return MFE_ERROR;
     }
 }
-#endif
 
 int mf_set_opt(mflash* mfl, MfOpt opt, int val)
 {

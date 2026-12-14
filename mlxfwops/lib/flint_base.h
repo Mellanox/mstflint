@@ -39,12 +39,8 @@
 #ifndef FLINT_BASE_H
 #define FLINT_BASE_H
 
-#ifndef UEFI_BUILD
 #ifndef __FreeBSD__
 #include <malloc.h>
-#endif
-#else
-#include "uefi_c.h"
 #endif
 
 #if defined __FreeBSD__

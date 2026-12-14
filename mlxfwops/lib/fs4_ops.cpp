@@ -47,12 +47,9 @@
 #ifdef MST_UL
 #include <cmdif/icmd_cif_open.h>
 #else
-#ifndef UEFI_BUILD
 #include <cmdif/cib_cif.h>
 #endif
-#endif
 
-#if !defined(UEFI_BUILD)
 #include <iostream>
 #include <fstream>
 #include <sstream>
@@ -62,7 +59,6 @@
 #if !defined(NO_OPEN_SSL)
 #include <mlxsign_lib/mlxsign_lib.h>
 #endif // NO_OPEN_SSL
-#endif // UEFI_BUILD
 
 #include "fs4_ops.h"
 #include "mft_utils/mft_utils.h"
@@ -245,12 +241,7 @@ bool Fs4Operations::IsValidGapImageSize(u_int32_t imageGapSize)
 bool Fs4Operations::getExtendedHWAravaPtrs(VerifyCallBack verifyCallBackFunc, FBase* ioAccess, bool IsBurningProcess, bool isVerify)
 {
     MLXFWOPS_LOG_DEBUG("IsBurningProcess=%d isVerify=%d", (int)IsBurningProcess, (int)isVerify);
-#if defined(UEFI_BUILD)
-    (void)verifyCallBackFunc;
-    (void)ioAccess;
-    (void)IsBurningProcess;
-    return errmsg("Operation not supported");
-#else
+
     const unsigned int s = IMAGE_LAYOUT_HW_POINTERS_CARMEL_SIZE / 4;
     u_int32_t buff[s] = {0};
     struct image_layout_hw_pointers_carmel hw_pointers;
@@ -323,7 +314,6 @@ bool Fs4Operations::getExtendedHWAravaPtrs(VerifyCallBack verifyCallBackFunc, FB
 
     _is_hw_ptrs_initialized = true;
     return true;
-#endif
 }
 
 bool Fs4Operations::openEncryptedImageAccess(const char* encrypted_image_path)
@@ -4100,7 +4090,6 @@ bool Fs4Operations::UpdateSection(void* new_info, fs3_section_t sect_type, bool,
             return false;
         }
     }
-#if !defined(UEFI_BUILD)
     else if (sect_type == FS4_RSA_PUBLIC_KEY)
     {
         char* publicKeysData = (char*)new_info;
@@ -4113,7 +4102,6 @@ bool Fs4Operations::UpdateSection(void* new_info, fs3_section_t sect_type, bool,
         type_msg = "FS4_RSA_4096_SIGNATURES";
         GetSectData(newSection, (u_int32_t*)signaturesData, image_layout_secure_boot_signatures_size());
     }
-#endif
     else if (sect_type == FS3_FORBIDDEN_VERSIONS && cmd_type == CMD_SET_FORBIDDEN_VERSIONS)
     {
         char* forbiddenVersions_file = (char*)new_info;
@@ -4333,7 +4321,7 @@ bool Fs4Operations::FwShiftDevData(PrintCallBack progressFunc)
 
 bool Fs4Operations::FwCalcMD5(u_int8_t md5sum[16])
 {
-#if defined(UEFI_BUILD) || defined(NO_OPEN_SSL)
+#if defined(NO_OPEN_SSL)
     (void)md5sum;
     return errmsg("Operation not supported");
 #else
@@ -4534,7 +4522,7 @@ bool Fs4Operations::GetSectionSizeAndOffset(fs3_section_t sectType, u_int32_t& s
     return false;
 }
 
-#if !defined(UEFI_BUILD) && !defined(NO_OPEN_SSL)
+#if !defined(NO_OPEN_SSL)
 bool validateHmacKey(string key_str, unsigned int correct_key_len)
 {
     // The keyFile should contain 128 chars, each 2 of them represent 1 byte of key (hex)
@@ -4551,7 +4539,7 @@ bool validateHmacKey(string key_str, unsigned int correct_key_len)
     return res;
 }
 #endif
-#if !defined(UEFI_BUILD) && !defined(NO_OPEN_SSL)
+#if !defined(NO_OPEN_SSL)
 bool Fs4Operations::FwSignSection(const vector<u_int8_t>& section, const string privPemFileStr, vector<u_int8_t>& encSha)
 {
     MlxSignRSA rsa;
@@ -4696,7 +4684,6 @@ bool Fs4Operations::getBootDataForSign(vector<u_int8_t>& data)
     }
 }
 
-#if !defined(UEFI_BUILD)
 bool fromFileToArray(string& fileName, vector<u_int8_t>& outputArray, unsigned int PublicKeySize)
 {
     FILE* pFile = fopen(fileName.c_str(), "rt");
@@ -4745,7 +4732,6 @@ bool fromFileToArray(string& fileName, vector<u_int8_t>& outputArray, unsigned i
     delete[] data;
     return true;
 }
-#endif
 
 bool Fs4Operations::IsSecureBootSupported()
 {
@@ -5364,7 +5350,7 @@ SecureBootSignVersion Fs4Operations::getSecureBootSignVersion()
 
 bool Fs4Operations::SignForSecureBoot(const char* public_key_file, const char* uuid, const MlxSign::Signer& signer)
 {
-#if !defined(UEFI_BUILD) && !defined(NO_OPEN_SSL)
+#if !defined(NO_OPEN_SSL)
     if (_ioAccess->is_flash())
     {
         return errmsg("SignForSecureBoot not allowed for devices");
@@ -5473,7 +5459,7 @@ bool Fs4Operations::GetPublicKeyFromFile(const char* public_key_file, const char
 
 bool Fs4Operations::FwSignWithHmac(const char* keyFile)
 {
-#if !defined(UEFI_BUILD) && !defined(NO_OPEN_SSL)
+#if !defined(NO_OPEN_SSL)
     vector<u_int8_t> critical, non_critical, bin_data, digest;
     u_int32_t physAddr = _authentication_start_ptr;
     if (_ioAccess->is_flash())
@@ -5575,7 +5561,7 @@ bool Fs4Operations::updateHwPointer(u_int32_t addr, u_int32_t val)
 
 bool Fs4Operations::SetImageIVHwPointer()
 {
-#if !defined(UEFI_BUILD) && !defined(NO_OPEN_SSL)
+#if !defined(NO_OPEN_SSL)
     if (_ioAccess->is_flash())
     {
         return errmsg("SetImageIVHwPointer is not applicable for devices\n");
@@ -5726,7 +5712,7 @@ bool Fs4Operations::getCriticalNonCriticalSections(vector<u_int8_t>& critical, v
 
 bool Fs4Operations::CalcHMAC(const vector<u_int8_t>& key, const vector<u_int8_t>& data, vector<u_int8_t>& digest)
 {
-#if !defined(UEFI_BUILD) && !defined(NO_OPEN_SSL)
+#if !defined(NO_OPEN_SSL)
     MlxSignHMAC mlxSignHMAC;
     mlxSignHMAC.setKey(key);
     mlxSignHMAC << data;

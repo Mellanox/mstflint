@@ -53,14 +53,6 @@ extern bool _no_burn;
 
 extern const char* g_sectNames[];
 
-#ifdef UEFI_BUILD
-// no signal handling.
-void mft_signal_set_handling(int isOn)
-{
-    return;
-}
-#endif
-
 ////////////////////////////////////////////////////////////////////////
 //
 // FPldm Class Implementation
@@ -111,7 +103,6 @@ bool FPldm::open(const char* fname, bool read_only, bool advErr)
 
 bool FImage::open(const char* fname, bool read_only, bool advErr)
 {
-#ifndef UEFI_BUILD
     int fsize;
     FILE* fh;
 
@@ -153,9 +144,6 @@ bool FImage::open(const char* fname, bool read_only, bool advErr)
     _isFile = true;
     fclose(fh);
     return true;
-#else
-    return false;
-#endif
 } // FImage::open
 
 bool FImage::open(u_int32_t* buf, u_int32_t len, bool advErr)
@@ -1852,7 +1840,6 @@ bool Flash::restore_write_protect_info(write_protect_info_backup_t& protect_info
 
 void Flash::deal_with_signal(mflash* mfl)
 {
-#ifndef UEFI_BUILD
     int sig;
     sig = mft_signal_is_fired();
     if (sig)
@@ -1870,7 +1857,6 @@ void Flash::deal_with_signal(mflash* mfl)
         raise(sig);
     }
     mft_signal_set_handling(0);
-#endif
     return;
 }
 
