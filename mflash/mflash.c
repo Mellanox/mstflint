@@ -2619,6 +2619,12 @@ int icmd_init(mflash* mfl)
     /* Clear  semaphore when asked to by flint or any tool using mflash */
     if (mfl->opts[MFO_IGNORE_SEM_LOCK])
     {
+        if (!is_cr_space_accessible(mfl->mf))
+        {
+            /* fwctl has no ICMD semaphore, the flash semaphore there is MSEM: free it whoever holds it */
+            msem_flash_unlock(mfl->mf, 1);
+            return MFE_OK;
+        }
         if (icmd_clear_semaphore(mfl->mf) != ME_OK)
         {
             return MFE_CR_ERROR;
