@@ -271,6 +271,25 @@ extern "C"
         return r.success ? 0 : -1;
     }
 
+    int mst_http_client_open_device_v2(mst_http_client_t client,
+                                       const char* device,
+                                       uint32_t device_type,
+                                       int force_i2c_address,
+                                       uint32_t* remote_type)
+    {
+        if (!client || !client->impl || !device || !remote_type)
+        {
+            return -1;
+        }
+        auto r = client->impl->OpenDevice(device, device_type, force_i2c_address);
+        if (!r.success)
+        {
+            return -1;
+        }
+        *remote_type = r.value;
+        return 0;
+    }
+
     int mst_http_client_close_device(mst_http_client_t client, const char* device)
     {
         if (!client || !client->impl || !device)

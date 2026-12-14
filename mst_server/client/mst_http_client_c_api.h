@@ -134,6 +134,15 @@ extern "C"
                                     uint32_t device_type,
                                     int force_i2c_address);
 
+    /* mst_http_client_open_device() that also stores the opened device's mtcr
+       type (MType) in *remote_type on success: 0 when the server does not report
+       it. */
+    int mst_http_client_open_device_v2(mst_http_client_t client,
+                                       const char* device,
+                                       uint32_t device_type,
+                                       int force_i2c_address,
+                                       uint32_t* remote_type);
+
     int mst_http_client_close_device(mst_http_client_t client, const char* device);
 
     /* ========================================================================== */

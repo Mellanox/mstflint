@@ -114,6 +114,7 @@ std::shared_ptr<DeviceData>
     device_data->device_name = device_name;
     device_data->mf = mf;
     device_data->device_type = device_type;
+    device_data->tp_at_open = static_cast<uint32_t>(mf->tp);
 
     std::lock_guard<std::mutex> lock(devices_mutex_);
     auto it = devices_.find(device_name);
@@ -177,15 +178,16 @@ Result<uint32_t> MstServerServiceImpl::GetCapabilities()
 
 // Device Management
 
-Result<bool>
+Result<uint32_t>
   MstServerServiceImpl::OpenDevice(const std::string& device_name, uint32_t device_type, int force_i2c_address)
 {
-    if (!GetOrOpenDevice(device_name, device_type, force_i2c_address))
+    std::shared_ptr<DeviceData> device = GetOrOpenDevice(device_name, device_type, force_i2c_address);
+    if (!device)
     {
-        return Result<bool>::Err(ERR_DEVICE_OPEN_FAILED, "Failed to open device: " + device_name);
+        return Result<uint32_t>::Err(ERR_DEVICE_OPEN_FAILED, "Failed to open device: " + device_name);
     }
 
-    return Result<bool>::Ok(true);
+    return Result<uint32_t>::Ok(device->tp_at_open);
 }
 
 Result<bool> MstServerServiceImpl::CloseDevice(const std::string& device_name)

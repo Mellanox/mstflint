@@ -194,7 +194,11 @@ public:
     // force_i2c_address is the I2C secondary to open with, or -1 for none. It
     // belongs to the open because mtcr consumes it while opening the device and
     // never afterwards, so it cannot be set as a separate call.
-    virtual Result<bool> OpenDevice(const std::string& device_name, uint32_t device_type, int force_i2c_address) = 0;
+    //
+    // Returns the mtcr MType the device was opened with (its mfile tp), which a
+    // client can route register access by. 0 (MST_ERROR) means the type is not
+    // reported.
+    virtual Result<uint32_t> OpenDevice(const std::string& device_name, uint32_t device_type, int force_i2c_address) = 0;
 
     virtual Result<bool> CloseDevice(const std::string& device_name) = 0;
 

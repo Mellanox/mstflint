@@ -134,6 +134,7 @@ void register_routes(MstApp& app, MstServerService& service)
       });
 
     // --- Device management ---
+    // Response: the opened device's mtcr MType as decimal text, same shape as /device/id.
     CROW_ROUTE(app, "/device/open")
       .methods(crow::HTTPMethod::Post)(
         [&service](const crow::request& req)
@@ -158,7 +159,7 @@ void register_routes(MstApp& app, MstServerService& service)
             auto r = service.OpenDevice(device, device_type, force_i2c_address);
             if (r.success)
             {
-                return text_response(200, "ok");
+                return text_response(200, std::to_string(r.value));
             }
             return error_response(500, r.error.message);
         });

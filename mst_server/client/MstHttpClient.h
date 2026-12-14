@@ -94,7 +94,7 @@ public:
     Result<std::vector<std::string>> GetDevices() override;
     Result<uint32_t> GetCapabilities() override;
 
-    Result<bool> OpenDevice(const std::string& device_name, uint32_t device_type, int force_i2c_address) override;
+    Result<uint32_t> OpenDevice(const std::string& device_name, uint32_t device_type, int force_i2c_address) override;
     Result<bool> CloseDevice(const std::string& device_name) override;
 
     Result<uint32_t> GetDeviceId(const std::string& device_name) override;
