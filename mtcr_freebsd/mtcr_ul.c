@@ -3176,6 +3176,16 @@ int is_remote_dev(mfile* mf)
     return 0;
 }
 
+int is_cr_space_accessible(mfile* mf)
+{
+    if (!mf)
+    {
+        return 0;
+    }
+    /* fwctl passes only PRM commands to FW, it has no path to CR space. */
+    return mf->tp != MST_FWCTL_CONTROL_DRIVER;
+}
+
 static int check_zf_through_memory(mfile* mf)
 {
     uint32_t gis = 0; /* Global image status */

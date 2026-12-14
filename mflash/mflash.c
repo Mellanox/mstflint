@@ -1932,12 +1932,12 @@ int check_cache_replacement_guard(mflash* mfl, u_int8_t* needs_cache_replacement
 {
     *needs_cache_replacement = 0;
 
-    /* When we access via command interface, we assume there is a cache replacement! */
-    if (mfl->opts[MFO_FW_ACCESS_TYPE_BY_MFILE] == ATBM_MLNXOS_CMDIF)
+    /* When we access via command interface or fwctl (no CR space), we assume there is a cache replacement! */
+    if (mfl->opts[MFO_FW_ACCESS_TYPE_BY_MFILE] == ATBM_MLNXOS_CMDIF || !is_cr_space_accessible(mfl->mf))
     {
         if (mfl->opts[MFO_IGNORE_CASHE_REP_GUARD])
         {
-            /* dont allow overidding cache replacement in mellanox OS env */
+            /* dont allow overidding cache replacement in mellanox OS env or without CR space */
             return MFE_OCR_NOT_SUPPORTED;
         }
         *needs_cache_replacement = 1;
