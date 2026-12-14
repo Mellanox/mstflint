@@ -174,14 +174,35 @@ private:
     curl_slist* list_ = nullptr;
 };
 
+// Options that hold for every request are set on the handle once, by the
+// constructor, the setters and enable_tls(); request() sets only what changes
+// from one request to the next.
 class Client
 {
 public:
-    Client(const std::string& host, int port) : host_(host), port_(port)
+    Client(const std::string& host, int port) :
+        host_(host), port_(port), origin_("http://" + host + ":" + std::to_string(port))
     {
         static const CURLcode global_init = curl_global_init(CURL_GLOBAL_DEFAULT);
         (void)global_init;
         curl_ = curl_easy_init();
+        if (!curl_)
+        {
+            return;
+        }
+        // Signals are how libcurl implements its own DNS timeout; installing a
+        // handler is not this library's to do inside someone else's process.
+        curl_easy_setopt(curl_, CURLOPT_NOSIGNAL, 1L);
+        // A redirect would be followed to a host this client never vouched for,
+        // while the trust decision stays pinned to the configured one. libcurl
+        // already defaults to not following; say so, so it cannot drift.
+        curl_easy_setopt(curl_, CURLOPT_FOLLOWLOCATION, 0L);
+        // The device channel goes straight to the server: a proxy variable left in
+        // the environment (http_proxy, all_proxy, ...) must not route it elsewhere.
+        curl_easy_setopt(curl_, CURLOPT_NOPROXY, "*");
+        curl_easy_setopt(curl_, CURLOPT_WRITEFUNCTION, &Client::write_cb);
+        set_connect_timeout_ms(2000);
+        set_transfer_timeout_ms(30000);
     }
 
     ~Client()
@@ -200,18 +221,62 @@ public:
     // be nothing checking the peer at all: refuse up front rather than connect.
     void enable_tls(PeerVerifier verifier)
     {
-        tls_ = true;
+        origin_ = "https://" + host_ + ":" + std::to_string(port_);
         verifier_ = std::move(verifier);
         if (!verifier_)
         {
             peer_rejected_ = true;
         }
+        if (!curl_)
+        {
+            return;
+        }
+
+        // These are checked, unlike the options the constructor sets, because
+        // between them they are the whole identity check: the first two switch
+        // libcurl's own verification off and the last two install what replaces
+        // it. An option libcurl cannot honour - CURLE_NOT_BUILT_IN from a TLS
+        // backend with no SSL_CTX hook, say - would otherwise leave the
+        // handshake with neither, so a refusal latches like a refused peer and
+        // no request is ever sent.
+        //
+        // TLS 1.2 is the floor: everything below it is broken, and this link
+        // carries a device's whole register space. The cast matters, the
+        // option is read as a long.
+        const CURLcode tls_setup[] = {
+          curl_easy_setopt(curl_, CURLOPT_SSL_VERIFYPEER, 0L),
+          curl_easy_setopt(curl_, CURLOPT_SSL_VERIFYHOST, 0L),
+          curl_easy_setopt(curl_, CURLOPT_SSLVERSION, static_cast<long>(CURL_SSLVERSION_TLSv1_2)),
+          curl_easy_setopt(curl_, CURLOPT_SSL_CTX_FUNCTION, &Client::ssl_ctx_cb),
+          curl_easy_setopt(curl_, CURLOPT_SSL_CTX_DATA, this),
+        };
+        for (CURLcode setup_rc : tls_setup)
+        {
+            if (setup_rc != CURLE_OK)
+            {
+                peer_rejected_ = true;
+            }
+        }
     }
 
-    void set_connect_timeout_ms(long ms) { connect_timeout_ms_ = ms; }
+    void set_connect_timeout_ms(long ms)
+    {
+        if (curl_)
+        {
+            curl_easy_setopt(curl_, CURLOPT_CONNECTTIMEOUT_MS, ms);
+        }
+    }
+
     // One budget for the whole exchange: libcurl has no separate read and write
     // deadline, so offering two would promise something it cannot do.
-    void set_transfer_timeout_ms(long ms) { transfer_timeout_ms_ = ms; }
+    void set_transfer_timeout_ms(long ms)
+    {
+        if (curl_)
+        {
+            curl_easy_setopt(curl_, CURLOPT_TIMEOUT_MS, ms);
+        }
+    }
+
     void set_default_headers(Headers headers) { default_headers_ = std::move(headers); }
 
     // Status of the last response that arrived, 0 if none ever did. Lets a
@@ -308,56 +373,6 @@ private:
             return Result();
         }
 
-        // A POST body left configured would turn the next GET into a POST.
-        // Connections and the DNS/TLS caches survive a reset, so reuse does not.
-        curl_easy_reset(curl_);
-
-        const std::string url = (tls_ ? "https://" : "http://") + host_ + ":" + std::to_string(port_) + path;
-        curl_easy_setopt(curl_, CURLOPT_URL, url.c_str());
-        // Signals are how libcurl implements its own DNS timeout; installing a
-        // handler is not this library's to do inside someone else's process.
-        curl_easy_setopt(curl_, CURLOPT_NOSIGNAL, 1L);
-        curl_easy_setopt(curl_, CURLOPT_CONNECTTIMEOUT_MS, connect_timeout_ms_);
-        curl_easy_setopt(curl_, CURLOPT_TIMEOUT_MS, transfer_timeout_ms_);
-
-        // A redirect would be followed to a host this client never vouched for,
-        // while the trust decision stays pinned to the configured one. libcurl
-        // already defaults to not following; say so, so it cannot drift.
-        curl_easy_setopt(curl_, CURLOPT_FOLLOWLOCATION, 0L);
-
-        if (tls_)
-        {
-            // These are checked, unlike the options above, because between them
-            // they are the whole identity check: the first two switch libcurl's
-            // own verification off and the last two install what replaces it. An
-            // option libcurl cannot honour - CURLE_NOT_BUILT_IN from a TLS
-            // backend with no SSL_CTX hook, say - would otherwise leave the
-            // handshake with neither.
-            //
-            // TLS 1.2 is the floor: everything below it is broken, and this link
-            // carries a device's whole register space. The cast matters, the
-            // option is read as a long.
-            const CURLcode tls_setup[] = {
-              curl_easy_setopt(curl_, CURLOPT_SSL_VERIFYPEER, 0L),
-              curl_easy_setopt(curl_, CURLOPT_SSL_VERIFYHOST, 0L),
-              curl_easy_setopt(curl_, CURLOPT_SSLVERSION, static_cast<long>(CURL_SSLVERSION_TLSv1_2)),
-              curl_easy_setopt(curl_, CURLOPT_SSL_CTX_FUNCTION, &Client::ssl_ctx_cb),
-              curl_easy_setopt(curl_, CURLOPT_SSL_CTX_DATA, this),
-            };
-            for (CURLcode setup_rc : tls_setup)
-            {
-                if (setup_rc != CURLE_OK)
-                {
-                    peer_rejected_ = true;
-                    return Result();
-                }
-            }
-        }
-
-        std::string response;
-        curl_easy_setopt(curl_, CURLOPT_WRITEFUNCTION, &Client::write_cb);
-        curl_easy_setopt(curl_, CURLOPT_WRITEDATA, &response);
-
         HeaderList headers;
         for (const auto& h : default_headers_)
         {
@@ -374,18 +389,36 @@ private:
         {
             return Result();
         }
-        if (headers.get() != nullptr)
-        {
-            curl_easy_setopt(curl_, CURLOPT_HTTPHEADER, headers.get());
-        }
 
+        // The handle keeps every option from the previous request, so all of
+        // these are set on every request. The URL and the body are checked
+        // because libcurl copies them, and a request whose copy failed must not
+        // go out with whatever the previous request left.
+        const std::string url = origin_ + path;
+        if (curl_easy_setopt(curl_, CURLOPT_URL, url.c_str()) != CURLE_OK)
+        {
+            return Result();
+        }
+        // Set even when null: the previous request's list is freed by now.
+        curl_easy_setopt(curl_, CURLOPT_HTTPHEADER, headers.get());
         if (method != "GET")
         {
             // Size first and explicit: a body may hold NULs, which libcurl would
             // otherwise cut short at the first one.
             curl_easy_setopt(curl_, CURLOPT_POSTFIELDSIZE_LARGE, static_cast<curl_off_t>(body.size()));
-            curl_easy_setopt(curl_, CURLOPT_COPYPOSTFIELDS, body.data());
+            if (curl_easy_setopt(curl_, CURLOPT_COPYPOSTFIELDS, body.data()) != CURLE_OK)
+            {
+                return Result();
+            }
         }
+        else
+        {
+            // A previous POST's body is still configured and would turn this GET
+            // into a POST.
+            curl_easy_setopt(curl_, CURLOPT_HTTPGET, 1L);
+        }
+        std::string response;
+        curl_easy_setopt(curl_, CURLOPT_WRITEDATA, &response);
 
         // headers must outlive this call; ~HeaderList frees it on the way out.
         const CURLcode rc = curl_easy_perform(curl_);
@@ -407,13 +440,12 @@ private:
     CURL* curl_ = nullptr;
     std::string host_;
     int port_ = 0;
-    bool tls_ = false;
+    // scheme://host:port, the part of every URL that does not change.
+    std::string origin_;
     bool peer_rejected_ = false;
     PeerVerifier verifier_;
     Headers default_headers_;
     int last_status_ = 0;
-    long connect_timeout_ms_ = 2000;
-    long transfer_timeout_ms_ = 30000;
 };
 
 } // namespace msthttp
