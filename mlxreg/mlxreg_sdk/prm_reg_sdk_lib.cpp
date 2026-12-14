@@ -35,5 +35,5 @@
 
 mlxreg::MlxRegLib* PrmRegSdk::newRegLib(mfile* mf, const std::string& adbFile)
 {
-    return new mlxreg::MlxRegLib(mf, adbFile, _isExternal);
+    return new mlxreg::_MlxRegLib_impl<true>(mf, adbFile, _isExternal);
 }

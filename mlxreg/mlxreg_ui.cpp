@@ -1434,12 +1434,12 @@ void MlxRegUi::MlxRegUiImpl<dynamic>::run()
     }
 }
 
-void MlxRegUi::newRegLib(_MlxRegLib_impl<true>*& lib, mfile* mf, PrmAdbType deviceType)
+void MlxRegUi::newRegLib(_MlxRegLib_abstract<true>*& lib, mfile* mf, PrmAdbType deviceType)
 {
     lib = new _MlxRegLib_impl<true>(mf, _extAdbFile, _isExternal, deviceType);
 }
 
-void MlxRegUi::newRegLib(_MlxRegLib_impl<false>*& lib, mfile* mf, PrmAdbType deviceType)
+void MlxRegUi::newRegLib(_MlxRegLib_abstract<false>*& lib, mfile* mf, PrmAdbType deviceType)
 {
     lib = new _MlxRegLib_impl<false>(mf, _extAdbFile, _isExternal, deviceType);
 }

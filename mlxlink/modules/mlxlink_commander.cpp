@@ -207,7 +207,7 @@ void MlxlinkCommander::init(bool warnIBDeviceCompatibility)
     _mf = _mf;
 
     _regLib =
-      new MlxRegLib(_mf, _extAdbFile, _useExtAdb);
+      new _MlxRegLib_impl<true>(_mf, _extAdbFile, _useExtAdb);
 
     _userInput = _userInput;
 
