@@ -4499,6 +4499,14 @@ int update_protect_info_for_cmp_flashes(mflash* mfl, write_protect_info_t* prote
     return rc;
 }
 
+// Macronix keeps TB in the configuration register and ISSI keeps TBS in the function register, both OTP.
+// MX25U51294G keeps TB in SR1, and IS25WJ032F has no TB bit (BP[4:3] select top/bottom); both are rewritable.
+static int is_tbs_otp_flash(mflash* mfl)
+{
+    return (mfl->attr.vendor == FV_MX25K16XXX && !is_macronix_mx25u51294g_mx25u51294gxdi08_wrapper(mfl)) ||
+           (mfl->attr.vendor == FV_IS25LPXXX && !is_ISSI_is25wj032f(mfl));
+}
+
 int mf_set_write_protect_direct_access(mflash* mfl, u_int8_t bank_num, write_protect_info_t* protect_info)
 {
     u_int32_t protect_mask = 0, log2_sect_num;
@@ -4552,7 +4560,7 @@ int mf_set_write_protect_direct_access(mflash* mfl, u_int8_t bank_num, write_pro
             return MFE_EXCEED_SUBSECTORS_MAX_NUM;
         }
     }
-    if ((mfl->attr.vendor == FV_MX25K16XXX && !is_macronix_mx25u51294g_mx25u51294gxdi08_wrapper(mfl)) || mfl->attr.vendor == FV_IS25LPXXX)
+    if (is_tbs_otp_flash(mfl))
     {
         rc = mf_get_write_protect(mfl, bank_num, &cur_protect_info);
         CHECK_RC(rc);
