@@ -52,12 +52,18 @@
 using namespace mlxreg;
 
 template<bool dynamic>
-const int _MlxRegLib_impl<dynamic>::RETRIES_COUNT = 3;
+const int _MlxRegLib_abstract<dynamic>::RETRIES_COUNT = 3;
 template<bool dynamic>
-const int _MlxRegLib_impl<dynamic>::SLEEP_INTERVAL = 100;
+const int _MlxRegLib_abstract<dynamic>::SLEEP_INTERVAL = 100;
 
 template<bool dynamic>
 _MlxRegLib_impl<dynamic>::_MlxRegLib_impl(mfile* mf, string extAdbFile, bool isExternal, PrmAdbType deviceType)
+{
+    this->init(mf, extAdbFile, isExternal, deviceType);
+}
+
+template<bool dynamic>
+void _MlxRegLib_abstract<dynamic>::init(mfile* mf, string extAdbFile, bool isExternal, PrmAdbType deviceType)
 {
     _mf = mf;
     _isExternal = isExternal;
@@ -79,13 +85,14 @@ _MlxRegLib_impl<dynamic>::_MlxRegLib_impl(mfile* mf, string extAdbFile, bool isE
                 extAdbFile = PrmAdbDB::getDefaultDBName(deviceType);
             }
         }
-        initAdb(extAdbFile);
+        initAdb(extAdbFile, deviceType);
     }
     catch (MlxRegException& adbInitExp)
     {
         if (_adb)
         {
             delete _adb;
+            _adb = nullptr;
         }
         throw adbInitExp;
     }
@@ -128,10 +135,10 @@ _MlxRegLib_impl<dynamic>::_MlxRegLib_impl(mfile* mf, string extAdbFile, bool isE
 }
 
 /************************************
- * Function: ~_MlxRegLib_impl
+ * Function: ~_MlxRegLib_abstract
  ************************************/
 template<bool dynamic>
-_MlxRegLib_impl<dynamic>::~_MlxRegLib_impl()
+_MlxRegLib_abstract<dynamic>::~_MlxRegLib_abstract()
 {
     for (auto& entry : _layoutCache)
     {
@@ -149,13 +156,13 @@ _MlxRegLib_impl<dynamic>::~_MlxRegLib_impl()
 }
 
 template<bool dynamic>
-dm_dev_id_t _MlxRegLib_impl<dynamic>::getDevId()
+dm_dev_id_t _MlxRegLib_abstract<dynamic>::getDevId()
 {
     return getDevId(_mf);
 }
 
 template<bool dynamic>
-dm_dev_id_t _MlxRegLib_impl<dynamic>::getDevId(mfile* mf)
+dm_dev_id_t _MlxRegLib_abstract<dynamic>::getDevId(mfile* mf)
 {
     dm_dev_id_t devID = DeviceUnknown;
     u_int32_t hwDevID = 0;
@@ -170,14 +177,14 @@ dm_dev_id_t _MlxRegLib_impl<dynamic>::getDevId(mfile* mf)
 }
 
 template<bool dynamic>
-bool _MlxRegLib_impl<dynamic>::isDeviceSupported(mfile* mf)
+bool _MlxRegLib_abstract<dynamic>::isDeviceSupported(mfile* mf)
 {
     (void)mf;
     return true;
 }
 
 template<bool dynamic>
-void _MlxRegLib_impl<dynamic>::initAdb(string extAdbFile)
+void _MlxRegLib_abstract<dynamic>::initAdb(string extAdbFile, PrmAdbType deviceType)
 {
     _adb = new Adb();
     if (extAdbFile != "")
@@ -189,15 +196,21 @@ void _MlxRegLib_impl<dynamic>::initAdb(string extAdbFile)
     }
     else
     {
-        throw MlxRegException("No Adabe was provided, please provide Adabe file to continue");
+        loadEmbeddedAdb(deviceType);
     }
+}
+
+template<bool dynamic>
+void _MlxRegLib_impl<dynamic>::loadEmbeddedAdb(PrmAdbType)
+{
+    throw MlxRegException("No Adabe was provided, please provide Adabe file to continue");
 }
 
 /************************************
  * Function: findAdbNode
  ************************************/
 template<bool dynamic>
-typename _MlxRegLib_impl<dynamic>::AdbInstance* _MlxRegLib_impl<dynamic>::findAdbNode(string name)
+typename _MlxRegLib_abstract<dynamic>::AdbInstance* _MlxRegLib_abstract<dynamic>::findAdbNode(string name)
 {
     auto cacheIt = _layoutCache.find(name);
     if (cacheIt != _layoutCache.end())
@@ -220,7 +233,7 @@ typename _MlxRegLib_impl<dynamic>::AdbInstance* _MlxRegLib_impl<dynamic>::findAd
  * Function: findAdbNode
  ************************************/
 template<bool dynamic>
-typename _MlxRegLib_impl<dynamic>::AdbInstance* _MlxRegLib_impl<dynamic>::findAdbNode(uint64_t id)
+typename _MlxRegLib_abstract<dynamic>::AdbInstance* _MlxRegLib_abstract<dynamic>::findAdbNode(uint64_t id)
 {
     try
     {
@@ -245,7 +258,7 @@ typename _MlxRegLib_impl<dynamic>::AdbInstance* _MlxRegLib_impl<dynamic>::findAd
  * Function: showRegisters
  ************************************/
 template<bool dynamic>
-MlxRegLibStatus _MlxRegLib_impl<dynamic>::showRegisters(std::vector<string>& regs)
+MlxRegLibStatus _MlxRegLib_abstract<dynamic>::showRegisters(std::vector<string>& regs)
 {
     for (typename std::map<string, u_int64_t>::iterator it = _regAccessMap.begin(); it != _regAccessMap.end(); ++it)
     {
@@ -258,7 +271,7 @@ MlxRegLibStatus _MlxRegLib_impl<dynamic>::showRegisters(std::vector<string>& reg
  * Function: sendMaccessReg
  ************************************/
 template<bool dynamic>
-int _MlxRegLib_impl<dynamic>::sendMaccessReg(u_int16_t regId, int method, std::vector<u_int32_t>& data)
+int _MlxRegLib_abstract<dynamic>::sendMaccessReg(u_int16_t regId, int method, std::vector<u_int32_t>& data)
 {
     int status = 0;
     int rc = -1;
@@ -291,7 +304,7 @@ int _MlxRegLib_impl<dynamic>::sendMaccessReg(u_int16_t regId, int method, std::v
  * Function: sendMaccessReg
  ************************************/
 template<bool dynamic>
-int _MlxRegLib_impl<dynamic>::sendMaccessReg(u_int16_t regId, int method, void* data, uint32_t size)
+int _MlxRegLib_abstract<dynamic>::sendMaccessReg(u_int16_t regId, int method, void* data, uint32_t size)
 {
     int status = 0;
     int rc = -1;
@@ -309,7 +322,7 @@ int _MlxRegLib_impl<dynamic>::sendMaccessReg(u_int16_t regId, int method, void* 
 }
 
 template<bool dynamic>
-MlxRegLibStatus _MlxRegLib_impl<dynamic>::ThrowErrorMsgWithSyndrome(int rc)
+MlxRegLibStatus _MlxRegLib_abstract<dynamic>::ThrowErrorMsgWithSyndrome(int rc)
 {
     char errorMsg[256];
     snprintf(errorMsg, sizeof(errorMsg), "Failed to send access register: %s", m_err2str((MError)rc));
@@ -326,7 +339,7 @@ MlxRegLibStatus _MlxRegLib_impl<dynamic>::ThrowErrorMsgWithSyndrome(int rc)
  * Function: sendRegister
  ************************************/
 template<bool dynamic>
-MlxRegLibStatus _MlxRegLib_impl<dynamic>::sendRegister(string regName, int method, std::vector<u_int32_t>& data)
+MlxRegLibStatus _MlxRegLib_abstract<dynamic>::sendRegister(string regName, int method, std::vector<u_int32_t>& data)
 {
     u_int16_t regId = (u_int16_t)_regAccessMap.find(regName)->second;
     int rc;
@@ -342,7 +355,7 @@ MlxRegLibStatus _MlxRegLib_impl<dynamic>::sendRegister(string regName, int metho
  * Function: sendRegister
  ************************************/
 template<bool dynamic>
-MlxRegLibStatus _MlxRegLib_impl<dynamic>::sendRegister(u_int16_t regId, int method, std::vector<u_int32_t>& data)
+MlxRegLibStatus _MlxRegLib_abstract<dynamic>::sendRegister(u_int16_t regId, int method, std::vector<u_int32_t>& data)
 {
     int rc;
     rc = sendMaccessReg(regId, method, data);
@@ -357,7 +370,7 @@ MlxRegLibStatus _MlxRegLib_impl<dynamic>::sendRegister(u_int16_t regId, int meth
  * Function: sendRegister
  ************************************/
 template<bool dynamic>
-MlxRegLibStatus _MlxRegLib_impl<dynamic>::sendRegister(u_int16_t regId, int method, void* data, uint32_t size)
+MlxRegLibStatus _MlxRegLib_abstract<dynamic>::sendRegister(u_int16_t regId, int method, void* data, uint32_t size)
         {
     int rc;
     rc = sendMaccessReg(regId, method, data, size);
@@ -372,7 +385,7 @@ MlxRegLibStatus _MlxRegLib_impl<dynamic>::sendRegister(u_int16_t regId, int meth
  * Function: getLastErrMsg
  ************************************/
 template<bool dynamic>
-string _MlxRegLib_impl<dynamic>::getLastErrMsg()
+string _MlxRegLib_abstract<dynamic>::getLastErrMsg()
 {
     std::stringstream sstm;
     int lastErrCode = getLastErrCode();
@@ -390,7 +403,7 @@ string _MlxRegLib_impl<dynamic>::getLastErrMsg()
  * Function: isRegSizeSupported
  ************************************/
 template<bool dynamic>
-bool _MlxRegLib_impl<dynamic>::isRegSizeSupported(string regName)
+bool _MlxRegLib_abstract<dynamic>::isRegSizeSupported(string regName)
 {
     AdbInstance* adbNode = _regAccessUnionNode->getUnionSelectedNodeName(regName);
     return (((adbNode->get_size() >> 3) <= (u_int32_t)mget_max_reg_size(_mf, MACCESS_REG_METHOD_SET)) ||
@@ -401,7 +414,7 @@ bool _MlxRegLib_impl<dynamic>::isRegSizeSupported(string regName)
  * Function: isAccessRegisterSupported
  ************************************/
  template<bool dynamic>
- void _MlxRegLib_impl<dynamic>::isAccessRegisterSupported(mfile* mf)
+ void _MlxRegLib_abstract<dynamic>::isAccessRegisterSupported(mfile* mf)
  {
      int                                    status;
      struct icmd_hca_icmd_query_cap_general icmd_cap;
@@ -429,7 +442,7 @@ bool _MlxRegLib_impl<dynamic>::isRegSizeSupported(string regName)
  * Function: handle_buffer_endianness
  ************************************/
 template<bool dynamic>
-void _MlxRegLib_impl<dynamic>::handle_buffer_endianness(void* buffer, uint32_t size)
+void _MlxRegLib_abstract<dynamic>::handle_buffer_endianness(void* buffer, uint32_t size)
 {
     for (uint32_t* addr = (uint32_t*)buffer; addr < (uint32_t*)buffer + size / sizeof(uint32_t); ++addr)
     {
@@ -440,7 +453,7 @@ void _MlxRegLib_impl<dynamic>::handle_buffer_endianness(void* buffer, uint32_t s
  * Function: isAccessRegisterGMPSupported
  ************************************/
 template<bool dynamic>
-bool _MlxRegLib_impl<dynamic>::isAccessRegisterGMPSupported(maccess_reg_method_t reg_method)
+bool _MlxRegLib_abstract<dynamic>::isAccessRegisterGMPSupported(maccess_reg_method_t reg_method)
 {
     return (bool)(supports_reg_access_gmp(_mf, reg_method));
 }
@@ -449,7 +462,7 @@ bool _MlxRegLib_impl<dynamic>::isAccessRegisterGMPSupported(maccess_reg_method_t
  * Function: isIBDevice
  ************************************/
 template<bool dynamic>
-bool _MlxRegLib_impl<dynamic>::isIBDevice()
+bool _MlxRegLib_abstract<dynamic>::isIBDevice()
 {
     return (bool)dm_is_ib_access(_mf);
 }
@@ -458,7 +471,7 @@ bool _MlxRegLib_impl<dynamic>::isIBDevice()
  * Function: dumpRegisterData
  ************************************/
 template<bool dynamic>
-MlxRegLibStatus _MlxRegLib_impl<dynamic>::dumpRegisterData(string output_file_name, std::vector<u_int32_t>& data)
+MlxRegLibStatus _MlxRegLib_abstract<dynamic>::dumpRegisterData(string output_file_name, std::vector<u_int32_t>& data)
 {
     FILE* outputFile = fopen(output_file_name.c_str(), "w");
     if (outputFile)
@@ -481,7 +494,7 @@ MlxRegLibStatus _MlxRegLib_impl<dynamic>::dumpRegisterData(string output_file_na
  ************************************/
 template<bool dynamic>
 std::vector<u_int32_t>
-  _MlxRegLib_impl<dynamic>::generate_cmd_buffer(string regName, int method, std::vector<u_int32_t>& data)
+  _MlxRegLib_abstract<dynamic>::generate_cmd_buffer(string regName, int method, std::vector<u_int32_t>& data)
 {
     // Validate that the register exists
     if (_regAccessMap.find(regName) == _regAccessMap.end())
@@ -535,13 +548,15 @@ std::vector<u_int32_t>
 
 // Static member template instantiations
 template<>
-map<dm_dev_id_t, _Adb_impl<false, uint32_t>*> _MlxRegLib_impl<false>::_adbDBs;
+map<dm_dev_id_t, _Adb_impl<false, uint32_t>*> _MlxRegLib_abstract<false>::_adbDBs;
 template<>
-map<dm_dev_id_t, _Adb_impl<true, uint32_t>*> _MlxRegLib_impl<true>::_adbDBs;
+map<dm_dev_id_t, _Adb_impl<true, uint32_t>*> _MlxRegLib_abstract<true>::_adbDBs;
 
 // Explicit template instantiations
 namespace mlxreg
 {
+template class _MlxRegLib_abstract<false>;
+template class _MlxRegLib_abstract<true>;
 template class _MlxRegLib_impl<false>;
 template class _MlxRegLib_impl<true>;
 } // namespace mlxreg

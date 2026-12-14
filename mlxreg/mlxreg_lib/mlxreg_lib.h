@@ -51,19 +51,17 @@ typedef enum
     MRLS_GENERAL
 } MlxRegLibStatus;
 
+// Abstract, to prevent creating the open-source library in an internal (MFT) scope.
+// Each package creates its own library; mstflint's is _MlxRegLib_impl below.
 template<bool dynamic = false>
-class _MlxRegLib_impl : public ErrMsg
+class _MlxRegLib_abstract : public ErrMsg
 {
 public:
     // Type aliases based on dynamic template parameter
     using Adb = _Adb_impl<dynamic, uint32_t>;
     using AdbInstance = _AdbInstance_impl<dynamic, uint32_t>;
 
-    _MlxRegLib_impl(mfile* mf,
-                    string extAdbFile,
-                    bool isExternal = true,
-                    PrmAdbType deviceType = PrmAdbType::PRM_ADB_TYPE_UNKNOWN);
-    ~_MlxRegLib_impl(); // Dto'r
+    virtual ~_MlxRegLib_abstract(); // Dto'r
     /* * * * * * * * * * * * * *
      * library Getters/Setters *
      * * * * * * * * * * * * * */
@@ -96,10 +94,14 @@ public:
 
 protected:
     /* Functions */
+    _MlxRegLib_abstract() {} // a derived library calls init() in its constructor, so that its overrides run
+    void init(mfile* mf, string extAdbFile, bool isExternal, PrmAdbType deviceType);
     bool isRegSizeSupported(string regName);
     int sendMaccessReg(u_int16_t regId, int method, std::vector<u_int32_t>& data);
     int sendMaccessReg(u_int16_t regId, int method, void* data, uint32_t size);
-    void initAdb(string extAdbFile);
+    void initAdb(string extAdbFile, PrmAdbType deviceType);
+    // Loads the register DB when no ADB file is given; each library defines it, so MlxRegLib cannot be created.
+    virtual void loadEmbeddedAdb(PrmAdbType deviceType) = 0;
 
     /* Data Members */
     mfile* _mf;
@@ -107,7 +109,7 @@ protected:
     static const int RETRIES_COUNT;
     static const int SLEEP_INTERVAL;
     Adb* _adb{nullptr};
-    AdbInstance* _regAccessRootNode;
+    AdbInstance* _regAccessRootNode{nullptr};
     AdbInstance* _regAccessUnionNode;
     std::map<string, u_int64_t> _regAccessMap;
     AdbInstance* _currentNode{nullptr};
@@ -115,8 +117,22 @@ protected:
     bool _isExternal;
 };
 
+// mstflint's library: no register DB is built in, so it needs an ADB file.
+template<bool dynamic = false>
+class _MlxRegLib_impl : public _MlxRegLib_abstract<dynamic>
+{
+public:
+    _MlxRegLib_impl(mfile* mf,
+                    string extAdbFile,
+                    bool isExternal = true,
+                    PrmAdbType deviceType = PrmAdbType::PRM_ADB_TYPE_UNKNOWN);
+
+protected:
+    void loadEmbeddedAdb(PrmAdbType deviceType) override;
+};
+
 // Type aliases
-using MlxRegLib = _MlxRegLib_impl<true>;
+using MlxRegLib = _MlxRegLib_abstract<true>;
 
 } // namespace mlxreg
 #endif /* MLXREG_LIB_H */
