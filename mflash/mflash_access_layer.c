@@ -70,9 +70,6 @@ int check_access_type(mflash* mfl)
                 return MFE_UNKOWN_ACCESS_TYPE;
         }
     }
-    else if (mfl->access_type == MFAT_UEFI)
-    {
-    }
     else
     {
         return MFE_UNKOWN_ACCESS_TYPE;
@@ -222,7 +219,7 @@ int sx_erase_sect_by_type(mflash* mfl, u_int32_t addr, u_int32_t erase_size)
 int mf_update_boot_addr_by_type(mflash* mfl, u_int32_t boot_addr)
 {
     int rc = 0;
-    if (mfl->access_type == MFAT_UEFI || mfl->opts[MFO_FW_ACCESS_TYPE_BY_MFILE] == ATBM_MLNXOS_CMDIF)
+    if (mfl->opts[MFO_FW_ACCESS_TYPE_BY_MFILE] == ATBM_MLNXOS_CMDIF)
     {
         // No CR-Space access - use mfpa register
         mfpa_command_args mfpa_args;

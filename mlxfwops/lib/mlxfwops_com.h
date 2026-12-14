@@ -626,7 +626,6 @@ typedef enum fw_hndl_type
 {
     FHT_MST_DEV,
     FHT_FW_FILE,
-    FHT_UEFI_DEV,
     FHT_FW_BUFF,
     FHT_CABLE_DEV,
 } fw_hndl_type_t;

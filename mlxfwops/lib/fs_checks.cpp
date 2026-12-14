@@ -67,7 +67,6 @@ bool FsChecks::ExecuteChecks(FwOperations** devFwOps, FwOperations::ExtBurnParam
         isFsCtrlOperations = true;
         _isItWasFwControlFlow = true;
         _fwParams.noFwCtrl = true;
-        _fwParams.uefiExtra.dev_info.no_fw_ctrl = true;
         tempDevFwOps = FwOperations::FwOperationsCreate(_fwParams);
         if (!tempDevFwOps)
         {
@@ -98,8 +97,7 @@ bool FsChecks::ExecuteChecks(FwOperations** devFwOps, FwOperations::ExtBurnParam
     }
 
     // Check if we can burn with mcc:
-    if (isFsCtrlOperations && (tempDevFwOps->FwCheckIfWeCanBurnWithFwControl(_imageFwOps) ||
-                               (_fwParams.hndlType == FHT_UEFI_DEV && _burnParams.allowPsidChange)))
+    if (isFsCtrlOperations && (tempDevFwOps->FwCheckIfWeCanBurnWithFwControl(_imageFwOps)))
     {
         _isFallBackToRegularFlowNeeded = true;
     }

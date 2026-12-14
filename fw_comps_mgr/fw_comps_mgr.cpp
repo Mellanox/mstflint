@@ -55,7 +55,6 @@
 #include <mft_sig_handler.h>
 #include "mad_ifc/mad_ifc.h"
 
-#include <errno.h>
 #include <cstdarg>
 #include <mutex>
 #include <string>
@@ -148,31 +147,6 @@ static void fwcomps_print_msg(const char* fmt, ...)
     {                                   \
         fwcomps_print_msg(__VA_ARGS__); \
     } while (0)
-
-
-static mfile* mopen_fw_ctx(void* fw_cmd_context, void* fw_cmd_func, void* dma_func, void* extra_data)
-{
-    if ((fw_cmd_context == NULL) || (fw_cmd_func == NULL) || (extra_data == NULL)) {
-        errno = EINVAL;
-        return NULL;
-    }
-
-    mfile* mf = (mfile*)malloc(sizeof(mfile));
-
-    if (!mf) {
-        errno = ENOMEM;
-        return NULL;
-    }
-
-    memset(mf, 0, sizeof(mfile));
-    mf->flags = MDEVS_FWCTX;
-    mf->tp = MST_FWCTX;
-    mf->context.fw_cmd_context = fw_cmd_context;
-    mf->context.fw_cmd_func = fw_cmd_func;
-    mf->context.fw_cmd_dma = dma_func;
-    mf->sock = -1; /* we are not opening remotely */
-    return mf;
-}
 
 const char* StateNames[256] = {"FSMST_IDLE",           "FSMST_LOCKED",
                                "FSMST_INITIALIZE",     "FSMST_DOWNLOAD",
@@ -1250,34 +1224,6 @@ FwCompsMgr::FwCompsMgr(const char* devname, DeviceTypeT devType, int deviceIndex
     initialize(mf);
 }
 
-FwCompsMgr::FwCompsMgr(uefi_Dev_t* uefi_dev, uefi_dev_extra_t* uefi_extra)
-{
-    _mf = NULL;
-    _accessObj = NULL;
-    _openedMfile = false;
-    _clearSetEnv = false;
-    _mircCaps = false;
-    mfile* mf = mopen_fw_ctx((void*)uefi_dev, (void*)uefi_extra->fw_cmd_func, (void*)uefi_extra->dma_func,
-                             (void*)&uefi_extra->dev_info);
-
-    if (!mf) {
-        _lastError = FWCOMPS_MEM_ALLOC_FAILED;
-        return;
-    }
-    _hwDevId = uefi_extra->dev_info.hw_dev_id;
-    _openedMfile = true;
-    _autoUpdate = false;
-    _linkXFlow = false;
-    _activationNeeded = true;
-    _downloadTransferNeeded = true;
-    _activation_delay_sec = 0;
-    _rejectedIndex = -1;
-    _isDelayedActivationCommandSent = false;
-    _deviceType = FwCompsMgr::DEVICE_UNKNOWN;
-    _deviceIndex = 0;
-    _trm = NULL;
-    initialize(mf);
-}
 FwCompsMgr::~FwCompsMgr()
 {
     unlock_flash_semaphore();

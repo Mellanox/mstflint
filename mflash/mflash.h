@@ -48,7 +48,6 @@
 #include "flash_int_defs.h"
 #include "mflash_common_structs.h"
 
-#include <mlxfwops/uefi_c/mft_uefi_common.h>
 // Timer definitions (needed when polling flash semaphore in windows)
 #ifndef __WIN__
 #define TIMER_INIT(...)
@@ -204,8 +203,6 @@ int mf_open_adv(mflash** pmfl,
                 flash_params_t* flash_params,
                 int ignore_cache_rep_guard,
                 int no_fw_ctrl);
-
-int mf_open_uefi(mflash** pmfl, uefi_Dev_t* uefi_dev, uefi_dev_extra_t* dev_extra, int no_fw_ctrl);
 
 int mf_open_ignore_lock(mflash* mfl);
 void mf_close(mflash* mfl);

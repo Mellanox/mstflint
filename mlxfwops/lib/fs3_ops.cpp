@@ -1629,22 +1629,9 @@ bool Fs3Operations::FwCheckIfWeCanBurnWithFwControl(FwOperations* imageOps)
      *  - if the runnig fw is signed and the fw we are going to burn is not signed
      */
 
-    fw_info_t dev_info_img;
-
-    if (_fwParams.hndlType == FHT_UEFI_DEV)
-    {
-        memset(&dev_info_img, 0, sizeof(dev_info_img));
-        if (!((Fs3Operations*)imageOps)->FwQuery(&dev_info_img))
-        {
-            return false;
-        }
-    }
-
     bool result = ((_fsCommonInfo.runFromAny && (_fwImgInfo.imgStart == 0x0 || _fwImgInfo.imgStart == 0x400000)) &&
                    isOld4MBImage(imageOps)) ||
-                  (!_fsCommonInfo.runFromAny && ((Fs3Operations*)imageOps)->_fwImgInfo.cntxLog2ChunkSize == 0x17) ||
-                  (_fwParams.hndlType == FHT_UEFI_DEV && (!(dev_info_img.fs3_info.security_mode & SMM_SIGNED_FW)) &&
-                   (_fsCommonInfo.ext_info.security_mode & SMM_SIGNED_FW));
+                  (!_fsCommonInfo.runFromAny && ((Fs3Operations*)imageOps)->_fwImgInfo.cntxLog2ChunkSize == 0x17);
 
     /* printf("-D- result=%d\n", result); */
     return result;

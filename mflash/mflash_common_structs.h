@@ -59,7 +59,6 @@ typedef enum MfOpt
 enum MfAccessType
 {
     MFAT_MFILE = 0,
-    MFAT_UEFI,
 };
 
 typedef enum

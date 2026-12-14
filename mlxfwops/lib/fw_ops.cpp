@@ -729,17 +729,6 @@ bool FwOperations::FwAccessCreate(fw_ops_params_t& fwParams, FBase** ioAccessP, 
         }
 #endif
     }
-    else if (fwParams.hndlType == FHT_UEFI_DEV)
-    {
-        *ioAccessP = new Flash;
-        if (!(*ioAccessP)->open(fwParams.uefiHndl, &fwParams.uefiExtra, false, !fwParams.shortErrors, fwParams.noFwCtrl))
-        {
-            WriteToErrBuff(fwParams.errBuff, (char*)(*ioAccessP)->err(), fwParams.errBuffSize);
-            delete *ioAccessP;
-            *ioAccessP = NULL;
-            return false;
-        }
-    }
     else if (fwParams.hndlType == FHT_MST_DEV)
     {
         *ioAccessP = new Flash;
@@ -1034,11 +1023,6 @@ FwOperations* FwOperations::FwOperationsCreate(void* fwHndl, void* info, char* p
         fwParams.buffHndl = (u_int32_t*)fwHndl;
         fwParams.buffSize = *((u_int32_t*)info);
     }
-    else if (hndlType == FHT_UEFI_DEV)
-    {
-        fwParams.uefiHndl = (uefi_Dev_t*)fwHndl;
-        fwParams.uefiExtra = *(uefi_dev_extra_t*)info;
-    }
     else if (hndlType == FHT_MST_DEV)
     {
         fwParams.mstHndl = (char*)fwHndl;
@@ -1122,8 +1106,6 @@ void FwOperations::BackUpFwParams(fw_ops_params_t& fwParams)
       fwParams.psid ? strcpy((char*)(new char[(strlen(fwParams.psid) + 1)]), fwParams.psid) : (char*)NULL;
     _fwParams.readOnly = fwParams.readOnly;
     _fwParams.shortErrors = fwParams.shortErrors;
-    _fwParams.uefiExtra = fwParams.uefiExtra;
-    _fwParams.uefiHndl = fwParams.uefiHndl;
     _fwParams.isCableFw = fwParams.isCableFw;
     _fwParams.ignoreCrcCheck = fwParams.ignoreCrcCheck;
 }
@@ -1136,8 +1118,6 @@ const char* file_handle_type_to_str(fw_hndl_type_t type)
             return "MST_DEVICE";
         case FHT_FW_FILE:
             return "FW_FILE";
-        case FHT_UEFI_DEV:
-            return "UEFI_DEVICE";
         case FHT_FW_BUFF:
             return "FW_BUFFER";
         case FHT_CABLE_DEV:
@@ -1197,16 +1177,12 @@ FwOperations* FwOperations::FwOperationsCreate(fw_ops_params_t& fwParams)
     else
 #endif
     {
-        if ((!fwParams.ignoreCacheRep && !fwParams.noFwCtrl && fwParams.hndlType == FHT_MST_DEV) || (fwParams.hndlType == FHT_UEFI_DEV && !fwParams.uefiExtra.dev_info.no_fw_ctrl))
+        if ((!fwParams.ignoreCacheRep && !fwParams.noFwCtrl && fwParams.hndlType == FHT_MST_DEV))
         {
             fw_comps_error_t fwCompsErr = FWCOMPS_SUCCESS;
             if (!fwParams.canSkipFwCtrl)
             { // CX3/PRO are unsupported
                 fwCompsAccess = new FwCompsMgr(fwParams.mstHndl, FwCompsMgr::DEVICE_HCA_SWITCH, fwParams.deviceIndex);
-            }
-            else if (fwParams.hndlType == FHT_UEFI_DEV)
-            {
-                fwCompsAccess = new FwCompsMgr(fwParams.uefiHndl, &fwParams.uefiExtra);
             }
             else
             {
@@ -1313,12 +1289,6 @@ FwOperations* FwOperations::FwOperationsCreate(fw_ops_params_t& fwParams)
                                  (fwParams.mstHndl ? fwParams.mstHndl : "unnamed"));
             return (FwOperations*)NULL;
         }
-        if (fwParams.hndlType == FHT_UEFI_DEV)
-        {
-            // IN UEFI we don't have an access to read devID from cr-space so we are reading it from FW  image signature
-            getFwFormatFromImg = true;
-        }
-
         fwFormat = CheckFwFormat(*ioAccess, getFwFormatFromImg, fwParams.swDevId);
     init_fwops:
         switch (fwFormat)

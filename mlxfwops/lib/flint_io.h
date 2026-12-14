@@ -127,9 +127,6 @@ public:
     FBase(bool is_flash) : _is_image_in_odd_chunks(false), _log2_chunk_size(0), _is_flash(is_flash), _advErrors(true) {}
     virtual ~FBase() {}
 
-    virtual bool
-      open(uefi_Dev_t* uefi_dev, uefi_dev_extra_t* uefi_extra, bool force_lock = false, bool advErr = true, int no_fw_ctrl = 0) = 0;
-
     virtual bool open(const char*, bool, bool) = 0;
 
     virtual bool open(const char* device, bool, bool, int, flash_params_t*, int, bool, int = 0) = 0;
@@ -306,11 +303,6 @@ public:
         check_uefi_build();
         return false;
     }
-    virtual bool open(uefi_Dev_t*, uefi_dev_extra_t*, bool, bool, int = 0)
-    {
-        check_uefi_build();
-        return false;
-    }
     virtual bool open(const char*, bool, bool, int, flash_params_t*, int, bool, int = 0)
     {
         check_uefi_build();
@@ -428,8 +420,6 @@ public:
                       bool advErr = true,
                       int no_fw_ctrl = 0);
     using FBase::open;
-
-    virtual bool open(uefi_Dev_t* uefi_dev, uefi_dev_extra_t* uefi_extra, bool force_lock = false, bool advErr = true, int no_fw_ctrl = 0);
 
     virtual bool open(const char*, bool, bool)
     {

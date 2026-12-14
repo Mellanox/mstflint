@@ -46,7 +46,6 @@
 #include <map>
 #include "reg_access/reg_access.h"
 #include "common/package_error_codes.h"
-#include "mlxfwops/uefi_c/mft_uefi_common.h"
 #include "mlxfwops/lib/mlxfwops_com.h"
 #include "tools_res_mgmt/tools_res_mgmt.h"
 
@@ -550,7 +549,6 @@ public:
 
     FwCompsMgr(const char* devname, DeviceTypeT devType = DEVICE_HCA_SWITCH, int deviceIndex = 0);
     FwCompsMgr(mfile* mf, DeviceTypeT devType = DEVICE_HCA_SWITCH, int deviceIndex = 0);
-    FwCompsMgr(uefi_Dev_t* uefi_dev, uefi_dev_extra_t* uefi_extra);
     virtual ~FwCompsMgr();
 
     u_int32_t getFwSupport();

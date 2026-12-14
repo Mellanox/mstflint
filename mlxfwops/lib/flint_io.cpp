@@ -510,15 +510,6 @@ bool Flash::open(const char* device,
 }
 
 ////////////////////////////////////////////////////////////////////////
-bool Flash::open(uefi_Dev_t* uefi_dev, uefi_dev_extra_t* uefi_extra, bool force_lock, bool advErr, int no_fw_ctrl)
-{
-    int rc;
-    _advErrors = advErr;
-    rc = mf_open_uefi(&_mfl, uefi_dev, uefi_extra, no_fw_ctrl);
-    return open_com_checks("uefi", rc, force_lock);
-}
-
-////////////////////////////////////////////////////////////////////////
 void Flash::close()
 {
     _sector_mirror_valid = false;

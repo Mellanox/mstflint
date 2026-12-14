@@ -190,32 +190,6 @@ int cntx_mx25k16xxx_get_log2size(u_int8_t density, int* log2spi_size);
 
 #define COMMAND_MASK 0x00ff0000
 
-static mfile* mopen_fw_ctx(void* fw_cmd_context, void* fw_cmd_func, void* dma_func, void* extra_data)
-{
-    if ((fw_cmd_context == NULL) || (fw_cmd_func == NULL) || (extra_data == NULL))
-    {
-        errno = EINVAL;
-        return NULL;
-    }
-
-    mfile* mf = malloc(sizeof(mfile));
-
-    if (!mf)
-    {
-        errno = ENOMEM;
-        return NULL;
-    }
-
-    memset(mf, 0, sizeof(mfile));
-    mf->flags = MDEVS_FWCTX;
-    mf->tp = MST_FWCTX;
-    mf->context.fw_cmd_context = fw_cmd_context;
-    mf->context.fw_cmd_func = fw_cmd_func;
-    mf->context.fw_cmd_dma = dma_func;
-    mf->sock = -1; /* we are not opening remotely */
-    return mf;
-}
-
 /* Write/Erase delays */
 /* ------------------ */
 /* The below delays improve CPU utilization when doing long operations by */
@@ -2534,52 +2508,6 @@ int flash_init_inband_access(mflash* mfl, flash_params_t* flash_params)
     return MFE_OK;
 }
 
-int uefi_flash_init(mflash* mfl, flash_params_t* flash_params)
-{
-    int rc = 0;
-
-    MFLASH_ACCESS_LOG_INFO("Flash init to use MFBA");
-
-    mfl->f_read = read_chunks;
-    mfl->f_write = write_chunks;
-    mfl->f_reset = empty_reset;
-    mfl->f_set_bank = empty_set_bank;
-
-    mfl->f_get_info = sx_get_flash_info;
-    mfl->f_get_jedec_id = sx_get_jedec_id;
-    mfl->f_lock = sx_flash_lock;
-    mfl->f_erase_sect = sx_erase_sect;
-    mfl->f_write_blk = sx_block_write;
-    mfl->f_read_blk = sx_block_read;
-    mfl->f_spi_status = empty_get_status;
-
-    mfl->supp_sr_mod = 0;
-
-    /* flash parameter access methods: */
-    mfl->f_get_quad_en = sx_get_quad_en;
-    mfl->f_set_quad_en = sx_set_quad_en;
-    mfl->f_get_driver_strength = sx_get_driver_strength;
-    mfl->f_set_driver_strength = sx_set_driver_strength;
-    mfl->f_get_dummy_cycles = sx_get_dummy_cycles;
-    mfl->f_set_dummy_cycles = sx_set_dummy_cycles;
-    mfl->f_get_write_protect = sx_get_write_protect;
-    mfl->f_set_write_protect = sx_set_write_protect;
-    mfl->f_st_spi_erase_sect = cntx_st_spi_erase_sect;
-    mfl->f_int_spi_get_status_data = cntx_int_spi_get_status_data;
-    mfl->f_st_spi_block_write_ex = cntx_st_spi_block_write_ex;
-    mfl->f_sst_spi_block_write_ex = cntx_sst_spi_block_write_ex;
-    mfl->f_st_spi_block_read_ex = cntx_st_spi_block_read_ex;
-    mfl->f_spi_write_status_reg = cntx_spi_write_status_reg;
-
-    /* Get the flash attribute */
-
-    rc = st_spi_fill_attr(mfl, flash_params);
-    CHECK_RC(rc);
-    update_max_write_size(mfl);
-    CHECK_RC(rc);
-    return MFE_OK;
-}
-
 int flash_init_fw_access(mflash* mfl, flash_params_t* flash_params)
 {
     /* This function checks the access type in order to select the access functions */
@@ -3217,12 +3145,6 @@ int mf_open_fw(mflash* mfl, flash_params_t* flash_params, int num_of_banks)
         }
         CHECK_RC(rc);
     }
-    else if (mfl->access_type == MFAT_UEFI)
-    {
-        mfl->opts[MFO_NUM_OF_BANKS] = 1; /* We have only one flash in ConnectIB and ConnectX-3 - Need to specify it better! */
-        rc = uefi_flash_init(mfl, flash_params);
-        CHECK_RC(rc);
-    }
     else
     {
         return MFE_UNKOWN_ACCESS_TYPE;
@@ -3231,7 +3153,7 @@ int mf_open_fw(mflash* mfl, flash_params_t* flash_params, int num_of_banks)
     return MFE_OK;
 }
 
-int mf_opend_int(mflash** pmfl, void* access_dev, int num_of_banks, flash_params_t* flash_params, int ignore_cache_rep_guard, u_int8_t access_type, void* dev_extra, int no_fw_ctrl)
+int mf_opend_int(mflash** pmfl, void* access_dev, int num_of_banks, flash_params_t* flash_params, int ignore_cache_rep_guard, u_int8_t access_type, int no_fw_ctrl)
 {
     int rc = 0;
 
@@ -3261,26 +3183,8 @@ int mf_opend_int(mflash** pmfl, void* access_dev, int num_of_banks, flash_params
             (*pmfl)->dm_dev_id = DeviceConnectX9;
         }
     }
-    else if (access_type == MFAT_UEFI)
-    {
-        /* open mfile as uefi */
-        if (!((*pmfl)->mf = mopen_fw_ctx(access_dev, ((uefi_dev_extra_t*)dev_extra)->fw_cmd_func, ((uefi_dev_extra_t*)dev_extra)->dma_func, &((uefi_dev_extra_t*)dev_extra)->dev_info)))
-        {
-            return MFE_NOMEM;
-        }
-        /* fill some device information */
-        (*pmfl)->attr.hw_dev_id = ((uefi_dev_extra_t*)dev_extra)->dev_info.hw_dev_id;
-        (*pmfl)->attr.rev_id = ((uefi_dev_extra_t*)dev_extra)->dev_info.rev_id;
-        rc = dm_get_device_id_offline((*pmfl)->attr.hw_dev_id, (*pmfl)->attr.rev_id, &((*pmfl)->dm_dev_id));
-        CHECK_RC(rc);
-    }
     rc = mf_open_fw(*pmfl, flash_params, num_of_banks);
     return rc;
-}
-
-int mf_open_uefi(mflash** pmfl, uefi_Dev_t* uefi_dev, uefi_dev_extra_t* uefi_dev_extra, int no_fw_ctrl)
-{
-    return mf_opend_int(pmfl, (void*)uefi_dev, 4, (flash_params_t*)NULL, 0, MFAT_UEFI, (void*)uefi_dev_extra, no_fw_ctrl);
 }
 
 int mf_open_int(mflash** pmfl, const char* dev, int num_of_banks, flash_params_t* flash_params, int ignore_cache_rep_guard, int no_fw_ctrl)
@@ -3303,7 +3207,7 @@ int mf_open_int(mflash** pmfl, const char* dev, int num_of_banks, flash_params_t
         return MFE_CR_ERROR;
     }
 
-    rc = mf_opend_int(pmfl, (struct mfile_t*)mf, num_of_banks, flash_params, ignore_cache_rep_guard, MFAT_MFILE, NULL, no_fw_ctrl);
+    rc = mf_opend_int(pmfl, (struct mfile_t*)mf, num_of_banks, flash_params, ignore_cache_rep_guard, MFAT_MFILE, no_fw_ctrl);
     if ((*pmfl))
     {
         (*pmfl)->opts[MFO_CLOSE_MF_ON_EXIT] = 1;
@@ -3781,7 +3685,7 @@ int mf_update_boot_addr(mflash* mfl, u_int32_t boot_addr)
             return MFE_UNSUPPORTED_DEVICE;
     }
 
-    if ((mfl->access_type != MFAT_UEFI) && (mfl->opts[MFO_FW_ACCESS_TYPE_BY_MFILE] != ATBM_MLNXOS_CMDIF))
+    if (mfl->opts[MFO_FW_ACCESS_TYPE_BY_MFILE] != ATBM_MLNXOS_CMDIF)
     {
         /* the boot addr will be updated directly via cr-space */
         MFLASH_LOG_DEBUG("setting boot_start_address at addr 0x%x to 0x%x", boot_cr_space_address, boot_addr << offset_in_address);

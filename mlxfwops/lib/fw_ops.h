@@ -564,9 +564,6 @@ public:
         // FHT_FW_BUFF
         u_int32_t* buffHndl;
         u_int32_t buffSize;
-        // FHT_UEFI_DEV
-        uefi_Dev_t* uefiHndl;
-        uefi_dev_extra_t uefiExtra;
         // FHT_MST_DEV
         char* mstHndl;
         bool forceLock;
