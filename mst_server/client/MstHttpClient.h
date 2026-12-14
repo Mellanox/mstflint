@@ -94,7 +94,7 @@ public:
     Result<std::vector<std::string>> GetDevices() override;
     Result<uint32_t> GetCapabilities() override;
 
-    Result<bool> OpenDevice(const std::string& device_name, uint32_t device_type, int force_i2c_address) override;
+    Result<uint32_t> OpenDevice(const std::string& device_name, uint32_t device_type, int force_i2c_address) override;
     Result<bool> CloseDevice(const std::string& device_name) override;
 
     Result<uint32_t> GetDeviceId(const std::string& device_name) override;
@@ -128,8 +128,9 @@ public:
 private:
     void Init(const TlsOptions& tls);
 
-    // Called once per handshake with the server's public-key fingerprint,
-    // before any request is sent. Returns false to abort the connection.
+    // Called with the server's public-key fingerprint during every full
+    // handshake, possibly twice in one, before any request is sent. Returns
+    // false to abort the connection.
     bool DecideTrust(const std::string& fingerprint);
 
     // Asks the user on the terminal, in the shape of SSH's first-contact
@@ -141,6 +142,9 @@ private:
     int port_ = 0;
     TlsOptions tls_;
     std::string peer_fingerprint_;
+    // The last key DecideTrust() approved by policy or by asking. It is approved
+    // again without asking while known_hosts has no entry for this server.
+    std::string trusted_fingerprint_;
     std::string trust_error_;
     std::string token_;
     bool available_ = false;

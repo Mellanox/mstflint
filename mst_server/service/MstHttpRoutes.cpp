@@ -35,6 +35,7 @@
 
 #include <openssl/crypto.h>
 
+#include <iostream>
 #include <string>
 #include <vector>
 
@@ -65,7 +66,13 @@ void register_routes(MstApp& app, MstServerService& service)
             OPENSSL_cleanse(&passphrase[0], passphrase.size());
             if (accepted)
             {
-                std::string token = generate_token();
+                const std::string token = generate_token();
+                // Crow's logging is off by default, so report a generate_token() failure here.
+                if (token.empty())
+                {
+                    std::cerr << "-E- /login: failed to generate a random token" << std::endl;
+                    return error_response(500, "cannot issue a session token");
+                }
                 {
                     std::lock_guard<std::mutex> lock(auth.tokens_mutex);
                     auth.active_tokens.insert(token);
@@ -134,6 +141,7 @@ void register_routes(MstApp& app, MstServerService& service)
       });
 
     // --- Device management ---
+    // Response: the opened device's mtcr MType as decimal text, same shape as /device/id.
     CROW_ROUTE(app, "/device/open")
       .methods(crow::HTTPMethod::Post)(
         [&service](const crow::request& req)
@@ -158,7 +166,7 @@ void register_routes(MstApp& app, MstServerService& service)
             auto r = service.OpenDevice(device, device_type, force_i2c_address);
             if (r.success)
             {
-                return text_response(200, "ok");
+                return text_response(200, std::to_string(r.value));
             }
             return error_response(500, r.error.message);
         });
@@ -555,6 +563,7 @@ void register_routes(MstApp& app, MstServerService& service)
     // --- Firmware: ICMD ---
     // Query params: device, opcode, skip_write. Body: raw binary data (application/octet-stream).
     // Response: 4 bytes syndrome (uint32) + remaining bytes = output data (application/octet-stream).
+    // A command the device failed: 500 with FormatIcmdFailure(status, syndrome) as the body.
     CROW_ROUTE(app, "/device/icmd")
       .methods(crow::HTTPMethod::Post)(
         [&service](const crow::request& req)
@@ -580,6 +589,10 @@ void register_routes(MstApp& app, MstServerService& service)
             if (!r.success)
             {
                 return error_response(500, r.error.message);
+            }
+            if (r.value.status != 0)
+            {
+                return error_response(500, mstserver::FormatIcmdFailure(r.value.status, r.value.syndrome));
             }
             std::string out;
             out.append(reinterpret_cast<const char*>(&r.value.syndrome), sizeof(uint32_t));

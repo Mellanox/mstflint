@@ -35,6 +35,7 @@
 #define MST_SERVER_SERVICE_H
 
 #include <cstdint>
+#include <cstdio>
 #include <stdint.h>
 #include <string>
 #include <vector>
@@ -114,9 +115,39 @@ struct ICmdRequest
 
 struct ICmdResponse
 {
-    char* data;
-    uint32_t syndrome; // Error syndrome if failed
+    char* data = nullptr;
+    uint32_t syndrome = 0; // Error syndrome if failed
+    int status = 0;        // 0, or mtcr's ICMD status (ME_ICMD_*) when the device failed the command
 };
+
+// A failed ICMD travels back as an HTTP error with exactly this body, so the
+// client can return the device's status and syndrome the way the legacy
+// mtserver's "E <status> <syndrome>" reply does. Callers act on specific
+// statuses: mget_temp, for one, accepts ME_ICMD_INVALID_OPCODE. A client that
+// does not know the format still sees a failure.
+inline std::string FormatIcmdFailure(int status, uint32_t syndrome)
+{
+    char buf[64];
+    std::snprintf(buf, sizeof(buf), "ICMD failed: status 0x%x syndrome 0x%x", static_cast<unsigned>(status),
+                  static_cast<unsigned>(syndrome));
+    return buf;
+}
+
+inline bool ParseIcmdFailure(const std::string& body, int* status, uint32_t* syndrome)
+{
+    unsigned parsed_status = 0;
+    unsigned parsed_syndrome = 0;
+    char extra = 0;
+    if (std::sscanf(body.c_str(), "ICMD failed: status 0x%x syndrome 0x%x%c", &parsed_status, &parsed_syndrome,
+                    &extra) != 2 ||
+        parsed_status == 0)
+    {
+        return false;
+    }
+    *status = static_cast<int>(parsed_status);
+    *syndrome = parsed_syndrome;
+    return true;
+}
 
 struct RegAccessRequest
 {
@@ -163,7 +194,11 @@ public:
     // force_i2c_address is the I2C secondary to open with, or -1 for none. It
     // belongs to the open because mtcr consumes it while opening the device and
     // never afterwards, so it cannot be set as a separate call.
-    virtual Result<bool> OpenDevice(const std::string& device_name, uint32_t device_type, int force_i2c_address) = 0;
+    //
+    // Returns the mtcr MType the device was opened with (its mfile tp), which a
+    // client can route register access by. 0 (MST_ERROR) means the type is not
+    // reported.
+    virtual Result<uint32_t> OpenDevice(const std::string& device_name, uint32_t device_type, int force_i2c_address) = 0;
 
     virtual Result<bool> CloseDevice(const std::string& device_name) = 0;
 

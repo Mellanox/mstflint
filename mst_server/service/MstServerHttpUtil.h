@@ -59,6 +59,9 @@ std::string generate_random_hex(size_t n_bytes);
 // Session token handed out by /login: 32 CSPRNG bytes as lowercase hex.
 std::string generate_token();
 
+// NVTOOLSLOGGER_LEVEL "1".."5" -> Debug..Critical; anything else turns Crow's logging off.
+crow::LogLevel http_log_level(const char* env_value);
+
 // The client sends GET params in the query string and POST params as an
 // application/x-www-form-urlencoded body, so look in both places.
 std::string get_param(const crow::request& req, const std::string& key);
