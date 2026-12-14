@@ -141,7 +141,8 @@ private:
 
 // Decides whether the server that answered is the one the caller meant to reach.
 // Runs during the handshake, before any request byte leaves, so returning false
-// is what keeps a passphrase from reaching an unvouched-for server.
+// is what keeps a passphrase from reaching an unvouched-for server. It runs on
+// every full handshake, and OpenSSL can ask twice in one.
 using PeerVerifier = std::function<bool(X509* cert)>;
 
 // curl_slist_append returns null on failure without freeing what it was handed,

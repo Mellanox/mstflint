@@ -168,6 +168,16 @@ bool MstHttpClient::DecideTrust(const std::string& fingerprint)
         return false;
     }
 
+    // OpenSSL asks twice in one handshake about a self-signed certificate, and
+    // every reconnect is a new handshake. A key this client approved but could
+    // not record would be asked about each time, so it is approved again without
+    // a notice or a question. The record is checked first, so a key that differs
+    // from the recorded one is still refused.
+    if (fingerprint == trusted_fingerprint_)
+    {
+        return true;
+    }
+
     bool accepted = false;
     switch (tls_.policy)
     {
@@ -218,6 +228,7 @@ bool MstHttpClient::DecideTrust(const std::string& fingerprint)
         // asked for again next time, so it must not pass unnoticed.
         std::cerr << "-W- Cannot record the server key in " << known_hosts.Path() << ": " << error << "\n";
     }
+    trusted_fingerprint_ = fingerprint;
     return true;
 }
 
