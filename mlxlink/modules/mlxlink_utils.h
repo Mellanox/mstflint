@@ -40,6 +40,7 @@
 #include <signal.h>
 #include <cmath>
 #include <ctime>
+#include <list>
 
 using namespace std;
 
@@ -206,5 +207,27 @@ u_int32_t prrMeasDataDwordsForType(u_int32_t measType);
 bool readBoolFromSysFs(const string& sysfsPath);
 bool isModulePresent(const string& modulePath);
 bool isModulePoweredOn(const string& modulePath);
+
+struct AmberReportField
+{
+    unsigned int sheet_id;
+    std::string field_name;
+    std::string value;
+};
+
+typedef std::pair<unsigned int, std::string> CsvColumn;
+
+// Columns are referenced by their index in `columns`, so each name is stored once.
+struct CsvTable
+{
+    std::vector<CsvColumn> columns;
+    std::list<size_t> order;
+    std::vector<std::map<size_t, std::string>> rows;
+};
+
+// Takes portsFields by value: pass it with std::move, otherwise it is copied.
+// The columns are grouped by sheet, in the order of sheetOrder (sheets missing from it go last).
+CsvTable mergePortsFields(std::vector<std::vector<AmberReportField>> portsFields,
+                          const std::vector<unsigned int>& sheetOrder);
 
 #endif
