@@ -56,6 +56,7 @@ using boost::algorithm::to_lower_copy;
 using boost::algorithm::to_upper;
 using boost::algorithm::to_upper_copy;
 using boost::algorithm::trim;
+using boost::algorithm::trim_copy;
 using boost::algorithm::trim_left;
 using boost::algorithm::trim_right;
 #else
@@ -168,6 +169,12 @@ inline void trim_right(std::string &input) {
 inline void trim(std::string &input) {
   trim_left(input);
   trim_right(input);
+}
+
+inline std::string trim_copy(const std::string &input) {
+  std::string output = input;
+  trim(output);
+  return output;
 }
 #endif
 
