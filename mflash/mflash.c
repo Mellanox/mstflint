@@ -460,6 +460,7 @@ flash_info_t g_flash_info_arr[] = {{"M25PXxx", FV_ST, FMT_ST_M25PX, FD_LEGACY, M
                                    {WINBOND_W25X, FV_WINBOND, FMT_WINBOND_W25X, FD_LEGACY, MCS_STSPI, SFC_SSE, FSS_4KB, 0, 0, 0, 0, 0, 0, 0, 0},
                                    {WINBOND_3V_NAME, FV_WINBOND, FMT_WINBOND_3V, 1 << FD_128, MCS_STSPI, SFC_SSE, FSS_4KB, 1, 1, 1, 1, 0, 1, 0, 0},
                                    {WINBOND_3V_NAME, FV_WINBOND, FMT_WINBOND_3V, 1 << FD_256, MCS_STSPI, SFC_4SSE, FSS_4KB, 1, 1, 1, 0, 0, 1, 0, 0},
+                                   {WINBOND_3V_NAME, FV_WINBOND, FMT_WINBOND_3V, 1 << FD_512, MCS_STSPI, SFC_4SSE, FSS_4KB, 1, 1, 1, 0, 0, 1, 0, 0},
                                    {WINBOND_3V_NAME, FV_WINBOND, FMT_WINBOND, 1 << FD_256, MCS_STSPI, SFC_4SSE, FSS_4KB, 1, 1, 1, 0, 0, 1, 0, 0},
                                    {WINBOND_3V_NAME, FV_WINBOND, FMT_WINBOND, 1 << FD_512, MCS_STSPI, SFC_4SSE, FSS_4KB, 1, 1, 1, 0, 0, 1, 0, 0},
                                    {WINBOND_3V_NAME, FV_WINBOND, FMT_WINBOND_IQ, 1 << FD_512, MCS_STSPI, SFC_4SSE, FSS_4KB, 1, 1, 1, 0, 0, 1, 0, 0},
@@ -479,6 +480,7 @@ flash_info_t g_flash_info_arr[] = {{"M25PXxx", FV_ST, FMT_ST_M25PX, FD_LEGACY, M
                                    {S25FL116K_NAME, FV_S25FLXXXX, FMT_S25FL116K, FD_LEGACY, MCS_STSPI, SFC_SSE, FSS_4KB, 1, 1, 1, 1, 0, 0, 0, 0},
                                    {MACRONIX_NAME, FV_MX25K16XXX, FMT_MX25K16XXX, FD_LEGACY, MCS_STSPI, SFC_SSE, FSS_4KB, 1, 1, 1, 0, 0, 0, 0, 0},
                                    {MACRONIX_3V_NAME, FV_MX25K16XXX, FMT_MX25K16XXX, (1 << FD_256), MCS_STSPI, SFC_4SSE, FSS_4KB, 1, 1, 1, 0, 0, 0, 0, 0},
+                                   {MACRONIX_3V_NAME, FV_MX25K16XXX, FMT_MX25K16XXX, (1 << FD_512), MCS_STSPI, SFC_4SSE, FSS_4KB, 1, 1, 1, 0, 0, 0, 0, 0},
                                    {CYPRESS_3V_NAME, FV_S25FLXXXX, FMT_S25FLXXXL, 1 << FD_128, MCS_STSPI, SFC_SSE, FSS_4KB, 1, 1, 1, 1, 0, 0, 0, 0},
                                    /*{CYPRESS_3V_NAME, FV_S25FLXXXX, FMT_S25FLXXXL, 1 << FD_256, MCS_STSPI, SFC_4SSE, FSS_4KB,  1, 1, 1, 0, 0, 0, 0, 0}, */
                                    {ISSI_3V_NAME, FV_IS25LPXXX, FMT_IS25LPXXX, FD_LEGACY, MCS_STSPI, SFC_SSE, FSS_4KB, 1, 1, 1, 0, 0, 0, 0, 0},
@@ -743,6 +745,10 @@ int cntx_get_flash_info(mflash* mfl, flash_info_t* f_info, int* log2size, u_int8
     if ((rc == MFE_OK) && (*no_flash == 0))
     {
         memcpy(f_info, &g_flash_info_arr[type_index], sizeof(flash_info_t));
+        if (f_info->series_code_support)
+        {
+            rc = modify_flash_info_if_needed(mfl, f_info);
+        }
     }
 
     /* FR #2742089 - we are requested to support Gigadevice GD25B256DFIGR flash of 32MB on CX4LX and CX5 */
@@ -752,11 +758,6 @@ int cntx_get_flash_info(mflash* mfl, flash_info_t* f_info, int* log2size, u_int8
     if (((mfl->dm_dev_id == DeviceConnectX4LX) || (mfl->dm_dev_id == DeviceConnectX5)) && (f_info->vendor == FV_GD25QXXX))
     {
         f_info->erase_command = SFC_SSE;
-    }
-
-    if (f_info->series_code_support)
-    {
-        rc = modify_flash_info_if_needed(mfl, f_info);
     }
 
     return rc;
@@ -1840,17 +1841,6 @@ static int read_cache_rep_regs(mflash* mfl,
     return 0;
 }
 
-typedef enum
-{
-    CACHE_REP_GEN_5_LEGACY,
-    CACHE_REP_GEN_5,
-    CACHE_REP_GEN_6,
-    PAGER_GEN_7_HCA,
-    PAGER_GEN_7_SWITCH,
-    CACHE_REP_RAVEN,
-    CACHE_REP_DYNAMIC,
-} cache_rep_or_pager_reg_type_t;
-
 static cache_rep_or_pager_reg_type_t get_reg_type(dm_dev_id_t devid_t)
 {
     cache_rep_or_pager_reg_type_t reg_type = CACHE_REP_RAVEN;
@@ -1891,6 +1881,10 @@ static cache_rep_or_pager_reg_type_t get_reg_type(dm_dev_id_t devid_t)
             reg_type = PAGER_GEN_7_SWITCH;
             break;
         default:
+            if (mf_dev_cache_rep_reg_type(devid_t, &reg_type))
+            {
+                break;
+            }
             if (!dm_dev_is_raven_family_switch(devid_t))
             {
                 reg_type = CACHE_REP_DYNAMIC;
@@ -2252,6 +2246,10 @@ void update_seventh_gen_addrs(mflash* mfl)
             mfl->gw_data_size_register_addr = mfl->gw_data_size_register_addr - HCR_7GEN_SPC6_FLASH_GW_BASE_ADDR + VSC_RECOVERY_SPACE_FLASH_GW_BASE_ADDRESS;
         }
     }
+    else
+    {
+        mf_dev_seventh_gen_addrs(mfl);
+    }
 
     /* Fields bit offsets and lengths */
     mfl->gw_rw_bit_offset = HBO_7GEN_RW;
@@ -2408,7 +2406,7 @@ static int get_the_max_reg_size(mfile* mf, maccess_reg_method_t reg_method)
 {
     u_int32_t max_reg_size = mget_max_reg_size(mf, reg_method);
 
-    if (mf->flags & MDEVS_IB && (reg_method == MACCESS_REG_METHOD_SET) && (max_reg_size > INBAND_MAX_REG_SIZE))
+    if (dm_is_ib_access(mf) && (reg_method == MACCESS_REG_METHOD_SET) && (max_reg_size > INBAND_MAX_REG_SIZE))
     {
         max_reg_size = INBAND_MAX_REG_SIZE;
     }
@@ -2821,7 +2819,7 @@ int get_dev_info(mflash* mfl)
     {
         mfl->opts[MFO_FW_ACCESS_TYPE_BY_MFILE] = ATBM_MLNXOS_CMDIF;
     }
-    else if (dev_flags & MDEVS_IB)
+    else if (dm_is_ib_access(mfl->mf))
     {
         mfl->opts[MFO_FW_ACCESS_TYPE_BY_MFILE] = ATBM_INBAND;
     }
@@ -3094,11 +3092,13 @@ int mf_open_fw(mflash* mfl, flash_params_t* flash_params, int num_of_banks)
         rc = get_dev_info(mfl);
         CHECK_RC(rc);
 
-        trm_sts trm_rc;
-        trm_rc = trm_create(&(mfl->trm), mfl->mf);
-        if (trm_rc)
+        if (!mfl->trm)
         {
-            return trm2mfe_err(trm_rc);
+            trm_sts trm_rc = trm_create(&(mfl->trm), mfl->mf);
+            if (trm_rc)
+            {
+                return trm2mfe_err(trm_rc);
+            }
         }
 
         mfl->opts[MFO_NUM_OF_BANKS] = spi_get_num_of_flashes(num_of_banks);
@@ -3199,11 +3199,10 @@ int mf_open_int(mflash** pmfl, const char* dev, int num_of_banks, flash_params_t
 
     MFLASH_LOG_INFO("Opening flash on device %s (num_of_banks = %d, no_fw_ctrl = %d)", dev, num_of_banks, no_fw_ctrl);
 
-    mf = mopen(dev);
+    mf = mf_dev_open(dev);
 
     if (!mf)
     {
-        MFLASH_LOG_ERROR("Failed to open device %s for flash access", dev);
         return MFE_CR_ERROR;
     }
 
@@ -3673,16 +3672,12 @@ int mf_update_boot_addr(mflash* mfl, u_int32_t boot_addr)
             offset_in_address = 0;
             break;
 
-        case DeviceSpectrum4:
-        case DeviceSpectrum5:
-        case DeviceSpectrum6:
-        case DeviceSpectrum6IB:
-            boot_cr_space_address = 0xf1800;
-            offset_in_address = 0;
-            break;
-
         default:
-            return MFE_UNSUPPORTED_DEVICE;
+            if (!mf_dev_boot_cr_space_address(mfl->dm_dev_id, &boot_cr_space_address, &offset_in_address))
+            {
+                return MFE_UNSUPPORTED_DEVICE;
+            }
+            break;
     }
 
     if (mfl->opts[MFO_FW_ACCESS_TYPE_BY_MFILE] != ATBM_MLNXOS_CMDIF)
@@ -5542,8 +5537,11 @@ int identify_macronix_flash(mflash* mfl, MacronixSeriesCode* series_code)
         case MACRONIX_MX25U51245G:
             break;
         default:
-            MFLASH_SPI_LOG_ERROR("Unknown Macronix series code: 0x%02X", *series_code);
-            rc = MFE_UNSUPPORTED_SERIES_CODE;
+            if (!mf_dev_macronix_series_code(mfl, series_code))
+            {
+                MFLASH_SPI_LOG_ERROR("Unknown Macronix series code: 0x%02X", *series_code);
+                rc = MFE_UNSUPPORTED_SERIES_CODE;
+            }
             break;
     }
 
