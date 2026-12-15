@@ -192,6 +192,16 @@ def get_fast_dump_fallback_reason(device):
         return "the resource dump menu query over memory mode failed: {0}".format(error)
 
 ######################################################################
+# Description:  List the options given that only the mstregdump path takes
+######################################################################
+
+
+def get_mstregdump_only_options(mstdump_args):
+    option_values = (("--full", mstdump_args.full), ("--cause", mstdump_args.cause),
+                     ("--i2c_secondary", mstdump_args.i2c_secondary))
+    return [option for option, value in option_values if value is not None and value is not False]
+
+######################################################################
 # Description:  Dump the CRSPACE resource through resource dump
 ######################################################################
 
@@ -273,6 +283,10 @@ def dump(mstdump_args):
     try:
         if mstdump_args.legacy:
             Logger.info(Layer.MSTDUMP, "Dumping {0} through {1}: --legacy was given".format(mstdump_args.device, DUMP_EXEC))
+            return run_mstregdump(mstdump_args, writer.write)
+        mstregdump_only_options = get_mstregdump_only_options(mstdump_args)
+        if mstregdump_only_options:
+            Logger.info(Layer.MSTDUMP, "Dumping {0} through {1}: only the {1} path takes {2}".format(mstdump_args.device, DUMP_EXEC, ", ".join(mstregdump_only_options)))
             return run_mstregdump(mstdump_args, writer.write)
         fallback_reason = get_fast_dump_fallback_reason(mstdump_args.device)
         if fallback_reason is None:

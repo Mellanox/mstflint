@@ -8,9 +8,11 @@ mstregdump [\-full] [\-\-i2c_secondary I2C_SECONDARY] [\-\-output_file FILENAME]
 \fB\-full\fR
 Dump more expanded list of addresses
 Note: be careful when using this flag, None safe addresses might be read.
+Note: only the register dump takes this flag, so it is taken instead of resource dump.
 .TP
 \fB\-\-i2c_secondary\fR I2C_SECONDARY
 I2C secondary [0-127]; it can also be given after the device
+Note: only the register dump takes this flag, so it is taken instead of resource dump.
 .TP
 \fB\-\-output_file\fR FILENAME
 Write the dump to a file instead of the screen
