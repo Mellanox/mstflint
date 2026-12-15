@@ -86,6 +86,11 @@
 #endif // WIN
 
 #include "subcommands.h"
+#include "flint/l4_cert/l4_cert.h"
+
+#include <algorithm>
+#include <fstream>
+#include <iterator>
 #include "nvtoolslogger/NvToolsLogger.h"
 #include "tools_layouts/cx4fw_layouts.h"
 #include "tools_layouts/image_layout_layouts.h"
@@ -444,7 +449,13 @@ bool SubCommand::writeToFile(string filePath, const std::vector<u_int8_t>& buff)
         reportErr(true, FLINT_WRITE_FILE_ERROR, filePath.c_str(), strerror(errno));
         return false;
     }
-    fclose(fh);
+    // The data can still be in the buffer: a failure shows when the file is
+    // closed.
+    if (fclose(fh) != 0)
+    {
+        reportErr(true, FLINT_WRITE_FILE_ERROR, filePath.c_str(), strerror(errno));
+        return false;
+    }
     return true;
 }
 
@@ -8950,4 +8961,330 @@ void QueryBfbComponentsSubCommand::printComponents()
     printf("    ],\n\n");
     printf("    \"Members@odata.count\": %zu\n", _name_to_version.size());
     printf("}\n");
+}
+
+/***********************
+ * Class: L4 certificate Subcommand
+ **********************/
+namespace
+{
+const char* const L4_DEFAULT_DUMP_FILE = "L4_certificate_dump";
+
+// The exit code of a failure, by the error code of its stage (arch doc, section
+// 8.3). The usage errors keep FLINT_FAILED.
+FlintStatus l4ExitCode(int code)
+{
+    switch (code)
+    {
+        case L4_ERR_IDENTIFIER_UNAVAILABLE:
+            return FLINT_L4_IDENTIFIER_UNAVAILABLE;
+        case L4_ERR_DEVICE_UNSUPPORTED:
+            return FLINT_L4_DEVICE_UNSUPPORTED;
+        case L4_ERR_PRE_BURN_CHECK:
+            return FLINT_L4_PRE_BURN_CHECK;
+        case L4_ERR_BURN_REJECTED:
+            return FLINT_L4_BURN_REJECTED;
+        case L4_ERR_BURN_WRITE:
+            return FLINT_L4_BURN_WRITE;
+        case L4_ERR_VERIFY:
+            return FLINT_L4_VERIFY;
+        case L4_ERR_DUMP:
+            return FLINT_L4_DUMP;
+        default:
+            return FLINT_FAILED;
+    }
+}
+} // namespace
+
+L4CertSubCommand::L4CertSubCommand()
+{
+    _name = "cert";
+    _desc = "Handles the L4 certificate of the device: identify, burn or dump.";
+    _extendedDesc = "The operation is given after the command: identify reads the identifier "
+                    "of the device, burn burns a certificate to the device, and dump reads the "
+                    "two copies of the certificate from the device.";
+    _flagLong = "cert";
+    _flagShort = "";
+    _param = "[identify|burn|dump]";
+    _paramExp = "identify, burn or dump.";
+    _example = FLINT_NAME " -d <device> --level L4 cert identify";
+    _v = Wtv_Uninitilized;
+    _minCmdParamNum = 0;
+    _maxCmdParamNum = 1;
+    _cmdType = SC_L4_Cert;
+}
+
+bool L4CertSubCommand::verifyParams()
+{
+    // The operation is the parameter of the command. There is no default operation, because the full flow of the
+    // command needs the fetch, which is not available in this build.
+    if (_flintParams.cmd_params.empty())
+    {
+        reportErr(true, FLINT_L4_CERT_OPERATION_ERROR);
+        return false;
+    }
+    if (_flintParams.cmd_params.size() > 1)
+    {
+        reportErr(true, FLINT_CMD_ARGS_ERROR2, _name.c_str(), 1, (int)_flintParams.cmd_params.size());
+        return false;
+    }
+    const std::string operation = _flintParams.cmd_params[0];
+    if (operation == "fetch")
+    {
+        reportErr(true, FLINT_L4_CERT_FETCH_UNSUPPORTED_ERROR);
+        return false;
+    }
+    if (operation != "identify" && operation != "burn" && operation != "dump")
+    {
+        reportErr(true, FLINT_L4_CERT_OPERATION_ERROR);
+        return false;
+    }
+    _flintParams.l4_operation = operation;
+    return checkL4Params();
+}
+
+bool L4CertSubCommand::checkL4Params()
+{
+    const std::string& operation = _flintParams.l4_operation;
+    const bool hasIdentifier = !_flintParams.l4_identifier.empty();
+    const bool hasKey = !_flintParams.l4_identifier_key.empty();
+    const bool hasCertFile = !_flintParams.l4_cert_file.empty();
+    std::string level = _flintParams.l4_level;
+    std::transform(level.begin(), level.end(), level.begin(), ::toupper);
+    if (level != "L4")
+    {
+        reportErr(true, FLINT_L4_CERT_LEVEL_ERROR);
+        return false;
+    }
+    if (_flintParams.image_specified)
+    {
+        reportErr(true, FLINT_COMMAND_DEVICE_ERROR, _name.c_str());
+        return false;
+    }
+    if (hasIdentifier && operation != "identify")
+    {
+        reportErr(true, FLINT_L4_CERT_FLAG_ERROR, "--identifier", operation.c_str());
+        return false;
+    }
+    if (hasKey && operation == "identify")
+    {
+        reportErr(true, FLINT_L4_CERT_FLAG_ERROR, "--identifier ULT <string>", operation.c_str());
+        return false;
+    }
+    if (hasCertFile && operation != "burn")
+    {
+        reportErr(true, FLINT_L4_CERT_FLAG_ERROR, "--cert_file", operation.c_str());
+        return false;
+    }
+    if (operation == "burn" && !hasCertFile)
+    {
+        reportErr(true, FLINT_L4_CERT_MISSING_FLAG_ERROR, "the operation burn", "--cert_file");
+        return false;
+    }
+    if (operation == "identify" && hasIdentifier)
+    {
+        std::string identifier = _flintParams.l4_identifier;
+        std::transform(identifier.begin(), identifier.end(), identifier.begin(), ::toupper);
+        if (identifier == "SN")
+        {
+            reportErr(true, FLINT_L4_CERT_IDENTIFY_TYPE_ERROR);
+            return false;
+        }
+    }
+    if (!_flintParams.device_specified)
+    {
+        reportErr(true, FLINT_L4_CERT_NO_DEVICE_ERROR, operation.c_str());
+        return false;
+    }
+    return true;
+}
+
+mfile* L4CertSubCommand::deviceHandle()
+{
+    return _fwOps != NULL ? _fwOps->getMfileObj() : NULL;
+}
+
+// The text of a failed stage is already a sentence, so it is reported as it is.
+FlintStatus L4CertSubCommand::stageFailed(L4CertOps& ops)
+{
+    reportErr(true, FLINT_L4_CERT_ERROR, ops.err());
+    _l4Failure = l4ExitCode(ops.getErrorCode());
+    return FLINT_FAILED;
+}
+
+bool L4CertSubCommand::getIdentity(mfile* mf, L4CertOps& ops, L4Identity& identity)
+{
+    L4IdChoice choice;
+    if (!_flintParams.l4_identifier.empty())
+    {
+        choice.chosen = true;
+        choice.key = _flintParams.l4_identifier_key;
+        if (!ops.parseIdType(_flintParams.l4_identifier, choice.type))
+        {
+            reportErr(true, FLINT_L4_CERT_ERROR, ops.err());
+            return false;
+        }
+    }
+    if (!ops.identify(mf, choice, identity))
+    {
+        reportErr(true, FLINT_L4_CERT_ERROR, ops.err());
+        _l4Failure = l4ExitCode(ops.getErrorCode());
+        return false;
+    }
+    return true;
+}
+
+FlintStatus L4CertSubCommand::burnStages(mfile* mf, L4CertOps& ops, const std::vector<u_int8_t>& der)
+{
+    printf("-I- Checking the L4 certificate.\n");
+    if (!ops.checkBeforeBurn(mf, der))
+    {
+        return stageFailed(ops);
+    }
+    printf("-I- Burning the L4 certificate.\n");
+    if (!ops.burnCert(mf, der))
+    {
+        return stageFailed(ops);
+    }
+    printf("-I- Verifying the two copies of the L4 certificate.\n");
+    if (!ops.verifyCopies(mf, der))
+    {
+        return stageFailed(ops);
+    }
+    printf("-I- The L4 certificate was burned and verified.\n");
+    printf("-I- Power cycle the device to load the new L4 certificate.\n");
+    return FLINT_SUCCESS;
+}
+
+FlintStatus L4CertSubCommand::identifyOperation()
+{
+    if (preFwOps() == FLINT_FAILED)
+    {
+        return FLINT_FAILED;
+    }
+    L4CertOps ops;
+    L4Identity identity;
+    if (!getIdentity(deviceHandle(), ops, identity))
+    {
+        return FLINT_FAILED;
+    }
+    if (_flintParams.output_file_specified)
+    {
+        std::string json = L4CertOps::identityToJson(identity);
+        if (!writeToFile(_flintParams.output_file, std::vector<u_int8_t>(json.begin(), json.end())))
+        {
+            return FLINT_FAILED;
+        }
+        printf("-I- The identifier was written to %s.\n", _flintParams.output_file.c_str());
+        return FLINT_SUCCESS;
+    }
+    printf("-I- Identifier: %s = %s\n", L4CertOps::idTypeName(identity.type), identity.value.c_str());
+    return FLINT_SUCCESS;
+}
+
+FlintStatus L4CertSubCommand::burnOperation()
+{
+    if (preFwOps() == FLINT_FAILED)
+    {
+        return FLINT_FAILED;
+    }
+    {
+        L4CertOps deviceOps;
+        std::string family;
+        if (!deviceOps.deviceFamily(deviceHandle(), family))
+        {
+            return stageFailed(deviceOps);
+        }
+    }
+    std::vector<u_int8_t> file;
+    if (!readFromFile(_flintParams.l4_cert_file, file))
+    {
+        return FLINT_FAILED;
+    }
+    // The file is a raw DER, like the files that dump writes, so a dumped copy can be burned back.
+    L4CertOps ops;
+    return burnStages(deviceHandle(), ops, file);
+}
+
+FlintStatus L4CertSubCommand::dumpOperation()
+{
+    if (preFwOps() == FLINT_FAILED)
+    {
+        return FLINT_FAILED;
+    }
+    {
+        L4CertOps deviceOps;
+        std::string family;
+        if (!deviceOps.deviceFamily(deviceHandle(), family))
+        {
+            return stageFailed(deviceOps);
+        }
+    }
+    L4CertOps ops;
+    L4DumpResult result;
+    const bool ok = ops.dumpCopies(deviceHandle(), result);
+    const std::string base = _flintParams.output_file_specified ? _flintParams.output_file : L4_DEFAULT_DUMP_FILE;
+    for (int copy = 0; copy < 2; copy++)
+    {
+        const L4CopyResult& one = result.copy[copy];
+        if (!one.ok)
+        {
+            reportErr(true, FLINT_L4_CERT_ERROR, one.error.c_str());
+            continue;
+        }
+        const std::string path = base + "_copy" + std::to_string((long long)copy) + ".der";
+        if (!writeToFile(path, one.der))
+        {
+            return FLINT_FAILED;
+        }
+        printf("-I- Copy %d: %u bytes, written to %s.\n", copy, (unsigned)one.der.size(), path.c_str());
+    }
+    if (!ok)
+    {
+        if (result.copy[0].ok && result.copy[1].ok)
+        {
+            return stageFailed(ops);
+        }
+        _l4Failure = FLINT_L4_DUMP;
+        return FLINT_FAILED;
+    }
+    printf("-I- The two copies of the L4 certificate are identical.\n");
+    return FLINT_SUCCESS;
+}
+
+FlintStatus L4CertSubCommand::executeCommand()
+{
+    // The operation is the parameter of the command. Anything else is an error: a burn must never run by default.
+    // The fetch is not available in this build, so no path reaches it.
+    if (_flintParams.cmd_params.empty())
+    {
+        reportErr(true, FLINT_L4_CERT_OPERATION_ERROR);
+        return FLINT_FAILED;
+    }
+    const std::string operation = _flintParams.cmd_params[0];
+    FlintStatus rc = FLINT_FAILED;
+    if (operation == "identify")
+    {
+        rc = identifyOperation();
+    }
+    else if (operation == "burn")
+    {
+        rc = burnOperation();
+    }
+    else if (operation == "dump")
+    {
+        rc = dumpOperation();
+    }
+    else if (operation == "fetch")
+    {
+        reportErr(true, FLINT_L4_CERT_FETCH_UNSUPPORTED_ERROR);
+        return FLINT_FAILED;
+    }
+    else
+    {
+        reportErr(true, FLINT_L4_CERT_OPERATION_ERROR);
+        return FLINT_FAILED;
+    }
+    // A failure returns the exit code of its kind.
+    return rc == FLINT_SUCCESS ? rc : _l4Failure;
 }

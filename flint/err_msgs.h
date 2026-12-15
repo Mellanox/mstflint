@@ -51,7 +51,15 @@
      FLINT_QUERY_ERROR = 2,
      FLINT_BURN_ABORTED = 7,
      FLINT_BURN_TO = 8,
-     FLINT_BURN_ERROR = 9
+     FLINT_BURN_ERROR = 9,
+     // The exit codes of the L4 certificate commands.
+     FLINT_L4_IDENTIFIER_UNAVAILABLE = 20,
+     FLINT_L4_DEVICE_UNSUPPORTED = 21,
+     FLINT_L4_PRE_BURN_CHECK = 25,
+     FLINT_L4_BURN_REJECTED = 26,
+     FLINT_L4_BURN_WRITE = 27,
+     FLINT_L4_VERIFY = 28,
+     FLINT_L4_DUMP = 29
  } FlintStatus;
 /***********************
  * Flint Error Messages
@@ -129,6 +137,17 @@
 #define FLINT_VSD_ERROR "Failed to set the VSD: %s\n"
 #define FLINT_VPD_ERROR "Failed to set VPD: %s\n"
 #define FLINT_CERT_CHAIN_ERROR "Failed to set attestation certificate chain: %s\n"
+
+#define FLINT_L4_CERT_ERROR "%s\n"
+#define FLINT_L4_CERT_LEVEL_ERROR "The cert command needs --level L4.\n"
+#define FLINT_L4_CERT_OPERATION_ERROR "The cert command takes identify, burn or dump.\n"
+#define FLINT_L4_CERT_FETCH_UNSUPPORTED_ERROR "The cert operation fetch is not available in this build.\n"
+#define FLINT_L4_CERT_NO_DEVICE_ERROR "The operation %s needs a device (-d).\n"
+#define FLINT_L4_CERT_FLAG_ERROR "The flag %s cannot be used with the operation %s.\n"
+#define FLINT_L4_CERT_MISSING_FLAG_ERROR "%s needs the flag %s.\n"
+#define FLINT_L4_CERT_SN_ERROR "--identifier SN needs its string.\n"
+#define FLINT_L4_CERT_IDENTIFY_TYPE_ERROR \
+    "The operation identify supports only the identifier type ULT.\n"
 #define FLINT_SET_KEY_ERROR "Failed to set the HW access key: %s\n"
 #define FLINT_RESET_CFG_ERROR "Failed to reset Configuration: %s\n"
 #define FLINT_FIX_IMG_ERROR "Failed to fix device image: %s\n"
@@ -187,5 +206,36 @@
 #define FLINT_OCR_WARRNING \
     "\n-W- Firmware flash cache access is enabled. Running in this mode may cause the firmware to hang.\n"
 #define FLINT_OPEN_LOG_FILE_WARNING "-W- Failed to open log file \"%s\": %s. No logs will be saved\n"
+
+/**********************
+ * L4 certificate commands (class L4CertOps)
+ *********************/
+
+#define L4_CERT_ERR_HEADER "Invalid L4 certificate: the header is not 30 82 1E 1E."
+#define L4_CERT_ERR_SIZE "Invalid L4 certificate: size 0x%x, expected 0x%x."
+#define L4_CERT_ERR_ECID_UNSUPPORTED "Failed to read the device ECID: reading it is not supported yet."
+#define L4_CERT_ERR_ECID_COMPARE_UNSUPPORTED \
+    "The device ECID cannot be compared with the L4 certificate: the comparison is not available in this build."
+#define L4_CERT_ERR_ID_TYPE "Invalid identifier type \"%s\". Use ULT."
+#define L4_CERT_ERR_SN_MISSING "The SN must be given."
+#define L4_CERT_ERR_READ_ULT "Failed to read the ULT: %s."
+#define L4_CERT_ERR_NO_IDENTIFIER "Cannot identify the device. %s %s"
+#define L4_CERT_ERR_MDIR_UNSUPPORTED "The MDIR_DEVID is not available in this build."
+#define L4_CERT_ERR_DEVICE_TYPE "Failed to read the device type."
+#define L4_CERT_ERR_DEVICE_UNSUPPORTED                                  \
+    "The device is not supported. The L4 certificate commands support " \
+    "ConnectX-9 and BlueField-4.1."
+#define L4_CERT_ERR_READ_COPY "Failed to read L4 certificate copy %d: %s."
+#define L4_CERT_ERR_NO_CERT "L4 certificate copy %d: no certificate."
+#define L4_CERT_ERR_BURN "Failed to burn the L4 certificate: %s."
+#define L4_CERT_ERR_DUMP_DIFFER "The two L4 certificate copies differ."
+#define L4_CERT_ERR_REJECTED                                                      \
+    "The device rejected the L4 certificate: the header, the CRC or the size is " \
+    "wrong (MCC code 0x%X)."
+#define L4_CERT_ERR_BURN_APPLY                                              \
+    "Failed to write the L4 certificate to the flash: %s (MCC code 0x%X). " \
+    "A copy may be invalid."
+#define L4_CERT_ERR_BURN_CODE "Failed to burn the L4 certificate: %s (MCC code 0x%X)."
+#define L4_CERT_ERR_COPY_DIFFERS "L4 certificate copy %d differs from the certificate that was burned."
 
 #endif

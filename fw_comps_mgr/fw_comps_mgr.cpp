@@ -599,8 +599,29 @@ bool FwCompsMgr::accessComponent(u_int32_t              offset,
                                  ProgressCallBackAdvSt* progressFuncAdv,
                                  control_fsm_args_t   * lastFsmCommandArgs)
 {
+    // The register and the DMA access move whole dwords. A size that is not a
+    // multiple of 4 loses its last bytes: a write sends them as zeros, and FW
+    // rejects a read whose last chunk is not a whole number of dwords. So the
+    // transfer is rounded up to whole dwords: the extra bytes are zeros on a
+    // write, and they are dropped on a read.
+    if (size > 0xFFFFFFFCu) {
+        MLXFWOPS_LOG_WARNING("The transfer size 0x%x is too large to "
+                             "round up to whole dwords.",
+                             size);
+        return false;
+    }
+    const u_int32_t        padSize = (size + 3) & ~3u;
+    std::vector<u_int8_t>  padBuf;
+    u_int32_t*             accData = data;
+    if (padSize != size) {
+        padBuf.assign(padSize, 0);
+        if (access == MCC_WRITE_COMP) {
+            memcpy(padBuf.data(), data, size);
+        }
+        accData = (u_int32_t*)padBuf.data();
+    }
     bool bRes =
-        _accessObj->accessComponent(_updateHandle, offset, size, data, access, _currComponentStr, progressFuncAdv);
+        _accessObj->accessComponent(_updateHandle, offset, padSize, accData, access, _currComponentStr, progressFuncAdv);
 
     // A stop the caller asked for is not a DMA failure; retrying over register access would only
     // print a false DMA error and ask the caller again.
@@ -620,11 +641,14 @@ bool FwCompsMgr::accessComponent(u_int32_t              offset,
                 return false;
             }
 
-            bRes = _accessObj->accessComponent(_updateHandle, offset, size, data, access, _currComponentStr,
+            bRes = _accessObj->accessComponent(_updateHandle, offset, padSize, accData, access, _currComponentStr,
                                                progressFuncAdv);
         }
     }
 
+    if (bRes && access == MCC_READ_COMP && padSize != size) {
+        memcpy(data, padBuf.data(), size);
+    }
     setLastFirmwareError(_accessObj->getLastFirmwareError());
     setLastRegisterAccessStatus(_accessObj->getLastRegisterAccessStatus());
     return bRes;
@@ -1310,7 +1334,8 @@ const char* CompNames[] = {"NO_COMPONENT 1",                      // 0x0
                            "COMPID_OE_CALIBRATION_PARAMS",        // 0x21
                            "COMPID_CPLD_IMG",                     // 0x22
                            "COMPID_HBI_IMG",                      // 0x23
-                           "COMPID_CALIPTRA"};                    // 0x24
+                           "COMPID_CALIPTRA",                     // 0x24
+                           "COMPID_L4_CERTIFICATE"};              // 0x25
 
 bool FwCompsMgr::RefreshComponentsStatus(comp_status_st* ComponentStatus, FwComponent::comps_ids_t compType)
 {
@@ -1777,6 +1802,9 @@ const char* FwComponent::getCompIdStr(comps_ids_t compId)
 
          case COMPID_CPO_VMOD_FW:
              return "COMPID_CPO_VMOD_FW";
+
+         case COMPID_L4_CERTIFICATE:
+             return "COMPID_L4_CERTIFICATE";
 
         case COMPID_PSC_TOKEN:
             return "COMPID_PSC_TOKEN";

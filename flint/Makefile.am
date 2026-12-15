@@ -51,6 +51,8 @@ mstflint_SOURCES = \
     flint.h \
     flint_params.cpp \
     flint_params.h \
+    l4_cert/l4_cert.cpp \
+    l4_cert/l4_cert.h \
     subcommands.cpp \
     subcommands.h \
     subcommands_linkx.cpp

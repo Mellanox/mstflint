@@ -111,6 +111,11 @@ FlintParams::FlintParams()
     cable_device_size_specified = false;
     cable_device_index_specified = false;
     linkx_auto_update = false;
+    l4_level.clear();
+    l4_operation.clear();
+    l4_identifier.clear();
+    l4_identifier_key.clear();
+    l4_cert_file.clear();
     no_stop_on_error = false;
     activate = false;
     run_module_image = false;

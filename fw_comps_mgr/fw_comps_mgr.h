@@ -205,7 +205,8 @@ public:
         COMPID_CPLD_IMG = 0x22,
         COMPID_HBI_IMG = 0x23,
         COMPID_CALIPTRA = 0x24,
-        COMPID_LAST_IDX    = 0x24,
+        COMPID_L4_CERTIFICATE = 0x25,
+        COMPID_LAST_IDX    = 0x25,
         COMPID_UNKNOWN = 0xFFFF,
     } comps_ids_t;
 
