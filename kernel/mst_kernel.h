@@ -40,6 +40,7 @@
 #include <asm/uaccess.h>
 #include <linux/list.h>
 #include <linux/mutex.h>
+#include <linux/rwsem.h>
 #include <linux/io.h>
 #include <linux/byteorder/generic.h>
 #include <linux/cdev.h>
@@ -122,9 +123,13 @@ struct mst_dev_data
     void* hw_addr;            /* PCIMEM memory start */
     char name[MST_NAME_SIZE]; /* name of character device */
     enum dev_type type;       /* type of device */
-    struct pci_dev* pci_dev;  /* device pci struct in kernel */
+    struct pci_dev* pci_dev;  /* device pci struct in kernel, NULL while removed */
+    unsigned int domain;      /* PCI location, used to re-attach after a rescan */
+    unsigned int bus_nr;
+    unsigned int devfn;
     struct list_head list;    /* list of mst_devices */
     struct mutex lock;        /* device lock */
+    struct rw_semaphore hw_lock; /* protects pci_dev and hw_addr on the lock-free PCIMEM path */
     int vpd_cap_addr;         /* addr VPD capability */
     int major;                /* device major number */
     int initialized;          /* indicate if init done */
