@@ -622,6 +622,7 @@ u_int32_t MlxlinkCommander::maxLocalPort()
         case DeviceQuantum2:
         case DeviceGB100:
         case DeviceGR100:
+        case DeviceGR150:
             return MAX_LOCAL_PORT_QUANTUM2;
 
         case DeviceQuantum3:
@@ -2186,6 +2187,7 @@ vector<string> MlxlinkCommander::localToPortsPerGroup(vector<u_int32_t> localPor
         case DeviceQuantum2:
         case DeviceGB100:
         case DeviceGR100:
+        case DeviceGR150:
             regName = ACCESS_REG_PLIB;
             labelPortField = "ib_port";
             break;

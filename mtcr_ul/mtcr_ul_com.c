@@ -2814,6 +2814,7 @@ u_int32_t supported_device_ids[] = {DeviceSpectrum_HwId,
                                     DeviceSpectrum6_HwId,
                                     DeviceGB100_HwId,
                                     DeviceGR100_HwId,
+                                    DeviceGR150_HwId,
                                     DeviceConnectX8_Pure_PCIe_Switch_HwId,
                                     DeviceConnectX9_HwId,
                                     DeviceConnectX9_Pure_PCIe_Switch_HwId};
@@ -5529,7 +5530,12 @@ int read_device_id(mfile* mf, u_int32_t* device_id)
 
     // Accesing GPU Devices directly via PCIe is not always possible,
     // so we need to get the HW device ID from the PCI device ID in case of failure.
-    if (mf->dinfo && is_gpu_pci_device(mf->dinfo->pci.dev_id) && !is_gpu_device(*device_id))
+    // pciconf cannot reach the GPU CR-space offset, so there the read is not the HW ID register,
+    // even when it looks like a GPU ID (GR150 reads GB100's ID there).
+    int is_gpu = mf->dinfo && is_gpu_pci_device(mf->dinfo->pci.dev_id);
+    int pciconf_read = (mf->tp == MST_PCICONF);
+    int hw_id_read_failed = !is_gpu_device(*device_id);
+    if (is_gpu && (pciconf_read || hw_id_read_failed))
     {
         mf->rev_id = 0;
         *device_id = get_hw_dev_id_by_pci_id(mf->dinfo->pci.dev_id);
