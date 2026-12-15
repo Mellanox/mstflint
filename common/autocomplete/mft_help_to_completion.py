@@ -35,7 +35,10 @@
 import os
 import sys
 import subprocess
-from shlex import quote as _shquote
+try:
+    from shlex import quote as _shquote
+except ImportError:  # python2
+    from pipes import quote as _shquote
 import argparse
 
 
@@ -306,9 +309,10 @@ def buildMFTTollNodesTree(toolName, commandLine):
     nodesTree = []
     nodesTabs = ["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""]
     try:
-        filesList = subprocess.check_output(_shquote(toolName) + " -h", shell=True).decode().split("\n")
+        # force decoding to unicode (utf-8) because python2 decodes to ascii and creates and error
+        filesList = subprocess.check_output(_shquote(toolName) + " -h", shell=True).decode('utf-8').split("\n")
     # some tools supply --help only when executed by root. at this point auto-complete can not support them
-    except subprocess.SubprocessError:
+    except subprocess.CalledProcessError:  # this error exists in both python2 and python3
         sys.exit(0)
 
     helpLineOnlyNodes = keepOnlyNodes(filesList)
@@ -318,6 +322,8 @@ def buildMFTTollNodesTree(toolName, commandLine):
     for line in reversed(helpLineOnlyNodes):
         parsedLine = parseLine(line)
         tabLevel = getTabLevelFromLine(line)
+        if tabLevel > 2:  # The current line belongs to the previous command.
+            continue
         nodesTabs[tabLevel] = nodesTabs[tabLevel] + " " + parsedLine["name"]
         sons = nodesTabs[tabLevel + 1]
         nodesTabs[tabLevel + 1] = ""
