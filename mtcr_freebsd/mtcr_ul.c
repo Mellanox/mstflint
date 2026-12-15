@@ -3176,6 +3176,30 @@ int is_remote_dev(mfile* mf)
     return 0;
 }
 
+int is_cr_space_accessible(mfile* mf)
+{
+    if (!mf)
+    {
+        return 0;
+    }
+    /* fwctl passes only PRM commands to FW, it has no path to CR space. */
+    return mf->tp != MST_FWCTL_CONTROL_DRIVER;
+}
+
+int msem_flash_lock(mfile* mf, unsigned int max_retries)
+{
+    (void)mf;
+    (void)max_retries;
+    return ME_NOT_IMPLEMENTED; /* no fwctl here, the VSEC semaphore is used */
+}
+
+int msem_flash_unlock(mfile* mf, int force)
+{
+    (void)mf;
+    (void)force;
+    return ME_NOT_IMPLEMENTED;
+}
+
 static int check_zf_through_memory(mfile* mf)
 {
     uint32_t gis = 0; /* Global image status */
