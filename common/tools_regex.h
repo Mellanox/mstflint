@@ -46,7 +46,9 @@
 #include <regex>
 #endif
 
-namespace mstflint
+namespace nbu
+{
+namespace mft
 {
 namespace common
 {
@@ -363,6 +365,16 @@ using std::sregex_iterator;
 #endif
 
 } // namespace regex
+} // namespace common
+} // namespace mft
+} // namespace nbu
+
+// mstflint's name of this namespace
+namespace mstflint
+{
+namespace common
+{
+namespace regex = ::nbu::mft::common::regex;
 } // namespace common
 } // namespace mstflint
 #endif // MSTFLINT_REGEX_H
