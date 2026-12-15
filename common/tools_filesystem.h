@@ -33,6 +33,26 @@
 #ifndef MSTFLINT_FILESYSTEM_H
 #define MSTFLINT_FILESYSTEM_H
 
+#if defined USE_BOOST_FILESYSTEM
+#include <boost/filesystem/operations.hpp>
+#include <boost/filesystem/path.hpp>
+namespace nbu {
+namespace mft {
+namespace common {
+namespace filesystem = boost::filesystem;
+} // namespace common
+} // namespace mft
+} // namespace nbu
+#elif defined USE_STD_FILESYSTEM
+#include <filesystem>
+namespace nbu {
+namespace mft {
+namespace common {
+namespace filesystem = std::filesystem;
+} // namespace common
+} // namespace mft
+} // namespace nbu
+#else
 #include <memory>
 #include <string>
 
@@ -185,6 +205,7 @@ bool is_regular_file(file_status f);
 } // namespace common
 } // namespace mft
 } // namespace nbu
+#endif
 
 // mstflint's name of this namespace
 namespace mstflint {

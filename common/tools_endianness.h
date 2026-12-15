@@ -59,6 +59,9 @@ static inline uint64_t mft_bswap64(uint64_t val)
 
 #if defined(__BYTE_ORDER__) && defined(__ORDER_BIG_ENDIAN__)
 #define MFT_HOST_IS_BIG_ENDIAN (__BYTE_ORDER__ == __ORDER_BIG_ENDIAN__)
+#elif defined(_MSC_VER)
+/* MSVC predefines no byte-order macro, and every Windows target is little endian. */
+#define MFT_HOST_IS_BIG_ENDIAN 0
 #else
 #error "tools_endianness.h: cannot determine host byte order"
 #endif

@@ -32,6 +32,11 @@
 
 #include "tools_filesystem.h"
 
+#if defined USE_BOOST_FILESYSTEM
+// NOOP
+#elif defined USE_STD_FILESYSTEM
+// NOOP
+#else
 #include <cassert>
 
 #include <dirent.h>
@@ -272,3 +277,4 @@ bool is_regular_file(const path &p) {
 } // namespace common
 } // namespace mft
 } // namespace nbu
+#endif

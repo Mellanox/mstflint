@@ -33,7 +33,9 @@
 #ifndef MSTFLINT_REGEX_H
 #define MSTFLINT_REGEX_H
 
+#ifdef HAVE_CONFIG_H
 #include "config.h"
+#endif
 
 #if defined USE_BOOST_REGEX
 #include <boost/regex.hpp>

@@ -39,7 +39,15 @@
 #ifndef COMPATIBILITY_H
 #define COMPATIBILITY_H
 
+#ifdef __cplusplus
+#include <cstdio>
+#else
 #include <stdio.h>
+#endif
+
+#ifdef MFT_MUSL
+#include <sys/types.h>
+#endif
 
 #if defined(__ia64__) || defined(__x86_64__) || defined(__PPC64__) || defined(__arm__) || defined(__e2k__)
 #define U64L "l"
@@ -69,6 +77,9 @@
 #define ARCH_arm6l
 #elif defined(__riscv)
 #define ARCH_riscv
+#if defined(__GNUC__) && (__riscv_xlen == 64)
+#define ARCH_riscv64
+#endif
 #elif defined(__loongarch_lp64)
 #define ARCH_loongarch64
 #elif defined(__e2k__)
@@ -107,7 +118,11 @@
 #if defined(ARCH_x86) || defined(ARCH_ppc) || defined(ARCH_arm6l) || defined(ARCH_m68k) || \
   defined(ARCH_hppa)
 #if defined(__MINGW32__) || defined(__MINGW64__)
+#ifdef __cplusplus
+#include <cinttypes>
+#else
 #include <inttypes.h>
+#endif
 #define U64D_FMT "0x%" PRId64
 #define U64H_FMT "0x%" PRIx64
 #define U64H_FMT_GEN "" PRIx64
@@ -158,9 +173,15 @@
 
 #if defined(__FreeBSD__)
 #include <sys/endian.h>
-#define __BYTE_ORDER BYTE_ORDER
-#define __BIG_ENDIAN BIG_ENDIAN
-#define __LITTLE_ENDIAN LITTLE_ENDIAN
+#ifndef __BYTE_ORDER
+#define __BYTE_ORDER _BYTE_ORDER
+#endif
+#ifndef __BIG_ENDIAN
+#define __BIG_ENDIAN _BIG_ENDIAN
+#endif
+#ifndef __LITTLE_ENDIAN
+#define __LITTLE_ENDIAN _LITTLE_ENDIAN
+#endif
 #endif
 
 /* DEPRECATED: Use mft_be32_to_cpu, mft_cpu_to_be32, etc. from "common/tools_endianness.h" instead. */
@@ -236,9 +257,18 @@
  * Windows (DDK)
  */
 #if defined(__WIN__)
+/* rpcndr.h (via winsock2.h/windows.h) declares a global `byte` that clashes with
+ * std::byte under C++17 once `using namespace std;` is in scope. MFT never uses the
+ * Windows one, so rename it while those headers are parsed. */
+#ifdef __cplusplus
+#define byte win_byte_override
+#endif
 #include <winsock2.h>
 #include <windows.h>
 #include <io.h>
+#ifdef __cplusplus
+#undef byte
+#endif
 
 #define __LITTLE_ENDIAN 1234
 #define __BIG_ENDIAN 4321
@@ -258,7 +288,11 @@
 #define __cpu_to_le16(x) (x)
 
 #if defined(_WIN32) || defined(_WIN64) || defined(__MINGW32__) || defined(__MINGW64__)
+#ifdef __cplusplus
+#include <cstdint>
+#else
 #include <stdint.h>
+#endif
 #ifndef MFT_TOOLS_VARS
 #define MFT_TOOLS_VARS
 typedef uint8_t u_int8_t;
@@ -266,7 +300,11 @@ typedef uint16_t u_int16_t;
 typedef uint32_t u_int32_t;
 typedef uint64_t u_int64_t;
 #endif
+#ifdef __cplusplus
+#include <cstring>
+#else
 #include <string.h> // Get a define for strcasecmp
+#endif
 #if defined(_MSC_VER)
 typedef size_t ssize_t;
 
@@ -391,7 +429,8 @@ typedef uint8_t u_int8_t;
 
 #endif
 
-/* The buffer helpers below convert endianness; route them through the single API. */
+/* The buffer helpers below convert endianness; route them through the single API.
+ * Included here (not at the top) so the winsock2.h/windows.h guard above runs first. */
 #include "tools_endianness.h"
 
 // Convert BYTES - DWORDS with MEMCPY BE
@@ -429,7 +468,11 @@ typedef uint8_t u_int8_t;
 
 #define __STDC_FORMAT_MACROS
 #if !defined(__WIN__)
+#if defined(__cplusplus) && __cplusplus >= 201103L // C++11 or newer
+#include <cinttypes>
+#else
 #include <inttypes.h>
+#endif
 #endif
 
 #if defined(__VMKERNEL_UW_NATIVE__)
