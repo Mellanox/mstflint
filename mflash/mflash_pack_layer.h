@@ -393,4 +393,13 @@ int get_flash_offset(u_int32_t addr, int log2_bank_size, u_int32_t* flash_addr_p
 int mfl_get_bank_info(mflash* mfl, u_int32_t addr, u_int32_t* flash_off_p, int* bank_p);
 MfError MError2MfError(MError rc);
 
+// Generation-agnostic helpers defined in mflash.c
+int read_chunks(mflash* mfl, u_int32_t addr, u_int32_t len, u_int8_t* data, bool verbose);
+int write_chunks(mflash* mfl, u_int32_t addr, u_int32_t len, u_int8_t* data);
+int empty_set_bank(mflash* mfl, u_int32_t bank);
+int empty_reset(mflash* mfl);
+int cntx_get_flash_info(mflash* mfl, flash_info_t* f_info, int* log2size, u_int8_t* no_flash);
+int cntx_get_jedec_id_direct_access(mflash* mfl, u_int32_t* jedec_id_p);
+int st_spi_fill_attr(mflash* mfl, flash_params_t* flash_params);
+
 #endif /* MFLASH_COMMON_H_ */
