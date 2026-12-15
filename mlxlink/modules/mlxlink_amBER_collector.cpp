@@ -33,8 +33,14 @@
 #include "mlxlink_amBER_collector.h"
 #include "mlxlink_commander.h"
 #include <cctype>
+#include <cerrno>
+#include <cstdio>
 #include <cstdlib>
+#include <cstring>
+#include <iterator>
+#include <list>
 #include <set>
+#include <sys/stat.h>
 #include <sys/time.h>
 
 #include "mlxlink_amBER_field_names.h"
@@ -84,6 +90,7 @@ MlxlinkAmBerCollector::MlxlinkAmBerCollector(Json::Value& jsonRoot) : _jsonRoot(
     _inPRBSMode = false;
     _isCpo = false;
     _amberRewrite = false;
+    _csvCreatedByProbe = false;
 
     _mlxlinkMaps = NULL;
 
@@ -283,12 +290,104 @@ void MlxlinkAmBerCollector::startCollector(AmberOutput output)
 {
     prepareOutput(output);
 
+    try
+    {
+        collectPorts(output);
+    }
+    catch (const std::exception& collectError)
+    {
+        if (output == AmberOutput::Csv)
+        {
+            writeCollectedPortsAfterFailure(collectError);
+        }
+        throw;
+    }
+
+    if (output == AmberOutput::Csv)
+    {
+        exportToCSV();
+    }
+}
+
+// Ignores read permission, so a write-only file still counts as existing. An empty file has no header to compare.
+static bool csvFileHasContent(const char* fileName)
+{
+    struct stat st;
+    return stat(fileName, &st) == 0 && st.st_size > 0;
+}
+
+static void ensureCsvFileReadable(const char* fileName)
+{
+    if (!ifstream(fileName).good())
+    {
+        throw MlxRegException(string("Cannot read the existing file ") + fileName + ": " + strerror(errno));
+    }
+}
+
+static bool csvPathExists(const char* fileName)
+{
+    struct stat st;
+    return stat(fileName, &st) == 0;
+}
+
+void MlxlinkAmBerCollector::validateCsvOutputPath()
+{
+    const char* fileName = _csvFileName.c_str();
+    if (csvFileHasContent(fileName) && !_amberRewrite)
+    {
+        ensureCsvFileReadable(fileName);
+    }
+    _csvCreatedByProbe = !csvPathExists(fileName);
+    ofstream probe(fileName, std::ofstream::app);
+    if (!probe.good())
+    {
+        throw MlxRegException(string("Cannot write to ") + fileName + ": " + strerror(errno));
+    }
+}
+
+void MlxlinkAmBerCollector::writeCollectedPortsAfterFailure(const std::exception& collectError)
+{
+    size_t collectedPorts = _csvRows.size();
+    if (collectedPorts == 0)
+    {
+        if (_csvCreatedByProbe && !csvFileHasContent(_csvFileName.c_str()))
+        {
+            std::remove(_csvFileName.c_str());
+        }
+        return;
+    }
+
+    bool wroteHeader = false;
+    try
+    {
+        wroteHeader = exportToCSV();
+    }
+    catch (const std::exception& exportError)
+    {
+        throw MlxRegException(string(collectError.what()) +
+                              "\nFailed to write the ports collected before the failure to " + _csvFileName + ": " +
+                              exportError.what());
+    }
+    if (wroteHeader)
+    {
+        throw MlxRegException(string(collectError.what()) + "\n" + to_string(collectedPorts) +
+                              " ports collected before the failure were written to " + _csvFileName +
+                              ", use --" AMBER_REWRITE_FLAG " when running again to overwrite them");
+    }
+    throw MlxRegException(string(collectError.what()) + "\n" + to_string(collectedPorts) +
+                          " ports collected before the failure were appended to " + _csvFileName +
+                          ", remove them before running again, or they will be added twice");
+}
+
+void MlxlinkAmBerCollector::collectPorts(AmberOutput output)
+{
     if (_localPorts.empty())
     {
         _localPorts.push_back(PortGroup(_localPort, _localPort, 0, 0));
     }
 
-    for (auto it = _localPorts.begin(); it != _localPorts.end(); it++) {
+    for (auto it = _localPorts.begin(); it != _localPorts.end(); it++)
+    {
         _localPort = it->localPort;
         _labelPort = it->labelPort;
         _splitPort = it->split;
@@ -314,7 +413,7 @@ void MlxlinkAmBerCollector::collectLine(AmberOutput output)
             appendPortToReport();
             break;
         case AmberOutput::Csv:
-            exportToCSV();
+            appendPortToCsv();
             break;
     }
 
@@ -338,6 +437,8 @@ void MlxlinkAmBerCollector::prepareOutput(AmberOutput output)
             _amberReport.clear();
             break;
         case AmberOutput::Csv:
+            _csvRows.clear();
+            validateCsvOutputPath();
             break;
     }
 }
@@ -399,6 +500,11 @@ void MlxlinkAmBerCollector::appendPortToJson()
 void MlxlinkAmBerCollector::appendPortToReport()
 {
     _amberReport.push_back({getPortKey(), _collectVisibleFields()});
+}
+
+void MlxlinkAmBerCollector::appendPortToCsv()
+{
+    _csvRows.push_back(_collectVisibleFields());
 }
 
 string MlxlinkAmBerCollector::exportToJSON() const
@@ -3902,42 +4008,45 @@ u_int32_t MlxlinkAmBerCollector::getSheetIndex(AMBER_SHEET sheet)
     return index;
 }
 
-void MlxlinkAmBerCollector::exportToCSV()
+bool MlxlinkAmBerCollector::exportToCSV()
 {
+    if (_csvRows.empty())
+    {
+        return false;
+    }
+
+    vector<unsigned int> sheetOrder;
+    for (const auto& sheet : _sheetsList)
+    {
+        sheetOrder.push_back(sheet.first);
+    }
+    CsvTable table = mergePortsFields(std::move(_csvRows), sheetOrder);
+
     const char* fileName = _csvFileName.c_str();
-    ifstream ifile(fileName);
+    bool hadContent = csvFileHasContent(fileName);
     ofstream berFile(fileName, std::ofstream::app);
     if (_amberRewrite)
     {
         berFile.close();
         berFile.open(fileName);
     }
+    int openError = errno; // read right after the open, before anything else can overwrite it
 
-    vector<const AmberField*> visibleFields;
-    for (const auto& sheet : _sheetsList)
+    if (!berFile.good())
     {
-        for (const auto& field : _amberCollection[sheet.first])
-        {
-            if (field.isVisible())
-            {
-                visibleFields.push_back(&field);
-            }
-        }
+        throw MlxRegException(string("Cannot write to ") + fileName + ": " + strerror(openError));
     }
 
     string header;
-    for (size_t i = 0; i < visibleFields.size(); i++)
+    for (size_t column : table.order)
     {
-        header += visibleFields[i]->getUiField();
-        if (i + 1 < visibleFields.size())
-        {
-            header += ",";
-        }
+        header += (header.empty() ? "" : ",") + table.columns[column].second;
     }
 
-    // Reject appending a row whose columns don't match the file's existing header.
-    if (!_amberRewrite && ifile.good())
+    bool wroteHeader = false;
+    if (!_amberRewrite && hadContent)
     {
+        ensureCsvFileReadable(fileName);
         ifstream headerFile(fileName);
         string existingHeader;
         if (getline(headerFile, existingHeader))
@@ -3948,35 +4057,40 @@ void MlxlinkAmBerCollector::exportToCSV()
             }
             if (existingHeader != header)
             {
-                throw MlxRegException("The columns of %s do not match the selected amBER sheets, "
-                                      "use --" AMBER_REWRITE_FLAG " or provide a different file",
-                                      fileName);
+                throw MlxRegException(string("The columns of ") + fileName +
+                                      " do not match the selected amBER sheets, "
+                                      "use --" AMBER_REWRITE_FLAG " or provide a different file");
             }
         }
     }
-
-    // Preparing CSV header line
-    if (!ifile.good() || _amberRewrite)
+    else
     {
         _amberRewrite = false;
-        if (!berFile.good())
-        {
-            throw MlxRegException("The provided file path does not exist!");
-        }
+        wroteHeader = true;
         berFile << header << endl;
     }
-    // Preparing CSV values
-    for (size_t i = 0; i < visibleFields.size(); i++)
+
+    for (const auto& values : table.rows)
     {
-        berFile << visibleFields[i]->getUiValue();
-        if (i + 1 < visibleFields.size())
+        bool firstColumn = true;
+        for (size_t column : table.order)
         {
-            berFile << ",";
+            auto value = values.find(column);
+            berFile << (firstColumn ? "" : ",") << (value != values.end() ? value->second : string(NA_FIELD_VALUE));
+            firstColumn = false;
         }
+        berFile << endl;
     }
 
-    berFile << endl;
     berFile.close();
+    int writeError = errno; // read right after the close, which flushes what is still buffered
+    _csvRows.clear();
+    if (!berFile)
+    {
+        throw MlxRegException(string("Failed to write the amBER CSV to ") + fileName +
+                              ", the file may be incomplete: " + strerror(writeError));
+    }
+    return wroteHeader;
 }
 
 void MlxlinkAmBerCollector::exportToConsole()
