@@ -150,18 +150,23 @@ private:
     string name;
     string last_error;
     string last_unknown_options;
+    bool reject_empty_args;
 
     // methods
     void SetLastError(const char* fmt, ...);
 
 public:
     // methods
-    CommandLineParser(string parser_name) : name(parser_name), last_error(""), last_unknown_options("") {}
+    CommandLineParser(string parser_name) :
+        name(parser_name), last_error(""), last_unknown_options(""), reject_empty_args(false)
+    {
+    }
     ~CommandLineParser() {}
 
     inline const char* GetErrDesc() { return this->last_error.c_str(); }
     inline const char* GetUnknownOptions() { return this->last_unknown_options.c_str(); }
     inline void setParserName(string parser_name) { name = parser_name; }
+    inline void SetRejectEmptyArgs(bool enable) { reject_empty_args = enable; }
     int AddRequester(CommandLineRequester* p_req); // if multiple option than fail
 
     ParseStatus ParseOptions(int argc,
