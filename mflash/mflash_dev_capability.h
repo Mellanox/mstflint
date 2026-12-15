@@ -51,4 +51,23 @@ int is_flash_enable_needed(mflash* mfl, MfError* status);
 int is_icmdif_supported(mflash* mfl, MfError* status);
 FlashGen get_flash_gen(mflash* mfl);
 
+typedef enum
+{
+    CACHE_REP_GEN_5_LEGACY,
+    CACHE_REP_GEN_5,
+    CACHE_REP_GEN_6,
+    PAGER_GEN_7_HCA,
+    PAGER_GEN_7_SWITCH,
+    CACHE_REP_RAVEN,
+    CACHE_REP_DYNAMIC,
+} cache_rep_or_pager_reg_type_t;
+
+// Devices the lists in mflash do not name; mstflint defines these in mflash_dev_capability_default.c
+int mf_dev_flash_gen(dm_dev_id_t dev_id, FlashGen* gen);
+int mf_dev_cache_rep_reg_type(dm_dev_id_t dev_id, cache_rep_or_pager_reg_type_t* reg_type);
+void mf_dev_seventh_gen_addrs(mflash* mfl);
+int mf_dev_boot_cr_space_address(dm_dev_id_t dev_id, u_int32_t* address, int* offset_in_address);
+int mf_dev_macronix_series_code(mflash* mfl, MacronixSeriesCode* series_code);
+mfile* mf_dev_open(const char* dev);
+
 #endif /* USER_MFLASH_MFLASH_DEV_CAPABILITY_H_ */

@@ -137,7 +137,6 @@ FlashGen get_flash_gen(mflash* mfl)
         case DeviceQuantum2:
         case DeviceSpectrum4:
         case DeviceSpectrum5:
-        case DeviceSpectrum6:
         case DeviceConnectX7:
         case DeviceBlueField3:
         {
@@ -158,7 +157,10 @@ FlashGen get_flash_gen(mflash* mfl)
         }
         default:
         {
-            gen = LEGACY_FLASH;
+            if (!mf_dev_flash_gen(mfl->dm_dev_id, &gen))
+            {
+                gen = LEGACY_FLASH;
+            }
             break;
         }
     }

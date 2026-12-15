@@ -1840,17 +1840,6 @@ static int read_cache_rep_regs(mflash* mfl,
     return 0;
 }
 
-typedef enum
-{
-    CACHE_REP_GEN_5_LEGACY,
-    CACHE_REP_GEN_5,
-    CACHE_REP_GEN_6,
-    PAGER_GEN_7_HCA,
-    PAGER_GEN_7_SWITCH,
-    CACHE_REP_RAVEN,
-    CACHE_REP_DYNAMIC,
-} cache_rep_or_pager_reg_type_t;
-
 static cache_rep_or_pager_reg_type_t get_reg_type(dm_dev_id_t devid_t)
 {
     cache_rep_or_pager_reg_type_t reg_type = CACHE_REP_RAVEN;
@@ -1891,6 +1880,10 @@ static cache_rep_or_pager_reg_type_t get_reg_type(dm_dev_id_t devid_t)
             reg_type = PAGER_GEN_7_SWITCH;
             break;
         default:
+            if (mf_dev_cache_rep_reg_type(devid_t, &reg_type))
+            {
+                break;
+            }
             if (!dm_dev_is_raven_family_switch(devid_t))
             {
                 reg_type = CACHE_REP_DYNAMIC;
@@ -2251,6 +2244,10 @@ void update_seventh_gen_addrs(mflash* mfl)
             mfl->gw_addr_field_addr = mfl->gw_addr_field_addr - HCR_7GEN_SPC6_FLASH_GW_BASE_ADDR + VSC_RECOVERY_SPACE_FLASH_GW_BASE_ADDRESS;
             mfl->gw_data_size_register_addr = mfl->gw_data_size_register_addr - HCR_7GEN_SPC6_FLASH_GW_BASE_ADDR + VSC_RECOVERY_SPACE_FLASH_GW_BASE_ADDRESS;
         }
+    }
+    else
+    {
+        mf_dev_seventh_gen_addrs(mfl);
     }
 
     /* Fields bit offsets and lengths */
@@ -3199,11 +3196,10 @@ int mf_open_int(mflash** pmfl, const char* dev, int num_of_banks, flash_params_t
 
     MFLASH_LOG_INFO("Opening flash on device %s (num_of_banks = %d, no_fw_ctrl = %d)", dev, num_of_banks, no_fw_ctrl);
 
-    mf = mopen(dev);
+    mf = mf_dev_open(dev);
 
     if (!mf)
     {
-        MFLASH_LOG_ERROR("Failed to open device %s for flash access", dev);
         return MFE_CR_ERROR;
     }
 
@@ -3673,16 +3669,12 @@ int mf_update_boot_addr(mflash* mfl, u_int32_t boot_addr)
             offset_in_address = 0;
             break;
 
-        case DeviceSpectrum4:
-        case DeviceSpectrum5:
-        case DeviceSpectrum6:
-        case DeviceSpectrum6IB:
-            boot_cr_space_address = 0xf1800;
-            offset_in_address = 0;
-            break;
-
         default:
-            return MFE_UNSUPPORTED_DEVICE;
+            if (!mf_dev_boot_cr_space_address(mfl->dm_dev_id, &boot_cr_space_address, &offset_in_address))
+            {
+                return MFE_UNSUPPORTED_DEVICE;
+            }
+            break;
     }
 
     if (mfl->opts[MFO_FW_ACCESS_TYPE_BY_MFILE] != ATBM_MLNXOS_CMDIF)
@@ -5542,8 +5534,11 @@ int identify_macronix_flash(mflash* mfl, MacronixSeriesCode* series_code)
         case MACRONIX_MX25U51245G:
             break;
         default:
-            MFLASH_SPI_LOG_ERROR("Unknown Macronix series code: 0x%02X", *series_code);
-            rc = MFE_UNSUPPORTED_SERIES_CODE;
+            if (!mf_dev_macronix_series_code(mfl, series_code))
+            {
+                MFLASH_SPI_LOG_ERROR("Unknown Macronix series code: 0x%02X", *series_code);
+                rc = MFE_UNSUPPORTED_SERIES_CODE;
+            }
             break;
     }
 
