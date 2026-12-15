@@ -34,6 +34,7 @@
 
 #include "mlxlink_utils.h"
 #include <algorithm>
+#include <iterator>
 
 void termHandler(int sig)
 {
@@ -2224,6 +2225,45 @@ bool isModulePoweredOn(const string& modulePath)
 {
     string sysfsPowerOn = modulePath + "/" + POWER_ON;
     return readBoolFromSysFs(sysfsPowerOn);
+}
+
+CsvTable mergePortsFields(vector<vector<AmberReportField>> portsFields, const vector<unsigned int>& sheetOrder)
+{
+    CsvTable table;
+    map<CsvColumn, size_t> columnIndex;
+    vector<list<size_t>::iterator> columnPos;
+
+    for (auto& portFields : portsFields)
+    {
+        map<size_t, string> values;
+        bool hasPrev = false;
+        size_t prev = 0;
+
+        for (auto& field : portFields)
+        {
+            CsvColumn column(field.sheet_id, std::move(field.field_name));
+            auto known = columnIndex.find(column);
+            if (known == columnIndex.end())
+            {
+                size_t index = table.columns.size();
+                list<size_t>::iterator where = hasPrev ? table.order.insert(std::next(columnPos[prev]), index) :
+                                                         table.order.insert(table.order.begin(), index);
+                table.columns.push_back(column);
+                columnPos.push_back(where);
+                known = columnIndex.insert(std::make_pair(std::move(column), index)).first;
+            }
+            prev = known->second;
+            hasPrev = true;
+            values[prev] = std::move(field.value);
+        }
+        table.rows.push_back(std::move(values));
+        vector<AmberReportField>().swap(portFields); // release this port's fields before merging the next one
+    }
+    auto sheetPosition = [&sheetOrder](unsigned int sheet)
+    { return std::find(sheetOrder.begin(), sheetOrder.end(), sheet) - sheetOrder.begin(); };
+    table.order.sort([&](size_t a, size_t b)
+                     { return sheetPosition(table.columns[a].first) < sheetPosition(table.columns[b].first); });
+    return table;
 }
 
 /*end*/

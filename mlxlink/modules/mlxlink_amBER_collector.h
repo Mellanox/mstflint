@@ -50,13 +50,6 @@ struct FIELDS_COUNT
     u_int32_t numOfPcieFields;
 };
 
-struct AmberReportField
-{
-    unsigned int sheet_id;
-    std::string field_name;
-    std::string value;
-};
-
 struct AmberPortReport
 {
     std::string port;
@@ -191,10 +184,14 @@ private:
     vector<AmberField> collectSheet(AMBER_SHEET sheet);
     void initAmberSheetsToDump();
     u_int32_t fixFieldsData();
-    void exportToCSV();
+    void appendPortToCsv();
+    bool exportToCSV();
+    void writeCollectedPortsAfterFailure(const std::exception& collectError);
+    void validateCsvOutputPath();
     void exportToConsole();
     std::vector<AmberReportField> _collectVisibleFields() const;
     void prepareOutput(AmberOutput output);
+    void collectPorts(AmberOutput output);
     void appendPortToJson();
     void appendPortToReport();
     string getPortKey() const;
@@ -219,6 +216,8 @@ private:
 
     Json::Value _amberJson;
     std::vector<AmberPortReport> _amberReport;
+    std::vector<std::vector<AmberReportField>> _csvRows;
+    bool _csvCreatedByProbe;
 
 protected:
     void resetLocalParser(const string& regName);
