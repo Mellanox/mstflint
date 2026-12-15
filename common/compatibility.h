@@ -148,12 +148,18 @@
 /*
  * Only for architectures which can't do swab by themselves
  */
+/* Guard against redefinition when another project ships its own identical swab macros. */
+#ifndef ___my_swab16
 #define ___my_swab16(x) \
     ((u_int16_t)((((u_int16_t)(x) & (u_int16_t)0x00ffU) << 8) | (((u_int16_t)(x) & (u_int16_t)0xff00U) >> 8)))
+#endif
+#ifndef ___my_swab32
 #define ___my_swab32(x)                                                                                        \
     ((u_int32_t)(                                                                                              \
       (((u_int32_t)(x) & (u_int32_t)0x000000ffUL) << 24) | (((u_int32_t)(x) & (u_int32_t)0x0000ff00UL) << 8) | \
       (((u_int32_t)(x) & (u_int32_t)0x00ff0000UL) >> 8) | (((u_int32_t)(x) & (u_int32_t)0xff000000UL) >> 24)))
+#endif
+#ifndef ___my_swab64
 #define ___my_swab64(x)                                                                   \
     ((u_int64_t)((u_int64_t)(((u_int64_t)(x) & (u_int64_t)0x00000000000000ffULL) << 56) | \
                  (u_int64_t)(((u_int64_t)(x) & (u_int64_t)0x000000000000ff00ULL) << 40) | \
@@ -163,6 +169,7 @@
                  (u_int64_t)(((u_int64_t)(x) & (u_int64_t)0x0000ff0000000000ULL) >> 24) | \
                  (u_int64_t)(((u_int64_t)(x) & (u_int64_t)0x00ff000000000000ULL) >> 40) | \
                  (u_int64_t)(((u_int64_t)(x) & (u_int64_t)0xff00000000000000ULL) >> 56)))
+#endif
 
 /*
  * Linux
