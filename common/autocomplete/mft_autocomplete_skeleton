@@ -30,12 +30,31 @@
 # SOFTWARE.
 #--
 
-. /etc/bash_completion.d/mft/mft_base_autocomplete
+# Debian and some modern Linux distributions use /usr/etc instead of /etc
+MFT_BASH_COMPLETE_LOCATIONS=(
+    "/etc/bash_completion.d/mft/"
+    "/usr/etc/bash_completion.d/mft/"
+)
+
+# Try each location until we find one that exists
+for location in "${MFT_BASH_COMPLETE_LOCATIONS[@]}"; do
+    if [ -e "$location/mft_base_autocomplete" ]; then
+        MFT_BASH_COMPLETE_LOCATION="$location"
+        break
+    fi
+done
+
+# If no valid location was found, default to /etc
+if [ -z "$MFT_BASH_COMPLETE_LOCATION" ]; then
+    MFT_BASH_COMPLETE_LOCATION="/etc/bash_completion.d/mft/"
+fi
+
+. "$MFT_BASH_COMPLETE_LOCATION/mft_base_autocomplete" # source functions from file to current shell
 
 function _@TOOL_NAME@ {
 
 source <(cat << EOF
-$( $PYTHON_EXEC /etc/bash_completion.d/mft/mft_help_to_completion.py -n @TOOL_NAME@ -c "$COMP_LINE" )
+$( $PYTHON_EXEC "$MFT_BASH_COMPLETE_LOCATION/mft_help_to_completion.py" -n @TOOL_NAME@ -c "$COMP_LINE" )
 EOF
 )
 
