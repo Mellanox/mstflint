@@ -275,10 +275,6 @@ typedef enum MError
     ME_LAST
 } MError;
 
-/* typedefs for UEFI */
-#ifdef UEFI_BUILD
-#include <mft_uefi_common.h>
-#endif
 typedef enum MType_t
 {
     MST_ERROR = 0x0,

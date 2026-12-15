@@ -32,7 +32,7 @@
 
 
 #include "mlxsign_signer_interface.h"
-#if !defined(UEFI_BUILD) && !defined(NO_OPEN_SSL)
+#if !defined(NO_OPEN_SSL)
 
 using namespace MlxSign;
 
@@ -97,4 +97,4 @@ ErrorCode MlxSignRSAViaOpenssl::Sign(const vector<u_int8_t>& data, vector<u_int8
     return MLX_SIGN_SUCCESS;
 }
 
-#endif // #if !defined(UEFI_BUILD) && !defined(NO_OPEN_SSL)
+#endif // #if !defined(NO_OPEN_SSL)

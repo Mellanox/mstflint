@@ -46,11 +46,8 @@
 #include <map>
 #include "reg_access/reg_access.h"
 #include "common/package_error_codes.h"
-#include "mlxfwops/uefi_c/mft_uefi_common.h"
 #include "mlxfwops/lib/mlxfwops_com.h"
-#ifndef UEFI_BUILD
 #include "tools_res_mgmt/tools_res_mgmt.h"
-#endif
 
 using namespace std;
 
@@ -552,7 +549,6 @@ public:
 
     FwCompsMgr(const char* devname, DeviceTypeT devType = DEVICE_HCA_SWITCH, int deviceIndex = 0);
     FwCompsMgr(mfile* mf, DeviceTypeT devType = DEVICE_HCA_SWITCH, int deviceIndex = 0);
-    FwCompsMgr(uefi_Dev_t* uefi_dev, uefi_dev_extra_t* uefi_extra);
     virtual ~FwCompsMgr();
 
     u_int32_t getFwSupport();
@@ -787,9 +783,7 @@ private:
     u_int8_t _activation_delay_sec;
     int _rejectedIndex;
     bool _isDelayedActivationCommandSent;
-#ifndef UEFI_BUILD
     trm_ctx _trm;
-#endif
     u_int8_t _secureHostState;
 };
 #endif /* USER_MLXFWOPS_LIB_FW_COMPS_MGR_H_ */

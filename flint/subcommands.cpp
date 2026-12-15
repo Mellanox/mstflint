@@ -74,7 +74,7 @@
 #define MODULUS_OFFSET 38
 #define BP_SIZE 4
 
-#if !defined(__WIN__) && !defined(__DJGPP__) && !defined(UEFI_BUILD) && defined(HAVE_TERMIOS_H)
+#if !defined(__WIN__) && !defined(__DJGPP__) && defined(HAVE_TERMIOS_H)
 // used in mygetchar
 #include <termios.h>
 #endif
@@ -936,7 +936,7 @@ bool SubCommand::getGUIDFromStr(string str, guid_t& guid, string prefixErr)
     return true;
 }
 
-#if !defined(__WIN__) && !defined(__DJGPP__) && !defined(UEFI_BUILD) && defined(HAVE_TERMIOS_H)
+#if !defined(__WIN__) && !defined(__DJGPP__) && defined(HAVE_TERMIOS_H)
 static int mygetch(void)
 {
     struct termios oldt;
@@ -2256,7 +2256,7 @@ SignRSASubCommand::~SignRSASubCommand() {}
 unique_ptr<MlxSign::Signer> SignRSASubCommand::createSigner()
 {
     unique_ptr<MlxSign::Signer> signer = nullptr;
-#if !defined(UEFI_BUILD) && !defined(NO_OPEN_SSL)
+#if !defined(NO_OPEN_SSL)
     signer = unique_ptr<MlxSign::Signer>(new MlxSign::MlxSignRSAViaOpenssl(_flintParams.privkey_file.c_str()));
 #else
     reportErr(true, "RSA sign is not supported.\n");
@@ -8676,7 +8676,7 @@ FlintStatus SubCommand::UnlockDevice(FwOperations* fwOps)
     return FLINT_SUCCESS;
 }
 
-#if !defined(UEFI_BUILD) && !defined(NO_OPEN_SSL)
+#if !defined(NO_OPEN_SSL)
 /***********************
  * Class: ExportPublicSubCommand
  ***********************/

@@ -47,11 +47,7 @@
 
 #include "dev_mgt/tools_dev_types.h"
 
-#ifndef UEFI_BUILD
 #include <tools_res_mgmt.h>
-#else
-typedef void* trm_ctx;
-#endif
 
 /* TODO: use: (int)log2((float)num) */
 #define NEAREST_POW2(num)                                                                                \
