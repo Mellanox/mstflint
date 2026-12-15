@@ -64,6 +64,9 @@
  std::string GetStrValue(const Json::Value& value, const std::string& fieldName, bool isMandatory, bool isNumber);
  u_int32_t GetUIntFromStrValue(const Json::Value& value, const std::string& fieldName, bool isMandatory);
  u_int32_t GetUIntValue(const Json::Value& value, const std::string& fieldName, bool isMandatory);
+ void SetUIntIfPresent(const Json::Value& root, const std::string& fieldName, u_int8_t& out);
+ void SetUIntIfPresent(const Json::Value& root, const std::string& fieldName, u_int16_t& out);
+ void SetUIntIfPresent(const Json::Value& root, const std::string& fieldName, u_int32_t& out);
  // Renders the lines of the text around line and column, with a caret under the column, each line starting with a
  // newline so it can be appended to a message; empty if the location is outside the text
  std::string FormatSourceLocation(const std::string& text, int lineNum, int column);
