@@ -743,6 +743,10 @@ int cntx_get_flash_info(mflash* mfl, flash_info_t* f_info, int* log2size, u_int8
     if ((rc == MFE_OK) && (*no_flash == 0))
     {
         memcpy(f_info, &g_flash_info_arr[type_index], sizeof(flash_info_t));
+        if (f_info->series_code_support)
+        {
+            rc = modify_flash_info_if_needed(mfl, f_info);
+        }
     }
 
     /* FR #2742089 - we are requested to support Gigadevice GD25B256DFIGR flash of 32MB on CX4LX and CX5 */
@@ -752,11 +756,6 @@ int cntx_get_flash_info(mflash* mfl, flash_info_t* f_info, int* log2size, u_int8
     if (((mfl->dm_dev_id == DeviceConnectX4LX) || (mfl->dm_dev_id == DeviceConnectX5)) && (f_info->vendor == FV_GD25QXXX))
     {
         f_info->erase_command = SFC_SSE;
-    }
-
-    if (f_info->series_code_support)
-    {
-        rc = modify_flash_info_if_needed(mfl, f_info);
     }
 
     return rc;
