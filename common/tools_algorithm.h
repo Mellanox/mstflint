@@ -40,7 +40,8 @@
 #include <string>
 #endif
 
-namespace mstflint {
+namespace nbu {
+namespace mft {
 namespace common {
 namespace algorithm {
 
@@ -171,6 +172,14 @@ inline void trim(std::string &input) {
 #endif
 
 } // namespace algorithm
+} // namespace common
+} // namespace mft
+} // namespace nbu
+
+// mstflint's name of this namespace
+namespace mstflint {
+namespace common {
+namespace algorithm = ::nbu::mft::common::algorithm;
 } // namespace common
 } // namespace mstflint
 
