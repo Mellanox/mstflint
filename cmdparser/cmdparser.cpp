@@ -657,6 +657,11 @@ ParseStatus CommandLineParser::ParseOptions(int argc,
         }
         if (ignore_this_req == false)
         {
+            if (reject_empty_args && tools_optarg != NULL && tools_optarg[0] == '\0')
+            {
+                this->SetLastError("The --%s flag requires a non-empty argument.", long_opt_name.c_str());
+                goto parse_exit;
+            }
             try
             {
                 curr_result = p_req->HandleOption(long_opt_name, (tools_optarg == NULL) ? "" : tools_optarg);

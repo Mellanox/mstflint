@@ -40,6 +40,7 @@ MlxlinkUi::MlxlinkUi() : CommandLineRequester(MLXLINK_EXEC " OPTIONS"), _cmdPars
 {
     _mlxlinkCommander = nullptr;
     _mf = nullptr;
+    _cmdParser.SetRejectEmptyArgs(true);
 }
 
 MlxlinkUi::~MlxlinkUi()
@@ -1627,14 +1628,6 @@ void MlxlinkUi::checkStrLength(const string& str)
     }
 }
 
-void MlxlinkUi::validateNonEmptyValue(const string& value, const string& flagName)
-{
-    if (value.empty())
-    {
-        throw MlxRegException("The %s flag requires a non-empty argument.", flagName.c_str());
-    }
-}
-
 void MlxlinkUi::paramValidate()
 {
     validateMandatoryParams();
@@ -2203,7 +2196,6 @@ ParseStatus MlxlinkUi::HandleOption(string name, string value)
     }
     else if (name == SAVE_LASER_SETPOINT_FLAG)
     {
-        validateNonEmptyValue(value, "--" SAVE_LASER_SETPOINT_FLAG);
         checkStrLength(value);
         RegAccessParser::strToUint32((char*)value.c_str(), _userInput._saveLaserSetpoint);
         addCmd(SAVE_LASER_SETPOINT);
@@ -2250,7 +2242,6 @@ ParseStatus MlxlinkUi::HandleOption(string name, string value)
     }
     else if (name == PLR_REJECT_MODE_FLAG)
     {
-        validateNonEmptyValue(value, "--" PLR_REJECT_MODE_FLAG);
         _userInput._plrRejectMode = toUpperCase(value);
         _userInput._plrRejectModeProvided = true;
         return PARSE_OK;
@@ -2263,7 +2254,6 @@ ParseStatus MlxlinkUi::HandleOption(string name, string value)
     }
     else if (name == PLR_TX_CRC_FLAG)
     {
-        validateNonEmptyValue(value, "--" PLR_TX_CRC_FLAG);
         _userInput._plrTxCrc = toUpperCase(value);
         _userInput._plrTxCrcProvided = true;
         return PARSE_OK;
@@ -2283,10 +2273,6 @@ ParseStatus MlxlinkUi::HandleOption(string name, string value)
     }
     else if (getApsuConfigParam(name) != nullptr)
     {
-        if (name != APSU_RESTART_FLAG)
-        {
-            validateNonEmptyValue(value, "--" + name);
-        }
         _userInput._apsuParamsToSet.push_back(make_pair(name, toUpperCase(value)));
         return PARSE_OK;
     }
@@ -2361,7 +2347,6 @@ ParseStatus MlxlinkUi::HandleOption(string name, string value)
     }
     else if (name == BKV_GROUP_FLAG)
     {
-        validateNonEmptyValue(value, "--" BKV_GROUP_FLAG);
         checkStrLength(value);
         RegAccessParser::strToUint32((char*)value.c_str(), (u_int32_t&)_userInput._bkvGroupId);
         addCmd(SHOW_BKV_GROUP);
@@ -2369,7 +2354,6 @@ ParseStatus MlxlinkUi::HandleOption(string name, string value)
     }
     else if (name == SET_BKV_GROUP_FLAG)
     {
-        validateNonEmptyValue(value, "--" SET_BKV_GROUP_FLAG);
         checkStrLength(value);
         RegAccessParser::strToUint32((char*)value.c_str(), (u_int32_t&)_userInput._bkvGroupId);
         addCmd(SET_BKV_GROUP);
@@ -2377,25 +2361,21 @@ ParseStatus MlxlinkUi::HandleOption(string name, string value)
     }
     else if (name == BKV_RATES_FLAG)
     {
-        validateNonEmptyValue(value, "--" BKV_RATES_FLAG);
         _userInput._bkvRates = parseParamsFromLine(toUpperCase(value));
         return PARSE_OK;
     }
     else if (name == BKV_ROLES_FLAG)
     {
-        validateNonEmptyValue(value, "--" BKV_ROLES_FLAG);
         _userInput._bkvRoles = parseParamsFromLine(toUpperCase(value));
         return PARSE_OK;
     }
     else if (name == BKV_MODE_B_ROLES_FLAG)
     {
-        validateNonEmptyValue(value, "--" BKV_MODE_B_ROLES_FLAG);
         _userInput._bkvModeBRoles = parseParamsFromLine(toUpperCase(value));
         return PARSE_OK;
     }
     else if (name == SET_BKV_ENTRY_FLAG)
     {
-        validateNonEmptyValue(value, "--" SET_BKV_ENTRY_FLAG);
         checkStrLength(value);
         RegAccessParser::strToUint32((char*)value.c_str(), (u_int32_t&)_userInput._bkvGroupId);
         addCmd(SET_BKV_ENTRY);
@@ -2403,7 +2383,6 @@ ParseStatus MlxlinkUi::HandleOption(string name, string value)
     }
     else if (name == BKV_ENTRY_FLAG)
     {
-        validateNonEmptyValue(value, "--" BKV_ENTRY_FLAG);
         checkStrLength(value);
         RegAccessParser::strToUint32((char*)value.c_str(), (u_int32_t&)_userInput._bkvEntry);
         _userInput._bkvEntrySpecified = true;
@@ -2411,7 +2390,6 @@ ParseStatus MlxlinkUi::HandleOption(string name, string value)
     }
     else if (name == BKV_ADDRESS_FLAG)
     {
-        validateNonEmptyValue(value, "--" BKV_ADDRESS_FLAG);
         checkStrLength(value);
         RegAccessParser::strToUint32((char*)value.c_str(), (u_int32_t&)_userInput._bkvAddress);
         _userInput._bkvAddressSpecified = true;
@@ -2419,7 +2397,6 @@ ParseStatus MlxlinkUi::HandleOption(string name, string value)
     }
     else if (name == BKV_WDATA_FLAG)
     {
-        validateNonEmptyValue(value, "--" BKV_WDATA_FLAG);
         checkStrLength(value);
         RegAccessParser::strToUint32((char*)value.c_str(), (u_int32_t&)_userInput._bkvWdata);
         _userInput._bkvWdataSpecified = true;
@@ -2427,7 +2404,6 @@ ParseStatus MlxlinkUi::HandleOption(string name, string value)
     }
     else if (name == BKV_WMASK_FLAG)
     {
-        validateNonEmptyValue(value, "--" BKV_WMASK_FLAG);
         checkStrLength(value);
         RegAccessParser::strToUint32((char*)value.c_str(), (u_int32_t&)_userInput._bkvWmask);
         _userInput._bkvWmaskSpecified = true;
@@ -2853,7 +2829,6 @@ ParseStatus MlxlinkUi::HandleOption(string name, string value)
     }
     else if (name == LANE_INDEX_FLAG)
     {
-        validateNonEmptyValue(value, "--" LANE_INDEX_FLAG);
         checkStrLength(value);
         RegAccessParser::strToUint32((char*)value.c_str(), (u_int32_t&)_userInput._lane);
         _userInput.gradeScanPerLane = true;
