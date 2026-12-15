@@ -416,6 +416,7 @@ enum dm_dev_type getCableType(u_int8_t id)
     case 0x18:
     case 0x19:     /* Stallion2 */
     case 0x80:
+    case 0x81:     /* NPO */
     case 0x22:
     case 0x1e:
         return DM_CMIS_CABLE;
