@@ -2405,7 +2405,7 @@ static int get_the_max_reg_size(mfile* mf, maccess_reg_method_t reg_method)
 {
     u_int32_t max_reg_size = mget_max_reg_size(mf, reg_method);
 
-    if (mf->flags & MDEVS_IB && (reg_method == MACCESS_REG_METHOD_SET) && (max_reg_size > INBAND_MAX_REG_SIZE))
+    if (dm_is_ib_access(mf) && (reg_method == MACCESS_REG_METHOD_SET) && (max_reg_size > INBAND_MAX_REG_SIZE))
     {
         max_reg_size = INBAND_MAX_REG_SIZE;
     }
@@ -2818,7 +2818,7 @@ int get_dev_info(mflash* mfl)
     {
         mfl->opts[MFO_FW_ACCESS_TYPE_BY_MFILE] = ATBM_MLNXOS_CMDIF;
     }
-    else if (dev_flags & MDEVS_IB)
+    else if (dm_is_ib_access(mfl->mf))
     {
         mfl->opts[MFO_FW_ACCESS_TYPE_BY_MFILE] = ATBM_INBAND;
     }
