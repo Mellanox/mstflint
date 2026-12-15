@@ -3092,11 +3092,13 @@ int mf_open_fw(mflash* mfl, flash_params_t* flash_params, int num_of_banks)
         rc = get_dev_info(mfl);
         CHECK_RC(rc);
 
-        trm_sts trm_rc;
-        trm_rc = trm_create(&(mfl->trm), mfl->mf);
-        if (trm_rc)
+        if (!mfl->trm)
         {
-            return trm2mfe_err(trm_rc);
+            trm_sts trm_rc = trm_create(&(mfl->trm), mfl->mf);
+            if (trm_rc)
+            {
+                return trm2mfe_err(trm_rc);
+            }
         }
 
         mfl->opts[MFO_NUM_OF_BANKS] = spi_get_num_of_flashes(num_of_banks);
