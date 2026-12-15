@@ -440,6 +440,15 @@ typedef uint8_t u_int8_t;
  * Included here (not at the top) so the winsock2.h/windows.h guard above runs first. */
 #include "tools_endianness.h"
 
+#define TOCPUn(s, n)                      \
+    do                                    \
+    {                                     \
+        u_int32_t ii;                     \
+        u_int32_t* p = (u_int32_t*)(s);   \
+        for (ii = 0; ii < (n); ii++, p++) \
+            *p = mft_be32_to_cpu(*p);     \
+    } while (0)
+
 // Convert BYTES - DWORDS with MEMCPY BE
 #define BYTES_TO_DWORD_BE(dw_dest, byte_src) \
     do                                       \
@@ -464,6 +473,13 @@ typedef uint8_t u_int8_t;
         tmp = mft_cpu_to_be16(*(w_src));    \
         memcpy(bytes_dest, &tmp, 2);        \
     } while (0)
+
+#define __bytes_be32_to_cpu(x, n)                                            \
+    for (size_t __i = 0; __i < n; __i += 4)                                  \
+    {                                                                        \
+        u_int32_t* __bytes_dword_p = ((u_int32_t*)(((u_int8_t*)(x)) + __i)); \
+        *__bytes_dword_p = mft_be32_to_cpu(*__bytes_dword_p);                \
+    }
 
 /*
  * Old GCC
