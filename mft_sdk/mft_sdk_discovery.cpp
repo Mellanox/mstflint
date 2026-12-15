@@ -362,6 +362,8 @@ MstDeviceType getDeviceType(dm_dev_id_t hwDevId)
             return GB100;
         case DeviceGR100:
             return GR100;
+        case DeviceGR150:
+            return GR150;
         default:
             return UnknownDeviceType;
     }

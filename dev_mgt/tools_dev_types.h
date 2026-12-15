@@ -122,6 +122,7 @@ extern "C"
         DeviceCableCMISPaging,
         DeviceGB100, /* Blackwell */
         DeviceGR100,
+        DeviceGR150,
         DeviceArcusPTC, /* ArcusP Test Chip */
         DeviceArcusP,
         DeviceArcusE,
@@ -159,6 +160,7 @@ extern "C"
         DeviceNVLink6_Switch_HwId = 0x278,
         DeviceGB100_HwId = 0x2900,
         DeviceGR100_HwId = 0x3000,
+        DeviceGR150_HwId = 0x3480,
         DeviceArdbeg_HwId = 0x6e,
         DeviceBaritone_HwId = 0x6b,
         DeviceMenhit_HwId = 0x72,

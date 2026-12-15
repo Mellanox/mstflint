@@ -2814,6 +2814,7 @@ u_int32_t supported_device_ids[] = {DeviceSpectrum_HwId,
                                     DeviceSpectrum6_HwId,
                                     DeviceGB100_HwId,
                                     DeviceGR100_HwId,
+                                    DeviceGR150_HwId,
                                     DeviceConnectX8_Pure_PCIe_Switch_HwId,
                                     DeviceConnectX9_HwId,
                                     DeviceConnectX9_Pure_PCIe_Switch_HwId};

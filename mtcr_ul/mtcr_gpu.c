@@ -45,6 +45,8 @@ pci_id_range GB100_PCI_IDS[] = {{0x2900, 0x29FF}, {0x2B00, 0x2B7F}, {0x3180, 0x3
 
 pci_id_range GR100_PCI_IDS[] = {{0x3000, 0x30FF}};
 
+pci_id_range GR150_PCI_IDS[] = {{0x3480, 0x34BF}, {0x34C0, 0x34FF}, {0x3500, 0x353F}, {0x3540, 0x357F}};
+
 int is_gb100_pci_device(u_int16_t pci_device_id)
 {
     unsigned int i = 0;
@@ -67,9 +69,21 @@ int is_gr100_pci_device(u_int16_t pci_device_id)
     return false;
 }
 
+int is_gr150_pci_device(u_int16_t pci_device_id)
+{
+    unsigned int i = 0;
+    for (i = 0; i < sizeof(GR150_PCI_IDS) / sizeof(pci_id_range); i++) {
+        if ((pci_device_id >= GR150_PCI_IDS[i].lower_bound) && (pci_device_id <= GR150_PCI_IDS[i].upper_bound)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 int is_gpu_pci_device(u_int16_t pci_device_id)
 {
-    return (is_gb100_pci_device(pci_device_id) || is_gr100_pci_device(pci_device_id));
+    return (is_gb100_pci_device(pci_device_id) || is_gr100_pci_device(pci_device_id) ||
+            is_gr150_pci_device(pci_device_id));
 }
 
 bool is_gb100_device(u_int16_t hw_dev_id)
@@ -82,9 +96,14 @@ bool is_gr100_device(u_int16_t hw_dev_id)
     return hw_dev_id == DeviceGR100_HwId;
 }
 
+bool is_gr150_device(u_int16_t hw_dev_id)
+{
+    return hw_dev_id == DeviceGR150_HwId;
+}
+
 bool is_gpu_device(u_int16_t hw_dev_id)
 {
-    return (is_gb100_device(hw_dev_id) || is_gr100_device(hw_dev_id));
+    return (is_gb100_device(hw_dev_id) || is_gr100_device(hw_dev_id) || is_gr150_device(hw_dev_id));
 }
 
 u_int16_t get_hw_dev_id_by_pci_id(u_int16_t pci_device_id)
@@ -93,6 +112,8 @@ u_int16_t get_hw_dev_id_by_pci_id(u_int16_t pci_device_id)
         return DeviceGB100_HwId;
     } else if (is_gr100_pci_device(pci_device_id)) {
         return DeviceGR100_HwId;
+    } else if (is_gr150_pci_device(pci_device_id)) {
+        return DeviceGR150_HwId;
     }
     return 0;
 }
