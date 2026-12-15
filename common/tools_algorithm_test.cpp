@@ -113,36 +113,44 @@ TEST(trim, Trivia) {
   std::string actual = "   coupe-moi   ";
   mstflint::common::algorithm::trim(actual);
   EXPECT_EQ(actual, "coupe-moi");
+  EXPECT_EQ(mstflint::common::algorithm::trim_copy(std::string("   coupe-moi   ")), "coupe-moi");
 }
 
 TEST(trim, NothingToDo) {
   std::string actual = "rien a faire";
   mstflint::common::algorithm::trim(actual);
   EXPECT_EQ(actual, "rien a faire");
+  EXPECT_EQ(mstflint::common::algorithm::trim_copy(std::string("rien a faire")), "rien a faire");
 }
 
 TEST(trim, LeftOnly) {
   std::string actual = "rien a faire depuis le debut   ";
   mstflint::common::algorithm::trim(actual);
   EXPECT_EQ(actual, "rien a faire depuis le debut");
+  EXPECT_EQ(mstflint::common::algorithm::trim_copy(std::string("rien a faire depuis le debut   ")),
+            "rien a faire depuis le debut");
 }
 
 TEST(trim, RightOnly) {
   std::string actual = "   rien a faire depuis la fin";
   mstflint::common::algorithm::trim(actual);
   EXPECT_EQ(actual, "rien a faire depuis la fin");
+  EXPECT_EQ(mstflint::common::algorithm::trim_copy(std::string("   rien a faire depuis la fin")),
+            "rien a faire depuis la fin");
 }
 
 TEST(trim, AllSpaces) {
   std::string actual = "             ";
   mstflint::common::algorithm::trim(actual);
   EXPECT_TRUE(actual.empty());
+  EXPECT_TRUE(mstflint::common::algorithm::trim_copy(std::string("             ")).empty());
 }
 
 TEST(trim, Empty) {
   std::string actual = "";
   mstflint::common::algorithm::trim(actual);
   EXPECT_TRUE(actual.empty());
+  EXPECT_TRUE(mstflint::common::algorithm::trim_copy(std::string("")).empty());
 }
 
 TEST(join, Trivia) {

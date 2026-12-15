@@ -86,7 +86,7 @@ cc_binary(
         "-Wextra",
         "-Wpedantic",
     ],
-    defines = ["USE_BOOST"],
+    defines = ["USE_BOOST_FILESYSTEM"],
     deps = [
         ":filesystem",
         "@boost//:filesystem",

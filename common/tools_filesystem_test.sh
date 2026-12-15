@@ -65,12 +65,12 @@ setup() {
   ln -snf soft-link-to-file soft-link-to-soft-link-to-file
   ln -snf soft-link-to-file soft-link-to-soft-link-to-file.extension
   ln -snf soft-link-to-file soft-link-to-soft-link-to-file.another-extension
-  ln -snf $(readlink -f regular-file) soft-link-to-file-absolute-path
-  ln -snf $(readlink -f regular-file) soft-link-to-file-absolute-path.extension
-  ln -snf $(readlink -f regular-file) soft-link-to-file-absolute-path.another-extension
+  ln -snf "$(readlink -f regular-file)" soft-link-to-file-absolute-path
+  ln -snf "$(readlink -f regular-file)" soft-link-to-file-absolute-path.extension
+  ln -snf "$(readlink -f regular-file)" soft-link-to-file-absolute-path.another-extension
   ln -snf regular-folder soft-link-to-folder
   ln -snf soft-link-to-folder soft-link-to-soft-link-to-folder
-  ln -snf $(readlink -f regular-folder) soft-link-to-folder-absolute-path
+  ln -snf "$(readlink -f regular-folder)" soft-link-to-folder-absolute-path
   ln -snf "does not exist" dead-soft-link
   ln -nf regular-file hard-link-to-file
   ln -nf regular-file hard-link-to-file.extension
@@ -112,7 +112,7 @@ trap "teardown" EXIT
 trap "teardown && exit 1" SIGINT SIGTERM
 
 setup
-./common/"$TEST_BINARY"
+"$(dirname "$0")/$TEST_BINARY"
 # ./common/"$TEST_BINARY" --gtest_list_tests
 # ./common/"$TEST_BINARY" --gtest_filter="path.*"
 # ./common/"$TEST_BINARY" --gtest_filter="path.Construct*"
