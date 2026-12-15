@@ -46,15 +46,6 @@
 #include "common/tools_time.h"
 #include "common/tools_endianness.h"
 
-#define TOCPUn(s, n)                                \
-    do                                              \
-    {                                               \
-        u_int32_t* p = (u_int32_t*)(s);             \
-        for (u_int32_t ii = 0; ii < (n); ii++, p++) \
-            *p = __be32_to_cpu(*p);                 \
-    } while (0)
-
-
 /********************************************************************************************************************
  *
  *                                          FwManagementCdbCommander

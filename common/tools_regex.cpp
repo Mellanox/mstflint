@@ -36,7 +36,9 @@
 
 #if defined USE_STDLIB_REGEX
 
-namespace mstflint
+namespace nbu
+{
+namespace mft
 {
 namespace common
 {
@@ -104,6 +106,7 @@ std::string regex_replace(const std::string& s, const regex& e, const std::strin
 
 } // namespace regex
 } // namespace common
-} // namespace mstflint
+} // namespace mft
+} // namespace nbu
 
 #endif

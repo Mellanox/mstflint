@@ -897,6 +897,44 @@ TEST(regex_search, PatternSelenophile16) {
   EXPECT_FALSE(Regex::regex_search(start, end, match, pattern));
 }
 
+#define PATTERN_OR_GROUP "(abc)|(def)"
+
+TEST(regex_search, PatternOrGroup1) {
+  Regex::regex pattern(PATTERN_OR_GROUP);
+  Regex::smatch match;
+  std::string input = "abc";
+  EXPECT_TRUE(Regex::regex_search(input, match, pattern));
+  EXPECT_EQ(match.str(), "abc");
+  EXPECT_FALSE(match.empty());
+  EXPECT_TRUE(match[0].matched);
+  EXPECT_EQ(match[0].str(), "abc");
+  EXPECT_TRUE(match[1].matched);
+  EXPECT_EQ(match[1].str(), "abc");
+  EXPECT_FALSE(match[2].matched);
+}
+
+TEST(regex_search, PatternOrGroup2) {
+  Regex::regex pattern(PATTERN_OR_GROUP);
+  Regex::smatch match;
+  std::string input = "def";
+  EXPECT_TRUE(Regex::regex_search(input, match, pattern));
+  EXPECT_EQ(match.str(), "def");
+  EXPECT_FALSE(match.empty());
+  EXPECT_TRUE(match[0].matched);
+  EXPECT_EQ(match[0].str(), "def");
+  EXPECT_FALSE(match[1].matched);
+  EXPECT_TRUE(match[2].matched);
+  EXPECT_EQ(match[2].str(), "def");
+}
+
+TEST(regex_search, PatternOrGroup3) {
+  Regex::regex pattern(PATTERN_OR_GROUP);
+  Regex::smatch match;
+  std::string input = "ghi";
+  EXPECT_FALSE(Regex::regex_search(input, match, pattern));
+  EXPECT_FALSE(match[0].matched);
+}
+
 TEST(regex_search, EmptyInput) {
   Regex::regex pattern(".*");
   Regex::smatch match;
@@ -947,6 +985,7 @@ TEST(regex_replace, EraseSentenceAtOnce) {
   EXPECT_TRUE(output.empty());
 }
 
+#ifndef USE_STD_REGEX
 TEST(sregex_iterator, Increment)
 {
     Regex::regex pattern("Do[a-zA-Z]*");
@@ -1001,3 +1040,4 @@ TEST(sregex_iterator, emptyString)
     Regex::sregex_iterator it(input.begin(), input.end(), pattern);
     EXPECT_TRUE(it == it_end);
 }
+#endif

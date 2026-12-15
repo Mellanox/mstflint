@@ -30,14 +30,17 @@
 # SOFTWARE.
 #--
 
-PYTHON_EXEC=`find /usr/bin /bin/ /usr/local/bin -iname 'python*' 2>&1 | grep -e='*python[0-9,.]*' | sort -d | head -n 1`
-which python3 >/dev/null 2>&1
-if test $? -eq 0 ; then
-    PYTHON_EXEC='/usr/bin/env python3'
-    else
-    which python2 >/dev/null 2>&1
-    if test $? -eq 0 ; then
-        PYTHON_EXEC='/usr/bin/env python2'
+# Runs once per shell: every completion script sources this file.
+if [ -z "${PYTHON_EXEC:-}" ]; then
+    for _d in /usr/lib64/mft/bash_libs /usr/lib/mft/bash_libs /usr/lib/bash_libs /opt/mellanox/lib/mft/bash_libs; do
+        if [ -f "$_d/python_detect.sh" ]; then
+            # Subshell keeps the helpers out of the interactive shell
+            PYTHON_EXEC=$(. "$_d/python_detect.sh" && _detect_python)
+            break
+        fi
+    done
+    if [ -z "${PYTHON_EXEC:-}" ] && command -v python3 >/dev/null 2>&1; then
+        PYTHON_EXEC='/usr/bin/env python3'
     fi
 fi
 
@@ -117,7 +120,8 @@ _getDelimiterFromHash() {
 
 _sortString () {
   str=$1
-  echo $str | tr ' ' '\n' | sort | tr '\n' ' '
+  # LC_ALL=C matches the comm in _getListOneWithoutListTwoCommand; set -f blocks glob expansion of $str.
+  ( set -f; printf '%s\n' $str ) | LC_ALL=C sort | tr '\n' ' '
 }
 
 _getCmdLineUpToIndex () {
@@ -143,9 +147,11 @@ _isFirstSon () {
 }
 
 _getListOneWithoutListTwoCommand() {
-  list1="$(  _sortString "$1" )"
-  list2="$(  _sortString "$2" )"
-  comm -23 <(compgen -W "$list1" ) <(compgen -W "$list2" )
+  # Lists are sorted via _sortString (LC_ALL=C); comm must use the SAME C
+  # collation or it rejects the order ("comm: file 1 is not in sorted order").
+  list1="$( _sortString "$1" )"
+  list2="$( _sortString "$2" )"
+  LC_ALL=C comm -23 <(compgen -W "$list1" ) <(compgen -W "$list2" )
 }
 
 _getListOneWithoutListTwo () {
@@ -461,7 +467,7 @@ _getFullNodeIfShortcut () {
   
   if [[ $( _isWordslistContainsWord "$shortsList" "$prev" ) -eq 1 ]]; then prev="$( _getSonFromShortCutsFromHash "$prev" )"; fi
 
-  echo "$prev"
+  printf "%s\n" "$prev"
 }
 
 _runAutoComplete () {

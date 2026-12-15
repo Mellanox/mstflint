@@ -33,12 +33,33 @@
 #ifndef MSTFLINT_FILESYSTEM_H
 #define MSTFLINT_FILESYSTEM_H
 
+#if defined USE_BOOST_FILESYSTEM
+#include <boost/filesystem/operations.hpp>
+#include <boost/filesystem/path.hpp>
+namespace nbu {
+namespace mft {
+namespace common {
+namespace filesystem = boost::filesystem;
+} // namespace common
+} // namespace mft
+} // namespace nbu
+#elif defined USE_STD_FILESYSTEM
+#include <filesystem>
+namespace nbu {
+namespace mft {
+namespace common {
+namespace filesystem = std::filesystem;
+} // namespace common
+} // namespace mft
+} // namespace nbu
+#else
 #include <memory>
 #include <string>
 
 #include <dirent.h>
 
-namespace mstflint {
+namespace nbu {
+namespace mft {
 namespace common {
 namespace filesystem {
 
@@ -122,16 +143,16 @@ public:
   directory_entry &operator=(directory_entry const &) = default;
 
   const file_status status() const;
-  const mstflint::common::filesystem::path &path() const;
+  const nbu::mft::common::filesystem::path &path() const;
 
 private:
-  mstflint::common::filesystem::path path_;
+  nbu::mft::common::filesystem::path path_;
   file_status status_;
 };
 
 class directory_stream {
 public:
-  directory_stream(const mstflint::common::filesystem::path &);
+  directory_stream(const nbu::mft::common::filesystem::path &);
   ~directory_stream();
   bool is_open();
   struct dirent *read();
@@ -181,6 +202,15 @@ bool is_regular_file(const path &p);
 bool is_regular_file(file_status f);
 
 } // namespace filesystem
+} // namespace common
+} // namespace mft
+} // namespace nbu
+#endif
+
+// mstflint's name of this namespace
+namespace mstflint {
+namespace common {
+namespace filesystem = ::nbu::mft::common::filesystem;
 } // namespace common
 } // namespace mstflint
 

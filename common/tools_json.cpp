@@ -37,6 +37,14 @@
 
  #include "common/tools_string.h"
 
+ #include <algorithm>
+ #include <cerrno>
+ #include <cstdio>
+ #include <cstdlib>
+ #include <limits>
+ #include <sstream>
+ #include <vector>
+
  namespace nbu
  {
  namespace mft
@@ -87,7 +95,17 @@
  
  std::string GetStrValue(const Json::Value& value, const std::string& fieldName, bool isMandatory, bool isNumber)
  {
-     if (value[fieldName].empty())
+     std::string strValue;
+     if (value.isMember(fieldName))
+     {
+         const Json::Value& fieldValue = value[fieldName];
+         if (!fieldValue.isString())
+         {
+             throw std::invalid_argument(string_format("field '%s' must be a string", fieldName.c_str()));
+         }
+         strValue = fieldValue.asString();
+     }
+     if (strValue.empty())
      {
          if (isMandatory)
          {
@@ -95,14 +113,17 @@
          }
          return isNumber ? "0" : "";
      }
-     else
+     if (isNumber)
      {
-         if (!value[fieldName].isString())
+         char* endPtr = nullptr;
+         errno = 0;
+         std::strtoul(strValue.c_str(), &endPtr, 16);
+         if (*endPtr != '\0' || errno == ERANGE)
          {
-             throw std::invalid_argument(string_format("field '%s' must be a string", fieldName.c_str()));
+             throw std::invalid_argument(string_format("field '%s' must be a hexadecimal number", fieldName.c_str()));
          }
-         return value[fieldName].asString();
      }
+     return strValue;
  }
  
  u_int32_t GetUIntFromStrValue(const Json::Value& value, const std::string& fieldName, bool isMandatory)
@@ -137,6 +158,137 @@
          }
          return value[fieldName].asUInt();
      }
+ }
+ 
+ template<typename T>
+ void SetUIntIfPresentImpl(const Json::Value& root, const std::string& fieldName, T& out)
+ {
+     if (root.isMember(fieldName))
+     {
+         unsigned long value = std::stoul(GetStrValue(root, fieldName, true, true), nullptr, 16);
+         unsigned long maxValue = static_cast<unsigned long>(std::numeric_limits<T>::max());
+         if (value > maxValue)
+         {
+             throw std::invalid_argument(
+               string_format("field '%s' value 0x%lx exceeds the maximum of 0x%lx", fieldName.c_str(), value, maxValue));
+         }
+         out = static_cast<T>(value);
+     }
+ }
+ 
+ void SetUIntIfPresent(const Json::Value& root, const std::string& fieldName, u_int8_t& out)
+ {
+     SetUIntIfPresentImpl(root, fieldName, out);
+ }
+ 
+ void SetUIntIfPresent(const Json::Value& root, const std::string& fieldName, u_int16_t& out)
+ {
+     SetUIntIfPresentImpl(root, fieldName, out);
+ }
+ 
+ void SetUIntIfPresent(const Json::Value& root, const std::string& fieldName, u_int32_t& out)
+ {
+     SetUIntIfPresentImpl(root, fieldName, out);
+ }
+ 
+ std::string FormatSourceLocation(const std::string& text, int lineNum, int column)
+ {
+     std::vector<std::string> lines;
+     std::istringstream textStream(text);
+     for (std::string line; std::getline(textStream, line);)
+     {
+         lines.push_back(line);
+     }
+     // getline drops the empty line after a final newline, where an error at the end of the text is reported
+     if ((size_t)lineNum == lines.size() + 1 && (text.empty() || text.back() == '\n'))
+     {
+         lines.push_back("");
+     }
+     if (lineNum < 1 || column < 1 || (size_t)lineNum > lines.size())
+     {
+         return "";
+     }
+ 
+     const int contextLines = 2;
+     std::string formatted = "";
+     char gutter[16];
+     for (int i = std::max(1, lineNum - contextLines); i <= std::min((int)lines.size(), lineNum + contextLines); i++)
+     {
+         snprintf(gutter, sizeof(gutter), "%5d | ", i);
+         formatted += "\n" + std::string(gutter) + lines[i - 1];
+         if (i == lineNum)
+         {
+             formatted += "\n      | " + std::string(column - 1, '~') + "^";
+         }
+     }
+     return formatted;
+ }
+ 
+ const Json::Value* ResolveJsonPointer(const Json::Value& root, const std::string& pointer)
+ {
+     const Json::Value* value = &root;
+     size_t start = 1;
+     while (start <= pointer.size() && !pointer.empty())
+     {
+         size_t end = pointer.find('/', start);
+         if (end == std::string::npos)
+         {
+             end = pointer.size();
+         }
+         std::string token = pointer.substr(start, end - start);
+         // RFC 6901 escapes: ~1 is '/', ~0 is '~'
+         for (size_t pos = 0; (pos = token.find('~', pos)) != std::string::npos; pos++)
+         {
+             token.replace(pos, 2, token.compare(pos, 2, "~1") == 0 ? "/" : "~");
+         }
+         if (value->isArray())
+         {
+             if (token.empty() || token.find_first_not_of("0123456789") != std::string::npos ||
+                 std::stoul(token) >= value->size())
+             {
+                 return nullptr;
+             }
+             value = &(*value)[(Json::ArrayIndex)std::stoul(token)];
+         }
+         else if (value->isObject() && value->isMember(token))
+         {
+             value = &(*value)[token];
+         }
+         else
+         {
+             return nullptr;
+         }
+         start = end + 1;
+     }
+     return value;
+ }
+ 
+ std::string FormatTextOffset(const std::string& text, size_t offset)
+ {
+     if (offset > text.size())
+     {
+         return "";
+     }
+     size_t lineStart = offset == 0 ? std::string::npos : text.rfind('\n', offset - 1);
+     lineStart = lineStart == std::string::npos ? 0 : lineStart + 1;
+     const int lineNum = 1 + (int)std::count(text.begin(), text.begin() + offset, '\n');
+     const int column = (int)(offset - lineStart) + 1;
+     return FormatSourceLocation(text, lineNum, column);
+ }
+ 
+ std::string FormatJsonValueLocation(const std::string& text, const Json::Value* value)
+ {
+     // jsoncpp records where each parsed value starts; values it didn't parse from text have no range
+     if (!value || value->getOffsetLimit() <= 0)
+     {
+         return "";
+     }
+     return FormatTextOffset(text, value->getOffsetStart());
+ }
+ 
+ std::string FormatJsonPointerLocation(const std::string& text, const Json::Value& root, const std::string& pointer)
+ {
+     return FormatJsonValueLocation(text, ResolveJsonPointer(root, pointer));
  }
  
  } // namespace common

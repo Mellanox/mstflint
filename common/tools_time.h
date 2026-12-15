@@ -36,7 +36,11 @@
 #include <chrono>
 #include <thread>
 #else
+#if defined(__WIN__)
+#include <synchapi.h>
+#else
 #include <time.h>
+#endif
 #include <stdint.h>
 #endif
 
@@ -82,27 +86,41 @@ inline void mft_usleep(uint64_t usecs)
 /**
  * @brief Pauses the execution of the current thread for at least the specified number of milliseconds.
  * @param msecs The number of milliseconds for which to pause the execution.
- * @return 0 on success, -1 otherwise. If interrupted by a signal, `errno` is set to `EINTR`.
+ * @return
+ * - On Windows platforms: Always returns 0.
+ * - On non-Windows platforms: Returns 0 on success. Returns -1 if call was interrupted by a signal or an error
+ * occurred. If interrupted by a signal, `errno` is set to `EINTR`.
  *
  * The execution of the current thread is stopped until at least msecs milliseconds has passed from now.
- * Other threads continue their execution. There no support for Windows platforms.
+ * Other threads continue their execution.
  */
 static inline int mft_msleep(uint32_t msecs)
 {
+#if defined(__WIN__)
+    Sleep((DWORD)msecs);
+    return 0;
+#else
     struct timespec req;
     req.tv_sec = msecs / 1000;
     req.tv_nsec = ((long int)msecs % 1000) * 1000000;
     return nanosleep(&req, NULL);
+#endif
 }
 
 /**
  * @brief Pauses the execution of the current thread for at least the specified number of microseconds.
  * @param msecs The number of microseconds for which to pause the execution.
-  * @return 0 on success, -1 otherwise. If interrupted by a signal, `errno` is set to `EINTR`.
+ * @return
+ * - On Windows platforms: Always returns 0.
+ * - On non-Windows platforms: Returns 0 on success. Returns -1 if call was interrupted by a signal or an error
+ * occurred. If interrupted by a signal, `errno` is set to `EINTR`.
  *
  * The execution of the current thread is stopped until at least msecs microseconds has passed from now.
- * Other threads continue their execution. There no support for Windows platforms.
+ * Other threads continue their execution.
  */
+#if defined(__WIN__)
+int mft_usleep(uint64_t usecs); // implementation is in C++
+#else
 static inline int mft_usleep(uint64_t usecs)
 {
     struct timespec req;
@@ -110,6 +128,7 @@ static inline int mft_usleep(uint64_t usecs)
     req.tv_nsec = ((long int)usecs % 1000000) * 1000;
     return nanosleep(&req, NULL);
 }
+#endif
 
 #define msleep(x) mft_msleep(x)
 

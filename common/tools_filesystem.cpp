@@ -32,12 +32,18 @@
 
 #include "tools_filesystem.h"
 
+#if defined USE_BOOST_FILESYSTEM
+// NOOP
+#elif defined USE_STD_FILESYSTEM
+// NOOP
+#else
 #include <cassert>
 
 #include <dirent.h>
 #include <sys/stat.h>
 
-namespace mstflint {
+namespace nbu {
+namespace mft {
 namespace common {
 namespace filesystem {
 
@@ -121,17 +127,17 @@ file_type file_status::retrieve_file_type(const char *path) {
 /******************** directory_entry ********************/
 directory_entry::directory_entry() {}
 
-directory_entry::directory_entry(const mstflint::common::filesystem::path &p)
+directory_entry::directory_entry(const nbu::mft::common::filesystem::path &p)
     : path_(p), status_(p) {}
 
 const file_status directory_entry::status() const { return status_; }
 
-const mstflint::common::filesystem::path &directory_entry::path() const {
+const nbu::mft::common::filesystem::path &directory_entry::path() const {
   return path_;
 }
 
 /******************** directory_stream ********************/
-directory_stream::directory_stream(const mstflint::common::filesystem::path &p)
+directory_stream::directory_stream(const nbu::mft::common::filesystem::path &p)
     : stream(opendir(p.string().c_str())) {}
 directory_stream::~directory_stream() {
   if (nullptr != stream) {
@@ -269,4 +275,6 @@ bool is_regular_file(const path &p) {
 
 } // namespace filesystem
 } // namespace common
-} // namespace mstflint
+} // namespace mft
+} // namespace nbu
+#endif
