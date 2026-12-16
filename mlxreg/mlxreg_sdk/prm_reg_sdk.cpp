@@ -407,7 +407,10 @@ int32_t PrmRegSdk::initRegLib()
     char* externalAdbPath = getenv(EXTERNAL_ADB_PATH);
     string externalAdbPathStr = "";
 
-    _mf = mopen(_mstDevStr.c_str());
+    if (!_mf) // a failed start leaves the device open: reuse it
+    {
+        _mf = mopen(_mstDevStr.c_str());
+    }
     if (!_mf)
     {
         int openErrno = errno;

@@ -171,7 +171,7 @@ private:
     void clearError();
 
     // mlxreg SDK functions
-    void initMlxregSdkInstance();
+    MstStatus initMlxregSdkInstance();
     MstStatus initMlxregSdk(const char* regName = "", MstPrmRegAccessMethod method = MST_PRM_GET);
     MstStatus initMlxregSdkById(uint16_t regId, MstPrmRegAccessMethod method = MST_PRM_GET);
     MstStatus translateMlxregSDKErrorToMstStatus(int32_t errorCode);
