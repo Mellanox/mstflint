@@ -393,6 +393,26 @@ MstStatus updateDeviceInfo(mfile* mf, MstDeviceInfo& deviceInfo)
     return MST_SUCCESS;
 }
 
+static void clearDeviceHandleOutParam(MstDevice* mstDevice)
+{
+    if (mstDevice)
+    {
+        *mstDevice = nullptr;
+    }
+}
+
+static void clearDiscoveredDevicesOutParams(MstDeviceInfo** discoveredDevices, unsigned int* numDiscoveredDevices)
+{
+    if (discoveredDevices)
+    {
+        *discoveredDevices = nullptr;
+    }
+    if (numDiscoveredDevices)
+    {
+        *numDiscoveredDevices = 0;
+    }
+}
+
 // Pure C API Functions:
 extern "C"
 {
@@ -511,8 +531,14 @@ extern "C"
                                           MstDeviceInfo** discoveredDevices,
                                           unsigned int* numDiscoveredDevices)
     {
-        if (!interfaceTypes || !discoveredDevices || !numDiscoveredDevices)
+        if (!discoveredDevices || !numDiscoveredDevices)
         {
+            clearDiscoveredDevicesOutParams(discoveredDevices, numDiscoveredDevices);
+            return MST_ERROR_INVALID_ARGUMENT;
+        }
+        if (!interfaceTypes)
+        {
+            clearDiscoveredDevicesOutParams(discoveredDevices, numDiscoveredDevices);
             return MST_ERROR_INVALID_ARGUMENT;
         }
         int legacyNumDiscoveredDevices = 0;
@@ -547,6 +573,7 @@ extern "C"
             delete[] availableDevices;
             return MST_SUCCESS;
         }
+        clearDiscoveredDevicesOutParams(discoveredDevices, numDiscoveredDevices);
         return MST_ERROR_NO_AVAILABLE_DEVICES;
     }
 
@@ -562,8 +589,13 @@ extern "C"
 
     MstStatus mstGetDeviceHandle(MstDevice* mstDevice, const char* deviceIdentifier)
     {
-        if (!mstDevice || !deviceIdentifier)
+        if (!mstDevice)
         {
+            return MST_ERROR_INVALID_ARGUMENT;
+        }
+        if (!deviceIdentifier)
+        {
+            *mstDevice = nullptr;
             return MST_ERROR_INVALID_ARGUMENT;
         }
         try
@@ -574,6 +606,7 @@ extern "C"
         }
         catch (const mft_core::MftGeneralException& e)
         {
+            *mstDevice = nullptr;
             return MST_ERROR_FAILED_TO_OPEN_DEVICE;
         }
     }
@@ -583,8 +616,13 @@ extern "C"
                                                  const char* deviceIdentifier,
                                                  uint8_t i2cSecondaryAddress)
     {
-        if (!mstDevice || !deviceIdentifier)
+        if (!mstDevice)
         {
+            return MST_ERROR_INVALID_ARGUMENT;
+        }
+        if (!deviceIdentifier)
+        {
+            *mstDevice = nullptr;
             return MST_ERROR_INVALID_ARGUMENT;
         }
         set_force_i2c_address(i2cSecondaryAddress);
@@ -617,10 +655,12 @@ extern "C"
                 deviceIdentifier = bdfStr;
                 break;
             default:
+                clearDeviceHandleOutParam(mstDevice);
                 return MST_ERROR_NOT_SUPPORTED;
         }
         if (status != MST_SUCCESS)
         {
+            clearDeviceHandleOutParam(mstDevice);
             return status;
         }
         return mstGetDeviceHandle(mstDevice, deviceIdentifier.c_str());

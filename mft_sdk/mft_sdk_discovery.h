@@ -47,7 +47,8 @@ extern "C"
     /**
      * @brief Discovers available devices on the system. Updates the discoveredDevices array with the information of the
      * discovered devices and sets the numDiscoveredDevices to the number of discovered devices. the array is allocated
-     * by the function and should be freed by the caller.
+     * by the function and should be freed by the caller. On failure *discoveredDevices is NULL and
+     * *numDiscoveredDevices is 0 (when those pointers are valid); do not free them.
      * @param interfaceTypes The interface types to discover.
      * @param numInterfaceTypes The number of interface types to discover.
      * @param discoveredDevices Pointer to the discovered devices information array. will be allocated by the function
@@ -99,8 +100,8 @@ extern "C"
      * @param mstDevice Pointer to the mstDevice handle.
      * @param deviceIdentifier The device identifier. Can be a BDF, Fwctl device name, a /dev/mst/ file descriptor or
      * other device identifier.
-     * @return The status of the operation. In case of error, the error string can be retrieved using
-     * mstGetInitErrorString function.
+     * @return The status of the operation. In case of error, *mstDevice is NULL (when the pointer is valid) and the
+     * error string can be retrieved using mstGetInitErrorString function.
      */
     MstStatus mstGetDeviceHandle(MstDevice* mstDevice, const char* deviceIdentifier);
 
