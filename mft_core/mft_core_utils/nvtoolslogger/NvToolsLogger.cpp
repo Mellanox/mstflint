@@ -537,6 +537,8 @@ bool NvToolsLogger::isEnabled(Layer layer, Severity severity) const
 
 } // namespace nvtoolslogger
 
+// The C entry points catch every exception: their C callers' frames may have no unwind tables, so a throw through
+// them (such as std::bad_alloc while the logger is built on first use) aborts the process.
 extern "C" void mft_log(int layer, int severity, const char* file, int line, const char* func, const char* message)
 {
     if (layer < 0 || layer >= MFT_LAYER_COUNT)
@@ -547,8 +549,14 @@ extern "C" void mft_log(int layer, int severity, const char* file, int line, con
     {
         return;
     }
-    nvtoolslogger::NvToolsLogger::getInstance().log(static_cast<nvtoolslogger::Layer>(layer),
-                                             static_cast<nvtoolslogger::Severity>(severity), message, file, line, func);
+    try
+    {
+        nvtoolslogger::NvToolsLogger::getInstance().log(static_cast<nvtoolslogger::Layer>(layer),
+                                                 static_cast<nvtoolslogger::Severity>(severity), message, file, line, func);
+    }
+    catch (...)
+    {
+    }
 }
 
 extern "C" void mft_log_fmt(int layer, int severity, const char* file, int line, const char* func, const char* fmt, ...)
@@ -569,8 +577,14 @@ extern "C" void mft_log_fmt(int layer, int severity, const char* file, int line,
     buffer[sizeof(buffer) - 1] = '\0';
     va_end(args);
 
-    nvtoolslogger::NvToolsLogger::getInstance().log(static_cast<nvtoolslogger::Layer>(layer),
-                                             static_cast<nvtoolslogger::Severity>(severity), buffer, file, line, func);
+    try
+    {
+        nvtoolslogger::NvToolsLogger::getInstance().log(static_cast<nvtoolslogger::Layer>(layer),
+                                                 static_cast<nvtoolslogger::Severity>(severity), buffer, file, line, func);
+    }
+    catch (...)
+    {
+    }
 }
 
 extern "C" void mft_log_set_level(int layer, int severity)
@@ -583,14 +597,27 @@ extern "C" void mft_log_set_level(int layer, int severity)
     {
         return;
     }
-    nvtoolslogger::NvToolsLogger::getInstance().setLevel(static_cast<nvtoolslogger::Layer>(layer),
-                                                         static_cast<nvtoolslogger::Severity>(severity));
+    try
+    {
+        nvtoolslogger::NvToolsLogger::getInstance().setLevel(static_cast<nvtoolslogger::Layer>(layer),
+                                                             static_cast<nvtoolslogger::Severity>(severity));
+    }
+    catch (...)
+    {
+    }
 }
 
 extern "C" int mft_log_is_enabled(int layer, int severity)
 {
-    return nvtoolslogger::NvToolsLogger::getInstance().isEnabled(static_cast<nvtoolslogger::Layer>(layer),
-                                                                 static_cast<nvtoolslogger::Severity>(severity)) ?
-             1 :
-             0;
+    try
+    {
+        return nvtoolslogger::NvToolsLogger::getInstance().isEnabled(static_cast<nvtoolslogger::Layer>(layer),
+                                                                     static_cast<nvtoolslogger::Severity>(severity)) ?
+                 1 :
+                 0;
+    }
+    catch (...)
+    {
+        return 0;
+    }
 }
