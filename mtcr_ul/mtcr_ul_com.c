@@ -4809,6 +4809,12 @@ static int msem_access(mfile* mf, int method, u_int32_t sem_val, u_int32_t op, u
     data[1] = mft_cpu_to_be32(sem_val);
     data[2] = mft_cpu_to_be32(op);
     int rc = fwctl_control_access_register(fd, data, sizeof(data), MSEM_REG_ID, method, &reg_status, mf);
+    if (reg_status == ME_REG_ACCESS_DEV_BUSY || reg_status == ME_REG_ACCESS_NOT_READY ||
+        reg_status == ME_REG_ACCESS_INTERNAL_ERROR)
+    {
+        MTCR_LOG_ERROR("MSEM access failed, reg_status=0x%x", reg_status);
+        return reg_status;
+    }
     if (reg_status)
     {
         MTCR_LOG_INFO("FW refused MSEM (reg_status=0x%x), using the VSEC flash semaphore", reg_status);
@@ -4886,10 +4892,7 @@ int msem_flash_unlock(mfile* mf, int force)
         return ME_NOT_IMPLEMENTED;
     }
     int rc = msem_access(mf, FWCTL_METHOD_WRITE, 0, 0, NULL, NULL);
-    if (!rc)
-    {
-        mf->msem_flash_held = 0;
-    }
+    mf->msem_flash_held = 0; /* even on failure, so the next flash access takes it again */
     return rc;
 }
 
@@ -4945,12 +4948,21 @@ int maccess_reg_ul(mfile* mf, u_int16_t reg_id, maccess_reg_method_t reg_method,
         int method = (reg_method == MACCESS_REG_METHOD_GET) ? FWCTL_METHOD_READ : FWCTL_METHOD_WRITE;
         int fd = (mf->fwctl_fd > 0) ? mf->fwctl_fd : mf->fd;
         /* a single flash register access (mstreg) takes the flash semaphore itself, mflash already holds it */
-        int msem_taken =
-          is_flash_sem_reg(reg_id) && !mf->msem_flash_held && msem_flash_lock(mf, MSEM_FLASH_REG_RETRIES) == ME_OK;
-        rc = fwctl_control_access_register(fd, reg_data, reg_size, reg_id, method, reg_status, mf);
-        if (msem_taken)
+        int msem_taken = 0;
+        if (is_flash_sem_reg(reg_id) && !mf->msem_flash_held)
         {
-            msem_flash_unlock(mf, 0);
+            int lock_rc = msem_flash_lock(mf, MSEM_FLASH_REG_RETRIES);
+            if (lock_rc != ME_OK && lock_rc != ME_NOT_IMPLEMENTED)
+            { /* FW serves the flash registers whoever holds MSEM */
+                *reg_status = 0;
+                return lock_rc;
+            }
+            msem_taken = (lock_rc == ME_OK);
+        }
+        rc = fwctl_control_access_register(fd, reg_data, reg_size, reg_id, method, reg_status, mf);
+        if (msem_taken && msem_flash_unlock(mf, 0))
+        {
+            MTCR_LOG_ERROR("Failed to free the MSEM flash semaphore after register 0x%04x", reg_id);
         }
         return (*reg_status) ? *reg_status : rc;
     }

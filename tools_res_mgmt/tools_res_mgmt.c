@@ -683,13 +683,15 @@ trm_sts trm_unlock(trm_ctx trm, trm_resourse res)
  ************************************/
 trm_sts trm_force_unlock(trm_ctx trm, trm_resourse res)
 {
+    trm_sts msem_sts = TRM_STS_RES_NOT_SUPPORTED;
 #ifndef UEFI_BUILD
     if (res == TRM_RES_FLASH_PROGRAMING)
-    {
-        msem_flash_unlock(trm->mf, 1); /* MSEM stays held after its owner dies, so free it whoever holds it */
+    { /* MSEM stays held after its owner dies, so free it whoever holds it */
+        msem_sts = msem_to_trm_sts(msem_flash_unlock(trm->mf, 1));
     }
 #endif
-    return trm_unlock(trm, res);
+    trm_sts sts = trm_unlock(trm, res);
+    return (msem_sts == TRM_STS_RES_NOT_SUPPORTED) ? sts : msem_sts;
 }
 
 /************************************
