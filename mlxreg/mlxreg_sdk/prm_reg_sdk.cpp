@@ -415,6 +415,7 @@ int32_t PrmRegSdk::initRegLib()
     {
         int openErrno = errno;
         MLXREG_SDK_LOG_ERROR("Failed to open MST device '%s': %s", _mstDevStr.c_str(), strerror(openErrno));
+        setErrorMessage("Failed to open MST device '" + _mstDevStr + "': " + strerror(openErrno));
         return ERR_CODE_FAILD_TO_OPEN_MST_DEV;
     }
 
