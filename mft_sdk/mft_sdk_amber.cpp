@@ -238,12 +238,11 @@ extern "C"
 {
     MstStatus mstGetAmberJson(MstDevice mstDevice, const MstAmberContext* context, char** jsonOut)
     {
-        if (!mstDevice || !jsonOut)
+        if (jsonOut)
         {
-            return MST_ERROR_INVALID_ARGUMENT;
+            *jsonOut = nullptr; // first: the caller may free it after any failure
         }
-        *jsonOut = nullptr;
-        if (!amberContextSheetCountValid(context))
+        if (!mstDevice || !jsonOut || !amberContextSheetCountValid(context))
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
@@ -261,13 +260,12 @@ extern "C"
 
     MstStatus mstGetAmberReport(MstDevice mstDevice, const MstAmberContext* context, MstAmberReport* report)
     {
-        if (!mstDevice || !report)
+        if (report)
         {
-            return MST_ERROR_INVALID_ARGUMENT;
+            report->ports = nullptr; // first: the caller may free it after any failure
+            report->port_count = 0;
         }
-        report->ports = nullptr;
-        report->port_count = 0;
-        if (!amberContextSheetCountValid(context))
+        if (!mstDevice || !report || !amberContextSheetCountValid(context))
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }

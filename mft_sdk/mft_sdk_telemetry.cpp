@@ -1815,6 +1815,10 @@ extern "C"
     MstStatus
       mstGetTelemetryJson(MstDevice mstDevice, const MstTelemetryContext* context, uint32_t views, char** jsonOut)
     {
+        if (jsonOut)
+        {
+            *jsonOut = nullptr; // first: the caller may free it after any failure
+        }
         if (!mstDevice || !jsonOut || validateTelemetryContext(context) != MST_SUCCESS)
         {
             return MST_ERROR_INVALID_ARGUMENT;
@@ -1832,6 +1836,10 @@ extern "C"
     MstStatus
       mstGetTelemetryText(MstDevice mstDevice, const MstTelemetryContext* context, uint32_t views, char** textOut)
     {
+        if (textOut)
+        {
+            *textOut = nullptr; // first: the caller may free it after any failure
+        }
         if (!mstDevice || !textOut || validateTelemetryContext(context) != MST_SUCCESS)
         {
             return MST_ERROR_INVALID_ARGUMENT;

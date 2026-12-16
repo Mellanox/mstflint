@@ -623,8 +623,7 @@ extern "C"
         }
         try
         {
-            MftSdk* instance = new MftSdk(deviceIdentifier);
-            *mstDevice = reinterpret_cast<MstDevice>(instance);
+            *mstDevice = MftSdkCall::publish(std::unique_ptr<MftSdk>(new MftSdk(deviceIdentifier)));
             return MST_SUCCESS;
         }
         catch (const mft_core::MftGeneralException& e)
@@ -709,14 +708,12 @@ extern "C"
 
     MstStatus mstReleaseDeviceHandle(MstDevice mstDevice)
     {
-        if (!mstDevice)
+        MftSdk* instance = MftSdkCall::unpublish(mstDevice); // later calls with this handle find nothing
+        if (!instance)
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
-
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
         delete instance;
-        mstDevice = nullptr;
         return MST_SUCCESS;
     }
 

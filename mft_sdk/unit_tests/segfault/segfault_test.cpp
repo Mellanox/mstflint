@@ -190,21 +190,18 @@ TEST_F(MftSdkSegfaultTest, DiscoverNullNumDiscoveredDevices)
     EXPECT_NO_CRASH(mstDiscoverAvailableDevices(interfaceTypes, 1, &devices, NULL));
 }
 
-// Garbage (non-NULL, never-allocated) opaque device handle. The SDK only
-// NULL-checks handles before reinterpret_cast'ing them to MftSdk* (no handle
-// registry), so any member access through a garbage handle crashes today.
-// Those tests are DISABLED_ contract tests until handle validation is added.
+// Garbage (non-NULL, never-allocated) opaque device handle. A handle is an id
+// the SDK looks up, so one it never handed out is never dereferenced.
 static const MstDevice kGarbageDevice = (MstDevice)0xDEADBEEF;
 
 // A4. mstReleaseDeviceHandle — garbage handle.
-//     Contract: return MST_ERROR_INVALID_ARGUMENT; today `delete` on the wild pointer crashes.
-TEST_F(MftSdkSegfaultTest, DISABLED_GarbageDeviceHandleRelease)
+TEST_F(MftSdkSegfaultTest, GarbageDeviceHandleRelease)
 {
     EXPECT_NO_CRASH(mstReleaseDeviceHandle(kGarbageDevice));
 }
 
-// A5. mstGetLastErrorString — garbage handle. Only computes the address of a
-//     member buffer (no dereference), so it must not crash and never be NULL.
+// A5. mstGetLastErrorString — garbage handle. It gets the fallback text, so it
+//     must not crash and never be NULL.
 TEST_F(MftSdkSegfaultTest, GarbageDeviceHandleGetLastError)
 {
     auto result = run_in_fork([]() { return mstGetLastErrorString(kGarbageDevice) ? MST_SUCCESS : MST_ERROR_UNKNOWN; });
@@ -226,8 +223,7 @@ TEST_F(MftSdkSegfaultTest, DISABLED_FreeHcaCapMapGarbageCapabilities)
 }
 
 // A7. mstInitRegisterMap — garbage device handle.
-//     Contract: return MST_ERROR_INVALID_ARGUMENT; today the first member write through the wild MftSdk* crashes.
-TEST_F(MftSdkSegfaultTest, DISABLED_GarbageDeviceInitRegisterMap)
+TEST_F(MftSdkSegfaultTest, GarbageDeviceInitRegisterMap)
 {
     MstPrmRegisterMap map;
     memset(&map, 0, sizeof(map));
@@ -235,8 +231,7 @@ TEST_F(MftSdkSegfaultTest, DISABLED_GarbageDeviceInitRegisterMap)
 }
 
 // A8. mstGetTelemetryOperationalInfo — garbage device handle.
-//     Contract: return MST_ERROR_INVALID_ARGUMENT; today the wild MftSdk* member access crashes.
-TEST_F(MftSdkSegfaultTest, DISABLED_GarbageDeviceGetTelemetry)
+TEST_F(MftSdkSegfaultTest, GarbageDeviceGetTelemetry)
 {
     MstTelemetryOperationalInfo opInfo;
     MST_QUERY_INIT(&opInfo);
@@ -244,16 +239,14 @@ TEST_F(MftSdkSegfaultTest, DISABLED_GarbageDeviceGetTelemetry)
 }
 
 // A9. mstReadCRSpace — garbage device handle.
-//     Contract: return MST_ERROR_INVALID_ARGUMENT; today reading `_mf` through the wild MftSdk* crashes.
-TEST_F(MftSdkSegfaultTest, DISABLED_GarbageDeviceReadCRSpace)
+TEST_F(MftSdkSegfaultTest, GarbageDeviceReadCRSpace)
 {
     uint32_t data[4] = {0};
     EXPECT_NO_CRASH(mstReadCRSpace(kGarbageDevice, 0x0, data, sizeof(data)));
 }
 
 // A10. mstSetI2cSecondary — garbage device handle. Needs the optional i2c API.
-//      Contract: return MST_ERROR_INVALID_ARGUMENT; today reading `_mfiles` through the wild MftSdk* crashes.
-TEST_F(MftSdkSegfaultTest, DISABLED_GarbageDeviceSetI2c)
+TEST_F(MftSdkSegfaultTest, GarbageDeviceSetI2c)
 {
 #if MFT_SDK_HAS_I2C
     EXPECT_NO_CRASH(mstSetI2cSecondary(kGarbageDevice, 0x48));
@@ -581,8 +574,8 @@ TEST_F(MftSdkSegfaultTest, DISABLED_SetCapabilityValueBeforeInit)
 // GROUP C: Logic bugs (no crash, but verifiable incorrect behaviour)
 // ============================================================================
 
-// C2. mstReleaseDeviceHandle sets only a local copy to nullptr
-//     The caller's variable retains the dangling pointer.
+// C2. mstReleaseDeviceHandle takes the handle by value, so the caller's copy
+//     keeps the released id; every later call with it returns INVALID_ARGUMENT.
 TEST_F(MftSdkSegfaultTest, ReleaseDoesNotNullCallerHandle)
 {
     if (g_devicePci.empty())
@@ -599,7 +592,8 @@ TEST_F(MftSdkSegfaultTest, ReleaseDoesNotNullCallerHandle)
     }
 
     mstReleaseDeviceHandle(dev);
-    EXPECT_NE(dev, nullptr) << "SDK should null the caller's handle but doesn't (local-only nullptr)";
+    EXPECT_NE(dev, nullptr) << "the caller's copy of the handle is not nulled";
+    EXPECT_EQ(mstReleaseDeviceHandle(dev), MST_ERROR_INVALID_ARGUMENT) << "a released handle must stay invalid";
 }
 
 // C3. mstGetDeviceHandle — NULL mstDevice pointer (no real device)

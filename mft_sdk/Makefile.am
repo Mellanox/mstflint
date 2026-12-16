@@ -70,6 +70,7 @@ sdklib_LTLIBRARIES = libmstflint_sdk.la
 
 libmstflint_sdk_la_SOURCES = \
     mft_sdk_amber.cpp \
+    mft_sdk_call.cpp \
     mft_sdk_class.cpp \
     mft_sdk_cr_space_access.cpp \
     mft_sdk_discovery.cpp \

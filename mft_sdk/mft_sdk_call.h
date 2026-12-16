@@ -37,11 +37,28 @@
 #pragma once
 
 #include <exception>
+#include <memory>
 #include <new>
 
 #include "mft_sdk/mft_sdk_errors.h"
 
 class MftSdk;
+
+// A handle is an id that is never reused and never dereferenced: a NULL, garbage or closed handle finds no device.
+// Defined in mft_sdk_call.cpp.
+class MftSdkCall
+{
+public:
+    explicit MftSdkCall(MstDevice handle); // a device call: device() is null for an unknown handle
+    MftSdk* device() const { return _device; }
+    MstStatus status() const { return _status; }              // not MST_SUCCESS: return it, touch nothing
+    static MstDevice publish(std::unique_ptr<MftSdk> device); // a new handle, never reused
+    static MftSdk* unpublish(MstDevice handle);               // the device, or null; the caller deletes it
+
+private:
+    MftSdk* _device;
+    MstStatus _status;
+};
 
 // Stores a status and its text as the device's last error, or the init error when there is no device, and returns
 // the status. Defined in mft_sdk_errors.cpp.
@@ -73,13 +90,13 @@ static inline MstStatus mftSdkCaught(MstStatus unexpected, MftSdk* device = null
 template<typename Fn>
 MstStatus mftSdkDeviceCall(MstDevice handle, MstStatus unexpected, Fn fn)
 {
-    MftSdk* device = reinterpret_cast<MftSdk*>(handle);
+    MftSdkCall call(handle);
     try
     {
-        return device ? fn(*device) : MST_ERROR_INVALID_ARGUMENT;
+        return call.device() ? fn(*call.device()) : call.status();
     }
     catch (...)
     {
-        return mftSdkCaught(unexpected, device);
+        return mftSdkCaught(unexpected, call.device());
     }
 }

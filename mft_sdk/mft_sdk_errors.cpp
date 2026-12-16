@@ -86,12 +86,8 @@ extern "C"
 {
     const char* mstGetLastErrorString(MstDevice mstDevice)
     {
-        if (!mstDevice)
-        {
-            return "MST Device was not initialized";
-        }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->getLastError();
+        MftSdkCall call(mstDevice);
+        return call.device() ? call.device()->getLastError() : "MST Device was not initialized";
     }
 
     const char* mstGetInitErrorString(void)
@@ -101,11 +97,7 @@ extern "C"
 
     uint32_t mstGetSyndrome(MstDevice mstDevice)
     {
-        if (!mstDevice)
-        {
-            return 0;
-        }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->getSyndromeCode();
+        MftSdkCall call(mstDevice);
+        return call.device() ? call.device()->getSyndromeCode() : 0;
     }
 }

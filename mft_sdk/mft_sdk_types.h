@@ -46,7 +46,8 @@ extern "C"
 #define MAX_DEVICE_IDENTIFIER_LENGTH 256
 
     /**
-     * @brief Opaque handle to an MST device opened through the MFT SDK.
+     * @brief Opaque handle to an MST device opened through the MFT SDK: an id that is never reused, not a pointer.
+     * Every function that returns MstStatus returns MST_ERROR_INVALID_ARGUMENT for a NULL, unknown or released handle.
      */
     typedef struct mstDevice_t* MstDevice;
 
