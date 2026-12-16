@@ -42,6 +42,7 @@
 #include <fstream>
 #include <sstream>
 #include <iterator>
+#include <memory>
 #include <string>
 #include <vector>
 #include <mlxreg/mlxreg_lib/mlxreg_lib.h>
@@ -285,7 +286,6 @@ class MlxlinkMaps
 private:
     MlxlinkMaps();
     ~MlxlinkMaps() = default;
-    static MlxlinkMaps* instance;
     void initPublicStrings();
     void initPortStateMapping();
     void initFecAndLoopbackMapping();
@@ -369,6 +369,11 @@ private:
 
 public:
     static MlxlinkMaps* getInstance();
+    struct Deleter
+    {
+        void operator()(MlxlinkMaps* maps) const { delete maps; }
+    };
+    static std::unique_ptr<MlxlinkMaps, Deleter> create();
     MlxlinkMaps(const MlxlinkMaps&) = delete;
     MlxlinkMaps& operator=(const MlxlinkMaps&) = delete;
 

@@ -93,15 +93,15 @@ std::string getApsuRangeHelp(const string& flagName)
     return "[" + to_string(param->minValue) + "-" + to_string(param->maxValue) + "]";
 }
 
-MlxlinkMaps* MlxlinkMaps::instance = NULL;
-
 MlxlinkMaps* MlxlinkMaps::getInstance()
 {
-    if (!instance)
-    {
-        instance = new MlxlinkMaps();
-    }
+    static MlxlinkMaps* const instance = new MlxlinkMaps();
     return instance;
+}
+
+std::unique_ptr<MlxlinkMaps, MlxlinkMaps::Deleter> MlxlinkMaps::create()
+{
+    return std::unique_ptr<MlxlinkMaps, Deleter>(new MlxlinkMaps());
 }
 
 void MlxlinkMaps::initPublicStrings()

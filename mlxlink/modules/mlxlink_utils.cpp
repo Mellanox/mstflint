@@ -2124,6 +2124,17 @@ void printProgressBar(int completion, const std::string& preStr, const std::stri
     std::cout << std::flush;
 }
 
+struct tm getLocalTime(time_t seconds)
+{
+    struct tm localTime;
+#ifdef _WIN32
+    localTime = *localtime(&seconds);
+#else
+    localtime_r(&seconds, &localTime);
+#endif
+    return localTime;
+}
+
 static void string_appendv(std::string& out, const char* format, va_list args)
 {
     static const int FIT_MOST_OF_THE_CASES = 1024;

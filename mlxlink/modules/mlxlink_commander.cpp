@@ -254,6 +254,8 @@ void MlxlinkCommander::openDevice(const std::string& mstDeviceName)
 
 MlxlinkCommander::MlxlinkCommander(const std::string& mstDeviceName) : MlxlinkCommander()
 {
+    _privateMaps = MlxlinkMaps::create();
+    _mlxlinkMaps = _privateMaps.get();
     _userInput._device = mstDeviceName;
     openDevice(mstDeviceName);
     init(false);

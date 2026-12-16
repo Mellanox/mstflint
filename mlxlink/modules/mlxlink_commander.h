@@ -51,6 +51,7 @@
 #include "mlxlink_amBER_collector.h"
 #include "mlxlink_ltx.h"
 #include <deque>
+#include <memory>
 
 #ifdef MST_UL
 #define MLXLINK_EXEC "mstlink"
@@ -1058,6 +1059,7 @@ public:
     string _allUnhandledErrors;
     Json::Value _jsonRoot;
     MlxlinkMaps* _mlxlinkMaps;
+    std::unique_ptr<MlxlinkMaps, MlxlinkMaps::Deleter> _privateMaps;
     MlxlinkCablesCommander* _cablesCommander;
     MlxlinkLtx* _ltx;
     MlxlinkEyeOpener* _eyeOpener;
