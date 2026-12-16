@@ -34,13 +34,17 @@ Python ctypes bindings for the NVIDIA MFT SDK
 This file provides Python ctypes bindings for the MFT SDK ICMD functionality.
 """
 
-from ctypes import c_uint32
+from ctypes import c_int, c_uint32, c_void_p
 from enum import IntEnum
 from typing import List
 
 from .mft_sdk_types import MstDevice
 from .mft_sdk_errors import MstStatus, check_status
 from .mft_sdk_core import LIB
+
+# The prototype of mft_sdk_icmd.h (method is a C enum): without it ctypes cuts a handle given as an int to 32 bits.
+LIB.mstSendIcmd.argtypes = [MstDevice, c_uint32, c_void_p, c_uint32, c_int]
+LIB.mstSendIcmd.restype = c_uint32  # MstStatus
 
 
 class MstIcmdAccessMethod(IntEnum):
