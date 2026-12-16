@@ -518,17 +518,19 @@ MstStatus MftSdk::getTelemetryOperationalInfo(MstTelemetryOperationalInfo* opera
         return _lastError.status;
     }
 
-    MST_QUERY_CLEAR(operationalInfo);
+    MstTelemetryOperationalInfo filled;
+    MST_QUERY_INIT(&filled);
 
     try
     {
         _mstMlxLinkSdkInstance->showOperationalInfo();
-        extractOperationalInfoFromJson(operationalInfo);
+        extractOperationalInfoFromJson(&filled);
     }
     catch (const std::exception& e)
     {
         setLastError(MST_ERROR_FAILED_TO_GET_TELEMETRY, e.what());
     }
+    copyToCaller(operationalInfo, filled);
     return _lastError.status;
 }
 
@@ -568,7 +570,8 @@ MstStatus MftSdk::getFecHistogram(MstFecHistogram* fecHistogram, const MstTeleme
         return _lastError.status;
     }
 
-    MST_QUERY_CLEAR(fecHistogram);
+    MstFecHistogram filled;
+    MST_QUERY_INIT(&filled);
 
     try
     {
@@ -580,13 +583,14 @@ MstStatus MftSdk::getFecHistogram(MstFecHistogram* fecHistogram, const MstTeleme
             throw MftGeneralException(_mstMlxLinkSdkInstance->getAllUnhandledErrors());
         }
         _mstMlxLinkSdkInstance->_portInfo->showHistogram();
-        mlxlinkGetFecHistogram(fecHistogram);
+        mlxlinkGetFecHistogram(&filled);
     }
 
     catch (const std::exception& e)
     {
         setLastError(MST_ERROR_FAILED_TO_GET_TELEMETRY, e.what());
     }
+    copyToCaller(fecHistogram, filled);
     return _lastError.status;
 }
 
@@ -731,17 +735,19 @@ MstStatus MftSdk::getCountersInfo(MstCountersInfo* countersInfo, const MstTeleme
         return _lastError.status;
     }
 
-    MST_QUERY_CLEAR(countersInfo);
+    MstCountersInfo filled;
+    MST_QUERY_INIT(&filled);
 
     try
     {
         _mstMlxLinkSdkInstance->showCountersInfo();
-        extractCountersInfoFromJson(countersInfo);
+        extractCountersInfoFromJson(&filled);
     }
     catch (const std::exception& e)
     {
         setLastError(MST_ERROR_FAILED_TO_GET_TELEMETRY, e.what());
     }
+    copyToCaller(countersInfo, filled);
     return _lastError.status;
 }
 
@@ -871,18 +877,20 @@ MstStatus MftSdk::getCableDDMInfo(MstCableDDMInfo* cableDDMInfo, const MstTeleme
         return _lastError.status;
     }
 
-    MST_QUERY_CLEAR(cableDDMInfo);
+    MstCableDDMInfo filled;
+    MST_QUERY_INIT(&filled);
 
     try
     {
         _mstMlxLinkSdkInstance->showCableDDM();
         mlxlinkThrowOnUnhandledErrors();
-        extractCableDDMInfoFrom(cableDDMInfo);
+        extractCableDDMInfoFrom(&filled);
     }
     catch (const std::exception& e)
     {
         setLastError(MST_ERROR_FAILED_TO_GET_TELEMETRY, e.what());
     }
+    copyToCaller(cableDDMInfo, filled);
     return _lastError.status;
 }
 
@@ -1313,17 +1321,19 @@ MstStatus MftSdk::getTroubleShootingInfo(MstTroubleShootingInfo* troubleShooting
         return _lastError.status;
     }
 
-    MST_QUERY_CLEAR(troubleShootingInfo);
+    MstTroubleShootingInfo filled;
+    MST_QUERY_INIT(&filled);
 
     try
     {
         _mstMlxLinkSdkInstance->troubInfoPage();
-        extractTroubleShootingInfoFromJson(troubleShootingInfo);
+        extractTroubleShootingInfoFromJson(&filled);
     }
     catch (const std::exception& e)
     {
         setLastError(MST_ERROR_FAILED_TO_GET_TELEMETRY, e.what());
     }
+    copyToCaller(troubleShootingInfo, filled);
     return _lastError.status;
 }
 
@@ -1339,17 +1349,19 @@ MstStatus MftSdk::getModuleInfo(MstModuleInfo* moduleInfo, const MstTelemetryCon
         return _lastError.status;
     }
 
-    MST_QUERY_CLEAR(moduleInfo);
+    MstModuleInfo filled;
+    MST_QUERY_INIT(&filled);
 
     try
     {
         _mstMlxLinkSdkInstance->showModuleInfo();
-        extractModuleInfoFromJson(moduleInfo);
+        extractModuleInfoFromJson(&filled);
     }
     catch (const std::exception& e)
     {
         setLastError(MST_ERROR_FAILED_TO_GET_TELEMETRY, e.what());
     }
+    copyToCaller(moduleInfo, filled);
     return _lastError.status;
 }
 
