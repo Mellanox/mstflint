@@ -55,7 +55,10 @@ MftSdk::MftSdk(const std::string& deviceIdentifier) : _deviceIdentifier(deviceId
         setInitError(MST_ERROR_FAILED_TO_OPEN_DEVICE, errorMessage.c_str());
         throw MftGeneralException(errorMessage);
     }
+    // A throwing constructor does not run this object's destructor.
+    std::unique_ptr<mfile, decltype(&mclose)> pending(_mf, &mclose);
     _mfiles.push_back(_mf);
+    pending.release();
 }
 
 MftSdk::~MftSdk()
