@@ -426,6 +426,7 @@ clean_up:
     if (res == -1) {
         if (buf != NULL) {
             free(buf);
+            *filebuf = nullptr;
         }
     }
     return res;

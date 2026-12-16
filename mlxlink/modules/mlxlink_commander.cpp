@@ -3497,8 +3497,8 @@ void MlxlinkCommander::showPcieState(DPN& dpn)
 
     setPrintTitle(pcieInfoCmd, "PCIe Operational (Enabled) Info", PCIE_INFO_LAST);
 
-    char dpnStr[15];
-    sprintf(dpnStr, "%d, %d, %d", dpn.depth, dpn.pcieIndex, dpn.node);
+    char dpnStr[48];
+    snprintf(dpnStr, sizeof(dpnStr), "%d, %d, %d", dpn.depth, dpn.pcieIndex, dpn.node);
     setPrintVal(pcieInfoCmd, "Depth, pcie index, node", dpnStr);
     setPrintVal(pcieInfoCmd, "Link Speed Active (Enabled)",
                 pcieSpeedStr(getFieldValue("link_speed_active")) + linkSpeedEnabled);

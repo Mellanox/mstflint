@@ -35,6 +35,7 @@
 import os
 import sys
 import subprocess
+from shlex import quote as _shquote
 import argparse
 
 
@@ -305,7 +306,7 @@ def buildMFTTollNodesTree(toolName, commandLine):
     nodesTree = []
     nodesTabs = ["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""]
     try:
-        filesList = subprocess.check_output(toolName + " -h", shell=True).decode().split("\n")
+        filesList = subprocess.check_output(_shquote(toolName) + " -h", shell=True).decode().split("\n")
     # some tools supply --help only when executed by root. at this point auto-complete can not support them
     except subprocess.SubprocessError:
         sys.exit(0)

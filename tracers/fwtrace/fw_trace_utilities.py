@@ -46,15 +46,15 @@ class FwTraceUtilities(object):
     @classmethod
     def _cmd_exec(self, cmd):
         """
-        Execute a command line and return the state and the output
-        of the command
+        Execute a command line (string, via the shell) or an argument list
+        (no shell) and return the state and the output of the command
         """
         p = subprocess.Popen(cmd,
                              stdin=subprocess.PIPE,
                              stdout=subprocess.PIPE,
                              stderr=subprocess.PIPE,
                              universal_newlines=False,
-                             shell=True)
+                             shell=not isinstance(cmd, list))
         output = p.communicate()
         stat = p.wait()
         return (stat, output[0].decode('utf-8'), output[1].decode('utf-8'))  # RC, Stdout, Stderr
@@ -205,7 +205,7 @@ class FwTraceUtilities(object):
         the device frequency and return it as integer
         (mlxuptime can take 1 sec)
         """
-        cmd = "mlxuptime -d" + device
+        cmd = ["mlxuptime", "-d", device]  # device comes from the fwtrace -d option
         (rc, out, _) = FwTraceUtilities._cmd_exec(cmd)
         freq_num = 0
         if rc != 0:
