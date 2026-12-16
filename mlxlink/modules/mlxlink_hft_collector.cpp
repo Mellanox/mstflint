@@ -183,21 +183,7 @@ void MlxlinkHftCollector::_validateJson(const string& schemaPath, const Json::Va
     {
         // valijson reports a failure before the schemas that failed because of it, so the first error is a cause
         const auto& error = *results.begin();
-        // TODO: once mstflint supports C++17, update valijson and replace the loop below with this line
-        // string pointer = error.jsonPointer;
-        // valijson before C++17 has no jsonPointer; its context is "<root>" then one "[name]" or "[index]" per level
-        string pointer;
-        for (const auto& level : error.context)
-        {
-            if (level.size() >= 2 && level.front() == '[' && level.back() == ']')
-            {
-                pointer += "/";
-                for (char c : level.substr(1, level.size() - 2))
-                {
-                    pointer += c == '~' ? "~0" : c == '/' ? "~1" : string(1, c);
-                }
-            }
-        }
+        string pointer = error.jsonPointer;
         const string description = _cleanSchemaError(error.description, root, pointer);
         throw HftConfigError("JSON schema validation failed for " + configPath + ": " + description, "",
                              nbu::mft::common::ResolveJsonPointer(root, pointer));
