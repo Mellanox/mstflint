@@ -401,7 +401,8 @@ static void clearDeviceHandleOutParam(MstDevice* mstDevice)
     }
 }
 
-static void clearDiscoveredDevicesOutParams(MstDeviceInfo** discoveredDevices, unsigned int* numDiscoveredDevices)
+template<typename T> // discovered devices or a device's PCIe sub-interfaces
+static void clearDiscoveredDevicesOutParams(T** discoveredDevices, unsigned int* numDiscoveredDevices)
 {
     if (discoveredDevices)
     {
@@ -420,12 +421,14 @@ extern "C"
                                                MstPcieSubInterfaceInfo** availableSubInterfaces,
                                                unsigned int* numSubInterfaces)
     {
+        // First: the caller may free the array after any failure.
+        clearDiscoveredDevicesOutParams(availableSubInterfaces, numSubInterfaces);
         if (!deviceInfo)
         {
             return MST_ERROR_UNINITIALIZED;
         }
 
-        if (deviceInfo->interfaceType != PCIe)
+        if (deviceInfo->interfaceType != PCIe || !availableSubInterfaces || !numSubInterfaces)
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
@@ -544,9 +547,11 @@ extern "C"
         int legacyNumDiscoveredDevices = 0;
         int deviceFlags = getDeviceFlags(interfaceTypes, numInterfaceTypes);
         dev_info* legacyDevInfo = mdevices_info_v(deviceFlags, &legacyNumDiscoveredDevices, 1);
+        std::string reason = "No device of the requested interface types was found";
         if ((legacyDevInfo != nullptr) && (legacyNumDiscoveredDevices > 0))
         {
             *numDiscoveredDevices = 0;
+            reason = "None of the devices found could be identified"; // unless one fails to open
             MstDeviceInfo* availableDevices = new MstDeviceInfo[legacyNumDiscoveredDevices];
             memset(availableDevices, 0, sizeof(MstDeviceInfo) * legacyNumDiscoveredDevices);
             for (int i = 0; i < legacyNumDiscoveredDevices; i++)
@@ -554,6 +559,7 @@ extern "C"
                 mfile* mf = mopen(legacyDevInfo[i].dev_name);
                 if (!mf)
                 {
+                    reason = mtcr_get_last_err();
                     continue;
                 }
 
@@ -564,15 +570,21 @@ extern "C"
                 mclose(mf);
             }
 
-            *discoveredDevices = new MstDeviceInfo[*numDiscoveredDevices];
-            for (unsigned int i = 0; i < *numDiscoveredDevices; i++)
-            {
-                (*discoveredDevices)[i] = availableDevices[i];
-            }
             mdevices_info_destroy(legacyDevInfo, legacyNumDiscoveredDevices);
+            if (*numDiscoveredDevices > 0)
+            {
+                *discoveredDevices = new MstDeviceInfo[*numDiscoveredDevices];
+                for (unsigned int i = 0; i < *numDiscoveredDevices; i++)
+                {
+                    (*discoveredDevices)[i] = availableDevices[i];
+                }
+                delete[] availableDevices;
+                return MST_SUCCESS;
+            }
             delete[] availableDevices;
-            return MST_SUCCESS;
         }
+        // Nothing found: the init error says why (none listed or identified, or the last open failure's reason).
+        MftSdk::setInitError(MST_ERROR_NO_AVAILABLE_DEVICES, reason);
         clearDiscoveredDevicesOutParams(discoveredDevices, numDiscoveredDevices);
         return MST_ERROR_NO_AVAILABLE_DEVICES;
     }
@@ -656,11 +668,13 @@ extern "C"
                 break;
             default:
                 clearDeviceHandleOutParam(mstDevice);
+                MftSdk::setInitError(MST_ERROR_NOT_SUPPORTED, "Unsupported sub-interface for PCI device " + bdfStr);
                 return MST_ERROR_NOT_SUPPORTED;
         }
         if (status != MST_SUCCESS)
         {
             clearDeviceHandleOutParam(mstDevice);
+            MftSdk::setInitError(status, "Failed to resolve PCI device " + bdfStr);
             return status;
         }
         return mstGetDeviceHandle(mstDevice, deviceIdentifier.c_str());

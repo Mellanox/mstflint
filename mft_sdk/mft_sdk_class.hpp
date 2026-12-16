@@ -75,6 +75,7 @@ class MftSdk
 public:
     MftSdk(const std::string& deviceIdentifier);
     ~MftSdk();
+    static void setInitError(MstStatus status, const std::string& errorMessage);
 
     // error handling functions
     const char* getLastError() const;
@@ -165,7 +166,6 @@ public:
                                  const char* filename);
 
 private:
-    void setInitError(MstStatus status, const std::string& errorMessage);
     void setLastError(MstStatus status, const std::string& errorMessage);
     void clearError();
 

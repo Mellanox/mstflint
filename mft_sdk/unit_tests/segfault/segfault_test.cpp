@@ -732,13 +732,29 @@ TEST_F(MftSdkSegfaultTest, FreeNullPointersSafe)
     mstFreeAmberReport(&amberReport);
 }
 
-// C6. mstGetAvailablePCIeSubinterfaces — NULL deviceInfo
+// C6. mstGetAvailablePCIeSubinterfaces — NULL deviceInfo; the outputs come back cleared
 TEST_F(MftSdkSegfaultTest, GetPcieSubinterfacesNullDeviceInfo)
 {
-    MstPcieSubInterfaceInfo* subs = nullptr;
-    unsigned int numSubs = 0;
+    MstPcieSubInterfaceInfo* subs = reinterpret_cast<MstPcieSubInterfaceInfo*>(0x1);
+    unsigned int numSubs = 7;
     MstStatus status = mstGetAvailablePCIeSubinterfaces(NULL, &subs, &numSubs);
     EXPECT_EQ(status, MST_ERROR_UNINITIALIZED);
+    EXPECT_EQ(subs, nullptr);
+    EXPECT_EQ(numSubs, 0u);
+}
+
+// C7. mstGetAvailablePCIeSubinterfaces — NULL output pointers, for a NIC that has a sub-interface (none is opened)
+TEST_F(MftSdkSegfaultTest, GetPcieSubinterfacesNullOutputs)
+{
+    MstDeviceInfo info;
+    memset(&info, 0, sizeof(info));
+    info.interfaceType = PCIe;
+    info.productType = NIC;
+    strncpy(info.deviceIdentifier, "ffff:ff:1f.7", sizeof(info.deviceIdentifier) - 1);
+    MstPcieSubInterfaceInfo* subs = nullptr;
+    unsigned int numSubs = 0;
+    EXPECT_NO_CRASH(mstGetAvailablePCIeSubinterfaces(&info, NULL, &numSubs));
+    EXPECT_NO_CRASH(mstGetAvailablePCIeSubinterfaces(&info, &subs, NULL));
 }
 
 // ============================================================================

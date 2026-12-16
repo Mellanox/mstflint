@@ -55,6 +55,11 @@ extern "C"
      * and should be freed by the caller using freeDiscoveredDevices function.
      * @param numDiscoveredDevices Pointer to the number of discovered devices.
      * @return The status of the operation.
+     *         MST_SUCCESS if at least one listed device opened and its information was filled in.
+     *         MST_ERROR_NO_AVAILABLE_DEVICES if no device is listed, or none of the listed devices opens and gives its
+     *         information. mstGetInitErrorString then gives the last open failure's reason, else says that no device
+     *         was listed or none was identified.
+     *         MST_ERROR_INVALID_ARGUMENT if interfaceTypes, discoveredDevices or numDiscoveredDevices is NULL.
      */
     MstStatus mstDiscoverAvailableDevices(MstInterfaceType* interfaceTypes,
                                           unsigned int numInterfaceTypes,
@@ -69,7 +74,8 @@ extern "C"
     MstStatus mstFreeDiscoveredDevices(MstDeviceInfo* discoveredDevices);
 
     /**
-     * @brief Gets the available PCIe sub-interfaces for a device.
+     * @brief Gets the available PCIe sub-interfaces for a device. On failure *availableSubInterfaces is NULL and
+     * *numSubInterfaces is 0 (when those pointers are valid).
      * @param deviceInfo The device information struct obtained from mstDiscoverAvailableDevices function. The device's
      * interface type must be PCIe.
      * @param availableSubInterfaces An array of available PCIe sub-interfaces. will be allocated by the function and
@@ -78,7 +84,7 @@ extern "C"
      * @return The status of the operation.
      *         MST_SUCCESS if available PCIe sub-interfaces were found.
      *         MST_ERROR_UNINITIALIZED if the deviceInfo was not initialized.
-     *         MST_ERROR_INVALID_ARGUMENT if the device's interface type is not PCIe.
+     *         MST_ERROR_INVALID_ARGUMENT if the device's interface type is not PCIe, or an output pointer is NULL.
      *         MST_ERROR_NO_AVAILABLE_DEVICES if no available PCIe sub-interfaces were found.
      *         MST_ERROR_NOT_SUPPORTED if the device's product type is not supported.
      */

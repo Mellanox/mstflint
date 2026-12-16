@@ -113,6 +113,10 @@ def discover_available_devices(interface_types: Optional[List[MstInterfaceType]]
 
     Returns:
         List[MstDeviceInfo]: List of discovered device information
+
+    Raises:
+        MftSdkException: MST_ERROR_NO_AVAILABLE_DEVICES if no device is listed, or if devices are
+            listed but none opens (for example without root).
     """
     if interface_types is None:
         interface_types = list(MstInterfaceType)

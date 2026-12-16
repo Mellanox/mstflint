@@ -48,7 +48,9 @@ MftSdk::MftSdk(const std::string& deviceIdentifier) : _deviceIdentifier(deviceId
     _mf = mopen(_deviceIdentifier.c_str());
     if (!_mf)
     {
-        std::string errorMessage = "Failed to open device " + _deviceIdentifier + ": " + strerror(errno);
+        const int savedErrno = errno;
+        const char* reason = mtcr_get_last_err();
+        std::string errorMessage = "Failed to open device " + _deviceIdentifier + ": " + (*reason ? reason : strerror(savedErrno));
         setInitError(MST_ERROR_FAILED_TO_OPEN_DEVICE, errorMessage.c_str());
         throw MftGeneralException(errorMessage);
     }
