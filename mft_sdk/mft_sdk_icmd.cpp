@@ -35,6 +35,7 @@
  */
 
 #include "mft_sdk/mft_sdk_icmd.h"
+#include "mft_sdk/mft_sdk_call.h"
 #include "mft_sdk/mft_sdk_class.hpp"
 #include "mtcr.h"
 #include <limits>
@@ -81,11 +82,6 @@ extern "C"
     MstStatus
       mstSendIcmd(MstDevice mstDevice, uint32_t opcode, void* data, uint32_t dataSize, MstIcmdAccessMethod method)
     {
-        if (!mstDevice)
-        {
-            return MST_ERROR_INVALID_ARGUMENT;
-        }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->sendIcmd(opcode, data, dataSize, method);
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_SEND_ICMD, [&](MftSdk& instance) { return instance.sendIcmd(opcode, data, dataSize, method); });
     }
 } // extern "C"

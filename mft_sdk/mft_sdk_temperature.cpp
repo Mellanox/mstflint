@@ -35,6 +35,7 @@
  */
 
 #include "mft_sdk/mft_sdk_temperature.h"
+#include "mft_sdk/mft_sdk_call.h"
 #include "mft_sdk/mft_sdk_class.hpp"
 #include "small_utils/mget_temp_lib.h"
 
@@ -113,12 +114,7 @@ extern "C"
 {
     MstStatus mstGetDeviceTemperature(MstDevice mstDevice, int32_t* temperature)
     {
-        if (!mstDevice)
-        {
-            return MST_ERROR_INVALID_ARGUMENT;
-        }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->getDeviceTemperature(temperature);
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_UNKNOWN, [&](MftSdk& instance) { return instance.getDeviceTemperature(temperature); });
     }
 
 } // extern "C"

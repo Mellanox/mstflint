@@ -38,9 +38,11 @@
 #include <limits.h>
 #include <unistd.h>
 #include <cstring>
+#include <memory>
 #include <string>
 #include <stdint.h>
 #include "mft_sdk/mft_sdk_discovery.h"
+#include "mft_sdk/mft_sdk_call.h"
 #include "mft_sdk/mft_sdk_class.hpp"
 #include "mtcr.h"
 #include "dev_mgt/tools_dev_types.h"
@@ -420,6 +422,7 @@ extern "C"
     MstStatus mstGetAvailablePCIeSubinterfaces(MstDeviceInfo* deviceInfo,
                                                MstPcieSubInterfaceInfo** availableSubInterfaces,
                                                unsigned int* numSubInterfaces)
+    try
     {
         // First: the caller may free the array after any failure.
         clearDiscoveredDevicesOutParams(availableSubInterfaces, numSubInterfaces);
@@ -518,6 +521,10 @@ extern "C"
         *numSubInterfaces = numSubInterfaceDiscovered;
         return MST_SUCCESS;
     }
+    catch (...)
+    {
+        return mftSdkCaught(MST_ERROR_UNKNOWN);
+    }
 
     MstStatus mstFreePCIeSubInterfaces(MstPcieSubInterfaceInfo* availableSubInterfaces)
     {
@@ -533,6 +540,7 @@ extern "C"
                                           unsigned int numInterfaceTypes,
                                           MstDeviceInfo** discoveredDevices,
                                           unsigned int* numDiscoveredDevices)
+    try
     {
         if (!discoveredDevices || !numDiscoveredDevices)
         {
@@ -546,31 +554,30 @@ extern "C"
         }
         int legacyNumDiscoveredDevices = 0;
         int deviceFlags = getDeviceFlags(interfaceTypes, numInterfaceTypes);
-        dev_info* legacyDevInfo = mdevices_info_v(deviceFlags, &legacyNumDiscoveredDevices, 1);
+        // mtcr's list, the staging array and each opened device are freed however this returns, a throw included.
+        auto destroyList = [&legacyNumDiscoveredDevices](dev_info* list) { mdevices_info_destroy(list, legacyNumDiscoveredDevices); };
+        std::unique_ptr<dev_info[], decltype(destroyList)> legacyDevInfo(mdevices_info_v(deviceFlags, &legacyNumDiscoveredDevices, 1), destroyList);
         std::string reason = "No device of the requested interface types was found";
-        if ((legacyDevInfo != nullptr) && (legacyNumDiscoveredDevices > 0))
+        if (legacyDevInfo && (legacyNumDiscoveredDevices > 0))
         {
             *numDiscoveredDevices = 0;
             reason = "None of the devices found could be identified"; // unless one fails to open
-            MstDeviceInfo* availableDevices = new MstDeviceInfo[legacyNumDiscoveredDevices];
-            memset(availableDevices, 0, sizeof(MstDeviceInfo) * legacyNumDiscoveredDevices);
+            std::unique_ptr<MstDeviceInfo[]> availableDevices(new MstDeviceInfo[legacyNumDiscoveredDevices]());
             for (int i = 0; i < legacyNumDiscoveredDevices; i++)
             {
-                mfile* mf = mopen(legacyDevInfo[i].dev_name);
+                std::unique_ptr<mfile, int (*)(mfile*)> mf(mopen(legacyDevInfo[i].dev_name), mclose);
                 if (!mf)
                 {
                     reason = mtcr_get_last_err();
                     continue;
                 }
 
-                if (updateDeviceInfo(mf, availableDevices[*numDiscoveredDevices]) == MST_SUCCESS)
+                if (updateDeviceInfo(mf.get(), availableDevices[*numDiscoveredDevices]) == MST_SUCCESS)
                 {
                     (*numDiscoveredDevices)++;
                 }
-                mclose(mf);
             }
 
-            mdevices_info_destroy(legacyDevInfo, legacyNumDiscoveredDevices);
             if (*numDiscoveredDevices > 0)
             {
                 *discoveredDevices = new MstDeviceInfo[*numDiscoveredDevices];
@@ -578,15 +585,18 @@ extern "C"
                 {
                     (*discoveredDevices)[i] = availableDevices[i];
                 }
-                delete[] availableDevices;
                 return MST_SUCCESS;
             }
-            delete[] availableDevices;
         }
         // Nothing found: the init error says why (none listed or identified, or the last open failure's reason).
         MftSdk::setInitError(MST_ERROR_NO_AVAILABLE_DEVICES, reason);
         clearDiscoveredDevicesOutParams(discoveredDevices, numDiscoveredDevices);
         return MST_ERROR_NO_AVAILABLE_DEVICES;
+    }
+    catch (...)
+    {
+        clearDiscoveredDevicesOutParams(discoveredDevices, numDiscoveredDevices);
+        return mftSdkCaught(MST_ERROR_UNKNOWN);
     }
 
     MstStatus mstFreeDiscoveredDevices(MstDeviceInfo* discoveredDevices)
@@ -600,6 +610,7 @@ extern "C"
     }
 
     MstStatus mstGetDeviceHandle(MstDevice* mstDevice, const char* deviceIdentifier)
+    try
     {
         if (!mstDevice)
         {
@@ -622,6 +633,11 @@ extern "C"
             return MST_ERROR_FAILED_TO_OPEN_DEVICE;
         }
     }
+    catch (...)
+    {
+        clearDeviceHandleOutParam(mstDevice);
+        return mftSdkCaught(MST_ERROR_FAILED_TO_OPEN_DEVICE);
+    }
 
 #ifdef ENABLE_MST_DEV_I2C
     MstStatus mstGetDeviceHandleWithI2cSecondary(MstDevice* mstDevice,
@@ -643,6 +659,7 @@ extern "C"
 #endif /* ENABLE_MST_DEV_I2C */
 
     MstStatus mstGetDeviceHandleByBDF(MstDevice* mstDevice, MstPciBDF pciBDF, MstPCIeSubInterfaceType subInterfaceType)
+    try
     {
         string bdfStr = nbu::mft::common::string_format("%04x:%02x:%02x.%x", pciBDF.domain, pciBDF.bus, pciBDF.device, pciBDF.function);
         string deviceIdentifier = "";
@@ -678,6 +695,11 @@ extern "C"
             return status;
         }
         return mstGetDeviceHandle(mstDevice, deviceIdentifier.c_str());
+    }
+    catch (...)
+    {
+        clearDeviceHandleOutParam(mstDevice);
+        return mftSdkCaught(MST_ERROR_FAILED_TO_OPEN_DEVICE);
     }
 
     MstStatus mstGetDeviceHandleByFwctlDeviceName(MstDevice* mstDevice, const char* fwctlDeviceName)

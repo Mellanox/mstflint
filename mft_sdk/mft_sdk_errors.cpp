@@ -35,6 +35,7 @@
  */
 
 #include "mft_sdk/mft_sdk_errors.h"
+#include "mft_sdk/mft_sdk_call.h"
 #include "mft_sdk/mft_sdk_class.hpp"
 #include <cstdarg>
 #include <cstdio>
@@ -70,6 +71,14 @@ void MftSdk::clearError()
 uint32_t MftSdk::getSyndromeCode() const
 {
     return _syndromeCode;
+}
+
+MstStatus mftSdkRecord(MstStatus status, const char* what, MftSdk* device)
+{
+    MstErrorInfo& error = device ? device->_lastError : g_initError;
+    error.status = status;
+    snprintf(error.errorMessage, sizeof(error.errorMessage), "%s", what); // no allocation: it may be std::bad_alloc
+    return status;
 }
 
 // Pure C API Functions:

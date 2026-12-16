@@ -39,6 +39,7 @@
 #include <utility>
 #include <tuple>
 #include "mft_sdk/mft_sdk.h"
+#include "mft_sdk/mft_sdk_call.h"
 #include "mft_sdk/mft_sdk_class.hpp"
 #include "mlxreg/mlxreg_sdk/mlxreg_sdk.h"
 
@@ -197,8 +198,7 @@ extern "C"
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->sendRawPRMRegister(regId, method, data, dataSize);
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_SEND_ACCESS_REG, [&](MftSdk& instance) { return instance.sendRawPRMRegister(regId, method, data, dataSize); });
     }
 
     MstStatus mstSendPRMRegister(MstDevice mstDevice, MstPrmRegisterMap* registerMap, const MstPrmRegAccessMethod method)
@@ -207,8 +207,7 @@ extern "C"
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->sendPRMRegister(registerMap, method);
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_SEND_ACCESS_REG, [&](MftSdk& instance) { return instance.sendPRMRegister(registerMap, method); });
     }
 
     MstStatus
@@ -219,8 +218,7 @@ extern "C"
             return MST_ERROR_INVALID_ARGUMENT;
         }
 
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->setPRMRegisterField(registerMap, fieldName, value);
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_SEND_ACCESS_REG, [&](MftSdk& instance) { return instance.setPRMRegisterField(registerMap, fieldName, value); });
     }
 
     MstStatus mstGetPRMRegisterField(MstDevice mstDevice,
@@ -232,8 +230,7 @@ extern "C"
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->getPRMRegisterField(registerMap, fieldName, value);
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_SEND_ACCESS_REG, [&](MftSdk& instance) { return instance.getPRMRegisterField(registerMap, fieldName, value); });
     }
 
     MstStatus mstShowAllPRMRegisters(MstDevice mstDevice, char*** registerNamesArray, unsigned int* numRegisters)
@@ -243,8 +240,7 @@ extern "C"
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        MstStatus status = instance->showAllPRMRegisters(registerVector);
+        MstStatus status = mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_SEND_ACCESS_REG, [&](MftSdk& instance) { return instance.showAllPRMRegisters(registerVector); });
         if (status != MST_SUCCESS)
         {
             return status;
@@ -254,6 +250,7 @@ extern "C"
         *registerNamesArray = (char**)malloc(sizeof(char*) * registerVector.size());
         if (!*registerNamesArray)
         {
+            *numRegisters = 0;
             return MST_ERROR_FAILED_TO_ALLOCATE_MEMORY;
         }
         for (unsigned int i = 0; i < registerVector.size(); i++)
@@ -295,8 +292,7 @@ extern "C"
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->initRegisterMap(regName, registerMap);
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_SEND_ACCESS_REG, [&](MftSdk& instance) { return instance.initRegisterMap(regName, registerMap); });
     }
 
     MstStatus mstFreePrmRegisterMap(MstPrmRegisterMap* registerMap)
@@ -315,8 +311,7 @@ extern "C"
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->getRegisterMetadata(regName, registerMetadata);
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_SEND_ACCESS_REG, [&](MftSdk& instance) { return instance.getRegisterMetadata(regName, registerMetadata); });
     }
 
     MstStatus mstFreePrmRegisterMetadata(MstPrmRegisterMetadata* registerMetadata)
@@ -337,8 +332,7 @@ extern "C"
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->getRegisterExpandedMetadata(regName, registerMetadata);
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_SEND_ACCESS_REG, [&](MftSdk& instance) { return instance.getRegisterExpandedMetadata(regName, registerMetadata); });
     }
 
     MstStatus mstFreePrmRegisterExpandedMetadata(MstPrmRegisterExpandedMetadata* registerMetadata)

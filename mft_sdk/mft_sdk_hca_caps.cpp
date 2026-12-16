@@ -34,6 +34,8 @@
  *
  */
 
+#include <new>
+#include "mft_sdk/mft_sdk_call.h"
 #include "mft_sdk/mft_sdk_class.hpp"
 #include "hca_capabilities/hca_capabilities.h"
 
@@ -233,29 +235,36 @@ extern "C"
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
+        std::vector<std::string> capabilityTypes;
+        MstStatus status = mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_GET_HCA_CAPABILITIES, [&](MftSdk& instance) { return instance.getCapabilityTypesList(capabilityTypes); });
+        if (status != MST_SUCCESS)
+        {
+            return status;
+        }
+        char** names = nullptr;
         try
         {
-            MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-            std::vector<std::string> capabilityTypes;
-            MstStatus status = instance->getCapabilityTypesList(capabilityTypes);
-            if (status != MST_SUCCESS)
-            {
-                return status;
-            }
-            *numCapabilities = capabilityTypes.size();
-            *capabilityTypesArray = new char*[capabilityTypes.size()];
+            names = new char*[capabilityTypes.size()]();
             for (unsigned int i = 0; i < capabilityTypes.size(); i++)
             {
-                (*capabilityTypesArray)[i] = new char[capabilityTypes[i].size() + 1];
-                strncpy((*capabilityTypesArray)[i], capabilityTypes[i].c_str(), capabilityTypes[i].size());
-                (*capabilityTypesArray)[i][capabilityTypes[i].size()] = '\0';
+                names[i] = new char[capabilityTypes[i].size() + 1];
+                strncpy(names[i], capabilityTypes[i].c_str(), capabilityTypes[i].size());
+                names[i][capabilityTypes[i].size()] = '\0';
             }
-            return MST_SUCCESS;
         }
-        catch (const std::exception& e)
+        catch (const std::bad_alloc&)
         {
-            return MST_ERROR_FAILED_TO_GET_HCA_CAPABILITIES;
+            if (names)
+            {
+                mstFreeHcaCapabilitiesArray(names, capabilityTypes.size());
+            }
+            *capabilityTypesArray = nullptr; // the caller may free the outputs after this failure
+            *numCapabilities = 0;
+            return MST_ERROR_FAILED_TO_ALLOCATE_MEMORY;
         }
+        *capabilityTypesArray = names;
+        *numCapabilities = capabilityTypes.size();
+        return MST_SUCCESS;
     }
 
     MstStatus mstGetCapabilitiesByType(MstDevice mstDevice,
@@ -267,16 +276,7 @@ extern "C"
             return MST_ERROR_INVALID_ARGUMENT;
         }
 
-        try
-        {
-            MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-            MstStatus status = instance->fillCapabilitiesMetadata(capabilityType, capabilityMetadata);
-            return status;
-        }
-        catch (const std::exception& e)
-        {
-            return MST_ERROR_FAILED_TO_GET_HCA_CAPABILITIES;
-        }
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_GET_HCA_CAPABILITIES, [&](MftSdk& instance) { return instance.fillCapabilitiesMetadata(capabilityType, capabilityMetadata); });
     }
 
     MstStatus mstFreeHcaCapabilitiesArray(char** capabilityNamesArray, unsigned int numCapabilities)
@@ -304,8 +304,7 @@ extern "C"
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->initHcaCapabilityMap(capabilityType, capabilityMap);
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_GET_HCA_CAPABILITIES, [&](MftSdk& instance) { return instance.initHcaCapabilityMap(capabilityType, capabilityMap); });
     }
 
     MstStatus mstQueryHcaCapability(MstDevice mstDevice,
@@ -316,13 +315,9 @@ extern "C"
                                     MstFunctionIdType functionIdType,
                                     MstOtherFunction otherFunction)
     {
-        if (!mstDevice)
-        {
-            return MST_ERROR_INVALID_ARGUMENT;
-        }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->queryHcaCapability(
-          capabilityType, capabilityMap, capabilityMode, functionId, functionIdType, otherFunction);
+        return mftSdkDeviceCall(mstDevice,
+                                MST_ERROR_FAILED_TO_GET_HCA_CAPABILITIES,
+                                [&](MftSdk& instance) { return instance.queryHcaCapability(capabilityType, capabilityMap, capabilityMode, functionId, functionIdType, otherFunction); });
     }
 
     MstStatus mstSetHcaCapability(MstDevice mstDevice,
@@ -333,13 +328,9 @@ extern "C"
                                   MstFunctionIdType functionIdType,
                                   MstOtherFunction otherFunction)
     {
-        if (!mstDevice)
-        {
-            return MST_ERROR_INVALID_ARGUMENT;
-        }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->setHcaCapability(
-          capabilityType, capabilityMap, capabilityMode, functionId, functionIdType, otherFunction);
+        return mftSdkDeviceCall(mstDevice,
+                                MST_ERROR_FAILED_TO_GET_HCA_CAPABILITIES,
+                                [&](MftSdk& instance) { return instance.setHcaCapability(capabilityType, capabilityMap, capabilityMode, functionId, functionIdType, otherFunction); });
     }
 
     MstStatus mstFreeHcaCapabilityMap(MstHcaCapabilityMap* capabilityMap)
@@ -382,8 +373,7 @@ extern "C"
             return MST_ERROR_INVALID_ARGUMENT;
         }
 
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->getCapabilityValue(capabilityMap, capabilityName, capabilityValue);
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_GET_HCA_CAPABILITIES, [&](MftSdk& instance) { return instance.getCapabilityValue(capabilityMap, capabilityName, capabilityValue); });
     }
 
     MstStatus mstSetCapabilityValue(MstDevice mstDevice,
@@ -396,7 +386,6 @@ extern "C"
             return MST_ERROR_INVALID_ARGUMENT;
         }
 
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->setCapabilityValue(capabilityMap, capabilityName, capabilityValue);
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_GET_HCA_CAPABILITIES, [&](MftSdk& instance) { return instance.setCapabilityValue(capabilityMap, capabilityName, capabilityValue); });
     }
 } // extern "C"

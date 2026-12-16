@@ -35,6 +35,7 @@
  */
 
 #include "mft_sdk/mft_sdk.h"
+#include "mft_sdk/mft_sdk_call.h"
 #include "mft_sdk/mft_sdk_class.hpp"
 #include "mtcr.h"
 
@@ -75,21 +76,11 @@ extern "C"
 {
     MstStatus mstReadCRSpace(MstDevice mstDevice, uint32_t address, uint32_t* data, int byteLength)
     {
-        if (!mstDevice)
-        {
-            return MST_ERROR_INVALID_ARGUMENT;
-        }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->readCRSpace(address, data, byteLength);
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_READ_CR_SPACE, [&](MftSdk& instance) { return instance.readCRSpace(address, data, byteLength); });
     }
 
     MstStatus mstWriteCRSpace(MstDevice mstDevice, uint32_t address, uint32_t* data, int byteLength)
     {
-        if (!mstDevice)
-        {
-            return MST_ERROR_INVALID_ARGUMENT;
-        }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->writeCRSpace(address, data, byteLength);
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_WRITE_CR_SPACE, [&](MftSdk& instance) { return instance.writeCRSpace(address, data, byteLength); });
     }
 } // extern "C"

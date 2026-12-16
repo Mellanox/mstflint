@@ -76,6 +76,7 @@ public:
     MftSdk(const std::string& deviceIdentifier);
     ~MftSdk();
     static void setInitError(MstStatus status, const std::string& errorMessage);
+    friend MstStatus mftSdkRecord(MstStatus status, const char* what, MftSdk* device); // mft_sdk_call.h
 
     // error handling functions
     const char* getLastError() const;

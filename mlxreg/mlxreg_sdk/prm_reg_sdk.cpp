@@ -35,6 +35,7 @@
 #include <iostream>
 #include <cerrno>
 #include <cstring>
+#include <new>
 #include "mft_sdk/mft_sdk_reg_access.h"
 #include "nvtoolslogger/NvToolsLogger.h"
 #include "mlxreg_sdk.h"
@@ -43,6 +44,19 @@
 #include "mlxreg/mlxreg_lib/mlxreg_parser.h"
 #include "common/compatibility.h"
 #include "common/tools_endianness.h"
+
+// A zeroed array of count entries. Throws std::bad_alloc rather than returning NULL: the callers' catch blocks turn it
+// into an error code.
+template<typename T>
+static T* allocArray(size_t count)
+{
+    T* array = static_cast<T*>(calloc(count, sizeof(T)));
+    if (!array && count)
+    {
+        throw std::bad_alloc();
+    }
+    return array;
+}
 
 MstPrmAccessType convertRegisterAccessType(const std::string& access)
 {
@@ -501,10 +515,14 @@ int32_t PrmRegSdk::sendRegisterAndPopulateFields(const std::string& regName,
         rc = getNodeFields(regNode, subItems, (const uint8_t*)buffer.data(), buffer.size() * sizeof(uint32_t));
         if (rc == 0)
         {
-            // Realloc according to the number of fields relevant to the response
+            // Realloc according to the number of fields relevant to the response; a failure keeps the caller's array
+            F* fields = static_cast<F*>(realloc(*fields_ptr, sizeof(F) * subItems.size()));
+            if (!fields && !subItems.empty())
+            {
+                throw std::bad_alloc();
+            }
+            *fields_ptr = fields;
             *number_of_fields = subItems.size();
-            F* fields = nullptr;
-            *fields_ptr = fields = static_cast<F*>(realloc(*fields_ptr, sizeof(F) * subItems.size()));
             memset(fields, 0, sizeof(F) * subItems.size());
             for (std::vector<AdbInstanceAdvLegacy*>::size_type i = 0; i != subItems.size(); i++)
             {
@@ -647,8 +665,7 @@ void PrmRegSdk::fillRegisterMetadataExpandedField(AdbInstanceAdvLegacy* adbField
     auto enum_map = adbField->getEnumMap();
     if (!enum_map.empty())
     {
-        expandedField->enums = static_cast<MstPrmRegisterEnum*>(malloc(sizeof(MstPrmRegisterEnum) * enum_map.size()));
-        memset(expandedField->enums, 0, sizeof(MstPrmRegisterEnum) * enum_map.size());
+        expandedField->enums = allocArray<MstPrmRegisterEnum>(enum_map.size());
         expandedField->number_of_enums = enum_map.size();
         uint32_t enumIdx = 0;
         for (const auto& enum_pair : enum_map)
@@ -687,10 +704,8 @@ int32_t PrmRegSdk::getRegisterMetadataInt(std::string regName, void* responseOut
 
             strncpy(reqMap->name, regName.c_str(), sizeof(reqMap->name) - 1);
             reqMap->name[sizeof(reqMap->name) - 1] = '\0';
-            reqMap->number_of_fields = fields.size();
-
-            reqMap->fields = static_cast<Field*>(malloc(sizeof(Field) * reqMap->number_of_fields));
-            memset(reqMap->fields, 0, sizeof(Field) * reqMap->number_of_fields);
+            reqMap->fields = allocArray<Field>(fields.size());
+            reqMap->number_of_fields = fields.size(); // set after the allocation, which may throw
             std::map<std::string, uint32_t> layout;
             for (std::vector<AdbInstanceAdvLegacy*>::size_type i = 0; i != fields.size(); i++)
             {
@@ -761,9 +776,8 @@ int32_t PrmRegSdk::getRegisterFields(const std::string& regName, void* responseO
 
             strncpy(reqMap->name, regName.c_str(), sizeof(reqMap->name) - 1);
             reqMap->name[sizeof(reqMap->name) - 1] = '\0';
-            reqMap->number_of_fields = fields.size();
-            reqMap->fields =
-              static_cast<MstPrmRegisterField*>(malloc(sizeof(MstPrmRegisterField) * reqMap->number_of_fields));
+            reqMap->fields = allocArray<MstPrmRegisterField>(fields.size());
+            reqMap->number_of_fields = fields.size(); // set after the allocation, which may throw
             std::map<std::string, uint32_t> layout;
             for (std::vector<AdbInstanceAdvLegacy*>::size_type i = 0; i != fields.size(); i++)
             {
