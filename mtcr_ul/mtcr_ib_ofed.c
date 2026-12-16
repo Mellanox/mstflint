@@ -613,7 +613,8 @@ int process_dynamic_linking(ibvs_mad* ivm, int mad_init)
 
     (void)mad_init;
     for (i = 0; i < sizeof(libs) / sizeof(libs[0]); i++) {
-        ivm->dl_handle = dlopen(libs[i], RTLD_LAZY);
+        /* RTLD_NODELETE: dlclose never unloads, as an unload waits for any fork() in progress (atfork unregistration). */
+        ivm->dl_handle = dlopen(libs[i], RTLD_LAZY | RTLD_NODELETE);
         if (ivm->dl_handle) {
             break;
         }
