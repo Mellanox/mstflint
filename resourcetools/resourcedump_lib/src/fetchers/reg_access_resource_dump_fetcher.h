@@ -109,8 +109,9 @@ private:
     std::ios::iostate _orig_is_exceptions;
     uint32_t _depth;
 
-    static bool _first_send_attempted;
-    static bool _mord_v2_selected;
+    // Per thread: the SDK dumps from different devices on different threads at once.
+    static thread_local bool _first_send_attempted;
+    static thread_local bool _mord_v2_selected;
 
 protected:
     uint8_t _current_seq_num{0};

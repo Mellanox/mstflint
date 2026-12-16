@@ -251,12 +251,7 @@ struct NvToolsLogger::Impl
             }
         }
 
-        // Deliberately the _st (single-threaded) sink variants: they take no lock,
-        // so a log record costs a level compare and a formatted write. The contract
-        // this buys is on the call sites, not here - MFT_LOG_* must be called from
-        // one thread per process. A tool that needs to log from several threads has
-        // to move this file to the _mt variants first; sharing sink instances across
-        // layers means there is no way to make only one layer thread-safe.
+        // _mt sinks: SDK calls on different devices log from different threads at once.
         std::vector<spdlog::sink_ptr> sinks;
 
         // Resolved after the loop so that enabling both console sinks, or having stdout
@@ -290,15 +285,14 @@ struct NvToolsLogger::Impl
                         {
                             // Shared by concurrent tool runs: plain append, because per-process
                             // size rotation would rename the file out from under the others.
-                            sinks.push_back(std::make_shared<spdlog::sinks::basic_file_sink_st>(customPath));
+                            sinks.push_back(std::make_shared<spdlog::sinks::basic_file_sink_mt>(customPath));
                         }
                         else
                         {
                             std::string logDir = getBaseLogDirectory();
                             cleanupOldLogFiles(logDir, config.getMaxLogDirFiles());
                             std::string logPath = logDir + getProcessLogName() + ".log";
-                            sinks.push_back(std::make_shared<spdlog::sinks::rotating_file_sink_st>(
-                              logPath, LOG_FILE_MAX_SIZE, LOG_FILE_MAX_FILES));
+                            sinks.push_back(std::make_shared<spdlog::sinks::rotating_file_sink_mt>(logPath, LOG_FILE_MAX_SIZE, LOG_FILE_MAX_FILES));
                         }
                     }
                     catch (const spdlog::spdlog_ex& ex)
@@ -308,7 +302,7 @@ struct NvToolsLogger::Impl
                     break;
                 }
                 case nvtoolslogger::Sink::SYSLOG:
-                    sinks.push_back(std::make_shared<spdlog::sinks::syslog_sink_st>("mft", LOG_PID, LOG_USER, false));
+                    sinks.push_back(std::make_shared<spdlog::sinks::syslog_sink_mt>("mft", LOG_PID, LOG_USER, false));
                     break;
                 default:
                     break;
@@ -317,16 +311,16 @@ struct NvToolsLogger::Impl
 
         if (isStdout)
         {
-            sinks.push_back(std::make_shared<spdlog::sinks::stdout_color_sink_st>());
+            sinks.push_back(std::make_shared<spdlog::sinks::stdout_color_sink_mt>());
         }
         if (isStderr)
         {
-            sinks.push_back(std::make_shared<spdlog::sinks::stderr_color_sink_st>());
+            sinks.push_back(std::make_shared<spdlog::sinks::stderr_color_sink_mt>());
         }
 
         if (sinks.empty())
         {
-            sinks.push_back(std::make_shared<spdlog::sinks::stderr_color_sink_st>());
+            sinks.push_back(std::make_shared<spdlog::sinks::stderr_color_sink_mt>());
         }
 
         const auto& layerTable = nvtoolslogger::getLayerTable();
@@ -459,7 +453,7 @@ struct NvToolsLogger::Impl
 
         if (!_overrideSink)
         {
-            _overrideSink = std::make_shared<spdlog::sinks::stderr_color_sink_st>();
+            _overrideSink = std::make_shared<spdlog::sinks::stderr_color_sink_mt>();
         }
 
         auto logger = std::make_shared<spdlog::logger>(std::string(nvtoolslogger::getLayerName(layer)), _overrideSink);
