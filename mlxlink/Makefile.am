@@ -43,6 +43,10 @@ AM_CPPFLAGS = \
 
 AM_CPPFLAGS += $(JSON_CFLAGS)
 
+# Must match modules/Makefile.am: mlxlink_main.cpp reaches the HFT headers, and
+# through them spdlog's bundled fmt
+AM_CPPFLAGS += -isystem $(top_srcdir)/ext_libs/spdlog/include -DFMT_HEADER_ONLY
+
 AM_CXXFLAGS = -Wall -W -DMST_UL -g -MP -MD -pipe
 
 bin_PROGRAMS = mstlink
