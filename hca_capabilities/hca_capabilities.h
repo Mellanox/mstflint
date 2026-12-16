@@ -104,6 +104,8 @@ public:
     uint32_t getSyndromeCode();
 
 private:
+    // The public constructor delegates to this one, so a throw after its mopen runs the destructor, which closes it.
+    HcaCapabilities();
     void openDevice(const std::string& mstDeviceName);
     void parseAdbFile();
     void initCapabilityTypesMap();

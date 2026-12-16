@@ -115,7 +115,9 @@ void HcaCapabilities::fillHcaCapabilityFieldMetadata(AdbInstanceAdvLegacy* adbFi
     metadataField->accessType = convertHcaCapAccessType(mlxreg::RegAccessParser::getAccess(adbField));
 }
 
-HcaCapabilities::HcaCapabilities(std::string mstDeviceName) : _mf(nullptr), _adb(nullptr), _hcaCapabilitiesNode(nullptr)
+HcaCapabilities::HcaCapabilities() : _mf(nullptr), _adb(nullptr), _hcaCapabilitiesNode(nullptr) {}
+
+HcaCapabilities::HcaCapabilities(std::string mstDeviceName) : HcaCapabilities()
 {
     openDevice(mstDeviceName);
     parseAdbFile();
