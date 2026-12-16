@@ -1042,6 +1042,7 @@ public:
     bool _isCpo;
     bool _isSwControledStandAlone;
     bool _pcieMgmtSupported;
+    bool _dpnDomainUpdated;
     bool _isBonusPort;
     PortGroup _selectedPort;
     bool _selectedPortValid;

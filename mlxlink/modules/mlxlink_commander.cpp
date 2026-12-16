@@ -305,6 +305,7 @@ MlxlinkCommander::MlxlinkCommander() : _userInput()
     _isSwControled = false;
     _isSwControledStandAlone = false;
     _pcieMgmtSupported = false;
+    _dpnDomainUpdated = false;
     _isBonusPort = false;
     _selectedPortValid = false;
     _ignoreIbFECCheck = true;
@@ -5360,12 +5361,11 @@ void MlxlinkCommander::initValidDPNList()
 
 void MlxlinkCommander::updateDPNDomain()
 {
-    static bool updated = false;
-    if (updated)
+    if (_dpnDomainUpdated || _validDpns.empty())
     {
         return;
     }
-    updated = true;
+    _dpnDomainUpdated = true;
     for (u_int32_t i = 0; i < _validDpns.size(); i++)
     {
         try
