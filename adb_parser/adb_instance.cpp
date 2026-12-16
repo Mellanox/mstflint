@@ -182,7 +182,6 @@ template<bool eval_expr, typename O>
 template<bool U>
 typename enable_if<U>::type _AdbInstance_impl<eval_expr, O>::eval_expressions(AttrsMap& parent_vars)
 {
-    static Regex::regex EXP_REGEX(EXP_PATTERN);
     try
     {
         // First add the special variables
@@ -206,7 +205,7 @@ typename enable_if<U>::type _AdbInstance_impl<eval_expr, O>::eval_expressions(At
             string var;
             string exp;
 
-            while (Regex::regex_search(start, end, what, EXP_REGEX))
+            while (Regex::regex_search(start, end, what, EXP_PATTERN))
             {
                 var = string(what[1].first, what[1].second);
                 exp = string(what[2].first, what[2].second);
@@ -251,12 +250,10 @@ string _AdbInstance_impl<e, O>::evalExpr(string expr, AttrsMap* vars)
     }
 
     Regex::smatch what, what2;
-    static Regex::regex singleExpr("^([^\\$]*)(\\$\\(([^)]+)\\))(.*)$");
-    while (Regex::regex_search(expr, what, singleExpr))
+    while (Regex::regex_search(expr, what, SINGLE_EXPR_PATTERN))
     {
         string vname = what[3].str();
         string vvalue;
-        static Regex::regex singleVar("^[a-zA-Z_][a-zA-Z0-9_]*$");
 
         // Need to change to array-like initialization when we'll move to c++11
         vector<string> specialVars;
@@ -265,7 +262,7 @@ string _AdbInstance_impl<e, O>::evalExpr(string expr, AttrsMap* vars)
         specialVars.push_back("BN");
         specialVars.push_back("parent");
 
-        if (Regex::regex_search(vname, what2, singleVar))
+        if (Regex::regex_search(vname, what2, SINGLE_VAR_PATTERN))
         {
             if (find(specialVars.begin(), specialVars.end(), vname) == specialVars.end())
             {
@@ -284,9 +281,8 @@ string _AdbInstance_impl<e, O>::evalExpr(string expr, AttrsMap* vars)
         else
         {
             string vnameCopy = vname;
-            static Regex::regex singleVarInExpr("[a-zA-Z_][a-zA-Z0-9_]*");
             Regex::smatch matches;
-            while (Regex::regex_search(vnameCopy, matches, singleVarInExpr))
+            while (Regex::regex_search(vnameCopy, matches, VAR_IN_EXPR_PATTERN))
             {
                 if (find(specialVars.begin(), specialVars.end(), matches[0]) == specialVars.end())
                 {

@@ -44,6 +44,7 @@
 #include <expat.h>
 
 #include <common/compatibility.h>
+#include <common/tools_regex.h>
 
 #ifdef __linux__
 #define LC_ALL_HINT " using `export LC_ALL=C`"
@@ -195,7 +196,10 @@ private:
     static const string TAG_ATTR_BIG_ENDIAN;
     static const string TAG_ATTR_SINGLE_ENTRY_ARR;
     static const string TAG_ATTR_INCLUDE_PATH;
-    static const string TAG_ATTR_DEFINE_PATTERN;
+    // Built when the library loads, so exit callbacks registered later can still use them.
+    static const mstflint::common::regex::regex TAG_ATTR_DEFINE_PATTERN;
+    static const mstflint::common::regex::regex HEX_SIZE_PATTERN;
+    static const mstflint::common::regex::regex VALID_NAME_PATTERN;
 };
 
 // Constants
@@ -232,6 +236,11 @@ const string AdbParser<e, O>::TAG_ATTR_SINGLE_ENTRY_ARR = "single_entry_arr";
 template<bool e, typename O>
 const string AdbParser<e, O>::TAG_ATTR_INCLUDE_PATH = "include_path";
 template<bool e, typename O>
-const string AdbParser<e, O>::TAG_ATTR_DEFINE_PATTERN = "([A-Za-z_]\\w*)=(\\w+)";
+const mstflint::common::regex::regex AdbParser<e, O>::TAG_ATTR_DEFINE_PATTERN("([A-Za-z_]\\w*)=(\\w+)");
+template<bool e, typename O>
+const mstflint::common::regex::regex AdbParser<e, O>::HEX_SIZE_PATTERN("^\\s*((0[xX])?[0-9A-Fa-f]*)(\\.([0-9]*))?\\s*$");
+// Uses explicit character classes instead of \w / \d for POSIX ERE compatibility (USE_STDLIB_REGEX).
+template<bool e, typename O>
+const mstflint::common::regex::regex AdbParser<e, O>::VALID_NAME_PATTERN("[_A-Za-z][_A-Za-z0-9]*(\\[[0-9]+\\])?$");
 
 #endif // ADB_XML_PARSER_H

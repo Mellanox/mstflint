@@ -531,8 +531,7 @@ bool AdbParser<e, T_OFFSET>::parse_size(const string& s,
     Regex::smatch match;
     // Matches "[0x]H[.D]" — hex bytes (group 1) with optional dot + decimal bits (group 4).
     // Permissive on purpose; edge cases (.D, 0x.D, H.) are caught below.
-    static Regex::regex correctHEXExpr("^\\s*((0[xX])?[0-9A-Fa-f]*)(\\.([0-9]*))?\\s*$");
-    if (!regex_match(s, match, correctHEXExpr))
+    if (!regex_match(s, match, HEX_SIZE_PATTERN))
     {
         error_message = "Failed parsing " + tag_name + " " + attribute_name + ", " + s + "\", " +
                         "invalid format, valid formats are: \"0xH.D\", \"D.D\", \"0xH\", \".D\".";
@@ -793,10 +792,8 @@ void AdbParser<e, O>::includeAllFilesInDir(AdbParser* adbParser, string dirPath,
 template<bool e, typename O>
 bool AdbParser<e, O>::checkSpecialChars(string tagName)
 {
-    // Uses explicit character classes instead of \w / \d for POSIX ERE compatibility (USE_STDLIB_REGEX).
-    static Regex::regex validNameExpr("[_A-Za-z][_A-Za-z0-9]*(\\[[0-9]+\\])?$");
     Regex::smatch match;
-    return !tagName.empty() && Regex::regex_match(tagName, match, validNameExpr);
+    return !tagName.empty() && Regex::regex_match(tagName, match, VALID_NAME_PATTERN);
 }
 
 template<bool e, typename O>
@@ -907,8 +904,7 @@ void AdbParser<e, O>::startConfigElement(const XML_Char** atts, AdbParser<e, O>*
             else if (!aName.compare("define"))
             {
                 Regex::smatch result;
-                static Regex::regex pattern(TAG_ATTR_DEFINE_PATTERN);
-                if (!Regex::regex_match(aValue, result, pattern))
+                if (!Regex::regex_match(aValue, result, TAG_ATTR_DEFINE_PATTERN))
                 {
                     error_message = "Bad define format: \"" + aName + "\" attribute value: \"" + aValue + "\"";
                     expFound = ExceptionHolder::handle_exception(allowMultipleExceptions, error_message,

@@ -222,20 +222,12 @@ namespace nvtoolslogger
 {
 struct NvToolsLogger::Impl
 {
-    bool _initialized;
     std::array<std::shared_ptr<spdlog::logger>, MFT_LAYER_COUNT> _loggers;
     // Created on first use and shared by every overridden layer, as initialize() shares its sinks.
     spdlog::sink_ptr _overrideSink;
 
-    Impl() : _initialized(false) {}
-
     void initialize()
     {
-        if (_initialized)
-        {
-            return;
-        }
-
         nvtoolslogger::LogConfig config;
         nvtoolslogger::Severity envLevel;
         if (getEnvSeverityOverride(envLevel))
@@ -348,7 +340,6 @@ struct NvToolsLogger::Impl
             _loggers[idx] = logger;
         }
 
-        _initialized = true;
         logStartupInfo();
     }
 
@@ -408,19 +399,6 @@ struct NvToolsLogger::Impl
         log(layer, severity, __FILE__, __LINE__, __func__, cmdLine.c_str());
         log(layer, severity, __FILE__, __LINE__, __func__, versionLine.c_str());
         metaLogger->set_pattern(LOG_PATTERN_STANDARD);
-    }
-
-    void destroy()
-    {
-        if (!_initialized)
-        {
-            return;
-        }
-        for (auto& logger : _loggers)
-        {
-            logger.reset();
-        }
-        _initialized = false;
     }
 
     void log(int layer, int severity, const char* file, int line, const char* func, const char* message)
@@ -483,8 +461,8 @@ struct NvToolsLogger::Impl
 
 NvToolsLogger& NvToolsLogger::getInstance()
 {
-    static NvToolsLogger instance;
-    return instance;
+    static NvToolsLogger* const instance = new NvToolsLogger; // never destroyed: callers may log during exit()
+    return *instance;
 }
 
 NvToolsLogger::NvToolsLogger() : _impl(new Impl())
@@ -493,20 +471,9 @@ NvToolsLogger::NvToolsLogger() : _impl(new Impl())
     initialize();
 }
 
-NvToolsLogger::~NvToolsLogger()
-{
-    destroy();
-    delete _impl;
-}
-
 void NvToolsLogger::initialize()
 {
     _impl->initialize();
-}
-
-void NvToolsLogger::destroy()
-{
-    _impl->destroy();
 }
 
 void NvToolsLogger::log(Layer layer, Severity severity, const char* message, const char* file, int line, const char* func)

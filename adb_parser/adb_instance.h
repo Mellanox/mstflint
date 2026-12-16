@@ -315,7 +315,11 @@ public:
 public:
     // Constants
     static const char path_seperator;
-    static const string EXP_PATTERN;
+    // Built when the library loads, so exit callbacks registered later can still use them.
+    static const mstflint::common::regex::regex EXP_PATTERN;
+    static const mstflint::common::regex::regex SINGLE_EXPR_PATTERN;
+    static const mstflint::common::regex::regex SINGLE_VAR_PATTERN;
+    static const mstflint::common::regex::regex VAR_IN_EXPR_PATTERN;
 
     // Members
     string layout_item_name{}; // instance name
@@ -392,6 +396,12 @@ using AdbInstanceAdv = _AdbInstance_impl<true, uint64_t>;
 template<bool e, typename O>
 const char _AdbInstance_impl<e, O>::path_seperator{'.'};
 template<bool e, typename O>
-const string _AdbInstance_impl<e, O>::EXP_PATTERN{"\\s*([a-zA-Z0-9_]+)=((\\$\\(.*?\\)|\\S+|$)*)\\s*"};
+const mstflint::common::regex::regex _AdbInstance_impl<e, O>::EXP_PATTERN{"\\s*([a-zA-Z0-9_]+)=((\\$\\(.*?\\)|\\S+|$)*)\\s*"};
+template<bool e, typename O>
+const mstflint::common::regex::regex _AdbInstance_impl<e, O>::SINGLE_EXPR_PATTERN{"^([^\\$]*)(\\$\\(([^)]+)\\))(.*)$"};
+template<bool e, typename O>
+const mstflint::common::regex::regex _AdbInstance_impl<e, O>::SINGLE_VAR_PATTERN{"^[a-zA-Z_][a-zA-Z0-9_]*$"};
+template<bool e, typename O>
+const mstflint::common::regex::regex _AdbInstance_impl<e, O>::VAR_IN_EXPR_PATTERN{"[a-zA-Z_][a-zA-Z0-9_]*"};
 
 #endif
