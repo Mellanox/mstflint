@@ -426,6 +426,11 @@ extern "C"
     {
         // First: the caller may free the array after any failure.
         clearDiscoveredDevicesOutParams(availableSubInterfaces, numSubInterfaces);
+        MftSdkCall call; // these calls run alone
+        if (call.status() != MST_SUCCESS)
+        {
+            return call.status();
+        }
         if (!deviceInfo)
         {
             return MST_ERROR_UNINITIALIZED;
@@ -542,6 +547,12 @@ extern "C"
                                           unsigned int* numDiscoveredDevices)
     try
     {
+        MftSdkCall call;
+        if (call.status() != MST_SUCCESS)
+        {
+            clearDiscoveredDevicesOutParams(discoveredDevices, numDiscoveredDevices);
+            return call.status();
+        }
         if (!discoveredDevices || !numDiscoveredDevices)
         {
             clearDiscoveredDevicesOutParams(discoveredDevices, numDiscoveredDevices);
@@ -612,6 +623,12 @@ extern "C"
     MstStatus mstGetDeviceHandle(MstDevice* mstDevice, const char* deviceIdentifier)
     try
     {
+        MftSdkCall call;
+        if (call.status() != MST_SUCCESS)
+        {
+            clearDeviceHandleOutParam(mstDevice);
+            return call.status();
+        }
         if (!mstDevice)
         {
             return MST_ERROR_INVALID_ARGUMENT;
@@ -643,6 +660,12 @@ extern "C"
                                                  const char* deviceIdentifier,
                                                  uint8_t i2cSecondaryAddress)
     {
+        MftSdkCall call; // the forced I2C address is process-wide
+        if (call.status() != MST_SUCCESS)
+        {
+            clearDeviceHandleOutParam(mstDevice);
+            return call.status();
+        }
         if (!mstDevice)
         {
             return MST_ERROR_INVALID_ARGUMENT;
@@ -660,6 +683,12 @@ extern "C"
     MstStatus mstGetDeviceHandleByBDF(MstDevice* mstDevice, MstPciBDF pciBDF, MstPCIeSubInterfaceType subInterfaceType)
     try
     {
+        MftSdkCall call;
+        if (call.status() != MST_SUCCESS)
+        {
+            clearDeviceHandleOutParam(mstDevice);
+            return call.status();
+        }
         string bdfStr = nbu::mft::common::string_format("%04x:%02x:%02x.%x", pciBDF.domain, pciBDF.bus, pciBDF.device, pciBDF.function);
         string deviceIdentifier = "";
         MstStatus status = MST_SUCCESS;
@@ -708,6 +737,11 @@ extern "C"
 
     MstStatus mstReleaseDeviceHandle(MstDevice mstDevice)
     {
+        MftSdkCall call; // alone: no call uses the device while it is deleted
+        if (call.status() != MST_SUCCESS)
+        {
+            return call.status();
+        }
         MftSdk* instance = MftSdkCall::unpublish(mstDevice); // later calls with this handle find nothing
         if (!instance)
         {

@@ -221,6 +221,7 @@ MlxlinkCommander* MftSdk::getMlxlinkCommanderInstance()
 {
     if (_mstMlxLinkSdkInstance == nullptr)
     {
+        std::lock_guard<std::mutex> start(MftSdkCall::startMutex());
         _mstMlxLinkSdkInstance = std::unique_ptr<MlxlinkCommander>(new MlxlinkCommander(_deviceIdentifier));
         _mstMlxLinkSdkInstance->setSilentMode();
         _mfiles.push_back(_mstMlxLinkSdkInstance->_mf);

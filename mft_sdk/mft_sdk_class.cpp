@@ -34,6 +34,7 @@
  *
  */
 
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <errno.h>
@@ -63,6 +64,29 @@ MftSdk::~MftSdk()
     {
         mclose(_mf);
     }
+}
+
+// The card's lane: "domain:bus:device" of a local PCI function, shared by all functions of the slot. "" for any other
+// device (FWCTL, VFIO, remote, I2C...), whose calls run alone.
+std::string MftSdk::pciSlot() const
+{
+    switch (_mf->tp)
+    {
+        case MST_PCI:
+        case MST_PCICONF:
+        case MST_BAR0_GW_PCI:
+            break;
+        default:
+            return "";
+    }
+    const dev_info* info = _mf->is_remote ? nullptr : _mf->dinfo;
+    if (!info || info->type != MDEVS_TAVOR_CR) // only then is info->pci the device's PCI address
+    {
+        return "";
+    }
+    char slot[sizeof("ffffffff:ff:ff")];
+    snprintf(slot, sizeof(slot), "%04x:%02x:%02x", info->pci.domain, info->pci.bus, info->pci.dev);
+    return slot;
 }
 
 std::vector<std::string> MftSdk::split(const std::string& s, char delimiter)

@@ -46,6 +46,7 @@ MstStatus MftSdk::initHcaCapabilities()
     {
         if (_hcaCapabilitiesSdkInstance == nullptr)
         {
+            std::lock_guard<std::mutex> start(MftSdkCall::startMutex());
             _hcaCapabilitiesSdkInstance = std::unique_ptr<HcaCapabilities>(new HcaCapabilities(_deviceIdentifier));
             _mfiles.push_back(_hcaCapabilitiesSdkInstance->getMFile());
         }
