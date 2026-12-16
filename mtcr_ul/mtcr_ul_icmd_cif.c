@@ -648,18 +648,13 @@ int icmd_take_semaphore(mfile* mf)
 {
     /* open icmd interface by demand */
     int ret;
-    static u_int32_t pid = 0;
 
     ret = icmd_open(mf);
     CHECK_RC(ret);
 
     if (mf->functional_vsec_supp)
     {
-        if (!pid)
-        {
-            pid = getpid();
-        }
-        return icmd_take_semaphore_com(mf, pid);
+        return icmd_take_semaphore_com(mf, (u_int32_t)getpid());
     }
     else
     {
@@ -931,13 +926,8 @@ static int icmd_init_vcr_crspace_addr(mfile* mf)
 static int icmd_init_vcr(mfile* mf)
 {
     int rc = ME_OK;
-    static u_int32_t pid = 0;
-    static u_int32_t size = 0;
-
-    if (!pid)
-    {
-        pid = getpid();
-    }
+    u_int32_t pid = (u_int32_t)getpid();
+    u_int32_t size = 0;
 
     mf->icmd.cmd_addr = VCR_CMD_ADDR;
     mf->icmd.ctrl_addr = VCR_CTRL_ADDR;
