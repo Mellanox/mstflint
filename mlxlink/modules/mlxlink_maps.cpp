@@ -2516,11 +2516,6 @@ void MlxlinkMaps::initNvlinkPhy6CauseListMapping()
     _nvlinkPhy6CauseList2[CAUSE_VCRC_ERROR_CAUSE] = "vcrc_error_cause";
 }
 
-MlxlinkMaps::~MlxlinkMaps()
-{
-    instance = nullptr;
-}
-
 void MlxlinkMaps::initSdkCableTechnologyMapping()
 {
     _cableTechnologySdk[CABLE_TECH_850NM_VCSEL] = MODULE_INFO_CABLE_TECHNOLOGY_850NM_VCSEL;

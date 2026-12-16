@@ -284,6 +284,7 @@ class MlxlinkMaps
 {
 private:
     MlxlinkMaps();
+    ~MlxlinkMaps() = default;
     static MlxlinkMaps* instance;
     void initPublicStrings();
     void initPortStateMapping();
@@ -368,7 +369,8 @@ private:
 
 public:
     static MlxlinkMaps* getInstance();
-    virtual ~MlxlinkMaps();
+    MlxlinkMaps(const MlxlinkMaps&) = delete;
+    MlxlinkMaps& operator=(const MlxlinkMaps&) = delete;
 
     std::map<u_int32_t, std::string> _pmFsmState;
     std::map<u_int32_t, std::string> _priOrSec;

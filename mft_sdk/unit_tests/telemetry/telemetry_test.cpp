@@ -1090,6 +1090,26 @@ TEST_F(MftTelemetryDeviceTest, GetLastErrorAfterSuccess)
     }
 }
 
+TEST_F(MftTelemetryDeviceTest, ReleasingOneOfTwoHandlesKeepsTheOtherWorking)
+{
+    SKIP_IF_NO_DEVICE();
+    MstTelemetryOperationalInfo opInfo;
+    MST_QUERY_INIT(&opInfo);
+    SKIP_IF_PORT_UNREACHABLE(mstGetTelemetryOperationalInfo(mstDevice, nullptr, &opInfo));
+    MstDevice other = nullptr;
+    ASSERT_EQ(mstGetDeviceHandle(&other, g_devicePci.c_str()), MST_SUCCESS) << mstGetInitErrorString();
+    for (MstDevice device : {other, mstDevice})
+    {
+        MST_QUERY_INIT(&opInfo);
+        EXPECT_EQ(mstGetTelemetryOperationalInfo(device, nullptr, &opInfo), MST_SUCCESS)
+          << mstGetLastErrorString(device);
+    }
+    EXPECT_EQ(mstReleaseDeviceHandle(other), MST_SUCCESS);
+    MST_QUERY_INIT(&opInfo);
+    EXPECT_EQ(mstGetTelemetryOperationalInfo(mstDevice, nullptr, &opInfo), MST_SUCCESS)
+      << mstGetLastErrorString(mstDevice);
+}
+
 #ifndef MFT_SDK_SO_UNIFIED
 int main(int argc, char** argv)
 {

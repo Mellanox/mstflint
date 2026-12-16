@@ -745,8 +745,8 @@ public:
     bool isBonusPort() const;
     bool deviceSupportsBonusPort() const;
     void appendBonusPortToSmpiTable(const PortGroup& portInfo, vector<string>& tableData);
-    void appendBonusPortToSmpmiTable(const PortGroup& portInfo, vector<string>& tableData);
-    void appendBonusPortToSmpciTable(const PortGroup& portInfo, vector<string>& tableData);
+    void appendBonusPortToSmpmiTable(const PortGroup& portInfo, vector<string>& tableData, vector<pair<string, u_int32_t>>& hdr);
+    void appendBonusPortToSmpciTable(const PortGroup& portInfo, vector<string>& tableData, vector<pair<string, u_int32_t>>& hdr);
     void collectBonusPortTableFields(const PortGroup& portInfo, BonusPortTableFields& fields);
     bool isBonusPortPplrLoopbackEnabled();
     string getBonusPortSmpiPlainState(bool& logicalLinkUp);
@@ -815,6 +815,7 @@ public:
     string getSupportedPrbsRates(u_int32_t modeSelector);
     string getSupportedPrbsModes(u_int32_t modeSelector);
     u_int32_t getLoopbackMode(const string& lb);
+    string getLoopbackModeStr(u_int32_t loopbackMode);
     string getLoopbackStr(u_int32_t loopbackCapMask);
     int getLinkDown();
     float getRawBERLimit();
@@ -1075,7 +1076,7 @@ protected:
 
     // New helper functions for port info display
     string getLabelPortString(const PortGroup& portInfo);
-    void updatePortModuleInfo(vector<string>& tableData, const PortGroup& portInfo, u_int32_t& posToUpdateWidthInVector);
+    void updatePortModuleInfo(vector<string>& tableData, const PortGroup& portInfo, u_int32_t& posToUpdateWidthInVector, vector<pair<string, u_int32_t>>& header);
     void updatePortInfo(vector<string>& tableData, const PortGroup& portInfo, u_int32_t& posToUpdateWidthInVector);
     void updatePortStatisticalInfo(vector<string>& tableData, u_int32_t& posToUpdateWidthInVector);
 };

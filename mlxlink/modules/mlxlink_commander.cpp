@@ -380,10 +380,6 @@ MlxlinkCommander::~MlxlinkCommander()
     {
         delete _regLib;
     }
-    if (_mlxlinkMaps)
-    {
-        delete _mlxlinkMaps;
-    }
 }
 
 void MlxlinkCommander::printOutput(const string& output)
@@ -1099,7 +1095,7 @@ void MlxlinkCommander::appendBonusPortToSmpiTable(const PortGroup& portInfo, vec
     updateColumnWidthPopulateTable(hdr, pos++, tableData, NA_FIELD_VALUE, 0, false);
 }
 
-void MlxlinkCommander::appendBonusPortToSmpmiTable(const PortGroup& portInfo, vector<string>& tableData)
+void MlxlinkCommander::appendBonusPortToSmpmiTable(const PortGroup& portInfo, vector<string>& tableData, vector<pair<string, u_int32_t>>& hdr)
 {
     BonusPortTableFields fields;
     try
@@ -1112,7 +1108,6 @@ void MlxlinkCommander::appendBonusPortToSmpmiTable(const PortGroup& portInfo, ve
     }
 
     u_int32_t pos = 0;
-    auto& hdr = _mlxlinkMaps->_multiPortModuleInfoTableHeader;
     updateColumnWidthPopulateTable(hdr, pos++, tableData, fields.labelPortStr, fields.labelPortStr.length());
 
     // Cable S/N, P/N, and length are not applicable on bonus port.
@@ -1131,10 +1126,9 @@ void MlxlinkCommander::appendBonusPortToSmpmiTable(const PortGroup& portInfo, ve
     updateColumnWidthPopulateTable(hdr, pos++, tableData, NA_FIELD_VALUE, 0, false);
 }
 
-void MlxlinkCommander::appendBonusPortToSmpciTable(const PortGroup& portInfo, vector<string>& tableData)
+void MlxlinkCommander::appendBonusPortToSmpciTable(const PortGroup& portInfo, vector<string>& tableData, vector<pair<string, u_int32_t>>& hdr)
 {
     u_int32_t pos = 0;
-    auto& hdr = _mlxlinkMaps->_multiPortCpoInfoTableHeader;
 
     string labelPortStr = getLabelPortString(portInfo);
     updateColumnWidthPopulateTable(hdr, pos++, tableData, labelPortStr, labelPortStr.length());
@@ -3154,7 +3148,7 @@ void MlxlinkCommander::operatingInfoPageForBonusPort()
         setPrintVal(_operatingInfoCmd, "FEC", getStrByValue(_fecActive, _mlxlinkMaps->_fecModeActive),
                     _mlxlinkMaps->_fecModeActive[_fecActive] == "" ? MlxlinkRecord::state2Color(0) : color,
                     !_prbsTestMode, _linkUP);
-        setPrintVal(_operatingInfoCmd, "Loopback Mode", _mlxlinkMaps->_loopbackModeList[loopbackMode].second,
+        setPrintVal(_operatingInfoCmd, "Loopback Mode", getLoopbackModeStr(loopbackMode),
                     getLoopbackColor(loopbackMode), true, !_prbsTestMode && loopbackMode != -1);
         setPrintVal(_operatingInfoCmd, "Auto Negotiation", _mlxlinkMaps->_anDisableList[_anDisable] + _speedForce,
                     getAnDisableColor(_anDisable), true, !_prbsTestMode);
@@ -3225,7 +3219,7 @@ void MlxlinkCommander::operatingInfoPage()
         setPrintVal(_operatingInfoCmd, "Width", to_string(_numOfLanes) + "x", color, !_prbsTestMode, _linkUP);
         setPrintVal(_operatingInfoCmd, "FEC", getStrByValue(_fecActive, _mlxlinkMaps->_fecModeActive), _mlxlinkMaps->_fecModeActive[_fecActive] == "" ? MlxlinkRecord::state2Color(0) : color,
                     !_prbsTestMode, _linkUP);
-        setPrintVal(_operatingInfoCmd, "Loopback Mode", _mlxlinkMaps->_loopbackModeList[loopbackMode].second, getLoopbackColor(loopbackMode), true, !_prbsTestMode && loopbackMode != -1);
+        setPrintVal(_operatingInfoCmd, "Loopback Mode", getLoopbackModeStr(loopbackMode), getLoopbackColor(loopbackMode), true, !_prbsTestMode && loopbackMode != -1);
         setPrintVal(_operatingInfoCmd, "Auto Negotiation", _mlxlinkMaps->_anDisableList[_anDisable] + _speedForce, getAnDisableColor(_anDisable), true, !_prbsTestMode);
 
         getPrecodingStatus();
@@ -6035,7 +6029,7 @@ string MlxlinkCommander::getLabelPortString(const PortGroup& portInfo)
     return labelPortStr;
 }
 
-void MlxlinkCommander::updatePortModuleInfo(vector<string>& tableData, const PortGroup& portInfo, u_int32_t& posToUpdateWidthInVector)
+void MlxlinkCommander::updatePortModuleInfo(vector<string>& tableData, const PortGroup& portInfo, u_int32_t& posToUpdateWidthInVector, vector<pair<string, u_int32_t>>& header)
 {
     // Update local port and get cable parameters
     _localPort = portInfo.localPort;
@@ -6058,28 +6052,29 @@ void MlxlinkCommander::updatePortModuleInfo(vector<string>& tableData, const Por
     string resetColor = MlxlinkRecord::state2Color(RESET);
 
     // Update table with cable information
-    updateColumnWidthPopulateTable(_mlxlinkMaps->_multiPortModuleInfoTableHeader, posToUpdateWidthInVector++, tableData, _cableSN, _cableSN.length(), !_isSwControled);
-    updateColumnWidthPopulateTable(_mlxlinkMaps->_multiPortModuleInfoTableHeader, posToUpdateWidthInVector++, tableData, _cablePN, _cablePN.length(), !_isSwControled);
-    updateColumnWidthPopulateTable(_mlxlinkMaps->_multiPortModuleInfoTableHeader, posToUpdateWidthInVector++, tableData, cableLenStr, cableLenStr.length(), !_isSwControled);
-    updateColumnWidthPopulateTable(_mlxlinkMaps->_multiPortModuleInfoTableHeader, posToUpdateWidthInVector++, tableData, cableTypeStr, cableTypeStr.length());
+    updateColumnWidthPopulateTable(header, posToUpdateWidthInVector++, tableData, _cableSN, _cableSN.length(), !_isSwControled);
+    updateColumnWidthPopulateTable(header, posToUpdateWidthInVector++, tableData, _cablePN, _cablePN.length(), !_isSwControled);
+    updateColumnWidthPopulateTable(header, posToUpdateWidthInVector++, tableData, cableLenStr, cableLenStr.length(), !_isSwControled);
+    updateColumnWidthPopulateTable(header, posToUpdateWidthInVector++, tableData, cableTypeStr, cableTypeStr.length());
 
     // Update table with port state and speed information
-    updateColumnWidthPopulateTable(_mlxlinkMaps->_multiPortModuleInfoTableHeader, posToUpdateWidthInVector++, tableData,
+    updateColumnWidthPopulateTable(header, posToUpdateWidthInVector++, tableData,
                                    color + _mlxlinkMaps->_phyMgrStateForTableDisplay[_phyMngrFsmState] + resetColor, _mlxlinkMaps->_phyMgrStateForTableDisplay[_phyMngrFsmState].length());
-    updateColumnWidthPopulateTable(_mlxlinkMaps->_multiPortModuleInfoTableHeader, posToUpdateWidthInVector++, tableData, speedStr, speedStr.length());
-    updateColumnWidthPopulateTable(_mlxlinkMaps->_multiPortModuleInfoTableHeader, posToUpdateWidthInVector++, tableData, _mlxlinkMaps->_fecModeActiveForTableDispaly[_fecActive],
+    updateColumnWidthPopulateTable(header, posToUpdateWidthInVector++, tableData, speedStr, speedStr.length());
+    updateColumnWidthPopulateTable(header, posToUpdateWidthInVector++, tableData, _mlxlinkMaps->_fecModeActiveForTableDispaly[_fecActive],
                                    _mlxlinkMaps->_fecModeActiveForTableDispaly[_fecActive].length(), _phyMngrFsmState == PHY_MNGR_ACTIVE_LINKUP);
 
     // Update table with BER information
     std::string berStr = getBerString();
-    updateColumnWidthPopulateTable(_mlxlinkMaps->_multiPortModuleInfoTableHeader, posToUpdateWidthInVector++, tableData, berStr, berStr.length());
+    updateColumnWidthPopulateTable(header, posToUpdateWidthInVector++, tableData, berStr, berStr.length());
 }
 
 void MlxlinkCommander::showMultiPortModuleInfo()
 {
     // Set up table header with appropriate label
     string label_port = (_protoActive == IB) ? "Label(Pport)IBport" : "Label(Pport)";
-    _mlxlinkMaps->_multiPortModuleInfoTableHeader.insert(_mlxlinkMaps->_multiPortModuleInfoTableHeader.begin(), std::make_pair(label_port, label_port.length()));
+    auto header = _mlxlinkMaps->_multiPortModuleInfoTableHeader;
+    header.insert(header.begin(), std::make_pair(label_port, label_port.length()));
 
     std::vector<std::string> tableData = {};
     updateLocalPortGroup();
@@ -6090,7 +6085,7 @@ void MlxlinkCommander::showMultiPortModuleInfo()
         if (portInfo.isBonusPort)
         {
             _isBonusPort = true;
-            appendBonusPortToSmpmiTable(portInfo, tableData);
+            appendBonusPortToSmpmiTable(portInfo, tableData, header);
             continue;
         }
         _isBonusPort = false;
@@ -6099,14 +6094,14 @@ void MlxlinkCommander::showMultiPortModuleInfo()
         // Get and update label port string
         _localPort = portInfo.localPort;
         string labelPortStr = getLabelPortString(portInfo);
-        updateColumnWidthPopulateTable(_mlxlinkMaps->_multiPortModuleInfoTableHeader, posToUpdateWidthInVector++, tableData, labelPortStr, labelPortStr.length());
+        updateColumnWidthPopulateTable(header, posToUpdateWidthInVector++, tableData, labelPortStr, labelPortStr.length());
 
         // Update port information in table
-        updatePortModuleInfo(tableData, portInfo, posToUpdateWidthInVector);
+        updatePortModuleInfo(tableData, portInfo, posToUpdateWidthInVector, header);
     }
 
     // Print the final table
-    printMlxlinkTable(tableData, _mlxlinkMaps->_multiPortModuleInfoTableHeader);
+    printMlxlinkTable(tableData, header);
 }
 
 void MlxlinkCommander::showMultiPortCpoInfo()
@@ -6118,7 +6113,8 @@ void MlxlinkCommander::showMultiPortCpoInfo()
 
     // Set up table header with appropriate label
     string label_port = (_protoActive == IB) ? "Label(Pport)IBport" : "Label(Pport)";
-    _mlxlinkMaps->_multiPortCpoInfoTableHeader.insert(_mlxlinkMaps->_multiPortCpoInfoTableHeader.begin(), std::make_pair(label_port, label_port.length()));
+    auto header = _mlxlinkMaps->_multiPortCpoInfoTableHeader;
+    header.insert(header.begin(), std::make_pair(label_port, label_port.length()));
 
     std::vector<std::string> tableData = {};
     updateLocalPortGroup();
@@ -6135,7 +6131,7 @@ void MlxlinkCommander::showMultiPortCpoInfo()
         if (portInfo.isBonusPort)
         {
             _isBonusPort = true;
-            appendBonusPortToSmpciTable(portInfo, tableData);
+            appendBonusPortToSmpciTable(portInfo, tableData, header);
             continue;
         }
         _isBonusPort = false;
@@ -6145,7 +6141,7 @@ void MlxlinkCommander::showMultiPortCpoInfo()
         // Get and update label port string
         _localPort = portInfo.localPort;
         string labelPortStr = getLabelPortString(portInfo);
-        updateColumnWidthPopulateTable(_mlxlinkMaps->_multiPortCpoInfoTableHeader, posToUpdateWidthInVector++, tableData, labelPortStr, labelPortStr.length());
+        updateColumnWidthPopulateTable(header, posToUpdateWidthInVector++, tableData, labelPortStr, labelPortStr.length());
 
         // Get module number from PMLP register
         sendPrmReg(ACCESS_REG_PMLP, REG_GET);
@@ -6163,7 +6159,7 @@ void MlxlinkCommander::showMultiPortCpoInfo()
         {
             statusStr = "N/A";
         }
-        updateColumnWidthPopulateTable(_mlxlinkMaps->_multiPortCpoInfoTableHeader, posToUpdateWidthInVector++, tableData, statusStr, statusStr.length());
+        updateColumnWidthPopulateTable(header, posToUpdateWidthInVector++, tableData, statusStr, statusStr.length());
 
         // Get OE from PLLP register
         string oeStr = "N/A";
@@ -6178,7 +6174,7 @@ void MlxlinkCommander::showMultiPortCpoInfo()
             oeStr = "N/A";
         }
 
-        updateColumnWidthPopulateTable(_mlxlinkMaps->_multiPortCpoInfoTableHeader, posToUpdateWidthInVector++, tableData, oeStr, oeStr.length());
+        updateColumnWidthPopulateTable(header, posToUpdateWidthInVector++, tableData, oeStr, oeStr.length());
 
         // Get ELS from PMDR register
         string elsStr = "N/A";
@@ -6193,7 +6189,7 @@ void MlxlinkCommander::showMultiPortCpoInfo()
             elsStr = "N/A";
         }
 
-        updateColumnWidthPopulateTable(_mlxlinkMaps->_multiPortCpoInfoTableHeader, posToUpdateWidthInVector++, tableData, elsStr, elsStr.length());
+        updateColumnWidthPopulateTable(header, posToUpdateWidthInVector++, tableData, elsStr, elsStr.length());
 
         // Get Laser idx from PMDR register
         string laserIdxStr = "N/A";
@@ -6218,11 +6214,11 @@ void MlxlinkCommander::showMultiPortCpoInfo()
             laserIdxStr = "N/A";
         }
 
-        updateColumnWidthPopulateTable(_mlxlinkMaps->_multiPortCpoInfoTableHeader, posToUpdateWidthInVector++, tableData, laserIdxStr, laserIdxStr.length());
+        updateColumnWidthPopulateTable(header, posToUpdateWidthInVector++, tableData, laserIdxStr, laserIdxStr.length());
     }
 
     // Print the final table
-    printMlxlinkTable(tableData, _mlxlinkMaps->_multiPortCpoInfoTableHeader);
+    printMlxlinkTable(tableData, header);
 }
 
 void MlxlinkCommander::updatePortInfo(vector<string>& tableData, const PortGroup& portInfo, u_int32_t& posToUpdateWidthInVector)
@@ -8506,12 +8502,18 @@ u_int32_t MlxlinkCommander::getLoopbackMode(const string& lb)
 {
     auto it = find_if(_mlxlinkMaps->_loopbackModeList.begin(), _mlxlinkMaps->_loopbackModeList.end(), [lb](pair<u_int32_t, pair<string, string>> lpConf) { return lb == lpConf.second.first; });
 
-    if (it == _mlxlinkMaps->_loopbackModeList.end())
+    if (lb.empty() || it == _mlxlinkMaps->_loopbackModeList.end())
     {
         throw MlxRegException("Invalid loopback option: %s, see tool usage \"%s --help\"", lb.c_str(), MLXLINK_EXEC);
     }
 
     return it->first;
+}
+
+string MlxlinkCommander::getLoopbackModeStr(u_int32_t loopbackMode)
+{
+    auto it = _mlxlinkMaps->_loopbackModeList.find(loopbackMode);
+    return it != _mlxlinkMaps->_loopbackModeList.end() ? it->second.second : "";
 }
 
 void MlxlinkCommander::sendPepc()
