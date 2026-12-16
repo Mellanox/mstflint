@@ -355,10 +355,8 @@ TEST_F(MftSdkRegisterAccessTest, RawRegisterGet_MGIR)
     }
 }
 
-// Contract: an unknown register ID must fail with an error status and message; today
-// performRawRegRequest catches only AdbException, so the MlxRegException thrown by
-// findAdbNode(regId) leaks through the C API — DISABLED_ until the SDK catches it.
-TEST_F(MftSdkRegisterAccessTest, DISABLED_RawRegisterGetInvalidId)
+// Contract: an unknown register ID must fail with an error status and message.
+TEST_F(MftSdkRegisterAccessTest, RawRegisterGetInvalidId)
 {
     MstStatus status = mstGetDeviceHandle(&mstDevice, g_devicePci.c_str());
     ASSERT_EQ(status, MST_SUCCESS) << "Failed to get device handle for " << g_devicePci;

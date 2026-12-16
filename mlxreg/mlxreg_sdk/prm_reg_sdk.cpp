@@ -875,7 +875,7 @@ int32_t PrmRegSdk::performRawRegRequest(void* buffer, const uint32_t size)
         {
             regNode = _mlxRegLib->findAdbNode(_regId);
         }
-        catch (AdbException& exc)
+        catch (exception& exc)
         {
             setErrorMessage(exc.what());
             MLXREG_SDK_LOG_ERROR("Register id 0x%x not found in the adb layout: %s", (unsigned int)_regId, exc.what());
