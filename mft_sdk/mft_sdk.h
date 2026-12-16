@@ -38,13 +38,13 @@
 
 /*
  * Thread safety: SDK functions can be called from any thread. Calls on one card (all PCI functions of one local slot)
- * run one at a time, and calls on different cards run in parallel. Opening, discovering and releasing devices, and
- * calls on any other kind of device (remote, FWCTL, VFIO, ...), run alone. Calls start in arrival order, but a call
- * that waits for its busy card lets later calls on other cards, and later calls that run alone, go first. A
- * pthread_cancel takes effect after the SDK call returns. fork() waits for the SDK calls in progress, so the child can
- * use the handles it inherited; if they do not finish within 60 seconds, or fork() is called from inside an SDK call or
- * from a fork() handler registered before loading the SDK, every SDK call in the child fails with MST_ERROR_UNKNOWN.
- * Limits:
+ * run one at a time, and calls on different cards run in parallel. Opening, discovering and releasing devices, freeing
+ * an HCA capability map, and calls on any other kind of device (remote, FWCTL, VFIO, ...), run alone. Calls start in
+ * arrival order, but a call that waits for its busy card lets later calls on other cards, and later calls that run
+ * alone, go first. A pthread_cancel takes effect after the SDK call returns. fork() waits for the SDK calls in
+ * progress, so the child can use the handles it inherited; if they do not finish within 60 seconds, or fork() is called
+ * from inside an SDK call or from a fork() handler registered before loading the SDK, every SDK call in the child fails
+ * with MST_ERROR_UNKNOWN. Limits:
  * - Threads that share a handle share its last error and syndrome.
  * - Temperature reads, and the first register, HCA or telemetry call of each handle (device open and ADB parse), run
  *   one at a time across cards.

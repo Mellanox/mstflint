@@ -213,9 +213,8 @@ TEST_F(MftSdkSegfaultTest, GarbageDeviceHandleGetLastError)
     }
 }
 
-// A6. mstFreeHcaCapabilityMap — struct with garbage internals.
-//     Contract: return MST_ERROR_INVALID_ARGUMENT; today `delete[]` on the garbage `capabilities` pointer crashes.
-TEST_F(MftSdkSegfaultTest, DISABLED_FreeHcaCapMapGarbageCapabilities)
+// A6. mstFreeHcaCapabilityMap — struct with garbage internals: the SDK frees only arrays it allocated.
+TEST_F(MftSdkSegfaultTest, FreeHcaCapMapGarbageCapabilities)
 {
     MstHcaCapabilityMap capMap;
     memset(&capMap, 0xAB, sizeof(capMap));
@@ -253,6 +252,14 @@ TEST_F(MftSdkSegfaultTest, GarbageDeviceSetI2c)
 #else
     MFT_SDK_SKIP(MFT_SDK_I2C_ABSENT_REASON);
 #endif
+}
+
+// A11. mstFreePrmRegisterMap — struct with garbage internals: the SDK frees only arrays it allocated.
+TEST_F(MftSdkSegfaultTest, FreePrmRegisterMapGarbageFields)
+{
+    MstPrmRegisterMap map;
+    memset(&map, 0xAB, sizeof(map));
+    EXPECT_NO_CRASH(mstFreePrmRegisterMap(&map));
 }
 
 // ============================================================================
@@ -502,9 +509,7 @@ TEST_F(MftSdkSegfaultTest, SendRawPrmNullData)
 }
 
 // B12. mstGetCapabilitiesByType — NULL capabilityType string.
-//      Contract: return MST_ERROR_INVALID_ARGUMENT; today the NULL name reaches std::string construction
-//      inside the HCA-caps SDK (throws, surfacing as MST_ERROR_FAILED_TO_GET_HCA_CAPABILITIES, or crashes).
-TEST_F(MftSdkSegfaultTest, DISABLED_GetCapByTypeNullType)
+TEST_F(MftSdkSegfaultTest, GetCapByTypeNullType)
 {
     if (g_devicePci.empty())
     {
@@ -525,8 +530,8 @@ TEST_F(MftSdkSegfaultTest, DISABLED_GetCapByTypeNullType)
 }
 
 // B13. mstGetCapabilityValue — capability map used before mstInitHcaCapabilityMap/mstQueryHcaCapability.
-//      Contract: return an error; today the call runs on the not-yet-created HCA-caps SDK instance (NULL this) and
-//      crashes.
+//      Contract: return an error. No crash; on a non-FWCTL handle the call returns
+//      MST_ERROR_FAILED_TO_GET_HCA_CAPABILITIES before any map check.
 TEST_F(MftSdkSegfaultTest, DISABLED_GetCapabilityValueBeforeInit)
 {
     if (g_devicePci.empty())
@@ -549,7 +554,7 @@ TEST_F(MftSdkSegfaultTest, DISABLED_GetCapabilityValueBeforeInit)
 }
 
 // B14. mstSetCapabilityValue — capability map used before mstInitHcaCapabilityMap.
-//      Contract: return an error; same use-before-init crash as B13.
+//      Contract: return an error; the same as B13.
 TEST_F(MftSdkSegfaultTest, DISABLED_SetCapabilityValueBeforeInit)
 {
     if (g_devicePci.empty())
@@ -567,6 +572,39 @@ TEST_F(MftSdkSegfaultTest, DISABLED_SetCapabilityValueBeforeInit)
     MstHcaCapabilityMap capMap;
     memset(&capMap, 0, sizeof(capMap));
     EXPECT_NO_CRASH(mstSetCapabilityValue(dev, &capMap, "cap", 1));
+    mstReleaseDeviceHandle(dev);
+}
+
+// B15. A freed PRM register map, and a copy of it: the SDK takes only arrays it allocated and has not freed.
+TEST_F(MftSdkSegfaultTest, PrmRegisterMapAfterFree)
+{
+    if (g_devicePci.empty())
+    {
+        std::cout << "[  SKIPPED ] No device specified (-d flag)" << std::endl;
+        return;
+    }
+    MstDevice dev = nullptr;
+    MstStatus status = mstGetDeviceHandle(&dev, g_devicePci.c_str());
+    if (status != MST_SUCCESS)
+    {
+        std::cout << "[  SKIPPED ] Cannot open device " << g_devicePci << " (try running with sudo)" << std::endl;
+        return;
+    }
+    MstPrmRegisterMap map;
+    status = mstInitRegisterMap(dev, "MCAM", &map);
+    if (status != MST_SUCCESS)
+    {
+        mstReleaseDeviceHandle(dev);
+        std::cout << "[  SKIPPED ] Cannot init register map" << std::endl;
+        return;
+    }
+    MstPrmRegisterMap copy = map;
+    EXPECT_EQ(mstFreePrmRegisterMap(&map), MST_SUCCESS);
+    uint32_t value = 0;
+    EXPECT_NO_CRASH(mstGetPRMRegisterField(dev, &map, "access_reg_group", &value));
+    EXPECT_NO_CRASH(mstSetPRMRegisterField(dev, &copy, "access_reg_group", 1));
+    EXPECT_NO_CRASH(mstSendPRMRegister(dev, &copy, MST_PRM_GET));
+    EXPECT_NO_CRASH(mstFreePrmRegisterMap(&copy));
     mstReleaseDeviceHandle(dev);
 }
 

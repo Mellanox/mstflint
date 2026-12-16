@@ -149,6 +149,13 @@ struct Entry
 };
 typedef std::unordered_map<uintptr_t, Entry> Handles;
 
+struct Array
+{
+    std::string type;
+    uint32_t size;
+};
+typedef std::map<const void*, Array> Arrays;
+
 enum
 {
     TAKEN_NOTHING,
@@ -164,7 +171,8 @@ const uintptr_t HANDLE_TAG = 0x4d46540000000000ULL; // non-canonical: no address
 Gate* const g_gate = new Gate;
 std::map<std::string, MftSdkLane>* const g_lanes = new std::map<std::string, MftSdkLane>; // changed only alone
 Handles* const g_handles = new Handles;
-std::mutex g_handlesMutex; // guards g_handles and g_lastId: a device call looks its handle up before it waits
+Arrays* const g_arrays = new Arrays;
+std::mutex g_handlesMutex; // guards g_handles, g_lastId and g_arrays: a device call looks its handle up before it waits
 uintptr_t g_lastId = 0;
 std::mutex g_startMutex;
 
@@ -181,14 +189,6 @@ thread_local int t_forkCancel;          // the cancel state this thread's fork()
 thread_local unsigned t_forkNested = 0; // fork()s from this thread's fork handlers while t_fork is set
 bool g_unusable = false;                // set only in a child forked inside a call, inside another fork() or after
                                         // a timed-out drain
-
-// In a child forked inside a call or inside another fork(), and in this thread's fork handlers while its fork() holds
-// nothing (a timed-out drain, a fork() inside a call) or is nested in another, the SDK's state may be half changed:
-// calls fail without touching it.
-MstStatus usable()
-{
-    return g_unusable || t_fork >= 2 || t_forkNested ? MST_ERROR_UNKNOWN : MST_SUCCESS;
-}
 
 // The handle table's lock, unless this thread's fork() holds it: its fork handlers may call the SDK.
 std::unique_lock<std::mutex> lockHandles()
@@ -270,6 +270,14 @@ const int g_atfork = __register_atfork(forkPrepare, forkParent, forkChild, __dso
 const int g_atfork = pthread_atfork(forkPrepare, forkParent, forkChild);
 #endif
 } // namespace
+
+// In a child forked inside a call or inside another fork(), and in this thread's fork handlers while its fork() holds
+// nothing (a timed-out drain, a fork() inside a call) or is nested in another, the SDK's state may be half changed:
+// calls fail without touching it.
+MstStatus MftSdkCall::usable()
+{
+    return g_unusable || t_fork >= 2 || t_forkNested ? MST_ERROR_UNKNOWN : MST_SUCCESS;
+}
 
 MftSdkCall::MftSdkCall() : _device(nullptr), _status(usable()), _lane(nullptr), _taken(TAKEN_NOTHING)
 {
@@ -367,4 +375,33 @@ MftSdk* MftSdkCall::unpublish(MstDevice handle)
 std::mutex& MftSdkCall::startMutex()
 {
     return g_startMutex;
+}
+
+void MftSdkCall::addArray(const void* array, const char* type, uint32_t size)
+{
+    const std::unique_lock<std::mutex> guard = lockHandles();
+    g_arrays->insert(std::make_pair(array, Array{type, size}));
+}
+
+bool MftSdkCall::hasArray(const void* array, const char* type, uint32_t size, std::unique_lock<std::mutex>* hold)
+{
+    std::unique_lock<std::mutex> guard = lockHandles();
+    if (hold)
+    {
+        *hold = std::move(guard); // the caller keeps the registry locked
+    }
+    const Arrays::const_iterator it = g_arrays->find(array);
+    return it != g_arrays->end() && it->second.type == type && size <= it->second.size;
+}
+
+bool MftSdkCall::removeArray(const void* array, const char* type, uint32_t size)
+{
+    const std::unique_lock<std::mutex> guard = lockHandles();
+    const Arrays::iterator it = g_arrays->find(array);
+    if (it == g_arrays->end() || it->second.type != type || size > it->second.size)
+    {
+        return false;
+    }
+    g_arrays->erase(it);
+    return true;
 }

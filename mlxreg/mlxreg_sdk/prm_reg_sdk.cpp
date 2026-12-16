@@ -514,7 +514,6 @@ int32_t PrmRegSdk::sendRegisterAndPopulateFields(const std::string& regName,
         }
 
         std::vector<AdbInstanceAdvLegacy*> subItems;
-        std::map<std::string, uint32_t> layout;
         rc = getNodeFields(regNode, subItems, (const uint8_t*)buffer.data(), buffer.size() * sizeof(uint32_t));
         if (rc == 0)
         {
@@ -529,13 +528,11 @@ int32_t PrmRegSdk::sendRegisterAndPopulateFields(const std::string& regName,
             memset(fields, 0, sizeof(F) * subItems.size());
             for (std::vector<AdbInstanceAdvLegacy*>::size_type i = 0; i != subItems.size(); i++)
             {
-                layout[subItems[i]->fullName(1)] = i;
                 uint32_t value = (uint32_t)subItems[i]->popBuf((u_int8_t*)&buffer[0]);
                 strncpy(fields[i].name, subItems[i]->fullName(1).c_str(), sizeof(fields[i].name) - 1);
                 fields[i].name[sizeof(fields[i].name) - 1] = '\0';
                 fields[i].value = value;
             }
-            _registerMapsCache[regName] = layout;
         }
     }
     else
@@ -644,8 +641,7 @@ int32_t PrmRegSdk::showAllRegisters(std::vector<std::string>& registers)
     return rc;
 }
 
-std::string
-  PrmRegSdk::fillRegisterMetadataBasicField(AdbInstanceAdvLegacy* adbField, void* metadataFieldVoidPtr, bool fullPath)
+void PrmRegSdk::fillRegisterMetadataBasicField(AdbInstanceAdvLegacy* adbField, void* metadataFieldVoidPtr, bool fullPath)
 {
     MstPrmRegisterFieldMetadata* metadataField = static_cast<MstPrmRegisterFieldMetadata*>(metadataFieldVoidPtr);
     std::string field_name = fullPath ? adbField->fullName(1) : adbField->get_field_name();
@@ -655,7 +651,6 @@ std::string
     metadataField->bitOffset = adbField->startBit();
     metadataField->bitSize = (unsigned int)adbField->fieldDesc->eSize();
     metadataField->accessType = convertRegisterAccessType(mlxreg::RegAccessParser::getAccess(adbField));
-    return field_name;
 }
 
 void PrmRegSdk::fillRegisterMetadataExpandedField(AdbInstanceAdvLegacy* adbField, void* metadataFieldVoidPtr)
@@ -709,17 +704,14 @@ int32_t PrmRegSdk::getRegisterMetadataInt(std::string regName, void* responseOut
             reqMap->name[sizeof(reqMap->name) - 1] = '\0';
             reqMap->fields = allocArray<Field>(fields.size());
             reqMap->number_of_fields = fields.size(); // set after the allocation, which may throw
-            std::map<std::string, uint32_t> layout;
             for (std::vector<AdbInstanceAdvLegacy*>::size_type i = 0; i != fields.size(); i++)
             {
-                std::string fieldName = fillRegisterMetadataBasicField(fields[i], &reqMap->fields[i], fullPath);
+                fillRegisterMetadataBasicField(fields[i], &reqMap->fields[i], fullPath);
                 if (expanded)
                 {
                     fillRegisterMetadataExpandedField(fields[i], &reqMap->fields[i]);
                 }
-                layout[fieldName] = i;
             }
-            _registerMapsCache[regName] = layout;
         }
         return rc;
     }
@@ -781,7 +773,6 @@ int32_t PrmRegSdk::getRegisterFields(const std::string& regName, void* responseO
             reqMap->name[sizeof(reqMap->name) - 1] = '\0';
             reqMap->fields = allocArray<MstPrmRegisterField>(fields.size());
             reqMap->number_of_fields = fields.size(); // set after the allocation, which may throw
-            std::map<std::string, uint32_t> layout;
             for (std::vector<AdbInstanceAdvLegacy*>::size_type i = 0; i != fields.size(); i++)
             {
                 std::string fieldName;
@@ -789,9 +780,7 @@ int32_t PrmRegSdk::getRegisterFields(const std::string& regName, void* responseO
                 snprintf(reqMap->fields[i].name, sizeof(reqMap->fields[i].name), "%s", fieldName.c_str());
                 reqMap->fields[i].value = 0;
                 reqMap->fields[i].set = false;
-                layout[fieldName] = i;
             }
-            _registerMapsCache[regName] = layout;
         }
     }
     catch (exception& exc)
@@ -804,19 +793,19 @@ int32_t PrmRegSdk::getRegisterFields(const std::string& regName, void* responseO
     return rc;
 }
 
+// The map's own fields: maps of one register differ, as a sent map holds only the fields of its reply.
 uint32_t PrmRegSdk::getFieldIndexAndMap(const std::string& fieldName, uint32_t& fieldIndex, MstPrmRegisterMap* reqMap)
 {
-    std::string regName = reqMap->name;
-    std::map<std::string, uint32_t> layout = _registerMapsCache[regName];
-    if (layout.find(fieldName) == layout.end())
+    for (fieldIndex = 0; fieldIndex < reqMap->number_of_fields; fieldIndex++)
     {
-        setErrorMessage("Can't find field name: " + fieldName);
-        MLXREG_SDK_LOG_ERROR("Field '%s' is not present in the cached layout of register '%s'", fieldName.c_str(),
-                             regName.c_str());
-        return ERR_CODE_FAILD_TO_PARSE_FIELD;
+        if (fieldName == reqMap->fields[fieldIndex].name)
+        {
+            return 0;
+        }
     }
-    fieldIndex = layout[fieldName];
-    return 0;
+    setErrorMessage("Can't find field name: " + fieldName);
+    MLXREG_SDK_LOG_ERROR("Field '%s' is not in the map of register '%s'", fieldName.c_str(), reqMap->name);
+    return ERR_CODE_FAILD_TO_PARSE_FIELD;
 }
 
 uint32_t PrmRegSdk::setField(const std::string& fieldName, uint32_t value, void* responseOutboxMap)

@@ -62,6 +62,14 @@ public:
     static MstDevice publish(std::unique_ptr<MftSdk> device); // inside MftSdkCall(): a new handle, never reused
     static MftSdk* unpublish(MstDevice handle);               // inside MftSdkCall(): the device, or null; the caller deletes it
     static std::mutex& startMutex();                          // held while a backend opens its device and parses its ADB (process-wide state)
+    static MstStatus usable();                                // not MST_SUCCESS: a fork may have left SDK state half changed
+    // Inside a call, or after usable() returned MST_SUCCESS: the arrays of the caller's maps that the SDK allocated and
+    // has not freed, each with the type it was built for (an HCA capability array its capability type, a PRM fields
+    // array its register name) and its size. A map call takes no other array, nor a map that counts more entries than
+    // its array has. hasArray can move its lock into hold: removeArray waits until hold is released.
+    static void addArray(const void* array, const char* type, uint32_t size); // may throw std::bad_alloc
+    static bool hasArray(const void* array, const char* type, uint32_t size, std::unique_lock<std::mutex>* hold = nullptr);
+    static bool removeArray(const void* array, const char* type, uint32_t size);
 
 private:
     bool enter(bool alone, MftSdkLane* lane);

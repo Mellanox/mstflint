@@ -34,10 +34,33 @@
  *
  */
 
+#include <mutex>
 #include <new>
 #include "mft_sdk/mft_sdk_call.h"
 #include "mft_sdk/mft_sdk_class.hpp"
 #include "hca_capabilities/hca_capabilities.h"
+
+namespace
+{
+// Records the map's array. If that throws, frees the array: no SDK call would accept or free it unrecorded.
+void addCapabilityArray(MstHcaCapabilityMap* map)
+{
+    try
+    {
+        if (map->capabilities)
+        {
+            MftSdkCall::addArray(map->capabilities, map->capabilityType, map->numberOfCapabilities);
+        }
+    }
+    catch (...)
+    {
+        delete[] map->capabilities;
+        map->capabilities = nullptr;
+        map->numberOfCapabilities = 0;
+        throw;
+    }
+}
+} // namespace
 
 MstStatus MftSdk::initHcaCapabilities()
 {
@@ -115,6 +138,7 @@ MstStatus MftSdk::initHcaCapabilityMap(const char* capabilityType, MstHcaCapabil
     {
         setLastError(MST_ERROR_FAILED_TO_GET_HCA_CAPABILITIES, e.what());
     }
+    addCapabilityArray(capabilityMap);
     return _lastError.status;
 }
 
@@ -135,6 +159,14 @@ MstStatus MftSdk::queryHcaCapability(const char* capabilityType,
     {
         return _lastError.status;
     }
+    // A re-query may free the array: forget it first, and record the one the map holds afterwards. A freed map (a type,
+    // no array) must be initialized again.
+    if (capabilityMap->capabilities ? !MftSdkCall::removeArray(capabilityMap->capabilities, capabilityMap->capabilityType, capabilityMap->numberOfCapabilities) :
+                                      capabilityMap->capabilityType[0] != '\0')
+    {
+        setLastError(MST_ERROR_INVALID_ARGUMENT, "Capability map is not initialized");
+        return MST_ERROR_INVALID_ARGUMENT;
+    }
     try
     {
         _hcaCapabilitiesSdkInstance->queryHcaCapability(
@@ -145,6 +177,7 @@ MstStatus MftSdk::queryHcaCapability(const char* capabilityType,
         setLastError(MST_ERROR_FAILED_TO_GET_HCA_CAPABILITIES, e.what());
         _syndromeCode = _hcaCapabilitiesSdkInstance->getSyndromeCode();
     }
+    addCapabilityArray(capabilityMap);
     return _lastError.status;
 }
 
@@ -163,6 +196,12 @@ MstStatus MftSdk::setHcaCapability(const char* capabilityType,
     if (initHcaCapabilities() != MST_SUCCESS)
     {
         return _lastError.status;
+    }
+    // The backend writes back the requested type's fields from the array: it must be one built for that type.
+    if (!MftSdkCall::hasArray(capabilityMap->capabilities, capabilityType, capabilityMap->numberOfCapabilities))
+    {
+        setLastError(MST_ERROR_INVALID_ARGUMENT, "Capability map is not initialized for this capability type");
+        return MST_ERROR_INVALID_ARGUMENT;
     }
     try
     {
@@ -191,6 +230,11 @@ MstStatus
     {
         return _lastError.status;
     }
+    if (!MftSdkCall::hasArray(capabilityMap->capabilities, capabilityMap->capabilityType, capabilityMap->numberOfCapabilities))
+    {
+        setLastError(MST_ERROR_INVALID_ARGUMENT, "Capability map is not initialized");
+        return MST_ERROR_INVALID_ARGUMENT;
+    }
     try
     {
         *capabilityValue = _hcaCapabilitiesSdkInstance->getCapabilityValue(capabilityMap, capabilityName);
@@ -215,6 +259,11 @@ MstStatus
     if (initHcaCapabilities() != MST_SUCCESS)
     {
         return _lastError.status;
+    }
+    if (!MftSdkCall::hasArray(capabilityMap->capabilities, capabilityMap->capabilityType, capabilityMap->numberOfCapabilities))
+    {
+        setLastError(MST_ERROR_INVALID_ARGUMENT, "Capability map is not initialized");
+        return MST_ERROR_INVALID_ARGUMENT;
     }
 
     try
@@ -272,11 +321,11 @@ extern "C"
                                        const char* capabilityType,
                                        MstHcaCapabilityMetadata* capabilityMetadata)
     {
-        if (!mstDevice || !capabilityMetadata)
+        if (!mstDevice || !capabilityType || !capabilityMetadata)
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
-
+        memset(capabilityMetadata, 0, sizeof(*capabilityMetadata)); // first: the caller may free it after any failure
         return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_GET_HCA_CAPABILITIES, [&](MftSdk& instance) { return instance.fillCapabilitiesMetadata(capabilityType, capabilityMetadata); });
     }
 
@@ -342,6 +391,15 @@ extern "C"
         }
         if (capabilityMap->capabilities)
         {
+            MftSdkCall call; // alone: no map call uses the array while it is freed, and fork() waits for the free
+            if (call.status() != MST_SUCCESS)
+            {
+                return call.status();
+            }
+            if (!MftSdkCall::removeArray(capabilityMap->capabilities, capabilityMap->capabilityType, capabilityMap->numberOfCapabilities))
+            {
+                return MST_ERROR_INVALID_ARGUMENT;
+            }
             delete[] capabilityMap->capabilities;
         }
         capabilityMap->numberOfCapabilities = 0;

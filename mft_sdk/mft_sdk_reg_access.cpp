@@ -43,6 +43,27 @@
 #include "mft_sdk/mft_sdk_class.hpp"
 #include "mlxreg/mlxreg_sdk/mlxreg_sdk.h"
 
+namespace
+{
+// Records the map's fields array. If that throws, frees the array: no SDK call would accept or free it unrecorded.
+void addFieldsArray(MstPrmRegisterMap* map)
+{
+    try
+    {
+        if (map->fields)
+        {
+            MftSdkCall::addArray(map->fields, map->name, map->number_of_fields);
+        }
+    }
+    catch (...)
+    {
+        free_register_map(map);
+        map->number_of_fields = 0;
+        throw;
+    }
+}
+} // namespace
+
 // Starts the register library: mopen and the ADB parse. A failed start keeps no instance, so the next call starts it
 // again rather than the library restarting it inside a request.
 MstStatus MftSdk::initMlxregSdkInstance()
@@ -146,8 +167,22 @@ MstStatus MftSdk::sendPRMRegister(MstPrmRegisterMap* registerMap, const MstPrmRe
     {
         return _lastError.status;
     }
-    int32_t errorCode = _mlxregSdkInstance->performRegRequestUsingMap((void*)registerMap);
-    return setErrorFromMlxregSDKError(errorCode);
+    // The send may replace the array: forget it first, and record the one the map holds afterwards.
+    if (!MftSdkCall::removeArray(registerMap->fields, registerMap->name, registerMap->number_of_fields))
+    {
+        setLastError(MST_ERROR_INVALID_ARGUMENT, "Register map is not initialized");
+        return MST_ERROR_INVALID_ARGUMENT;
+    }
+    try
+    {
+        setErrorFromMlxregSDKError(_mlxregSdkInstance->performRegRequestUsingMap((void*)registerMap));
+    }
+    catch (const std::exception& e)
+    {
+        setLastError(MST_ERROR_FAILED_TO_SEND_ACCESS_REG, e.what());
+    }
+    addFieldsArray(registerMap);
+    return _lastError.status;
 }
 
 MstStatus MftSdk::setPRMRegisterField(MstPrmRegisterMap* registerMap, const char* fieldName, uint32_t value)
@@ -155,6 +190,12 @@ MstStatus MftSdk::setPRMRegisterField(MstPrmRegisterMap* registerMap, const char
     if (initMlxregSdk() != MST_SUCCESS)
     {
         return _lastError.status;
+    }
+    std::unique_lock<std::mutex> hold; // a free of the map waits until the library is done with its array
+    if (!MftSdkCall::hasArray(registerMap->fields, registerMap->name, registerMap->number_of_fields, &hold))
+    {
+        setLastError(MST_ERROR_INVALID_ARGUMENT, "Register map is not initialized");
+        return MST_ERROR_INVALID_ARGUMENT;
     }
     int32_t errorCode = _mlxregSdkInstance->setField(fieldName, value, (void*)registerMap);
     return setErrorFromMlxregSDKError(errorCode);
@@ -165,6 +206,12 @@ MstStatus MftSdk::getPRMRegisterField(MstPrmRegisterMap* registerMap, const char
     if (initMlxregSdk() != MST_SUCCESS)
     {
         return _lastError.status;
+    }
+    std::unique_lock<std::mutex> hold; // a free of the map waits until the library is done with its array
+    if (!MftSdkCall::hasArray(registerMap->fields, registerMap->name, registerMap->number_of_fields, &hold))
+    {
+        setLastError(MST_ERROR_INVALID_ARGUMENT, "Register map is not initialized");
+        return MST_ERROR_INVALID_ARGUMENT;
     }
     int32_t errorCode = _mlxregSdkInstance->getField(fieldName, value, (void*)registerMap);
     return setErrorFromMlxregSDKError(errorCode);
@@ -201,6 +248,7 @@ MstStatus MftSdk::initRegisterMap(const char* regName, MstPrmRegisterMap* regist
         return _lastError.status;
     }
     int32_t errorCode = _mlxregSdkInstance->getRegisterFields(regName, registerMap);
+    addFieldsArray(registerMap);
     return setErrorFromMlxregSDKError(errorCode);
 }
 
@@ -349,7 +397,21 @@ extern "C"
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
-        free_register_map(registerMap);
+        if (registerMap->fields)
+        {
+            const MstStatus status = MftSdkCall::usable(); // not a call: the free waits for no device
+            if (status != MST_SUCCESS)
+            {
+                return status;
+            }
+            // Waits for a get or set that uses the array.
+            if (!MftSdkCall::removeArray(registerMap->fields, registerMap->name, registerMap->number_of_fields))
+            {
+                return MST_ERROR_INVALID_ARGUMENT;
+            }
+            free_register_map(registerMap);
+        }
+        registerMap->number_of_fields = 0;
         return MST_SUCCESS;
     }
 
