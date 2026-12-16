@@ -110,7 +110,7 @@ private:
     void parseAdbFile();
     void initCapabilityTypesMap();
     AdbInstanceAdvLegacy* getCapabilityTypeLayout(const char* capabilityType);
-    std::string getCapabilityName(AdbInstanceAdvLegacy* capability, const char* capabilityType);
+    const std::string& getCapabilityName(AdbInstanceAdvLegacy* capability, const char* capabilityType);
     std::unique_ptr<uint8_t[]> fwctlQueryHcaCapability(unsigned int capabilityByteSize,
                                                        const char* capabilityType,
                                                        MstCapabilityMode capabilityMode,
@@ -124,7 +124,7 @@ private:
                                uint16_t functionId,
                                uint8_t functionIdType,
                                uint8_t otherFunction);
-    std::vector<AdbInstanceAdvLegacy*> getCapabilityFields(AdbInstanceAdvLegacy* capabilityTypeLayout);
+    const std::vector<AdbInstanceAdvLegacy*>& getCapabilityFields(AdbInstanceAdvLegacy* capabilityTypeLayout);
     void fillHcaCapabilityFieldMetadata(AdbInstanceAdvLegacy* adbField,
                                         MstHcaCapabilityFieldMetadata* metadataField,
                                         const char* capabilityType);
@@ -142,6 +142,9 @@ private:
     std::map<std::string, uint16_t> _capabilityTypesMap;
     std::map<std::string, AdbInstanceAdvLegacy*> _capabilityTypeLayoutCache;
     std::map<std::string, std::map<std::string, uint32_t>> _capabilitiesIndexCache;
+    // Filled on first use, like the caches above: a backend serves one handle, whose calls never overlap.
+    std::map<AdbInstanceAdvLegacy*, std::vector<AdbInstanceAdvLegacy*>> _layoutFieldsCache;
+    std::map<std::string, std::map<AdbInstanceAdvLegacy*, std::string>> _fieldNameCache;
 };
 
 class HcaCapabilitiesException : public std::runtime_error
