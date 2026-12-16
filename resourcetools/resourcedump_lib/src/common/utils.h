@@ -73,7 +73,7 @@ std::string get_big_endian_string_impl(ISTREAM& is, OSTREAM& os)
         }
         return be_stream.str();
     }
-    catch (const std::exception&)
+    catch (const std::ios_base::failure&)
     {
         throw ResourceDumpException(ResourceDumpException::Reason::BIG_ENDIAN_CONVERSION_FAILED);
     }
