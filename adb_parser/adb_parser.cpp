@@ -645,7 +645,15 @@ typename _Adb_impl<e, O>::PathPart
 }
 
 template<bool e, typename O>
-const Regex::regex _Adb_impl<e, O>::PATH_PART_PATTERN("(\\.)?(\\w+)(\\[([^]]*)])?(@\\([^)]*\\))?");
+const Regex::regex _Adb_impl<e, O>::PATH_PART_PATTERN(
+#if defined(USE_STDLIB_REGEX)
+  // POSIX ERE treats '\' literally inside [...], so ']' must follow '^' unescaped.
+  "(\\.)?(\\w+)(\\[([^]]*)])?(@\\([^)]*\\))?"
+#else
+  // ECMAScript (std::regex, e.g. FreeBSD libc++) requires '\]' inside [...] and outside.
+  "(\\.)?(\\w+)(\\[([^\\]]*)\\])?(@\\([^)]*\\))?"
+#endif
+);
 
 template<bool e, typename O>
 vector<typename _Adb_impl<e, O>::SplittedPath> _Adb_impl<e, O>::parse_missing_sons(AdbNode& node,
