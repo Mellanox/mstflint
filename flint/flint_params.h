@@ -64,6 +64,7 @@ typedef enum
     SC_Set_Vpd,
     SC_Set_Cert_Chain,
     SC_Set_Cpo_Calibration_Data,
+    SC_L4_Cert,
     SC_Sv,
     SC_Ri,
     SC_Dc,
@@ -192,6 +193,11 @@ public:
     bool cable_device_index_specified;
     bool cable_device_size_specified;
     bool linkx_auto_update;
+    std::string l4_level;
+    std::string l4_operation;
+    std::string l4_identifier;
+    std::string l4_identifier_key;
+    std::string l4_cert_file;
     bool no_stop_on_error;
     bool activate;
     bool run_module_image;

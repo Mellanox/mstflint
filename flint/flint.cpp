@@ -155,6 +155,7 @@ map_sub_cmd_t_to_subcommand Flint::initSubcommandMap()
     cmdMap[SC_Bb] = new BbSubCommand();
     cmdMap[SC_Sg] = new SgSubCommand();
     cmdMap[SC_Query_Bfb_Components] = new QueryBfbComponentsSubCommand();
+    cmdMap[SC_L4_Cert] = new L4CertSubCommand();
 #ifndef EXTERNAL
     cmdMap[SC_Smg] = new SmgSubCommand();
     cmdMap[SC_Set_Vpd] = new SetVpdSubCommand();

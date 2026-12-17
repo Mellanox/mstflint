@@ -99,6 +99,7 @@ SubCmdMetaData::SubCmdMetaData()
     _sCmds.push_back(new SubCmd("", "set_attestation_cert_chain", SC_Set_Cert_Chain));
     _sCmds.push_back(new SubCmd("", "set_cpo_calibration_data", SC_Set_Cpo_Calibration_Data));
 #endif
+    _sCmds.push_back(new SubCmd("", "cert", SC_L4_Cert));
     _sCmds.push_back(new SubCmd("", "sv", SC_Sv));
     _sCmds.push_back(new SubCmd("", "ri", SC_Ri));
     _sCmds.push_back(new SubCmd("", "dc", SC_Dc));
@@ -233,6 +234,9 @@ FlagMetaData::FlagMetaData()
     _flags.push_back(new Flag("", "linkx_els", 0));
     _flags.push_back(new Flag("", "vmod", 0));
     _flags.push_back(new Flag("", "downstream_device_id_start_index", 1));
+    _flags.push_back(new Flag("", "level", 1));
+    _flags.push_back(new Flag("", "identifier", 1));
+    _flags.push_back(new Flag("", "cert_file", 1));
     _flags.push_back(new Flag("", "num_of_downstream_devices", 1));
     _flags.push_back(new Flag("", "linkx_auto_update", 0));
     _flags.push_back(new Flag("", "no_stop_on_error", 0));
@@ -375,6 +379,21 @@ bool verifyNumOfArgs(string name, string value)
     } 
     
     int actual = countArgs(value);
+    if (name == "identifier")
+    {
+        // <type> or <type> <string>: the words are joined with a comma
+        if (actual < 1)
+        {
+            printf(FLINT_TOO_FEW_MINIMUM_ARGS_ERROR, 1, actual);
+            return false;
+        }
+        if (actual > 2)
+        {
+            printf(FLINT_TOO_MANY_ARGS_ERROR, 2, actual);
+            return false;
+        }
+        return true;
+    }
     if (name == "downstream_device_ids")
     {
         if (actual < 1)
@@ -847,6 +866,26 @@ void Flint::initCmdParser()
     AddOptions("linkx_els", ' ', "",
                "Use this flag while burning to device a LinkX_ELS(High Power laser​) Component");
 
+    AddOptions("level",
+               ' ',
+               "<level>",
+               "The level of the certificate handled by the cert command. "
+               "Only L4 is supported.\n"
+               "Commands affected: cert");
+
+    AddOptions("identifier",
+               ' ',
+               "ULT",
+               "The device identifier. Only the type ULT is supported: the ULT is read "
+               "from the device. Without this flag the tool reads the ULT.\n"
+               "Commands affected: cert");
+
+    AddOptions("cert_file",
+               ' ',
+               "<file>",
+               "The certificate file that the cert burn command reads: a raw DER file.\n"
+               "Commands affected: cert");
+
     AddOptions("downstream_device_id_start_index",
                ' ',
                "<downstream_device_id_start_index>",
@@ -928,7 +967,12 @@ void Flint::initCmdParser()
 
     AddOptions("openssl_engine", ' ', "<string>", "deprecated");
     AddOptions("openssl_key_id", ' ', "<string>", "deprecated");
-    AddOptions("output_file", ' ', "<string>", "output file name for exporting the public key from PEM/BIN");
+    AddOptions("output_file",
+               ' ',
+               "<string>",
+               "output file name for exporting the public key from PEM/BIN. "
+               "For the cert command: the file that identify writes, "
+               "and the base name of the files that dump writes.");
     AddOptions("user_password", ' ', "<string>", "the HSM user password string in order to work with HSM device");
     AddOptions("module_password", ' ', "<string>", "the module password to enable locked operations.");
     AddOptions("module_vendor_data", ' ', "<string>", "path to vendor data file for module fw update.");
@@ -1365,6 +1409,24 @@ ParseStatus Flint::HandleOption(string name, string value)
     {
         _flintParams.hsm_password_specified = true;
         _flintParams.hsm_password = value;
+    }
+    else if (name == "level")
+    {
+        _flintParams.l4_level = value;
+    }
+    else if (name == "identifier")
+    {
+        // <type> or <type>,<string>: the words after a flag are joined with commas
+        size_t comma = value.find(',');
+        _flintParams.l4_identifier = value.substr(0, comma);
+        if (comma != std::string::npos)
+        {
+            _flintParams.l4_identifier_key = value.substr(comma + 1);
+        }
+    }
+    else if (name == "cert_file")
+    {
+        _flintParams.l4_cert_file = value;
     }
     else if (name == "downstream_device_id_start_index")
     {
