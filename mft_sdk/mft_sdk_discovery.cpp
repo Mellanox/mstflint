@@ -417,6 +417,57 @@ static void clearDiscoveredDevicesOutParams(T** discoveredDevices, unsigned int*
 }
 
 // Pure C API Functions:
+namespace
+{
+// mtcr's forced I2C secondary address, for the opens of this scope only: later opens must not inherit it.
+class ForcedI2cAddress
+{
+public:
+    explicit ForcedI2cAddress(int address) : _set(address >= 0)
+    {
+        if (_set)
+        {
+            set_force_i2c_address(address);
+        }
+    }
+    ~ForcedI2cAddress()
+    {
+        if (_set)
+        {
+            set_force_i2c_address(-1);
+        }
+    }
+
+private:
+    bool _set;
+};
+
+// i2cSecondaryAddress: -1 for mtcr's default.
+MstStatus openDeviceHandle(MstDevice* mstDevice, const char* deviceIdentifier, int i2cSecondaryAddress)
+{
+    if (!mstDevice)
+    {
+        return MST_ERROR_INVALID_ARGUMENT;
+    }
+    *mstDevice = nullptr;
+    if (!deviceIdentifier)
+    {
+        return MST_ERROR_INVALID_ARGUMENT;
+    }
+    try
+    {
+        MftSdkSetup setup;
+        ForcedI2cAddress forced(i2cSecondaryAddress);
+        *mstDevice = MftSdkCall::publish(std::unique_ptr<MftSdk>(new MftSdk(deviceIdentifier)));
+        return MST_SUCCESS;
+    }
+    catch (const mft_core::MftGeneralException& e)
+    {
+        return MST_ERROR_FAILED_TO_OPEN_DEVICE;
+    }
+}
+} // namespace
+
 extern "C"
 {
     MstStatus mstGetAvailablePCIeSubinterfaces(MstDeviceInfo* deviceInfo,
@@ -552,6 +603,7 @@ extern "C"
             clearDiscoveredDevicesOutParams(discoveredDevices, numDiscoveredDevices);
             return MST_ERROR_INVALID_ARGUMENT;
         }
+        MftSdkSetup setup; // mtcr's listing and each device's mopen and mclose
         int legacyNumDiscoveredDevices = 0;
         int deviceFlags = getDeviceFlags(interfaceTypes, numInterfaceTypes);
         // mtcr's list, the staging array and each opened device are freed however this returns, a throw included.
@@ -612,25 +664,7 @@ extern "C"
     MstStatus mstGetDeviceHandle(MstDevice* mstDevice, const char* deviceIdentifier)
     try
     {
-        if (!mstDevice)
-        {
-            return MST_ERROR_INVALID_ARGUMENT;
-        }
-        if (!deviceIdentifier)
-        {
-            *mstDevice = nullptr;
-            return MST_ERROR_INVALID_ARGUMENT;
-        }
-        try
-        {
-            *mstDevice = MftSdkCall::publish(std::unique_ptr<MftSdk>(new MftSdk(deviceIdentifier)));
-            return MST_SUCCESS;
-        }
-        catch (const mft_core::MftGeneralException& e)
-        {
-            *mstDevice = nullptr;
-            return MST_ERROR_FAILED_TO_OPEN_DEVICE;
-        }
+        return openDeviceHandle(mstDevice, deviceIdentifier, -1);
     }
     catch (...)
     {
@@ -639,21 +673,15 @@ extern "C"
     }
 
 #ifdef ENABLE_MST_DEV_I2C
-    MstStatus mstGetDeviceHandleWithI2cSecondary(MstDevice* mstDevice,
-                                                 const char* deviceIdentifier,
-                                                 uint8_t i2cSecondaryAddress)
+    MstStatus mstGetDeviceHandleWithI2cSecondary(MstDevice* mstDevice, const char* deviceIdentifier, uint8_t i2cSecondaryAddress)
+    try
     {
-        if (!mstDevice)
-        {
-            return MST_ERROR_INVALID_ARGUMENT;
-        }
-        if (!deviceIdentifier)
-        {
-            *mstDevice = nullptr;
-            return MST_ERROR_INVALID_ARGUMENT;
-        }
-        set_force_i2c_address(i2cSecondaryAddress);
-        return mstGetDeviceHandle(mstDevice, deviceIdentifier);
+        return openDeviceHandle(mstDevice, deviceIdentifier, i2cSecondaryAddress);
+    }
+    catch (...)
+    {
+        clearDeviceHandleOutParam(mstDevice);
+        return mftSdkCaught(MST_ERROR_FAILED_TO_OPEN_DEVICE);
     }
 #endif /* ENABLE_MST_DEV_I2C */
 
