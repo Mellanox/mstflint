@@ -52,6 +52,7 @@
 #include <tools_layouts/tools_open_layouts.h>
 #include <tools_layouts/reg_access_hca_layouts.h>
 #include <mft_utils.h>
+#include "nvtoolslogger/NvToolsLogger.h"
 #include "mlxcfg_utils.h"
 
 #include "common/tools_regex.h"
@@ -69,15 +70,44 @@ using namespace std;
 #include <unistd.h>
 #endif
 
-bool mlxcfg_is_debug_enabled()
+string adbPrintToStr(const std::function<void(FILE*)>& print)
 {
-    static int debug_enabled = -1;
-    if (debug_enabled == -1)
+    string text;
+#ifndef __WIN__
+    char* buf = NULL;
+    size_t len = 0;
+    FILE* out = open_memstream(&buf, &len);
+    if (out)
     {
-        const char* env_val = getenv("MLXCONFIG_DEBUG");
-        debug_enabled = (env_val != NULL) && (env_val[0] != '\0') && (env_val[0] != '0') ? 1 : 0;
+        print(out);
+        fclose(out);
+        if (buf)
+        {
+            text.assign(buf, len);
+            free(buf);
+        }
     }
-    return debug_enabled;
+#else
+    // Windows has no open_memstream
+    FILE* out = tmpfile();
+    if (out)
+    {
+        print(out);
+        rewind(out);
+        char chunk[512];
+        size_t n = 0;
+        while ((n = fread(chunk, 1, sizeof(chunk), out)) > 0)
+        {
+            text.append(chunk, n);
+        }
+        fclose(out);
+    }
+#endif
+    if (!text.empty() && text[text.size() - 1] == '\n')
+    {
+        text.erase(text.size() - 1);
+    }
+    return text;
 }
 
 struct ScopedStdoutSilence::Impl
@@ -211,9 +241,9 @@ MError mnvaCom5thGen(mfile* mf,
     MError rc;
     // "suspend" signals as we are going to take semaphores
     mft_signal_set_handling(1);
-    DEBUG_PRINT_SEND(&mnvaTlv, mnvda);
+    MLXCFG_LOG_REG(mnvda, mnvaTlv, "Data Sent:");
     rc = reg_access_mnvda(mf, method, &mnvaTlv);
-    DEBUG_PRINT_RECEIVE(&mnvaTlv, mnvda);
+    MLXCFG_LOG_REG(mnvda, mnvaTlv, "Data Received: rc=%d", rc);
     dealWithSignal();
     if (rc)
     {
@@ -264,9 +294,9 @@ MError nvdiCom5thGen(mfile* mf, u_int32_t tlvType, bool is_host_id_valid)
     MError rc;
     // "suspend" signals as we are going to take semaphores
     mft_signal_set_handling(1);
-    DEBUG_PRINT_SEND(&mnvdiTlv, mnvdi);
+    MLXCFG_LOG_REG(mnvdi, mnvdiTlv, "Data Sent:");
     rc = reg_access_mnvdi(mf, REG_ACCESS_METHOD_SET, &mnvdiTlv);
-    DEBUG_PRINT_RECEIVE(&mnvdiTlv, mnvdi);
+    MLXCFG_LOG_REG(mnvdi, mnvdiTlv, "Data Received: rc=%d", rc);
     dealWithSignal();
     if (rc)
     {

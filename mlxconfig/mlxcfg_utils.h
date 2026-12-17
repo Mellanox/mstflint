@@ -45,6 +45,8 @@
 #define IDENT3 "\t\t"
 #define IDENT4 IDENT2 IDENT
 
+#include <cstdio>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -115,30 +117,27 @@ typedef enum
 
 #define MAX_ARRAY_SIZE 32
 
-/*
- * Debug print MACRO of the NV Tlvs:
- * do { ... } while (0) makes multi-statement macros safer
- */
-bool mlxcfg_is_debug_enabled();
+// MLXCFG_LOG(severity, fmt, ...) logs to the mlxconfig layer. severity: DEBUG, INFO, WARNING, ERROR or FATAL.
+// The leading "%s" keeps the format string non empty, which -Wformat-zero-length would reject.
+#define MLXCFG_LOG(severity, fmt, ...) \
+    MFT_LOG_##severity##F(nvtoolslogger::Layer::MLXCONFIG, "%s" fmt, "", ##__VA_ARGS__)
 
-#define DEBUG_PRINT_SEND(data_struct, struct_name)                    \
-    do                                                                \
-    {                                                                 \
-        if (mlxcfg_is_debug_enabled())                                \
-        {                                                             \
-            printf("-I- Data Sent:\n");                               \
-            tools_open_##struct_name##_print(data_struct, stdout, 1); \
-        }                                                             \
-    } while (0)
+// The text a print function writes, such as a generated adb tools_open_<reg>_print, without its last newline.
+string adbPrintToStr(const std::function<void(FILE*)>& print);
 
-#define DEBUG_PRINT_RECEIVE(data_struct, struct_name)                 \
-    do                                                                \
-    {                                                                 \
-        if (mlxcfg_is_debug_enabled())                                \
-        {                                                             \
-            printf("-I- Data Received:\n");                           \
-            tools_open_##struct_name##_print(data_struct, stdout, 1); \
-        }                                                             \
+// MLXCFG_LOG_REG(reg_name, reg, fmt, ...) logs fmt and then the full adb print of reg, a struct tools_open_<reg_name>,
+// as one DEBUG record. The print is built only when the mlxconfig layer logs DEBUG.
+#define MLXCFG_LOG_REG(reg_name, reg, fmt, ...)                                                               \
+    do                                                                                                        \
+    {                                                                                                         \
+        if (::nvtoolslogger::NvToolsLogger::getInstance().isEnabled(::nvtoolslogger::Layer::MLXCONFIG,        \
+                                                                    ::nvtoolslogger::Severity::Debug))        \
+        {                                                                                                     \
+            MLXCFG_LOG(DEBUG,                                                                                 \
+                       fmt "\n%s",                                                                            \
+                       ##__VA_ARGS__,                                                                         \
+                       adbPrintToStr([&](FILE* f) { tools_open_##reg_name##_print(&(reg), f, 1); }).c_str()); \
+        }                                                                                                     \
     } while (0)
 
 #define MLXCFG_UNKNOWN 0xffffffff
