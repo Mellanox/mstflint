@@ -35,6 +35,7 @@
 #include <iostream>
 #include <cerrno>
 #include <cstring>
+#include <new>
 #include "mft_sdk/mft_sdk_reg_access.h"
 #include "nvtoolslogger/NvToolsLogger.h"
 #include "mlxreg_sdk.h"
@@ -43,6 +44,19 @@
 #include "mlxreg/mlxreg_lib/mlxreg_parser.h"
 #include "common/compatibility.h"
 #include "common/tools_endianness.h"
+
+// A zeroed array of count entries. Throws std::bad_alloc rather than returning NULL: the callers' catch blocks turn it
+// into an error code.
+template<typename T>
+static T* allocArray(size_t count)
+{
+    T* array = static_cast<T*>(calloc(count, sizeof(T)));
+    if (!array && count)
+    {
+        throw std::bad_alloc();
+    }
+    return array;
+}
 
 MstPrmAccessType convertRegisterAccessType(const std::string& access)
 {
@@ -393,11 +407,15 @@ int32_t PrmRegSdk::initRegLib()
     char* externalAdbPath = getenv(EXTERNAL_ADB_PATH);
     string externalAdbPathStr = "";
 
-    _mf = mopen(_mstDevStr.c_str());
+    if (!_mf) // a failed start leaves the device open: reuse it
+    {
+        _mf = mopen(_mstDevStr.c_str());
+    }
     if (!_mf)
     {
         int openErrno = errno;
         MLXREG_SDK_LOG_ERROR("Failed to open MST device '%s': %s", _mstDevStr.c_str(), strerror(openErrno));
+        setErrorMessage("Failed to open MST device '" + _mstDevStr + "': " + strerror(openErrno));
         return ERR_CODE_FAILD_TO_OPEN_MST_DEV;
     }
 
@@ -497,24 +515,25 @@ int32_t PrmRegSdk::sendRegisterAndPopulateFields(const std::string& regName,
         }
 
         std::vector<AdbInstanceAdvLegacy*> subItems;
-        std::map<std::string, uint32_t> layout;
         rc = getNodeFields(regNode, subItems, (const uint8_t*)buffer.data(), buffer.size() * sizeof(uint32_t));
         if (rc == 0)
         {
-            // Realloc according to the number of fields relevant to the response
+            // Realloc according to the number of fields relevant to the response; a failure keeps the caller's array
+            F* fields = static_cast<F*>(realloc(*fields_ptr, sizeof(F) * subItems.size()));
+            if (!fields && !subItems.empty())
+            {
+                throw std::bad_alloc();
+            }
+            *fields_ptr = fields;
             *number_of_fields = subItems.size();
-            F* fields = nullptr;
-            *fields_ptr = fields = static_cast<F*>(realloc(*fields_ptr, sizeof(F) * subItems.size()));
             memset(fields, 0, sizeof(F) * subItems.size());
             for (std::vector<AdbInstanceAdvLegacy*>::size_type i = 0; i != subItems.size(); i++)
             {
-                layout[subItems[i]->fullName(1)] = i;
                 uint32_t value = (uint32_t)subItems[i]->popBuf((u_int8_t*)&buffer[0]);
                 strncpy(fields[i].name, subItems[i]->fullName(1).c_str(), sizeof(fields[i].name) - 1);
                 fields[i].name[sizeof(fields[i].name) - 1] = '\0';
                 fields[i].value = value;
             }
-            _registerMapsCache[regName] = layout;
         }
     }
     else
@@ -623,8 +642,7 @@ int32_t PrmRegSdk::showAllRegisters(std::vector<std::string>& registers)
     return rc;
 }
 
-std::string
-  PrmRegSdk::fillRegisterMetadataBasicField(AdbInstanceAdvLegacy* adbField, void* metadataFieldVoidPtr, bool fullPath)
+void PrmRegSdk::fillRegisterMetadataBasicField(AdbInstanceAdvLegacy* adbField, void* metadataFieldVoidPtr, bool fullPath)
 {
     MstPrmRegisterFieldMetadata* metadataField = static_cast<MstPrmRegisterFieldMetadata*>(metadataFieldVoidPtr);
     std::string field_name = fullPath ? adbField->fullName(1) : adbField->get_field_name();
@@ -634,7 +652,6 @@ std::string
     metadataField->bitOffset = adbField->startBit();
     metadataField->bitSize = (unsigned int)adbField->fieldDesc->eSize();
     metadataField->accessType = convertRegisterAccessType(mlxreg::RegAccessParser::getAccess(adbField));
-    return field_name;
 }
 
 void PrmRegSdk::fillRegisterMetadataExpandedField(AdbInstanceAdvLegacy* adbField, void* metadataFieldVoidPtr)
@@ -647,8 +664,7 @@ void PrmRegSdk::fillRegisterMetadataExpandedField(AdbInstanceAdvLegacy* adbField
     auto enum_map = adbField->getEnumMap();
     if (!enum_map.empty())
     {
-        expandedField->enums = static_cast<MstPrmRegisterEnum*>(malloc(sizeof(MstPrmRegisterEnum) * enum_map.size()));
-        memset(expandedField->enums, 0, sizeof(MstPrmRegisterEnum) * enum_map.size());
+        expandedField->enums = allocArray<MstPrmRegisterEnum>(enum_map.size());
         expandedField->number_of_enums = enum_map.size();
         uint32_t enumIdx = 0;
         for (const auto& enum_pair : enum_map)
@@ -687,21 +703,16 @@ int32_t PrmRegSdk::getRegisterMetadataInt(std::string regName, void* responseOut
 
             strncpy(reqMap->name, regName.c_str(), sizeof(reqMap->name) - 1);
             reqMap->name[sizeof(reqMap->name) - 1] = '\0';
-            reqMap->number_of_fields = fields.size();
-
-            reqMap->fields = static_cast<Field*>(malloc(sizeof(Field) * reqMap->number_of_fields));
-            memset(reqMap->fields, 0, sizeof(Field) * reqMap->number_of_fields);
-            std::map<std::string, uint32_t> layout;
+            reqMap->fields = allocArray<Field>(fields.size());
+            reqMap->number_of_fields = fields.size(); // set after the allocation, which may throw
             for (std::vector<AdbInstanceAdvLegacy*>::size_type i = 0; i != fields.size(); i++)
             {
-                std::string fieldName = fillRegisterMetadataBasicField(fields[i], &reqMap->fields[i], fullPath);
+                fillRegisterMetadataBasicField(fields[i], &reqMap->fields[i], fullPath);
                 if (expanded)
                 {
                     fillRegisterMetadataExpandedField(fields[i], &reqMap->fields[i]);
                 }
-                layout[fieldName] = i;
             }
-            _registerMapsCache[regName] = layout;
         }
         return rc;
     }
@@ -761,10 +772,8 @@ int32_t PrmRegSdk::getRegisterFields(const std::string& regName, void* responseO
 
             strncpy(reqMap->name, regName.c_str(), sizeof(reqMap->name) - 1);
             reqMap->name[sizeof(reqMap->name) - 1] = '\0';
-            reqMap->number_of_fields = fields.size();
-            reqMap->fields =
-              static_cast<MstPrmRegisterField*>(malloc(sizeof(MstPrmRegisterField) * reqMap->number_of_fields));
-            std::map<std::string, uint32_t> layout;
+            reqMap->fields = allocArray<MstPrmRegisterField>(fields.size());
+            reqMap->number_of_fields = fields.size(); // set after the allocation, which may throw
             for (std::vector<AdbInstanceAdvLegacy*>::size_type i = 0; i != fields.size(); i++)
             {
                 std::string fieldName;
@@ -772,9 +781,7 @@ int32_t PrmRegSdk::getRegisterFields(const std::string& regName, void* responseO
                 snprintf(reqMap->fields[i].name, sizeof(reqMap->fields[i].name), "%s", fieldName.c_str());
                 reqMap->fields[i].value = 0;
                 reqMap->fields[i].set = false;
-                layout[fieldName] = i;
             }
-            _registerMapsCache[regName] = layout;
         }
     }
     catch (exception& exc)
@@ -787,19 +794,19 @@ int32_t PrmRegSdk::getRegisterFields(const std::string& regName, void* responseO
     return rc;
 }
 
+// The map's own fields: maps of one register differ, as a sent map holds only the fields of its reply.
 uint32_t PrmRegSdk::getFieldIndexAndMap(const std::string& fieldName, uint32_t& fieldIndex, MstPrmRegisterMap* reqMap)
 {
-    std::string regName = reqMap->name;
-    std::map<std::string, uint32_t> layout = _registerMapsCache[regName];
-    if (layout.find(fieldName) == layout.end())
+    for (fieldIndex = 0; fieldIndex < reqMap->number_of_fields; fieldIndex++)
     {
-        setErrorMessage("Can't find field name: " + fieldName);
-        MLXREG_SDK_LOG_ERROR("Field '%s' is not present in the cached layout of register '%s'", fieldName.c_str(),
-                             regName.c_str());
-        return ERR_CODE_FAILD_TO_PARSE_FIELD;
+        if (fieldName == reqMap->fields[fieldIndex].name)
+        {
+            return 0;
+        }
     }
-    fieldIndex = layout[fieldName];
-    return 0;
+    setErrorMessage("Can't find field name: " + fieldName);
+    MLXREG_SDK_LOG_ERROR("Field '%s' is not in the map of register '%s'", fieldName.c_str(), reqMap->name);
+    return ERR_CODE_FAILD_TO_PARSE_FIELD;
 }
 
 uint32_t PrmRegSdk::setField(const std::string& fieldName, uint32_t value, void* responseOutboxMap)
@@ -875,7 +882,7 @@ int32_t PrmRegSdk::performRawRegRequest(void* buffer, const uint32_t size)
         {
             regNode = _mlxRegLib->findAdbNode(_regId);
         }
-        catch (AdbException& exc)
+        catch (exception& exc)
         {
             setErrorMessage(exc.what());
             MLXREG_SDK_LOG_ERROR("Register id 0x%x not found in the adb layout: %s", (unsigned int)_regId, exc.what());

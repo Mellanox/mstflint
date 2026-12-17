@@ -96,8 +96,11 @@ class TelemetryView(IntFlag):
 # Explicit signatures: these functions return/free heap pointers, so argtypes must be
 # set to avoid 64-bit pointer truncation (ctypes defaults untyped args to c_int).
 LIB.mstGetTelemetryJson.argtypes = [MstDevice, POINTER(MstTelemetryContext.c_type), c_uint32, POINTER(c_char_p)]
+LIB.mstGetTelemetryJson.restype = c_uint32  # MstStatus
 LIB.mstGetTelemetryText.argtypes = [MstDevice, POINTER(MstTelemetryContext.c_type), c_uint32, POINTER(c_char_p)]
+LIB.mstGetTelemetryText.restype = c_uint32  # MstStatus
 LIB.mstFreeJsonString.argtypes = [c_void_p]
+LIB.mstFreeJsonString.restype = c_uint32  # MstStatus
 
 
 def mstGetTelemetryJson(

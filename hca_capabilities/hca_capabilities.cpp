@@ -115,7 +115,9 @@ void HcaCapabilities::fillHcaCapabilityFieldMetadata(AdbInstanceAdvLegacy* adbFi
     metadataField->accessType = convertHcaCapAccessType(mlxreg::RegAccessParser::getAccess(adbField));
 }
 
-HcaCapabilities::HcaCapabilities(std::string mstDeviceName) : _mf(nullptr), _adb(nullptr), _hcaCapabilitiesNode(nullptr)
+HcaCapabilities::HcaCapabilities() : _mf(nullptr), _adb(nullptr), _hcaCapabilitiesNode(nullptr) {}
+
+HcaCapabilities::HcaCapabilities(std::string mstDeviceName) : HcaCapabilities()
 {
     openDevice(mstDeviceName);
     parseAdbFile();
@@ -321,23 +323,33 @@ void HcaCapabilities::fwctlSetHcaCapability(uint8_t* capabilityBuffer,
     }
 }
 
-std::vector<AdbInstanceAdvLegacy*> HcaCapabilities::getCapabilityFields(AdbInstanceAdvLegacy* capabilityTypeLayout)
+const std::vector<AdbInstanceAdvLegacy*>& HcaCapabilities::getCapabilityFields(AdbInstanceAdvLegacy* capabilityTypeLayout)
 {
-    std::vector<AdbInstanceAdvLegacy*> capabilities;
-    capabilityTypeLayout->traverse_layout("", 0, nullptr, 0, _getHcaCapFieldsCallback, &capabilities, false, false);
-    return capabilities;
+    std::vector<AdbInstanceAdvLegacy*>& walked = _layoutFieldsCache[capabilityTypeLayout];
+    if (walked.empty())
+    {
+        std::vector<AdbInstanceAdvLegacy*> capabilities;
+        capabilityTypeLayout->traverse_layout("", 0, nullptr, 0, _getHcaCapFieldsCallback, &capabilities, false, false);
+        walked.swap(capabilities); // keeps only a whole walk
+    }
+    return walked;
 }
 
-std::string HcaCapabilities::getCapabilityName(AdbInstanceAdvLegacy* capability, const char* capabilityType)
+const std::string& HcaCapabilities::getCapabilityName(AdbInstanceAdvLegacy* capability, const char* capabilityType)
 {
+    std::string& known = _fieldNameCache[capabilityType][capability];
+    if (!known.empty())
+    {
+        return known;
+    }
     // remove capabilityType from the beginning of the capability name
     std::string capabilityName = capability->fullName(1);
     std::string prefix = capabilityType + std::string(".");
     if (capabilityName.find(prefix) == 0)
     {
-        return capabilityName.substr(prefix.length());
+        return known = capabilityName.substr(prefix.length());
     }
-    return capabilityName;
+    return known = capabilityName;
 }
 
 void HcaCapabilities::updateCapabilityMap(MstHcaCapabilityMap* capabilityMap,
@@ -364,6 +376,7 @@ void HcaCapabilities::updateCapabilityMap(MstHcaCapabilityMap* capabilityMap,
         }
     }
     capabilityMap->numberOfCapabilities = capabilities.size();
+    std::map<std::string, uint32_t>& typeIndex = _capabilitiesIndexCache[capabilityType]; // built by the first fill
     std::map<std::string, uint32_t> capabilityIndexMap;
     for (unsigned int i = 0; i < capabilities.size(); i++)
     {
@@ -375,9 +388,15 @@ void HcaCapabilities::updateCapabilityMap(MstHcaCapabilityMap* capabilityMap,
         {
             capabilityMap->capabilities[i].value = capabilities[i]->popBuf(capabilityBuffer);
         }
-        capabilityIndexMap[getCapabilityName(capabilities[i], capabilityType)] = i;
+        if (typeIndex.empty())
+        {
+            capabilityIndexMap[getCapabilityName(capabilities[i], capabilityType)] = i;
+        }
     }
-    _capabilitiesIndexCache[capabilityType] = capabilityIndexMap;
+    if (typeIndex.empty())
+    {
+        typeIndex.swap(capabilityIndexMap);
+    }
 }
 
 MstHcaCapabilityMap* HcaCapabilities::initHcaCapabilityMap(const char* capabilityType,
@@ -438,8 +457,7 @@ uint32_t HcaCapabilities::getCapabilityIndex(MstHcaCapabilityMap* capabilityMap,
     {
         throw HcaCapabilitiesException("Capability map is not initialized");
     };
-    std::map<std::string, uint32_t> capabilityIndexMap =
-      _capabilitiesIndexCache[std::string(capabilityMap->capabilityType)];
+    const std::map<std::string, uint32_t>& capabilityIndexMap = _capabilitiesIndexCache[std::string(capabilityMap->capabilityType)];
     if (capabilityIndexMap.find(capabilityName) == capabilityIndexMap.end())
     {
         throw HcaCapabilitiesException("Capability name " + std::string(capabilityName) +

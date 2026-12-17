@@ -142,6 +142,7 @@ static int get_inband_dev_from_pci(char* inband_dev, char* pci_dev);
 int check_force_config(unsigned my_domain, unsigned my_bus, unsigned my_dev, unsigned my_func);
 mfile* mopen_ul_int(const char* name, u_int32_t adv_opt);
 int init_dev_info_ul(mfile* mf, const char* dev_name, unsigned domain, unsigned bus, unsigned dev, unsigned func);
+void free_dev_info_ul(mfile* mf);
 /*
  * Lock file section:
  *
@@ -4393,12 +4394,14 @@ int init_dev_info_ul(mfile* mf, const char* dev_name, unsigned domain, unsigned 
     mf->dinfo = malloc(sizeof(*mf->dinfo));
     if (!mf->dinfo)
     {
-        errno = ENOMEM;
         ret = 2;
-        goto cleanup;
+        goto no_memory;
     }
 
     memcpy(mf->dinfo, &devs[i], sizeof(*mf->dinfo));
+    /* The name lists copied from devs[i] are its own, freed at cleanup: the device gets copies of them below. */
+    mf->dinfo->pci.ib_devs = NULL;
+    mf->dinfo->pci.net_devs = NULL;
     strncpy(mf->dinfo->dev_name, dev_name, sizeof(mf->dinfo->dev_name) / sizeof(mf->dinfo->dev_name[0]) - 1);
     if (mf->dinfo->type == MDEVS_TAVOR_CR)
     {
@@ -4416,15 +4419,18 @@ int init_dev_info_ul(mfile* mf, const char* dev_name, unsigned domain, unsigned 
             mf->dinfo->pci.ib_devs = malloc((cnt + 1) * sizeof(char*));
             if (!mf->dinfo->pci.ib_devs)
             {
-                errno = ENOMEM;
-                free(mf->dinfo);
                 ret = 3;
-                goto cleanup;
+                goto no_memory;
             }
 
             for (j = 0; j < cnt; j++)
             {
                 mf->dinfo->pci.ib_devs[j] = malloc(strlen(devs[i].pci.ib_devs[j]) + 1);
+                if (!mf->dinfo->pci.ib_devs[j])
+                {
+                    ret = 3;
+                    goto no_memory;
+                }
                 strcpy(mf->dinfo->pci.ib_devs[j], devs[i].pci.ib_devs[j]);
             }
             mf->dinfo->pci.ib_devs[cnt] = NULL;
@@ -4444,19 +4450,18 @@ int init_dev_info_ul(mfile* mf, const char* dev_name, unsigned domain, unsigned 
             mf->dinfo->pci.net_devs = malloc((cnt + 1) * sizeof(char*));
             if (!mf->dinfo->pci.net_devs)
             {
-                errno = ENOMEM;
-                if (mf->dinfo->pci.ib_devs)
-                {
-                    free(mf->dinfo->pci.ib_devs);
-                }
-                free(mf->dinfo);
                 ret = 4;
-                goto cleanup;
+                goto no_memory;
             }
 
             for (j = 0; j < cnt; j++)
             {
                 mf->dinfo->pci.net_devs[j] = malloc(strlen(devs[i].pci.net_devs[j]) + 1);
+                if (!mf->dinfo->pci.net_devs[j])
+                {
+                    ret = 4;
+                    goto no_memory;
+                }
                 strcpy(mf->dinfo->pci.net_devs[j], devs[i].pci.net_devs[j]);
             }
             mf->dinfo->pci.net_devs[cnt] = NULL;
@@ -4466,7 +4471,12 @@ int init_dev_info_ul(mfile* mf, const char* dev_name, unsigned domain, unsigned 
     {
         mf->pci_device_id = mf->dinfo->pci.dev_id;
     }
-    
+    goto cleanup;
+
+no_memory:
+    /* A failed malloc's NULL ends its list, so free_dev_info_ul frees what was copied so far. */
+    free_dev_info_ul(mf);
+    errno = ENOMEM;
 cleanup:
     mdevices_info_destroy_ul(devs, devs_len);
     return ret;

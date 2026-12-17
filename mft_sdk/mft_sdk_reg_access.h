@@ -133,7 +133,13 @@ extern "C"
     } MstPrmRegisterField;
 
     /**
-     * @brief Runtime PRM register map used to set, get, and send register fields.
+     * @brief Runtime PRM register map used to set, get, and send register fields. The SDK owns its fields array:
+     * mstInitRegisterMap and mstSendPRMRegister allocate it, mstFreePrmRegisterMap frees it, and every map call but
+     * mstInitRegisterMap rejects, with MST_ERROR_INVALID_ARGUMENT, an array that is not one the SDK allocated for the
+     * map's register and has not freed yet, or a map that counts more fields than its array has (a stale copy passes
+     * while its array's address holds a map of that register with as many fields or more, and then uses that map's
+     * fields). The calls that take a device report a failed register-library start first. Use a map from one thread at
+     * a time.
      */
     typedef struct MstPrmRegisterMap_t
     {

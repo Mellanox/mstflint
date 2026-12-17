@@ -38,9 +38,11 @@
 #include <limits.h>
 #include <unistd.h>
 #include <cstring>
+#include <memory>
 #include <string>
 #include <stdint.h>
 #include "mft_sdk/mft_sdk_discovery.h"
+#include "mft_sdk/mft_sdk_call.h"
 #include "mft_sdk/mft_sdk_class.hpp"
 #include "mtcr.h"
 #include "dev_mgt/tools_dev_types.h"
@@ -393,19 +395,48 @@ MstStatus updateDeviceInfo(mfile* mf, MstDeviceInfo& deviceInfo)
     return MST_SUCCESS;
 }
 
+static void clearDeviceHandleOutParam(MstDevice* mstDevice)
+{
+    if (mstDevice)
+    {
+        *mstDevice = nullptr;
+    }
+}
+
+template<typename T> // discovered devices or a device's PCIe sub-interfaces
+static void clearDiscoveredDevicesOutParams(T** discoveredDevices, unsigned int* numDiscoveredDevices)
+{
+    if (discoveredDevices)
+    {
+        *discoveredDevices = nullptr;
+    }
+    if (numDiscoveredDevices)
+    {
+        *numDiscoveredDevices = 0;
+    }
+}
+
 // Pure C API Functions:
 extern "C"
 {
     MstStatus mstGetAvailablePCIeSubinterfaces(MstDeviceInfo* deviceInfo,
                                                MstPcieSubInterfaceInfo** availableSubInterfaces,
                                                unsigned int* numSubInterfaces)
+    try
     {
+        // First: the caller may free the array after any failure.
+        clearDiscoveredDevicesOutParams(availableSubInterfaces, numSubInterfaces);
+        MftSdkCall call; // these calls run alone
+        if (call.status() != MST_SUCCESS)
+        {
+            return call.status();
+        }
         if (!deviceInfo)
         {
             return MST_ERROR_UNINITIALIZED;
         }
 
-        if (deviceInfo->interfaceType != PCIe)
+        if (deviceInfo->interfaceType != PCIe || !availableSubInterfaces || !numSubInterfaces)
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
@@ -495,6 +526,10 @@ extern "C"
         *numSubInterfaces = numSubInterfaceDiscovered;
         return MST_SUCCESS;
     }
+    catch (...)
+    {
+        return mftSdkCaught(MST_ERROR_UNKNOWN);
+    }
 
     MstStatus mstFreePCIeSubInterfaces(MstPcieSubInterfaceInfo* availableSubInterfaces)
     {
@@ -510,44 +545,69 @@ extern "C"
                                           unsigned int numInterfaceTypes,
                                           MstDeviceInfo** discoveredDevices,
                                           unsigned int* numDiscoveredDevices)
+    try
     {
-        if (!interfaceTypes || !discoveredDevices || !numDiscoveredDevices)
+        MftSdkCall call;
+        if (call.status() != MST_SUCCESS)
         {
+            clearDiscoveredDevicesOutParams(discoveredDevices, numDiscoveredDevices);
+            return call.status();
+        }
+        if (!discoveredDevices || !numDiscoveredDevices)
+        {
+            clearDiscoveredDevicesOutParams(discoveredDevices, numDiscoveredDevices);
+            return MST_ERROR_INVALID_ARGUMENT;
+        }
+        if (!interfaceTypes)
+        {
+            clearDiscoveredDevicesOutParams(discoveredDevices, numDiscoveredDevices);
             return MST_ERROR_INVALID_ARGUMENT;
         }
         int legacyNumDiscoveredDevices = 0;
         int deviceFlags = getDeviceFlags(interfaceTypes, numInterfaceTypes);
-        dev_info* legacyDevInfo = mdevices_info_v(deviceFlags, &legacyNumDiscoveredDevices, 1);
-        if ((legacyDevInfo != nullptr) && (legacyNumDiscoveredDevices > 0))
+        // mtcr's list, the staging array and each opened device are freed however this returns, a throw included.
+        auto destroyList = [&legacyNumDiscoveredDevices](dev_info* list) { mdevices_info_destroy(list, legacyNumDiscoveredDevices); };
+        std::unique_ptr<dev_info[], decltype(destroyList)> legacyDevInfo(mdevices_info_v(deviceFlags, &legacyNumDiscoveredDevices, 1), destroyList);
+        std::string reason = "No device of the requested interface types was found";
+        if (legacyDevInfo && (legacyNumDiscoveredDevices > 0))
         {
             *numDiscoveredDevices = 0;
-            MstDeviceInfo* availableDevices = new MstDeviceInfo[legacyNumDiscoveredDevices];
-            memset(availableDevices, 0, sizeof(MstDeviceInfo) * legacyNumDiscoveredDevices);
+            reason = "None of the devices found could be identified"; // unless one fails to open
+            std::unique_ptr<MstDeviceInfo[]> availableDevices(new MstDeviceInfo[legacyNumDiscoveredDevices]());
             for (int i = 0; i < legacyNumDiscoveredDevices; i++)
             {
-                mfile* mf = mopen(legacyDevInfo[i].dev_name);
+                std::unique_ptr<mfile, int (*)(mfile*)> mf(mopen(legacyDevInfo[i].dev_name), mclose);
                 if (!mf)
                 {
+                    reason = mtcr_get_last_err();
                     continue;
                 }
 
-                if (updateDeviceInfo(mf, availableDevices[*numDiscoveredDevices]) == MST_SUCCESS)
+                if (updateDeviceInfo(mf.get(), availableDevices[*numDiscoveredDevices]) == MST_SUCCESS)
                 {
                     (*numDiscoveredDevices)++;
                 }
-                mclose(mf);
             }
 
-            *discoveredDevices = new MstDeviceInfo[*numDiscoveredDevices];
-            for (unsigned int i = 0; i < *numDiscoveredDevices; i++)
+            if (*numDiscoveredDevices > 0)
             {
-                (*discoveredDevices)[i] = availableDevices[i];
+                *discoveredDevices = new MstDeviceInfo[*numDiscoveredDevices];
+                for (unsigned int i = 0; i < *numDiscoveredDevices; i++)
+                {
+                    (*discoveredDevices)[i] = availableDevices[i];
+                }
+                return MST_SUCCESS;
             }
-            mdevices_info_destroy(legacyDevInfo, legacyNumDiscoveredDevices);
-            delete[] availableDevices;
-            return MST_SUCCESS;
         }
+        // Nothing found: the init error says why (none listed or identified, or the last open failure's reason).
+        MftSdk::setInitError(MST_ERROR_NO_AVAILABLE_DEVICES, reason);
+        clearDiscoveredDevicesOutParams(discoveredDevices, numDiscoveredDevices);
         return MST_ERROR_NO_AVAILABLE_DEVICES;
+    }
+    catch (...)
+    {
+        clearDiscoveredDevicesOutParams(discoveredDevices, numDiscoveredDevices);
+        return mftSdkCaught(MST_ERROR_UNKNOWN);
     }
 
     MstStatus mstFreeDiscoveredDevices(MstDeviceInfo* discoveredDevices)
@@ -561,21 +621,38 @@ extern "C"
     }
 
     MstStatus mstGetDeviceHandle(MstDevice* mstDevice, const char* deviceIdentifier)
+    try
     {
-        if (!mstDevice || !deviceIdentifier)
+        MftSdkCall call;
+        if (call.status() != MST_SUCCESS)
         {
+            clearDeviceHandleOutParam(mstDevice);
+            return call.status();
+        }
+        if (!mstDevice)
+        {
+            return MST_ERROR_INVALID_ARGUMENT;
+        }
+        if (!deviceIdentifier)
+        {
+            *mstDevice = nullptr;
             return MST_ERROR_INVALID_ARGUMENT;
         }
         try
         {
-            MftSdk* instance = new MftSdk(deviceIdentifier);
-            *mstDevice = reinterpret_cast<MstDevice>(instance);
+            *mstDevice = MftSdkCall::publish(std::unique_ptr<MftSdk>(new MftSdk(deviceIdentifier)));
             return MST_SUCCESS;
         }
         catch (const mft_core::MftGeneralException& e)
         {
+            *mstDevice = nullptr;
             return MST_ERROR_FAILED_TO_OPEN_DEVICE;
         }
+    }
+    catch (...)
+    {
+        clearDeviceHandleOutParam(mstDevice);
+        return mftSdkCaught(MST_ERROR_FAILED_TO_OPEN_DEVICE);
     }
 
 #ifdef ENABLE_MST_DEV_I2C
@@ -583,8 +660,19 @@ extern "C"
                                                  const char* deviceIdentifier,
                                                  uint8_t i2cSecondaryAddress)
     {
-        if (!mstDevice || !deviceIdentifier)
+        MftSdkCall call; // the forced I2C address is process-wide
+        if (call.status() != MST_SUCCESS)
         {
+            clearDeviceHandleOutParam(mstDevice);
+            return call.status();
+        }
+        if (!mstDevice)
+        {
+            return MST_ERROR_INVALID_ARGUMENT;
+        }
+        if (!deviceIdentifier)
+        {
+            *mstDevice = nullptr;
             return MST_ERROR_INVALID_ARGUMENT;
         }
         set_force_i2c_address(i2cSecondaryAddress);
@@ -593,7 +681,14 @@ extern "C"
 #endif /* ENABLE_MST_DEV_I2C */
 
     MstStatus mstGetDeviceHandleByBDF(MstDevice* mstDevice, MstPciBDF pciBDF, MstPCIeSubInterfaceType subInterfaceType)
+    try
     {
+        MftSdkCall call;
+        if (call.status() != MST_SUCCESS)
+        {
+            clearDeviceHandleOutParam(mstDevice);
+            return call.status();
+        }
         string bdfStr = nbu::mft::common::string_format("%04x:%02x:%02x.%x", pciBDF.domain, pciBDF.bus, pciBDF.device, pciBDF.function);
         string deviceIdentifier = "";
         MstStatus status = MST_SUCCESS;
@@ -617,13 +712,22 @@ extern "C"
                 deviceIdentifier = bdfStr;
                 break;
             default:
+                clearDeviceHandleOutParam(mstDevice);
+                MftSdk::setInitError(MST_ERROR_NOT_SUPPORTED, "Unsupported sub-interface for PCI device " + bdfStr);
                 return MST_ERROR_NOT_SUPPORTED;
         }
         if (status != MST_SUCCESS)
         {
+            clearDeviceHandleOutParam(mstDevice);
+            MftSdk::setInitError(status, "Failed to resolve PCI device " + bdfStr);
             return status;
         }
         return mstGetDeviceHandle(mstDevice, deviceIdentifier.c_str());
+    }
+    catch (...)
+    {
+        clearDeviceHandleOutParam(mstDevice);
+        return mftSdkCaught(MST_ERROR_FAILED_TO_OPEN_DEVICE);
     }
 
     MstStatus mstGetDeviceHandleByFwctlDeviceName(MstDevice* mstDevice, const char* fwctlDeviceName)
@@ -633,14 +737,17 @@ extern "C"
 
     MstStatus mstReleaseDeviceHandle(MstDevice mstDevice)
     {
-        if (!mstDevice)
+        MftSdkCall call; // alone: no call uses the device while it is deleted
+        if (call.status() != MST_SUCCESS)
+        {
+            return call.status();
+        }
+        MftSdk* instance = MftSdkCall::unpublish(mstDevice); // later calls with this handle find nothing
+        if (!instance)
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
-
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
         delete instance;
-        mstDevice = nullptr;
         return MST_SUCCESS;
     }
 

@@ -75,6 +75,9 @@ class MftSdk
 public:
     MftSdk(const std::string& deviceIdentifier);
     ~MftSdk();
+    std::string pciSlot() const;
+    static void setInitError(MstStatus status, const std::string& errorMessage);
+    friend MstStatus mftSdkRecord(MstStatus status, const char* what, MftSdk* device); // mft_sdk_call.h
 
     // error handling functions
     const char* getLastError() const;
@@ -165,12 +168,11 @@ public:
                                  const char* filename);
 
 private:
-    void setInitError(MstStatus status, const std::string& errorMessage);
     void setLastError(MstStatus status, const std::string& errorMessage);
     void clearError();
 
     // mlxreg SDK functions
-    void initMlxregSdkInstance();
+    MstStatus initMlxregSdkInstance();
     MstStatus initMlxregSdk(const char* regName = "", MstPrmRegAccessMethod method = MST_PRM_GET);
     MstStatus initMlxregSdkById(uint16_t regId, MstPrmRegAccessMethod method = MST_PRM_GET);
     MstStatus translateMlxregSDKErrorToMstStatus(int32_t errorCode);

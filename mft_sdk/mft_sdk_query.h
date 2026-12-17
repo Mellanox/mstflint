@@ -41,7 +41,7 @@
 #define MASK_SIZE 64
 typedef struct mstQueryHeader_t
 {
-    unsigned int size;
+    unsigned int size; /* bytes in the caller's struct; the SDK writes no more than this */
     uint64_t valid_fields_mask;
     uint64_t extended_valid_fields_mask;
 } mstQueryHeader;

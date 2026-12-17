@@ -70,6 +70,7 @@ sdklib_LTLIBRARIES = libmstflint_sdk.la
 
 libmstflint_sdk_la_SOURCES = \
     mft_sdk_amber.cpp \
+    mft_sdk_call.cpp \
     mft_sdk_class.cpp \
     mft_sdk_cr_space_access.cpp \
     mft_sdk_discovery.cpp \
@@ -84,6 +85,7 @@ libmstflint_sdk_la_SOURCES = \
     mft_sdk_telemetry_common.cpp \
     mft_sdk.h \
     mft_sdk_amber.h \
+    mft_sdk_call.h \
     mft_sdk_class.hpp \
     mft_sdk_cr_space_access.h \
     mft_sdk_discovery.h \

@@ -51,8 +51,8 @@ namespace fetchers
 {
 using namespace std;
 
-bool RegAccessResourceDumpFetcher::_first_send_attempted = false;
-bool RegAccessResourceDumpFetcher::_mord_v2_selected = false;
+thread_local bool RegAccessResourceDumpFetcher::_first_send_attempted = false;
+thread_local bool RegAccessResourceDumpFetcher::_mord_v2_selected = false;
 
 RegAccessResourceDumpFetcher::RegAccessResourceDumpFetcher(mfile_t* mfile,
                                                            device_attributes device_attrs,

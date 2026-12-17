@@ -42,6 +42,7 @@
 #include "test_utils.h"
 
 #include "gtest/gtest.h"
+#include <algorithm>
 #include <cstdint>
 #include <cstring>
 #include <iostream>
@@ -409,6 +410,32 @@ TEST_F(MftTelemetryDeviceTest, OpInfoWithInvalidHeaderSize)
     opInfo.header.size = 1;
     MstStatus status = mstGetTelemetryOperationalInfo(mstDevice, nullptr, &opInfo);
     EXPECT_EQ(status, MST_ERROR_INVALID_ARGUMENT);
+}
+
+// A caller built with older headers passes a smaller struct and says so in header.size: the getter accepts it.
+// Returns how many bytes past header.size get() changed.
+template<typename T>
+long bytesWrittenPastHeaderSize(MstStatus (*get)(MstDevice, const MstTelemetryContext*, T*), MstDevice device)
+{
+    T record;
+    memset(&record, 0xA5, sizeof(record));
+    const unsigned int size = sizeof(mstQueryHeader) + 1;
+    record.header.size = size;
+    EXPECT_NE(get(device, nullptr, &record), MST_ERROR_INVALID_ARGUMENT) << "header.size " << size << " was rejected";
+    EXPECT_EQ(record.header.size, size);
+    const unsigned char* bytes = reinterpret_cast<const unsigned char*>(&record);
+    return std::count_if(bytes + size, bytes + sizeof(record), [](unsigned char b) { return b != 0xA5; });
+}
+
+TEST_F(MftTelemetryDeviceTest, GettersWriteOnlyHeaderSizeBytes)
+{
+    SKIP_IF_NO_DEVICE();
+    EXPECT_EQ(bytesWrittenPastHeaderSize(mstGetTelemetryOperationalInfo, mstDevice), 0);
+    EXPECT_EQ(bytesWrittenPastHeaderSize(mstGetFecHistogram, mstDevice), 0);
+    EXPECT_EQ(bytesWrittenPastHeaderSize(mstGetCountersInfo, mstDevice), 0);
+    EXPECT_EQ(bytesWrittenPastHeaderSize(mstGetCableDDMInfo, mstDevice), 0);
+    EXPECT_EQ(bytesWrittenPastHeaderSize(mstGetTroubleShootingInfo, mstDevice), 0);
+    EXPECT_EQ(bytesWrittenPastHeaderSize(mstGetModuleInfo, mstDevice), 0);
 }
 
 TEST_F(MftTelemetryDeviceTest, OpInfoNullPtr)
@@ -1088,6 +1115,26 @@ TEST_F(MftTelemetryDeviceTest, GetLastErrorAfterSuccess)
         const char* err = mstGetLastErrorString(mstDevice);
         EXPECT_NE(err, nullptr);
     }
+}
+
+TEST_F(MftTelemetryDeviceTest, ReleasingOneOfTwoHandlesKeepsTheOtherWorking)
+{
+    SKIP_IF_NO_DEVICE();
+    MstTelemetryOperationalInfo opInfo;
+    MST_QUERY_INIT(&opInfo);
+    SKIP_IF_PORT_UNREACHABLE(mstGetTelemetryOperationalInfo(mstDevice, nullptr, &opInfo));
+    MstDevice other = nullptr;
+    ASSERT_EQ(mstGetDeviceHandle(&other, g_devicePci.c_str()), MST_SUCCESS) << mstGetInitErrorString();
+    for (MstDevice device : {other, mstDevice})
+    {
+        MST_QUERY_INIT(&opInfo);
+        EXPECT_EQ(mstGetTelemetryOperationalInfo(device, nullptr, &opInfo), MST_SUCCESS)
+          << mstGetLastErrorString(device);
+    }
+    EXPECT_EQ(mstReleaseDeviceHandle(other), MST_SUCCESS);
+    MST_QUERY_INIT(&opInfo);
+    EXPECT_EQ(mstGetTelemetryOperationalInfo(mstDevice, nullptr, &opInfo), MST_SUCCESS)
+      << mstGetLastErrorString(mstDevice);
 }
 
 #ifndef MFT_SDK_SO_UNIFIED

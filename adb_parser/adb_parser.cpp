@@ -645,10 +645,20 @@ typename _Adb_impl<e, O>::PathPart
 }
 
 template<bool e, typename O>
+const Regex::regex _Adb_impl<e, O>::PATH_PART_PATTERN(
+#if defined(USE_STDLIB_REGEX)
+  // POSIX ERE treats '\' literally inside [...], so ']' must follow '^' unescaped.
+  "(\\.)?(\\w+)(\\[([^]]*)])?(@\\([^)]*\\))?"
+#else
+  // ECMAScript (std::regex, e.g. FreeBSD libc++) requires '\]' inside [...] and outside.
+  "(\\.)?(\\w+)(\\[([^\\]]*)\\])?(@\\([^)]*\\))?"
+#endif
+);
+
+template<bool e, typename O>
 vector<typename _Adb_impl<e, O>::SplittedPath> _Adb_impl<e, O>::parse_missing_sons(AdbNode& node,
                                                                                    bool allowMultipleExceptions)
 {
-    static Regex::regex path_part_pattern("(\\.)?(\\w+)(\\[([^]]*)])?(@\\([^)]*\\))?");
     vector<SplittedPath> missing_sons;
     auto found_it = node.attrs.find("missing_sons");
     if (found_it != node.attrs.end() && !found_it->second.empty())
@@ -662,7 +672,7 @@ vector<typename _Adb_impl<e, O>::SplittedPath> _Adb_impl<e, O>::parse_missing_so
                 SplittedPath splitted_missing_son;
                 Regex::sregex_iterator it_end;
                 Regex::smatch::difference_type prev_end(0);
-                for (Regex::sregex_iterator it(path.begin(), path.end(), path_part_pattern); it != it_end; ++it)
+                for (Regex::sregex_iterator it(path.begin(), path.end(), PATH_PART_PATTERN); it != it_end; ++it)
                 {
                     auto& match = *it;
                     if (match.position() != prev_end)

@@ -114,12 +114,11 @@ public:
 
 private:
     NvToolsLogger();
-    ~NvToolsLogger();
+    ~NvToolsLogger() = delete;
     NvToolsLogger(const NvToolsLogger&) = delete;
     NvToolsLogger& operator=(const NvToolsLogger&) = delete;
 
     void initialize();
-    void destroy();
 
     struct Impl;
     Impl* _impl;

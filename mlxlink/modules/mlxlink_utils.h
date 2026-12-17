@@ -39,6 +39,7 @@
 #include <math.h>
 #include <signal.h>
 #include <cmath>
+#include <ctime>
 
 using namespace std;
 
@@ -197,6 +198,7 @@ void updateColumnWidthPopulateTable(std::vector<std::pair<std::string, u_int32_t
                                     u_int32_t unformattedStrLen,
                                     bool isActive = true);
 void printProgressBar(int completion, const std::string& preStr, const std::string& endStr);
+struct tm getLocalTime(time_t seconds);
 std::string string_format(const char* format, ...);
 
 u_int32_t prrMeasDataDwordsForType(u_int32_t measType);

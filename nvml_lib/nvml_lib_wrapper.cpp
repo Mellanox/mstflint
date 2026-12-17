@@ -64,7 +64,8 @@ void NvmlLibWrapper::InitNvmlSDK()
 
 void NvmlLibWrapper::LoadDynamicLib()
 {
-    _libraryHandle = dlopen(_libPath.c_str(), RTLD_LAZY);
+    // RTLD_NODELETE: dlclose never unloads, as an unload waits for any fork() in progress (atfork unregistration).
+    _libraryHandle = dlopen(_libPath.c_str(), RTLD_LAZY | RTLD_NODELETE);
     if (!_libraryHandle) {
         throw NvmlException("Failed to load %s, %s\n", _libPath.c_str(), dlerror());
     }

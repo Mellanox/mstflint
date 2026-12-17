@@ -93,15 +93,15 @@ std::string getApsuRangeHelp(const string& flagName)
     return "[" + to_string(param->minValue) + "-" + to_string(param->maxValue) + "]";
 }
 
-MlxlinkMaps* MlxlinkMaps::instance = NULL;
-
 MlxlinkMaps* MlxlinkMaps::getInstance()
 {
-    if (!instance)
-    {
-        instance = new MlxlinkMaps();
-    }
+    static MlxlinkMaps* const instance = new MlxlinkMaps();
     return instance;
+}
+
+std::unique_ptr<MlxlinkMaps, MlxlinkMaps::Deleter> MlxlinkMaps::create()
+{
+    return std::unique_ptr<MlxlinkMaps, Deleter>(new MlxlinkMaps());
 }
 
 void MlxlinkMaps::initPublicStrings()
@@ -2514,11 +2514,6 @@ void MlxlinkMaps::initNvlinkPhy6CauseListMapping()
     _nvlinkPhy6CauseList2[CAUSE_LP_ERR4] = "lp_err4";
     _nvlinkPhy6CauseList2[CAUSE_PHY_ERROR_CAUSE] = "phy_error_cause";
     _nvlinkPhy6CauseList2[CAUSE_VCRC_ERROR_CAUSE] = "vcrc_error_cause";
-}
-
-MlxlinkMaps::~MlxlinkMaps()
-{
-    instance = nullptr;
 }
 
 void MlxlinkMaps::initSdkCableTechnologyMapping()

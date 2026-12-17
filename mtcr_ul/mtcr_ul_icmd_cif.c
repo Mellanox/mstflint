@@ -127,6 +127,22 @@
     }
 #define RESTORE_SPACE(mf) mset_addr_space(mf, AS_CR_SPACE)
 
+#if defined(__linux__) && !defined(__VMKERNEL_UW_NATIVE__)
+#include <sys/syscall.h>
+long syscall(long number, ...); // <unistd.h> declares it only for _GNU_SOURCE
+#endif
+
+// The semaphore owner. A thread id, not the pid: two threads of one process can reach one ASIC through two PCI slots
+// (Socket Direct). A single-threaded tool still writes its pid, since its only thread id equals it.
+static u_int32_t icmd_semaphore_owner(void)
+{
+#if defined(__linux__) && !defined(__VMKERNEL_UW_NATIVE__)
+    return (u_int32_t)syscall(SYS_gettid);
+#else
+    return (u_int32_t)getpid();
+#endif
+}
+
 static int MWRITE4_ICMD(mfile* mf, int offset, u_int32_t value)
 {
     SET_SPACE_FOR_ICMD_ACCESS(mf);
@@ -610,11 +626,11 @@ static int icmd_take_semaphore_com(mfile* mf, u_int32_t expected_read_val)
             {
                 MTCR_LOG_DEBUG("ICMD_SEMAPHORE: Writing expected_read_val=0x%x to semaphore", expected_read_val);
                 MWRITE4_SEMAPHORE(mf, mf->icmd.semaphore_addr,
-                                  expected_read_val); // Attempt to take the semaphore by writing the PID
+                                  expected_read_val); // Attempt to take the semaphore by writing the owner (thread id)
             }
             MREAD4_SEMAPHORE(mf, mf->icmd.semaphore_addr, &read_val);
             MTCR_LOG_DEBUG("ICMD_SEMAPHORE: read_val=0x%x expected_read_val=0x%x", read_val, expected_read_val);
-            if (read_val == expected_read_val) // Semaphore was free (PID if VSC, 0 if non-VSC)
+            if (read_val == expected_read_val) // Semaphore was free (owner if VSC, 0 if non-VSC)
             {
                 if (!is_gw_access(mf))
                 {
@@ -648,18 +664,13 @@ int icmd_take_semaphore(mfile* mf)
 {
     /* open icmd interface by demand */
     int ret;
-    static u_int32_t pid = 0;
 
     ret = icmd_open(mf);
     CHECK_RC(ret);
 
     if (mf->functional_vsec_supp)
     {
-        if (!pid)
-        {
-            pid = getpid();
-        }
-        return icmd_take_semaphore_com(mf, pid);
+        return icmd_take_semaphore_com(mf, icmd_semaphore_owner());
     }
     else
     {
@@ -931,13 +942,8 @@ static int icmd_init_vcr_crspace_addr(mfile* mf)
 static int icmd_init_vcr(mfile* mf)
 {
     int rc = ME_OK;
-    static u_int32_t pid = 0;
-    static u_int32_t size = 0;
-
-    if (!pid)
-    {
-        pid = getpid();
-    }
+    u_int32_t owner = icmd_semaphore_owner();
+    u_int32_t size = 0;
 
     mf->icmd.cmd_addr = VCR_CMD_ADDR;
     mf->icmd.ctrl_addr = VCR_CTRL_ADDR;
@@ -946,7 +952,7 @@ static int icmd_init_vcr(mfile* mf)
     mf->icmd.syndrome = 0;
     MTCR_LOG_DEBUG("Getting VCR_CMD_SIZE_ADDR");
 
-    rc = icmd_take_semaphore_com(mf, pid);
+    rc = icmd_take_semaphore_com(mf, owner);
     CHECK_RC(rc);
     /* get max command size */
     rc = MREAD4_ICMD(mf, VCR_CMD_SIZE_ADDR, &mf->icmd.max_cmd_size);
@@ -954,7 +960,7 @@ static int icmd_init_vcr(mfile* mf)
     icmd_clear_semaphore_com(mf);
     CHECK_RC(rc);
     /* adrianc: they should provide this bit as well in virtual cr-space atm get from cr-space */
-    rc = icmd_take_semaphore_com(mf, pid);
+    rc = icmd_take_semaphore_com(mf, owner);
     CHECK_RC(rc);
     rc = icmd_init_vcr_crspace_addr(mf);
     icmd_clear_semaphore_com(mf);

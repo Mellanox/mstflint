@@ -54,10 +54,9 @@ const string _AdbCondition_impl<T_OFFSET>::DOLLAR = "__dollar__";
 template<typename T_OFFSET>
 const string _AdbCondition_impl<T_OFFSET>::DUNDER = "__";
 template<typename T_OFFSET>
-const string _AdbCondition_impl<T_OFFSET>::VARIABLE_PATTERN =
-  "(\\$\\(([a-zA-Z_]\\w*)\\)(\\.[a-zA-Z_]\\w*)*)|([a-zA-Z_]\\w*(\\.[a-zA-Z_]\\w*)*)";
+const Regex::regex _AdbCondition_impl<T_OFFSET>::VARIABLE_PATTERN("(\\$\\(([a-zA-Z_]\\w*)\\)(\\.[a-zA-Z_]\\w*)*)|([a-zA-Z_]\\w*(\\.[a-zA-Z_]\\w*)*)");
 template<typename T_OFFSET>
-const string _AdbCondition_impl<T_OFFSET>::SIMPLE_NAME_PATTERN = "[a-zA-Z_]\\w*";
+const Regex::regex _AdbCondition_impl<T_OFFSET>::SIMPLE_NAME_PATTERN("[a-zA-Z_]\\w*");
 template<typename T_OFFSET>
 const std::array<const char*, 42> _AdbCondition_impl<T_OFFSET>::OPERATOR_STRINGS = {
   ":", "POW2", "'", "LOG2", "!", "-", "~", "+", "SWAP32", "SWAP16",
@@ -83,9 +82,7 @@ void _AdbCondition_impl<T_OFFSET>::init(string& condition_str)
 template<typename T_OFFSET>
 void _AdbCondition_impl<T_OFFSET>::init_variables()
 {
-    static const Regex::regex variable_regex(VARIABLE_PATTERN);
-
-    Regex::sregex_iterator var_match_iter(_condition_str.begin(), _condition_str.end(), variable_regex);
+    Regex::sregex_iterator var_match_iter(_condition_str.begin(), _condition_str.end(), VARIABLE_PATTERN);
     Regex::sregex_iterator var_match_end;
     for (; var_match_iter != var_match_end; ++var_match_iter)
     {
@@ -223,8 +220,7 @@ void _AdbCondition_impl<T_OFFSET>::update_enum(const string& var_name)
         {
             continue;
         }
-        static const Regex::regex name_regex(SIMPLE_NAME_PATTERN);
-        Regex::sregex_iterator word_match_iter(enum_scope.begin(), enum_scope.end(), name_regex);
+        Regex::sregex_iterator word_match_iter(enum_scope.begin(), enum_scope.end(), SIMPLE_NAME_PATTERN);
         Regex::sregex_iterator word_match_end;
         for (; word_match_iter != word_match_end; ++word_match_iter)
         {

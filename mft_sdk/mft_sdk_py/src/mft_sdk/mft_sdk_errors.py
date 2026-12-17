@@ -150,7 +150,7 @@ def check_status(status: MstStatus, device_handle: MstDevice = None):
     Raises:
         MftSdkException: If status indicates an error
     """
-    if device_handle:
+    if device_handle is not None:  # a device call, also on a closed (NULL) handle
         message = get_last_error_string(device_handle)
     else:
         message = get_init_error_string()

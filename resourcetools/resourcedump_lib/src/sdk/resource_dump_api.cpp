@@ -38,6 +38,7 @@
 #include "resource_dump_segments.h"
 
 #include <common/compatibility.h>
+#include "utils.h"
 
 #include <istream>
 
@@ -100,15 +101,14 @@ string get_menu_data(QueryCommand& query_command, endianess_t endianess)
     }
 
     auto record_data_size = sizeof(menu_record_data) * record_data_count;
+    data.assign(reinterpret_cast<const char*>(&(*query_command.menu_records)), record_data_size);
 
     if (__BYTE_ORDER != __BIG_ENDIAN && endianess == endianess_t::RD_BIG_ENDIAN)
     {
-        data = query_command.get_big_endian_string();
-        data.resize(record_data_size);
-    }
-    else
-    {
-        data.assign(reinterpret_cast<const char*>(&(*query_command.menu_records)), record_data_size);
+        // Only the records: the query stream starts with the response headers.
+        // The conversion takes the write position as the size, so ate puts it at the end.
+        stringstream records{data, ios::in | ios::out | ios::ate};
+        data = get_big_endian_string_impl(records);
     }
 
     return data;

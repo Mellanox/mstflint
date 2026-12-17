@@ -41,6 +41,7 @@
 #include <sstream>
 #include <string>
 #include "json/json.h"
+#include "mft_sdk/mft_sdk_call.h"
 #include "mft_sdk/mft_sdk_class.hpp"
 #include "mft_sdk/mft_sdk_telemetry.h"
 #include "mft_sdk/mft_sdk_query.h"
@@ -92,6 +93,7 @@ const MstTelemetryContext& resolveTelemetryContext(const MstTelemetryContext* co
 
 // The struct-shaped getters fill fields read out of network-only pages, so a PCIe port has no
 // answer to give them. Saying so beats handing back a network reading the caller did not ask for.
+// They check it inside the device call, so the handle is checked first.
 MstStatus validateNetworkTelemetryContext(const MstTelemetryContext* context)
 {
     const MstStatus status = validateTelemetryContext(context);
@@ -219,6 +221,7 @@ MlxlinkCommander* MftSdk::getMlxlinkCommanderInstance()
 {
     if (_mstMlxLinkSdkInstance == nullptr)
     {
+        std::lock_guard<std::mutex> start(MftSdkCall::startMutex());
         _mstMlxLinkSdkInstance = std::unique_ptr<MlxlinkCommander>(new MlxlinkCommander(_deviceIdentifier));
         _mstMlxLinkSdkInstance->setSilentMode();
         _mfiles.push_back(_mstMlxLinkSdkInstance->_mf);
@@ -518,17 +521,19 @@ MstStatus MftSdk::getTelemetryOperationalInfo(MstTelemetryOperationalInfo* opera
         return _lastError.status;
     }
 
-    MST_QUERY_CLEAR(operationalInfo);
+    MstTelemetryOperationalInfo filled;
+    MST_QUERY_INIT(&filled);
 
     try
     {
         _mstMlxLinkSdkInstance->showOperationalInfo();
-        extractOperationalInfoFromJson(operationalInfo);
+        extractOperationalInfoFromJson(&filled);
     }
     catch (const std::exception& e)
     {
         setLastError(MST_ERROR_FAILED_TO_GET_TELEMETRY, e.what());
     }
+    copyToCaller(operationalInfo, filled);
     return _lastError.status;
 }
 
@@ -568,7 +573,8 @@ MstStatus MftSdk::getFecHistogram(MstFecHistogram* fecHistogram, const MstTeleme
         return _lastError.status;
     }
 
-    MST_QUERY_CLEAR(fecHistogram);
+    MstFecHistogram filled;
+    MST_QUERY_INIT(&filled);
 
     try
     {
@@ -580,13 +586,14 @@ MstStatus MftSdk::getFecHistogram(MstFecHistogram* fecHistogram, const MstTeleme
             throw MftGeneralException(_mstMlxLinkSdkInstance->getAllUnhandledErrors());
         }
         _mstMlxLinkSdkInstance->_portInfo->showHistogram();
-        mlxlinkGetFecHistogram(fecHistogram);
+        mlxlinkGetFecHistogram(&filled);
     }
 
     catch (const std::exception& e)
     {
         setLastError(MST_ERROR_FAILED_TO_GET_TELEMETRY, e.what());
     }
+    copyToCaller(fecHistogram, filled);
     return _lastError.status;
 }
 
@@ -731,17 +738,19 @@ MstStatus MftSdk::getCountersInfo(MstCountersInfo* countersInfo, const MstTeleme
         return _lastError.status;
     }
 
-    MST_QUERY_CLEAR(countersInfo);
+    MstCountersInfo filled;
+    MST_QUERY_INIT(&filled);
 
     try
     {
         _mstMlxLinkSdkInstance->showCountersInfo();
-        extractCountersInfoFromJson(countersInfo);
+        extractCountersInfoFromJson(&filled);
     }
     catch (const std::exception& e)
     {
         setLastError(MST_ERROR_FAILED_TO_GET_TELEMETRY, e.what());
     }
+    copyToCaller(countersInfo, filled);
     return _lastError.status;
 }
 
@@ -871,18 +880,20 @@ MstStatus MftSdk::getCableDDMInfo(MstCableDDMInfo* cableDDMInfo, const MstTeleme
         return _lastError.status;
     }
 
-    MST_QUERY_CLEAR(cableDDMInfo);
+    MstCableDDMInfo filled;
+    MST_QUERY_INIT(&filled);
 
     try
     {
         _mstMlxLinkSdkInstance->showCableDDM();
         mlxlinkThrowOnUnhandledErrors();
-        extractCableDDMInfoFrom(cableDDMInfo);
+        extractCableDDMInfoFrom(&filled);
     }
     catch (const std::exception& e)
     {
         setLastError(MST_ERROR_FAILED_TO_GET_TELEMETRY, e.what());
     }
+    copyToCaller(cableDDMInfo, filled);
     return _lastError.status;
 }
 
@@ -1313,17 +1324,19 @@ MstStatus MftSdk::getTroubleShootingInfo(MstTroubleShootingInfo* troubleShooting
         return _lastError.status;
     }
 
-    MST_QUERY_CLEAR(troubleShootingInfo);
+    MstTroubleShootingInfo filled;
+    MST_QUERY_INIT(&filled);
 
     try
     {
         _mstMlxLinkSdkInstance->troubInfoPage();
-        extractTroubleShootingInfoFromJson(troubleShootingInfo);
+        extractTroubleShootingInfoFromJson(&filled);
     }
     catch (const std::exception& e)
     {
         setLastError(MST_ERROR_FAILED_TO_GET_TELEMETRY, e.what());
     }
+    copyToCaller(troubleShootingInfo, filled);
     return _lastError.status;
 }
 
@@ -1339,17 +1352,19 @@ MstStatus MftSdk::getModuleInfo(MstModuleInfo* moduleInfo, const MstTelemetryCon
         return _lastError.status;
     }
 
-    MST_QUERY_CLEAR(moduleInfo);
+    MstModuleInfo filled;
+    MST_QUERY_INIT(&filled);
 
     try
     {
         _mstMlxLinkSdkInstance->showModuleInfo();
-        extractModuleInfoFromJson(moduleInfo);
+        extractModuleInfoFromJson(&filled);
     }
     catch (const std::exception& e)
     {
         setLastError(MST_ERROR_FAILED_TO_GET_TELEMETRY, e.what());
     }
+    copyToCaller(moduleInfo, filled);
     return _lastError.status;
 }
 
@@ -1738,82 +1753,52 @@ extern "C"
                                              const MstTelemetryContext* context,
                                              MstTelemetryOperationalInfo* operationalInfo)
     {
-        if (!mstDevice)
-        {
-            return MST_ERROR_INVALID_ARGUMENT;
-        }
-        const MstStatus contextStatus = validateNetworkTelemetryContext(context);
-        if (contextStatus != MST_SUCCESS)
-        {
-            return contextStatus;
-        }
-
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->getTelemetryOperationalInfo(operationalInfo, resolveTelemetryContext(context));
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_GET_TELEMETRY,
+                                [&](MftSdk& instance)
+                                {
+                                    const MstStatus contextStatus = validateNetworkTelemetryContext(context);
+                                    return contextStatus != MST_SUCCESS ? contextStatus : instance.getTelemetryOperationalInfo(operationalInfo, resolveTelemetryContext(context));
+                                });
     }
 
     MstStatus mstGetFecHistogram(MstDevice mstDevice, const MstTelemetryContext* context, MstFecHistogram* fecHistogram)
     {
-        if (!mstDevice)
-        {
-            return MST_ERROR_INVALID_ARGUMENT;
-        }
-        const MstStatus contextStatus = validateNetworkTelemetryContext(context);
-        if (contextStatus != MST_SUCCESS)
-        {
-            return contextStatus;
-        }
-
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->getFecHistogram(fecHistogram, resolveTelemetryContext(context));
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_GET_TELEMETRY,
+                                [&](MftSdk& instance)
+                                {
+                                    const MstStatus contextStatus = validateNetworkTelemetryContext(context);
+                                    return contextStatus != MST_SUCCESS ? contextStatus : instance.getFecHistogram(fecHistogram, resolveTelemetryContext(context));
+                                });
     }
 
     MstStatus mstGetCountersInfo(MstDevice mstDevice, const MstTelemetryContext* context, MstCountersInfo* countersInfo)
     {
-        if (!mstDevice)
-        {
-            return MST_ERROR_INVALID_ARGUMENT;
-        }
-        const MstStatus contextStatus = validateNetworkTelemetryContext(context);
-        if (contextStatus != MST_SUCCESS)
-        {
-            return contextStatus;
-        }
-
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->getCountersInfo(countersInfo, resolveTelemetryContext(context));
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_GET_TELEMETRY,
+                                [&](MftSdk& instance)
+                                {
+                                    const MstStatus contextStatus = validateNetworkTelemetryContext(context);
+                                    return contextStatus != MST_SUCCESS ? contextStatus : instance.getCountersInfo(countersInfo, resolveTelemetryContext(context));
+                                });
     }
 
     MstStatus mstGetCableDDMInfo(MstDevice mstDevice, const MstTelemetryContext* context, MstCableDDMInfo* cableDDMInfo)
     {
-        if (!mstDevice)
-        {
-            return MST_ERROR_INVALID_ARGUMENT;
-        }
-        const MstStatus contextStatus = validateNetworkTelemetryContext(context);
-        if (contextStatus != MST_SUCCESS)
-        {
-            return contextStatus;
-        }
-
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->getCableDDMInfo(cableDDMInfo, resolveTelemetryContext(context));
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_GET_TELEMETRY,
+                                [&](MftSdk& instance)
+                                {
+                                    const MstStatus contextStatus = validateNetworkTelemetryContext(context);
+                                    return contextStatus != MST_SUCCESS ? contextStatus : instance.getCableDDMInfo(cableDDMInfo, resolveTelemetryContext(context));
+                                });
     }
 
     MstStatus mstGetModuleInfo(MstDevice mstDevice, const MstTelemetryContext* context, MstModuleInfo* moduleInfo)
     {
-        if (!mstDevice)
-        {
-            return MST_ERROR_INVALID_ARGUMENT;
-        }
-        const MstStatus contextStatus = validateNetworkTelemetryContext(context);
-        if (contextStatus != MST_SUCCESS)
-        {
-            return contextStatus;
-        }
-
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->getModuleInfo(moduleInfo, resolveTelemetryContext(context));
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_GET_TELEMETRY,
+                                [&](MftSdk& instance)
+                                {
+                                    const MstStatus contextStatus = validateNetworkTelemetryContext(context);
+                                    return contextStatus != MST_SUCCESS ? contextStatus : instance.getModuleInfo(moduleInfo, resolveTelemetryContext(context));
+                                });
     }
 
     MstStatus mstGetTroubleShootingInfo(MstDevice mstDevice,
@@ -1825,44 +1810,49 @@ extern "C"
             return MST_ERROR_INVALID_ARGUMENT;
         }
 
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->getTroubleShootingInfo(troubleShootingInfo, resolveTelemetryContext(context));
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_GET_TELEMETRY, [&](MftSdk& instance) { return instance.getTroubleShootingInfo(troubleShootingInfo, resolveTelemetryContext(context)); });
     }
 
     MstStatus
       mstGetTelemetryJson(MstDevice mstDevice, const MstTelemetryContext* context, uint32_t views, char** jsonOut)
     {
+        if (jsonOut)
+        {
+            *jsonOut = nullptr; // first: the caller may free it after any failure
+        }
         if (!mstDevice || !jsonOut || validateTelemetryContext(context) != MST_SUCCESS)
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
 
-        const MstTelemetryContext& selection = resolveTelemetryContext(context);
-        if (TelemetryContextView(selection).hasConflictingPortSelection())
-        {
-            return MST_ERROR_INVALID_ARGUMENT;
-        }
-
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->getTelemetryJson(views, selection, jsonOut);
+        // getPort() allocates: check the port selection inside the C boundary.
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_GET_TELEMETRY,
+                                [&](MftSdk& instance)
+                                {
+                                    const MstTelemetryContext& selection = resolveTelemetryContext(context);
+                                    return TelemetryContextView(selection).hasConflictingPortSelection() ? MST_ERROR_INVALID_ARGUMENT : instance.getTelemetryJson(views, selection, jsonOut);
+                                });
     }
 
     MstStatus
       mstGetTelemetryText(MstDevice mstDevice, const MstTelemetryContext* context, uint32_t views, char** textOut)
     {
+        if (textOut)
+        {
+            *textOut = nullptr; // first: the caller may free it after any failure
+        }
         if (!mstDevice || !textOut || validateTelemetryContext(context) != MST_SUCCESS)
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
 
-        const MstTelemetryContext& selection = resolveTelemetryContext(context);
-        if (TelemetryContextView(selection).hasConflictingPortSelection())
-        {
-            return MST_ERROR_INVALID_ARGUMENT;
-        }
-
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->getTelemetryText(views, selection, textOut);
+        // getPort() allocates: check the port selection inside the C boundary.
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_GET_TELEMETRY,
+                                [&](MftSdk& instance)
+                                {
+                                    const MstTelemetryContext& selection = resolveTelemetryContext(context);
+                                    return TelemetryContextView(selection).hasConflictingPortSelection() ? MST_ERROR_INVALID_ARGUMENT : instance.getTelemetryText(views, selection, textOut);
+                                });
     }
 
     MstStatus mstFreeJsonString(char* json)

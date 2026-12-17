@@ -35,6 +35,7 @@
  */
 
 #include "mft_sdk/mft_sdk_i2c_access.h"
+#include "mft_sdk/mft_sdk_call.h"
 #include "mft_sdk/mft_sdk_class.hpp"
 #include "mtcr.h"
 
@@ -75,22 +76,12 @@ extern "C"
 {
     MstStatus mstSetI2cSecondary(MstDevice mstDevice, uint8_t newI2cSecondaryAddress)
     {
-        if (!mstDevice)
-        {
-            return MST_ERROR_INVALID_ARGUMENT;
-        }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->setI2cSecondary(newI2cSecondaryAddress);
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_SET_I2C_SECONDARY, [&](MftSdk& instance) { return instance.setI2cSecondary(newI2cSecondaryAddress); });
     }
 
     MstStatus mstGetI2cSecondary(MstDevice mstDevice, uint8_t* i2cSecondaryAddress)
     {
-        if (!mstDevice)
-        {
-            return MST_ERROR_INVALID_ARGUMENT;
-        }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->getI2cSecondary(i2cSecondaryAddress);
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_UNKNOWN, [&](MftSdk& instance) { return instance.getI2cSecondary(i2cSecondaryAddress); });
     }
 
 } // extern "C"

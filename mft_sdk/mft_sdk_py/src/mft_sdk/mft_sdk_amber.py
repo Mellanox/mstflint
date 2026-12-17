@@ -98,10 +98,13 @@ class MstAmberReport(MftSdkStruct):
 
 
 LIB.mstGetAmberJson.argtypes = [MstDevice, POINTER(MstAmberContext.c_type), POINTER(c_char_p)]
+LIB.mstGetAmberJson.restype = c_uint  # MstStatus
 LIB.mstFreeJsonString.argtypes = [c_void_p]
 LIB.mstGetAmberReport.argtypes = [
     MstDevice, POINTER(MstAmberContext.c_type), POINTER(MstAmberReport.c_type)]
+LIB.mstGetAmberReport.restype = c_uint  # MstStatus
 LIB.mstFreeAmberReport.argtypes = [POINTER(MstAmberReport.c_type)]
+LIB.mstFreeAmberReport.restype = None  # void
 
 
 def _build_amber_context(port: str, sheets: Sequence[int], *, port_type: TelemetryPortType = TelemetryPortType.NETWORK,

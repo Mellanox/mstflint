@@ -77,6 +77,10 @@ def _setup_discovery_functions(lib: CDLL):
     lib.mstFreePCIeSubInterfaces.argtypes = [POINTER(MstPcieSubInterfaceInfo.c_type)]
     lib.mstFreePCIeSubInterfaces.restype = c_uint32  # MstStatus
 
+    # MstStatus mstGetDeviceHandle(MstDevice* mstDevice, const char* deviceIdentifier);
+    lib.mstGetDeviceHandle.argtypes = [POINTER(MstDevice), c_char_p]
+    lib.mstGetDeviceHandle.restype = c_uint32  # MstStatus
+
     # MstStatus mstGetDeviceHandleWithI2cSecondary(MstDevice* mstDevice, const char* deviceIdentifier, c_uint8 i2cSecondaryAddress);
     # Exported only by an SDK built with --enable-i2c.
     if hasattr(lib, "mstGetDeviceHandleWithI2cSecondary"):
@@ -109,6 +113,10 @@ def discover_available_devices(interface_types: Optional[List[MstInterfaceType]]
 
     Returns:
         List[MstDeviceInfo]: List of discovered device information
+
+    Raises:
+        MftSdkException: MST_ERROR_NO_AVAILABLE_DEVICES if no device is listed, or if devices are
+            listed but none opens (for example without root).
     """
     if interface_types is None:
         interface_types = list(MstInterfaceType)

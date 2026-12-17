@@ -42,6 +42,7 @@
 #include <vector>
 
 #include "mft_sdk/mft_sdk_amber.h"
+#include "mft_sdk/mft_sdk_call.h"
 #include "mft_sdk/mft_sdk_class.hpp"
 
 namespace
@@ -237,49 +238,47 @@ extern "C"
 {
     MstStatus mstGetAmberJson(MstDevice mstDevice, const MstAmberContext* context, char** jsonOut)
     {
-        if (!mstDevice || !jsonOut)
+        if (jsonOut)
         {
-            return MST_ERROR_INVALID_ARGUMENT;
+            *jsonOut = nullptr; // first: the caller may free it after any failure
         }
-        *jsonOut = nullptr;
-        if (!amberContextSheetCountValid(context))
-        {
-            return MST_ERROR_INVALID_ARGUMENT;
-        }
-
-        const TelemetryContextView selection(context ? context->base : defaultTelemetryContext());
-        if (selection.hasConflictingPortSelection())
+        if (!mstDevice || !jsonOut || !amberContextSheetCountValid(context))
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
 
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->getAmberJson(selection.getPort(), selection.getPortType(), selection.getDpn(),
-                                      amberContextSheets(context), jsonOut);
+        // getPort() and amberContextSheets() allocate: evaluate them inside the C boundary.
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_COLLECT_AMBER,
+                                [&](MftSdk& instance)
+                                {
+                                    const TelemetryContextView selection(context ? context->base : defaultTelemetryContext());
+                                    return selection.hasConflictingPortSelection() ?
+                                             MST_ERROR_INVALID_ARGUMENT :
+                                             instance.getAmberJson(selection.getPort(), selection.getPortType(), selection.getDpn(), amberContextSheets(context), jsonOut);
+                                });
     }
 
     MstStatus mstGetAmberReport(MstDevice mstDevice, const MstAmberContext* context, MstAmberReport* report)
     {
-        if (!mstDevice || !report)
+        if (report)
         {
-            return MST_ERROR_INVALID_ARGUMENT;
+            report->ports = nullptr; // first: the caller may free it after any failure
+            report->port_count = 0;
         }
-        report->ports = nullptr;
-        report->port_count = 0;
-        if (!amberContextSheetCountValid(context))
-        {
-            return MST_ERROR_INVALID_ARGUMENT;
-        }
-
-        const TelemetryContextView selection(context ? context->base : defaultTelemetryContext());
-        if (selection.hasConflictingPortSelection())
+        if (!mstDevice || !report || !amberContextSheetCountValid(context))
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
 
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->getAmberReport(selection.getPort(), selection.getPortType(), selection.getDpn(),
-                                        amberContextSheets(context), report);
+        // getPort() and amberContextSheets() allocate: evaluate them inside the C boundary.
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_COLLECT_AMBER,
+                                [&](MftSdk& instance)
+                                {
+                                    const TelemetryContextView selection(context ? context->base : defaultTelemetryContext());
+                                    return selection.hasConflictingPortSelection() ?
+                                             MST_ERROR_INVALID_ARGUMENT :
+                                             instance.getAmberReport(selection.getPort(), selection.getPortType(), selection.getDpn(), amberContextSheets(context), report);
+                                });
     }
 
     void mstFreeAmberReport(MstAmberReport* report)

@@ -64,8 +64,6 @@ public:
     // Borrows an already-open device; the caller keeps ownership of the mfile.
     QueryCommand(mfile_t* mf, device_attributes device_attrs);
 
-    std::string get_big_endian_string();
-
     RecordList menu_records;
 
 protected:
