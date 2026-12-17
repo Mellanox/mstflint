@@ -41,7 +41,7 @@
 #include <sstream>
 #include <string>
 #include "json/json.h"
-#include "mft_sdk/mft_sdk_call.h"
+#include "mft_sdk/mft_sdk_call.hpp"
 #include "mft_sdk/mft_sdk_class.hpp"
 #include "mft_sdk/mft_sdk_telemetry.h"
 #include "mft_sdk/mft_sdk_query.h"
@@ -221,7 +221,7 @@ MlxlinkCommander* MftSdk::getMlxlinkCommanderInstance()
 {
     if (_mstMlxLinkSdkInstance == nullptr)
     {
-        std::lock_guard<std::mutex> start(MftSdkCall::startMutex());
+        MftSdkSetup setup;
         _mstMlxLinkSdkInstance = std::unique_ptr<MlxlinkCommander>(new MlxlinkCommander(_deviceIdentifier));
         _mstMlxLinkSdkInstance->setSilentMode();
         _mfiles.push_back(_mstMlxLinkSdkInstance->_mf);
