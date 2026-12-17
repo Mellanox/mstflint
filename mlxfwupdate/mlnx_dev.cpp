@@ -537,7 +537,6 @@ int MlnxDev::preBurn(string mfa_file,
     memset(&dev_fw_query, 0, sizeof(dev_fw_query));
     memset(&img_fw_query, 0, sizeof(img_fw_query));
     _burnSuccess = 0;
-    bool isStripedImage = false;
     string selectorTag;
 
     if (_isRedfishDevice)
@@ -547,6 +546,7 @@ int MlnxDev::preBurn(string mfa_file,
     }
 
     int flowType = imgacc.DetermineFlow(mfa_file, _psid);
+    bool isStripedImage = (flowType == MFA2_FLOW);
 
     if (!OpenDev())
     {
