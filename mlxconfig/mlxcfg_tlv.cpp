@@ -48,6 +48,7 @@
 #include <tools_layouts/tools_open_layouts.h>
 #include <tools_layouts/reg_access_hca_layouts.h>
 #include <mft_utils.h>
+#include "nvtoolslogger/NvToolsLogger.h"
 #include "mlxcfg_tlv.h"
 
 #include <muParser.h>
@@ -331,10 +332,7 @@ bool TLVConf::isFWSupported(mfile* mf, bool isWriteOperation)
         }
         if (!suppRead)
         {
-            if (mlxcfg_is_debug_enabled())
-            {
-                printf("Warning: TLV '%s' is not supported for read operation.\n", _name.c_str());
-            }
+            MLXCFG_LOG(WARNING, "TLV '%s' is not supported for read operation.", _name.c_str());
             return false;
         }
 
@@ -638,10 +636,7 @@ vector<pair<ParamView, string>> TLVConf::query(mfile* mf, QueryType qT)
         }
         else
         {
-            if (mlxcfg_is_debug_enabled())
-            {
-                printf("mnvda GET failed for %s settings emptyBuff\n", _name.c_str());
-            }
+            MLXCFG_LOG(INFO, "mnvda GET failed for %s settings emptyBuff", _name.c_str());
             unpack(emptyBuff.data(), qT); // in case mnvda failed , unpack default empty buff
         }
     }

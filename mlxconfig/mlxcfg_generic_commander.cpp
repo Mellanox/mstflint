@@ -60,6 +60,7 @@
 #include "mlxcfg_xml_tlv_builder.h"
 #include "common/tools_endianness.h"
 #include "mlxtokengenerator/mlxpsctoken.h"
+#include "nvtoolslogger/NvToolsLogger.h"
 
 using namespace std;
 using namespace mlxcfg;
@@ -545,19 +546,13 @@ bool GenericCommander::checkDependency(std::shared_ptr<TLVConf> cTLV, string dSt
                 return false;
             }
             dTLV->query(_mf, QueryNext);
-            // if (mlxcfg_is_debug_enabled())
-            // {
-            //     printf("checkDependency: dParamName = %s | val = %d\n", dParamName.c_str(),
-            //            dTLV->getParamValueByName(dParamName, QueryNext));
-            // }
-            expression.setVarVal((*it), dTLV->getParamValueByName(dParamName, QueryNext));
+            u_int32_t dParamVal = dTLV->getParamValueByName(dParamName, QueryNext);
+            MLXCFG_LOG(DEBUG, "dParamName = %s | val = %u", dParamName.c_str(), dParamVal);
+            expression.setVarVal((*it), dParamVal);
         }
     }
     bool result = expression.evaluate() != 0;
-    if (mlxcfg_is_debug_enabled())
-    {
-        printf("checkDependency: %s = %s\n", expression._expression.c_str(), result ? "true" : "false");
-    }
+    MLXCFG_LOG(INFO, "%s = %s", expression._expression.c_str(), result ? "true" : "false");
 
     return result;
 }
@@ -2344,9 +2339,9 @@ int RawCfgParams5thGen::setOnDev(mfile* mf, RawTlvMode mode)
     int rc;
 
     mft_signal_set_handling(1);
-    DEBUG_PRINT_SEND(&_nvdaTlv, mnvda);
+    MLXCFG_LOG_REG(mnvda, _nvdaTlv, "Data Sent:");
     rc = reg_access_mnvda(mf, mode == SET_RAW ? REG_ACCESS_METHOD_SET : REG_ACCESS_METHOD_GET, &_nvdaTlv);
-    DEBUG_PRINT_RECEIVE(&_nvdaTlv, mnvda);
+    MLXCFG_LOG_REG(mnvda, _nvdaTlv, "Data Received: rc=%d", rc);
     dealWithSignal();
     if (rc)
     {

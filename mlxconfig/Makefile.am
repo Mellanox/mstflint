@@ -41,6 +41,7 @@ AM_CPPFLAGS = \
     -I$(top_srcdir)/common -I$(top_builddir)/common \
     -I$(top_srcdir)/tools_layouts \
     -I$(top_srcdir)/mft_utils \
+    -I$(top_srcdir)/mft_core/mft_core_utils \
     -I$(top_srcdir)/dev_mgt \
     -I$(top_srcdir)/cmdif \
     -I$(top_srcdir)/tools_res_mgmt \
