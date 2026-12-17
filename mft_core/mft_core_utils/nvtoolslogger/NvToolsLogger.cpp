@@ -59,7 +59,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-static const size_t LOG_FORMAT_BUFFER_SIZE = 4096;
+static const size_t LOG_FORMAT_BUFFER_SIZE = 8192;
 static const size_t LOG_FILE_MAX_SIZE = 10 * 1024 * 1024; // 10 MB
 static const size_t LOG_FILE_MAX_FILES = 5;
 
