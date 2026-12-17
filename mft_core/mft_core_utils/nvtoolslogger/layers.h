@@ -59,6 +59,7 @@ enum mft_layer
     MFT_LAYER_CABLE_CDB,
     MFT_LAYER_MLXFWMANAGER,
     MFT_LAYER_MSTDUMP,
+    MFT_LAYER_MLXCONFIG,
 
     MFT_LAYER_COUNT
 };
@@ -93,6 +94,7 @@ enum class Layer
     CABLE_CDB = MFT_LAYER_CABLE_CDB,
     MLXFWMANAGER = MFT_LAYER_MLXFWMANAGER,
     MSTDUMP = MFT_LAYER_MSTDUMP,
+    MLXCONFIG = MFT_LAYER_MLXCONFIG,
     ALL = MFT_LAYER_COUNT
 };
 
@@ -123,6 +125,7 @@ inline const std::vector<LayerEntry>& getLayerTable()
       {Layer::CABLE_CDB, "cable_cdb"},
       {Layer::MLXFWMANAGER, "mlxfwmanager"},
       {Layer::MSTDUMP, "mstdump"},
+      {Layer::MLXCONFIG, "mlxconfig"},
       {Layer::ALL, "all"},
     };
     return table;
