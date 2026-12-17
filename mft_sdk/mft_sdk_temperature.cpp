@@ -39,13 +39,10 @@
 #include "mft_sdk/mft_sdk_class.hpp"
 #include "small_utils/mget_temp_lib.h"
 
-#include <mutex>
 #include <string>
 
 namespace
 {
-std::mutex g_thermalMutex; // the thermal library keeps its error text and register lists process-wide
-
 // mget_temp's return codes carry the whole device-path decision (GPU driver, livefish,
 // GPU ASIC, failed sensor read); the SDK only has to name each one.
 MstStatus translateReadError(int rc)
@@ -91,9 +88,13 @@ MstStatus MftSdk::getDeviceTemperature(int32_t* temperature)
     // The reader copies the thermal library's message here as it fails; fetching it
     // afterwards would race with any other thread that failed in the meantime.
     char readError[MGET_TEMP_MAX_ERR_LEN] = {0};
-    std::unique_lock<std::mutex> thermal(g_thermalMutex);
-    int rc = mget_temp_read_max_temperature(_mf, /*no_modules=*/false, &maxTemperature, readError, sizeof(readError));
-    thermal.unlock();
+    int rc = MGET_TEMP_OK;
+    {
+        // The thermal library keeps its error text and register lists process-wide; the setup scope also keeps a
+        // fork() from copying them half changed.
+        MftSdkSetup setup;
+        rc = mget_temp_read_max_temperature(_mf, /*no_modules=*/false, &maxTemperature, readError, sizeof(readError));
+    }
     if (rc != MGET_TEMP_OK)
     {
         setLastError(translateReadError(rc), readErrorMessage(rc, readError) + " for device " + _deviceIdentifier);

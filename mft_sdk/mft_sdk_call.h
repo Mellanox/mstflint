@@ -59,6 +59,9 @@ public:
     MftSdk* device() const { return _device; }
     MstStatus status() const { return _status; }              // not MST_SUCCESS: return it, touch nothing
     static MstDevice publish(std::unique_ptr<MftSdk> device); // a new handle, never reused
+    // MST_ERROR_UNKNOWN in a child forked inside an SDK call, setup or fork handler: the SDK's state may be half
+    // changed there, so every call fails without touching it.
+    static MstStatus usable();
     // Waits for the handle's calls in progress, then closes its device. MST_ERROR_INVALID_ARGUMENT for an unknown
     // handle.
     static MstStatus release(MstDevice handle);
@@ -80,10 +83,11 @@ private:
     int _cancelState;
 };
 
-// The scope in which devices open, close or are listed, and in which a backend starts (mopen + ADB parse): mtcr keeps
-// process-wide state for those, such as the forced I2C address, the GPU BAR size and the VFIO device registry, and a
-// backend start opens its device again. One scope at a time, in arrival order; a pthread_cancel acts after it ends.
-// Taken inside a device call, never the other way around. Defined in mft_sdk_call.cpp.
+// The scope in which devices open, close or are listed, in which a backend starts (mopen + ADB parse), and in which the
+// temperature is read: mtcr and the thermal library keep process-wide state for those, such as the forced I2C address,
+// the GPU BAR size, the VFIO device registry and the thermal error text, and a backend start opens its device again.
+// One scope at a time, in arrival order; a pthread_cancel acts after it ends. Taken inside a device call, never the
+// other way around. Defined in mft_sdk_call.cpp.
 class MftSdkSetup
 {
 public:

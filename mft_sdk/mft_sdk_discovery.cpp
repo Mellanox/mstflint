@@ -454,6 +454,10 @@ MstStatus openDeviceHandle(MstDevice* mstDevice, const char* deviceIdentifier, i
     {
         return MST_ERROR_INVALID_ARGUMENT;
     }
+    if (MftSdkCall::usable() != MST_SUCCESS)
+    {
+        return MftSdkCall::usable();
+    }
     try
     {
         MftSdkSetup setup;
@@ -602,6 +606,11 @@ extern "C"
         {
             clearDiscoveredDevicesOutParams(discoveredDevices, numDiscoveredDevices);
             return MST_ERROR_INVALID_ARGUMENT;
+        }
+        if (MftSdkCall::usable() != MST_SUCCESS)
+        {
+            clearDiscoveredDevicesOutParams(discoveredDevices, numDiscoveredDevices);
+            return MftSdkCall::usable();
         }
         MftSdkSetup setup; // mtcr's listing and each device's mopen and mclose
         int legacyNumDiscoveredDevices = 0;
