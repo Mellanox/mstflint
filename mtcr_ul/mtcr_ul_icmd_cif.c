@@ -862,6 +862,15 @@ static int icmd_init_cr(mfile* mf)
     mf->icmd.semaphore_addr = get_property_as_int(did, PROP_SEMAPHORE_ADDRESS);
     mf->icmd.static_cfg_not_done_addr = get_property_as_int(did, PROP_STATIC_CFG_NOT_DONE_ADDRESS);
     mf->icmd.static_cfg_not_done_offs = get_property_as_int(did, PROP_STATIC_CFG_NOT_DONE_OFFSET);
+    /* Ensure FW static config is done before reading HCR/version (avoids I2C CR-GW lockup in FNP/recovery). */
+    if (mf->icmd.static_cfg_not_done_addr != 0)
+    {
+        int rc = icmd_is_cmd_ifc_ready(mf, 0);
+        if (rc != ME_OK)
+        {
+            return rc;
+        }
+    }
     mf->icmd.max_cmd_size = ICMD_MAX_CMD_SIZE;
     icmd_ver = get_version(mf, hcr_address);
     /* get command and control addresses */
