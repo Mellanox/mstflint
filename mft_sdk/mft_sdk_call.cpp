@@ -33,7 +33,7 @@
  *  Version: $Id$
  *
  */
-#include "mft_sdk/mft_sdk_call.h"
+#include "mft_sdk/mft_sdk_call.hpp"
 
 #include <condition_variable>
 #include <map>

@@ -35,7 +35,7 @@
  */
 
 #include "mft_sdk/mft_sdk_temperature.h"
-#include "mft_sdk/mft_sdk_call.h"
+#include "mft_sdk/mft_sdk_call.hpp"
 #include "mft_sdk/mft_sdk_class.hpp"
 #include "small_utils/mget_temp_lib.h"
 

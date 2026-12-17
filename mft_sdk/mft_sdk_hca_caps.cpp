@@ -37,7 +37,7 @@
 #include <mutex>
 #include <new>
 #include <vector>
-#include "mft_sdk/mft_sdk_call.h"
+#include "mft_sdk/mft_sdk_call.hpp"
 #include "mft_sdk/mft_sdk_class.hpp"
 #include "hca_capabilities/hca_capabilities.h"
 
