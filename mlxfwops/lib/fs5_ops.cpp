@@ -472,6 +472,8 @@ bool Fs5Operations::NCoreQuery(fw_info_t* fwInfo)
         fwInfo->fs3_info.security_mode &= ~SMM_DEBUG_FW;
         fwInfo->fs3_info.security_mode |= (ncoreBCH.stage1_components[0].flags.is_debug == 1) ? SMM_DEBUG_FW : 0;
         fwInfo->fw_info.encrypted_fw = ncoreBCH.stage1_components[0].flags.is_encrypted ? 2 : 0;
+        _security_version = ncoreBCH.stage1_components[0].ver.u8_ratchet_level;
+        fwInfo->fs3_info.image_security_version = _security_version;
     }
 
     return true;
