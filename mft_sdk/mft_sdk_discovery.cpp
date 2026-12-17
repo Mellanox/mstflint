@@ -708,13 +708,7 @@ extern "C"
 
     MstStatus mstReleaseDeviceHandle(MstDevice mstDevice)
     {
-        MftSdk* instance = MftSdkCall::unpublish(mstDevice); // later calls with this handle find nothing
-        if (!instance)
-        {
-            return MST_ERROR_INVALID_ARGUMENT;
-        }
-        delete instance;
-        return MST_SUCCESS;
+        return MftSdkCall::release(mstDevice);
     }
 
 } // extern "C"

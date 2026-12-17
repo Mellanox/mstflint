@@ -36,8 +36,8 @@
 
 #pragma once
 
-#include <exception>
 #include <cstdint>
+#include <exception>
 #include <memory>
 #include <mutex>
 #include <new>
@@ -45,17 +45,24 @@
 #include "mft_sdk/mft_sdk_errors.h"
 
 class MftSdk;
+struct MftSdkSlot;
 
-// A handle is an id that is never reused and never dereferenced: a NULL, garbage or closed handle finds no device.
-// Defined in mft_sdk_call.cpp.
+// The scope of one public call on a handle. Calls on one handle run one at a time, in arrival order, and calls on
+// different handles run in parallel. A handle is an id that is never reused and never dereferenced: a NULL, garbage or
+// closed handle finds no device, and a call that waited while its handle was released finds none either. Defined in
+// mft_sdk_call.cpp.
 class MftSdkCall
 {
 public:
-    explicit MftSdkCall(MstDevice handle); // a device call: device() is null for an unknown handle
+    explicit MftSdkCall(MstDevice handle); // device() is null for an unknown handle
+    ~MftSdkCall();
     MftSdk* device() const { return _device; }
     MstStatus status() const { return _status; }              // not MST_SUCCESS: return it, touch nothing
     static MstDevice publish(std::unique_ptr<MftSdk> device); // a new handle, never reused
-    static MftSdk* unpublish(MstDevice handle);               // the device, or null; the caller deletes it
+    // Waits for the handle's calls in progress, then closes its device. MST_ERROR_INVALID_ARGUMENT for an unknown
+    // handle.
+    static MstStatus release(MstDevice handle);
+    static std::mutex& startMutex(); // held while a backend opens its device and parses its ADB (process-wide state)
     // The arrays of the caller's maps that the SDK allocated and has not freed, each with the type it was built for (an
     // HCA capability array its capability type, a PRM fields array its register name) and its size. A map call takes no
     // other array, nor a map that counts more entries than its array has. hasArray can move its lock into hold:
@@ -65,8 +72,13 @@ public:
     static bool removeArray(const void* array, const char* type, uint32_t size);
 
 private:
+    MftSdkCall(const MftSdkCall&);
+    MftSdkCall& operator=(const MftSdkCall&);
+    std::shared_ptr<MftSdkSlot> _slot; // set while this call holds the handle's lane
     MftSdk* _device;
     MstStatus _status;
+    bool _nested; // inside a call on the same handle: holds nothing of its own
+    int _cancelState;
 };
 
 // Stores a status and its text as the device's last error, or the init error when there is no device, and returns

@@ -86,8 +86,14 @@ extern "C"
 {
     const char* mstGetLastErrorString(MstDevice mstDevice)
     {
+        static thread_local char lastError[MAX_ERROR_MESSAGE_LENGTH]; // valid after the call, whatever others do
         MftSdkCall call(mstDevice);
-        return call.device() ? call.device()->getLastError() : "MST Device was not initialized";
+        if (!call.device())
+        {
+            return "MST Device was not initialized";
+        }
+        strncpy(lastError, call.device()->getLastError(), sizeof(lastError) - 1);
+        return lastError;
     }
 
     const char* mstGetInitErrorString(void)

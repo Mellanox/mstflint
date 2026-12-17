@@ -34,6 +34,8 @@
  *
  */
 
+#include <algorithm>
+
 #include "hca_capabilities.h"
 #include "mtcr.h"
 #include "fwctrl_ioctl.h"
@@ -440,7 +442,9 @@ void HcaCapabilities::setHcaCapability(const char* capabilityType,
     std::unique_ptr<uint8_t[]> capabilityBuffer = fwctlQueryHcaCapability(
       capabilityByteSize, capabilityType, capabilityMode, functionId, functionIdType, otherFunction);
     std::vector<AdbInstanceAdvLegacy*> capabilities = getCapabilityFields(capabilityTypeLayout);
-    for (unsigned int i = 0; i < capabilities.size(); i++)
+    // The map's count bounds its array, not the layout: a caller may hand in fewer entries.
+    const size_t entries = std::min<size_t>(capabilities.size(), capabilityMap->numberOfCapabilities);
+    for (unsigned int i = 0; i < entries; i++)
     {
         if (capabilityMap->capabilities[i].set)
         {

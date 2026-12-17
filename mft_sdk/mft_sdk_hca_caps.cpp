@@ -36,6 +36,7 @@
 
 #include <mutex>
 #include <new>
+#include <vector>
 #include "mft_sdk/mft_sdk_call.h"
 #include "mft_sdk/mft_sdk_class.hpp"
 #include "hca_capabilities/hca_capabilities.h"
@@ -69,6 +70,7 @@ MstStatus MftSdk::initHcaCapabilities()
     {
         if (_hcaCapabilitiesSdkInstance == nullptr)
         {
+            std::lock_guard<std::mutex> start(MftSdkCall::startMutex());
             _hcaCapabilitiesSdkInstance = std::unique_ptr<HcaCapabilities>(new HcaCapabilities(_deviceIdentifier));
             _mfiles.push_back(_hcaCapabilitiesSdkInstance->getMFile());
         }
@@ -196,16 +198,26 @@ MstStatus MftSdk::setHcaCapability(const char* capabilityType,
     {
         return _lastError.status;
     }
-    // The backend writes back the requested type's fields from the array: it must be one built for that type.
-    if (!MftSdkCall::hasArray(capabilityMap->capabilities, capabilityType, capabilityMap->numberOfCapabilities))
+    // The backend writes back the requested type's fields from the array: it must be one built for that type. It gets
+    // a copy, so the registry is not held across the FWCTL commands, where it would stall map calls on every handle
+    // and a fork().
+    MstHcaCapabilityMap snapshot = *capabilityMap;
+    std::vector<MstHcaCapability> values;
     {
-        setLastError(MST_ERROR_INVALID_ARGUMENT, "Capability map is not initialized for this capability type");
-        return MST_ERROR_INVALID_ARGUMENT;
+        std::unique_lock<std::mutex> hold;
+        if (!MftSdkCall::hasArray(capabilityMap->capabilities, capabilityType, capabilityMap->numberOfCapabilities, &hold))
+        {
+            setLastError(MST_ERROR_INVALID_ARGUMENT, "Capability map is not initialized for this capability type");
+            return MST_ERROR_INVALID_ARGUMENT;
+        }
+        values.assign(capabilityMap->capabilities, capabilityMap->capabilities + capabilityMap->numberOfCapabilities);
     }
+    snapshot.capabilities = values.data();
+    snapshot.numberOfCapabilities = static_cast<uint32_t>(values.size());
     try
     {
         _hcaCapabilitiesSdkInstance->setHcaCapability(
-          capabilityType, capabilityMap, capabilityMode, functionId, functionIdType, otherFunction);
+          capabilityType, &snapshot, capabilityMode, functionId, functionIdType, otherFunction);
     }
     catch (const std::exception& e)
     {
@@ -229,7 +241,8 @@ MstStatus
     {
         return _lastError.status;
     }
-    if (!MftSdkCall::hasArray(capabilityMap->capabilities, capabilityMap->capabilityType, capabilityMap->numberOfCapabilities))
+    std::unique_lock<std::mutex> hold; // a free of the map waits until the backend is done with its array
+    if (!MftSdkCall::hasArray(capabilityMap->capabilities, capabilityMap->capabilityType, capabilityMap->numberOfCapabilities, &hold))
     {
         setLastError(MST_ERROR_INVALID_ARGUMENT, "Capability map is not initialized");
         return MST_ERROR_INVALID_ARGUMENT;
@@ -259,7 +272,8 @@ MstStatus
     {
         return _lastError.status;
     }
-    if (!MftSdkCall::hasArray(capabilityMap->capabilities, capabilityMap->capabilityType, capabilityMap->numberOfCapabilities))
+    std::unique_lock<std::mutex> hold; // a free of the map waits until the backend is done with its array
+    if (!MftSdkCall::hasArray(capabilityMap->capabilities, capabilityMap->capabilityType, capabilityMap->numberOfCapabilities, &hold))
     {
         setLastError(MST_ERROR_INVALID_ARGUMENT, "Capability map is not initialized");
         return MST_ERROR_INVALID_ARGUMENT;
