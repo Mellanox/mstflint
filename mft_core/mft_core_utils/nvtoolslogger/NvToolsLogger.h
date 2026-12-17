@@ -104,7 +104,7 @@ public:
                int line = MFT_LOG_DEFAULT_LINE,
                const char* func = MFT_LOG_DEFAULT_FUNC);
 
-    /* printf-style log; up to ~4 KiB per message. */
+    /* printf-style log; up to ~8 KiB per message. */
     void logf(Layer layer, Severity severity, const char* file, int line, const char* func, const char* fmt, ...)
       __attribute__((format(printf, 7, 8)));
 
