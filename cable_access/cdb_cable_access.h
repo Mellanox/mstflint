@@ -106,8 +106,11 @@ public:
     static const cdb_status_code CDB_STATUS_CMD_CHECKING_TIME_OUT = 0x44;
     static const cdb_status_code CDB_STATUS_CMD_NOT_COMPATIBLE = 0x47;
 
-    explicit CmisCdbAccess(string mstDevName, mfile* mf = NULL, bool clearCompletionFlag = false);
-    virtual ~CmisCdbAccess(){};
+    explicit CmisCdbAccess(string mstDevName,
+                           mfile* mf = NULL,
+                           bool clearCompletionFlag = false,
+                           bool vmdlUseEls = false);
+    virtual ~CmisCdbAccess();
     void Init();
     void InnerInit(); // bypass to the cable access init()
 
@@ -124,6 +127,8 @@ public:
     void SetForegroundCommand() { _isBackgroundCommand = false; }
     virtual u_int32_t GetMaxPayloadSizeInBytes(PayloadMethod payloadMethod);
     bool IsActivationWANeeded() { return _isIgnoreCompletionTimeOut || IsOuiRequiringActivationWA(); }
+    bool IsVMDLUseELS() { return _vmdlUseEls; }
+    bool SetVMDLUseELS(bool useEls);
     void OverrideCommandCompletionWaitingTime(u_int32_t waitTime);
     bool IsModuleInLowPower();
 
@@ -174,6 +179,7 @@ protected:
     bool _isIgnoreCompletionTimeOut;
     bool _isCompletionWaitingTimeOverridden;
     bool _clearCompletionFlag;
+    bool _vmdlUseEls;
 
     static const u_int16_t CDB_EPL_PAYLOAD_MAX_SIZE;
     static const u_int16_t CDB_EPL_PAGE_SIZE;
@@ -189,6 +195,7 @@ protected:
     static const u_int16_t CDB_PASSWORD_ENTRY_AREA_ADDRESS;
     static const u_int16_t CDB_IMPLEMENTED_BANKS_ADDRESS;
     static const u_int16_t CDB_OUI_ADDRESS;
+    static const u_int16_t CDB_VMDL_USE_ELS_ADDRESS;
     static const u_int16_t CDB_MODULE_STATE_ADDRESS;
     static const u_int8_t MODULE_STATE_LOW_PWR = 1;
     static const u_int8_t CMIS_REVISION_4_0 = 0x40;
@@ -235,7 +242,7 @@ public:
         u_int16_t maxDurationComplete;
     };
 
-    FWManagementCdbAccess(string mstDevName, bool clearCompletionFlag = false);
+    FWManagementCdbAccess(string mstDevName, bool clearCompletionFlag = false, bool vmdlUseEls = false);
     virtual ~FWManagementCdbAccess();
 
     void Init(vector<u_int8_t> password);

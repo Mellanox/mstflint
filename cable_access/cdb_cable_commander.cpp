@@ -61,8 +61,8 @@
  *
  ********************************************************************************************************************/
 
-FwManagementCdbCommander::FwManagementCdbCommander(string mstDevName, bool clearCompletionFlag) :
-    _modulePasswordSet(false), _fwMngCableAccess(mstDevName, clearCompletionFlag), _timeOutCounter(0)
+FwManagementCdbCommander::FwManagementCdbCommander(string mstDevName, bool clearCompletionFlag, bool vmdlUseEls) :
+    _modulePasswordSet(false), _fwMngCableAccess(mstDevName, clearCompletionFlag, vmdlUseEls), _timeOutCounter(0)
 {
 }
 
@@ -198,6 +198,11 @@ void FwManagementCdbCommander::DealWithSignalDuringBurn()
     if (sig)
     {
         _fwMngCableAccess.SendCommand(FWManagementCdbAccess::CDB_COMPLETE_FW_DOWNLOAD);
+        // Re-raising skips ~CmisCdbAccess, so drop the ELS routing here.
+        if (_fwMngCableAccess.IsVMDLUseELS())
+        {
+            _fwMngCableAccess.SetVMDLUseELS(false);
+        }
         mft_restore_and_raise();
     }
     else
@@ -352,7 +357,9 @@ void FwManagementCdbCommander::RunImage(bool performInit)
         const bool wasUnknownStatus = e.GetCdbStatus() == CmisCdbAccess::CDB_STATUS_PREVIOUS_CMD_NOT_ABORTED ||
                                       e.GetCdbStatus() == CmisCdbAccess::CDB_STATUS_CMD_CHECKING_TIME_OUT ||
                                       e.GetCdbStatus() == CmisCdbAccess::CDB_STATUS_CMD_NOT_COMPATIBLE;
-        if (!wasUnknownStatus)
+        // 0x0109 reboots the ELS, so on ELS only a failure status reported by the module is a real failure.
+        const bool moduleRejected = (e.GetCdbStatus() & 0xC0) == 0x40;
+        if (!wasUnknownStatus && (!_fwMngCableAccess.IsVMDLUseELS() || moduleRejected))
         {
             throw;
         }
@@ -404,9 +411,24 @@ void FwManagementCdbCommander::ActivateImage()
 
     RunImage(false);
 
+    bool hasSlept = false;
     if (_fwMngCableAccess.IsActivationWANeeded())
     {
         msleep(5000); // CDB 0h stuck in 0x82
+        hasSlept = true;
+    }
+    // Set the VMDL use-ELS bit (0x1A) again so FW routes CDB to the ELS through the VMDL.
+    // FW zeroes the bit after commit.
+    if (_fwMngCableAccess.IsVMDLUseELS())
+    {
+        if (!hasSlept)
+        {
+            msleep(5000);
+        }
+        if (!_fwMngCableAccess.SetVMDLUseELS(true))
+        {
+            throw CmisCdbAccessException("Failed to restore VMDL ELS routing after run_image.");
+        }
     }
     if (_modulePasswordSet)
     {
