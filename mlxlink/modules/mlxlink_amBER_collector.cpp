@@ -32,7 +32,12 @@
 
 #include "mlxlink_amBER_collector.h"
 #include "mlxlink_commander.h"
+#include <cctype>
+#include <cstdlib>
+#include <set>
 #include <sys/time.h>
+
+#include "mlxlink_amBER_field_names.h"
 
 MlxlinkAmBerCollector::MlxlinkAmBerCollector(Json::Value& jsonRoot) : _jsonRoot(jsonRoot)
 {
@@ -591,6 +596,80 @@ void MlxlinkAmBerCollector::setSheetsToDump(const vector<string>& sheetIds)
     }
 
     initAmberSheetsToDump();
+}
+
+const AmberFieldNameEntry* MlxlinkAmBerCollector::getFieldNameList(size_t& count) const
+{
+    count = sizeof(AMBER_FIELD_NAMES_EXT) / sizeof(AMBER_FIELD_NAMES_EXT[0]);
+    return AMBER_FIELD_NAMES_EXT;
+}
+
+const char* MlxlinkAmBerCollector::getFieldNameListVersion() const
+{
+    return AMBER_FIELD_NAMES_EXT_AMBER_VERSION;
+}
+
+bool MlxlinkAmBerCollector::matchFieldName(const char* listedName, const string& fieldName)
+{
+    const char* listed = listedName;
+    const char* name = fieldName.c_str();
+    while (*listed)
+    {
+        if (listed[0] == '{' && listed[1] == 'N' && listed[2] == ':')
+        {
+            char* end = nullptr;
+            unsigned long lo = strtoul(listed + 3, &end, 10);
+            if (*end != '-')
+            {
+                return false;
+            }
+            unsigned long hi = strtoul(end + 1, &end, 10);
+            if (*end != '}')
+            {
+                return false;
+            }
+            size_t digits = 0;
+            while (isdigit(static_cast<unsigned char>(name[digits])))
+            {
+                digits++;
+            }
+            if (digits == 0 || digits > 9 || (digits > 1 && name[0] == '0'))
+            {
+                return false;
+            }
+            unsigned long value = strtoul(name, nullptr, 10);
+            if (value < lo || value > hi)
+            {
+                return false;
+            }
+            listed = end + 1;
+            name += digits;
+            continue;
+        }
+        if (*listed != *name)
+        {
+            return false;
+        }
+        listed++;
+        name++;
+    }
+    return *name == '\0';
+}
+
+vector<AMBER_SHEET> MlxlinkAmBerCollector::findFieldSheets(const string& fieldName) const
+{
+    size_t count = 0;
+    const AmberFieldNameEntry* list = getFieldNameList(count);
+
+    std::set<AMBER_SHEET> sheets;
+    for (size_t i = 0; i < count; i++)
+    {
+        if (matchFieldName(list[i].name, fieldName))
+        {
+            sheets.insert(list[i].sheet);
+        }
+    }
+    return vector<AMBER_SHEET>(sheets.begin(), sheets.end());
 }
 
 void MlxlinkAmBerCollector::initAmberSheetsToDump()

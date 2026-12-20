@@ -60,6 +60,7 @@ libmodules_lib_la_SOURCES = \
     amber_field.h \
     mlxlink_amBER_collector.cpp \
     mlxlink_amBER_collector.h \
+    mlxlink_amBER_field_names.h \
     mlxlink_cables_commander.cpp \
     mlxlink_cables_commander.h \
     mlxlink_commander.cpp \
