@@ -1337,9 +1337,6 @@ def resetPciAddr(device, devicesSD, driverObj, cmdLineArgs):
                 PciOpsObj.savePCIConfigurationSpace(pciDev, pci_device_object)
             devListsSD += busIdSD_list
 
-    # update FWResetStatusChecker
-    FWResetStatusChecker.UpdateUptimeBeforeReset()
-
     # calculate bridge devices to reset and capaddr - we do it before the critical time
     if not isWindows and not isPPC:
         bridgeDevs = []
@@ -1372,6 +1369,11 @@ def resetPciAddr(device, devicesSD, driverObj, cmdLineArgs):
         stopDriverSync(driverObj)
 
     logger.debug('start critical time (driver is unloaded)')
+
+    # Sample the uptime as late as possible (last chance before the mst device is
+    # closed) so the "before" value is as close as possible to the actual PCI reset
+    logger.debug('UpdateUptimeBeforeReset')
+    FWResetStatusChecker.UpdateUptimeBeforeReset()
 
     # Close the mst device because the file handler is about to be removed
     # In windows we use the mstdevice to execute the reset pci
@@ -2030,14 +2032,16 @@ def post_reset_flow(driverObj, device, driverStat):
         logger.warning("wait_for_fw_ready failed. Waiting 1 sec and continue")
         time.sleep(1)
 
+    # FW is up by now, so the uptime is already valid here - sampling before the driver
+    # is started keeps the "after" value close to the reset instead of a driver load away
+    logger.debug('UpdateUptimeAfterReset')
+    FWResetStatusChecker.UpdateUptimeAfterReset()
+
     if driverStat == MlnxDriver.DRIVER_LOADED:
         printAndFlush("-I- %-40s-" % ("Starting Driver"), endChar="")
         logger.debug('[Timing Test] Driver Bind')
         driverObj.driverStart()
         printAndFlush("Done")
-
-    logger.debug('UpdateUptimeAfterReset')
-    FWResetStatusChecker.UpdateUptimeAfterReset()
 
     CloseAndMstRestart()
 
