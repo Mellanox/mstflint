@@ -275,6 +275,8 @@ int crd_init(OUT crd_ctxt_t** context,
         rc = crd_count_tlv_blocks_and_dwords(mf, tlv_start_address, &sp2_block_count, &sp2_number_of_dwords);
         if (rc)
         {
+            free(*context);
+            *context = NULL;
             return rc;
         }
     }
@@ -283,6 +285,7 @@ int crd_init(OUT crd_ctxt_t** context,
     if (rc)
     {
         free(*context);
+        *context = NULL;
         return rc;
     }
 
@@ -291,6 +294,7 @@ int crd_init(OUT crd_ctxt_t** context,
     {
         crd_free_csv(&csv);
         free(*context);
+        *context = NULL;
         return rc;
     }
 
@@ -301,6 +305,7 @@ int crd_init(OUT crd_ctxt_t** context,
         CRD_DEBUG("Failed to allocate memmory for csv blocks\n");
         crd_free_csv(&csv);
         free(*context);
+        *context = NULL;
         return CRD_MEM_ALLOCATION_ERR;
     }
 
@@ -328,6 +333,7 @@ int crd_init(OUT crd_ctxt_t** context,
 
 Cleanup:
     crd_free(*context);
+    *context = NULL;
     return rc;
 }
 
@@ -904,20 +910,29 @@ static uint32_t crd_get_sp2_start_block(IN dm_dev_id_t dev_type)
 
     if (dm_dev_is_hca(dev_type))
     {
-        if (dm_is_cx8(dev_type) || dm_is_cx9(dev_type))
+        // A NIC not listed here, including a new one, starts its SP2 TLVs where ConnectX-8 does. A BlueField doesn't
+        // follow ConnectX here, so every BlueField uses the legacy address.
+        switch (dev_type)
         {
-            sp2_start_block = CRD_SP2_TLV_FIRST_ADDRESS_CX8;
-        }
-        else
-        {
-            sp2_start_block = CRD_SP2_TLV_FIRST_ADDRESS;
+            case DeviceConnectX4:
+            case DeviceConnectX4LX:
+            case DeviceConnectX5:
+            case DeviceConnectX6:
+            case DeviceConnectX6DX:
+            case DeviceConnectX6LX:
+            case DeviceConnectX7:
+                sp2_start_block = CRD_SP2_TLV_FIRST_ADDRESS;
+                break;
+            default:
+                sp2_start_block = dm_is_bluefield(dev_type) ? CRD_SP2_TLV_FIRST_ADDRESS : CRD_SP2_TLV_FIRST_ADDRESS_CX8;
+                break;
         }
     }
     return sp2_start_block;
 }
 static int crd_count_blocks(IN crd_csv_data_t* csv, OUT u_int32_t* block_count, u_int8_t read_single_dword)
 {
-    char tmp[1024] = {0x0};
+    char tmp[CRD_MAXLINESIZE + 1] = {0x0}; // +1 for the terminator
     char arr[CRD_MAXFLDS][CRD_MAXFLDSIZE];
     int field_count = 0;
     *block_count = 0;
@@ -976,7 +991,7 @@ static int crd_count_double_word(IN mfile* mf,
     u_int32_t len = 0;
     u_int32_t i = 0;
     char enable_addr[100] = {0};
-    char tmp[1024] = {0x0};
+    char tmp[CRD_MAXLINESIZE + 1] = {0x0}; // +1 for the terminator
     char arr[CRD_MAXFLDS][CRD_MAXFLDSIZE];
 
     *number_of_dwords = 0;

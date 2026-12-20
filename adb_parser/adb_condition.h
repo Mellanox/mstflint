@@ -42,6 +42,7 @@
 #include <array>
 #include "adb_condVar.h"
 #include "expr.h"
+#include <common/tools_regex.h>
 
 using namespace std;
 template<typename T_OFFSET>
@@ -68,8 +69,9 @@ private:
     map<string, AdbCondVar> _vars_map;
     static const string DOLLAR;
     static const string DUNDER;
-    static const string VARIABLE_PATTERN;
-    static const string SIMPLE_NAME_PATTERN;
+    // Built when the library loads, so exit callbacks registered later can still use them.
+    static const mstflint::common::regex::regex VARIABLE_PATTERN;
+    static const mstflint::common::regex::regex SIMPLE_NAME_PATTERN;
     static const std::array<const char*, 42> OPERATOR_STRINGS;
 };
 

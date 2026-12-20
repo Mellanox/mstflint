@@ -42,6 +42,7 @@
 #include <fstream>
 #include <sstream>
 #include <iterator>
+#include <memory>
 #include <string>
 #include <vector>
 #include <mlxreg/mlxreg_lib/mlxreg_lib.h>
@@ -284,7 +285,7 @@ class MlxlinkMaps
 {
 private:
     MlxlinkMaps();
-    static MlxlinkMaps* instance;
+    ~MlxlinkMaps() = default;
     void initPublicStrings();
     void initPortStateMapping();
     void initFecAndLoopbackMapping();
@@ -339,6 +340,7 @@ private:
     void initPpttSpeedMapping();
     void initPprmOperationRecoveryMapping();
     void initPprmRecoveryStatusMapping();
+    void initPciePresetMapping();
     void initCableTypeForTableView();
     void initTableHeaders();
     void initPlrRejectModeMapping();
@@ -367,7 +369,13 @@ private:
 
 public:
     static MlxlinkMaps* getInstance();
-    virtual ~MlxlinkMaps();
+    struct Deleter
+    {
+        void operator()(MlxlinkMaps* maps) const { delete maps; }
+    };
+    static std::unique_ptr<MlxlinkMaps, Deleter> create();
+    MlxlinkMaps(const MlxlinkMaps&) = delete;
+    MlxlinkMaps& operator=(const MlxlinkMaps&) = delete;
 
     std::map<u_int32_t, std::string> _pmFsmState;
     std::map<u_int32_t, std::string> _priOrSec;
@@ -555,6 +563,7 @@ public:
     std::map<u_int32_t, u_int32_t> _ppttSpeedMapping;
     std::map<u_int32_t, std::string> _pprmOperRecovery;
     std::map<u_int32_t, std::string> _pprmRecoveryStatus;
+    std::map<u_int32_t, std::string> _pciePresetMapping;
     std::map<u_int32_t, u_int32_t> _ppcntGroups;
     std::map<u_int32_t, std::string> _fecModeActiveForTableDispaly;
     std::map<u_int32_t, std::string> _cableTypeForTableDisplay;

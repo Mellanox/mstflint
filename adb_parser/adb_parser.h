@@ -265,6 +265,8 @@ private:
     PathPart parse_missing_son_part(const string& part, const string& ranges, bool allowMultipleExceptions);
 
 private:
+    // Built when the library loads, so exit callbacks registered later can still use it.
+    static const mstflint::common::regex::regex PATH_PART_PATTERN;
     string _lastError;
     bool _checkDsAlign;
     bool _enforceGuiChecks;

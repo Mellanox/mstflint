@@ -724,16 +724,21 @@ int Expr::GetNumb(u_int64_t* val)
 #define MAXNAM 100
 int Expr::GetName(u_int64_t* val)
 {
-    static char name[MAXNAM];
+    char name[MAXNAM]; // not static: conditions are evaluated on several threads at once
     char* p;
     const char* old_str;
 
     old_str = str; /* Save start name position. */
 
     /* Get name. */
-    for (p = name; valid_name(*str);)
+    for (p = name; valid_name(*str) && p < name + MAXNAM - 1;)
         *p++ = *str++;
     *p++ = '\0';
+    if (valid_name(*str))
+    {
+        ErrorReport("Symbolic name \"" + std::string(name) + "...\" is too long.\n");
+        return ERR_BAD_NAME;
+    }
 
     /* Try interpret as constant first. */
     for (p = name; *p; p++)

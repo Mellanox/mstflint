@@ -997,10 +997,7 @@ bool FsCtrlOperations::isMultiAsicSystemComponent()
 
 bool FsCtrlOperations::_Burn(std::vector<u_int8_t> imageOps4MData, ProgressCallBackAdvSt& progressCallBack, FwComponent::comps_ids_t ComponentId)
 {
-#ifdef UEFI_BUILD
-    progressCallBack.uefi_func
-#endif
-      FwComponent bootImageComponent;
+    FwComponent bootImageComponent;
 
     MLXFWOPS_LOG_INFO("MCC burn started (component %d, %d bytes)", (int)ComponentId, (int)imageOps4MData.size());
     bootImageComponent.init(imageOps4MData, imageOps4MData.size(), ComponentId);

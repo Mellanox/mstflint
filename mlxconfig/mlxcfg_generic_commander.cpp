@@ -1503,7 +1503,7 @@ void GenericCommander::binTLV2TLVConf(const vector<u_int32_t>& binTLV, std::shar
     tlv = _dbManager->getTLVByIdAndClass(id, tlvClassTemp);
     if (!tlv)
     {
-        throw MlxcfgException("TLV (0x%08x) not found in DB: class %d, id=%d", type.tlv_type_dw.tlv_type_dw,
+        throw MlxcfgException("TLV (0x%08x) not found in DB: class %d, id=%d", mft_be32_to_cpu(binTLV[1]),
                               (u_int32_t)tlvClassTemp, id);
     }
     // set attrs
@@ -1681,7 +1681,7 @@ void GenericCommander::sign(vector<u_int32_t>& buff,
                             const string& keyPairUUid)
 {
     (void)keyPairUUid;
-#if !defined(UEFI_BUILD) && !defined(NO_OPEN_SSL)
+#if !defined(NO_OPEN_SSL)
     vector<u_int32_t> encDigestDW;
     vector<u_int8_t> digest, encDigest, bytesBuff;
     MlxSign::SHAType shaType;
@@ -1788,11 +1788,11 @@ void GenericCommander::sign(vector<u_int32_t>& buff,
         signTLV2->genBin(signTlvBin2);
         buff.insert(buff.end(), signTlvBin2.begin(), signTlvBin2.end());
     }
-#else  /* if !defined(UEFI_BUILD) && !defined(NO_OPEN_SSL) */
+#else  /* if !defined(NO_OPEN_SSL) */
     (void)buff;
     (void)privateKeyFile;
     throw MlxcfgException("Sign command is not implemented\n");
-#endif /* if !defined(UEFI_BUILD) && !defined(NO_OPEN_SSL) */
+#endif /* if !defined(NO_OPEN_SSL) */
 }
 
 void GenericCommander::checkConfTlvs(const vector<std::shared_ptr<TLVConf>>& tlvs, FwComponent::comps_ids_t& compsId)

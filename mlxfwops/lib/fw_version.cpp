@@ -93,14 +93,7 @@ std::string FwVersion::get_fw_version(const std::string& master_format, bool eve
     {
         return _devBranchTag;
     }
-    return get_master_version(master_format, even_subminor);
-}
-
-std::string FwVersion::get_master_version(const std::string& format, bool even_subminor) const
-{
-    char buff[MAX_VERSION_LENGTH + 1];
-    snprintf(buff, sizeof(buff), format.c_str(), _major, _minor, _subminor - (even_subminor ? _subminor % 2 : 0));
-    return buff;
+    return get_primary_version(master_format, even_subminor);
 }
 
 std::string FwVersion::get_primary_version(const std::string& format, bool even_subminor) const

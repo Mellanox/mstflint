@@ -115,8 +115,10 @@ int NvmlDevice::TranslateNvStatus(unsigned int uNvStatus)
             return ME_REG_ACCESS_REG_NOT_SUPP;
         case NVML_ERROR_ARGUMENT_VERSION_MISMATCH:
             return ME_REG_ACCESS_VER_NOT_SUPP;
+        case NVML_ERROR_NOT_READY:
+            return ME_REG_ACCESS_NOT_READY;
         default:
-            return uNvStatus;
+            return ME_REG_ACCESS_UNKNOWN_ERR;
     }
 }
 

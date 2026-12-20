@@ -51,13 +51,14 @@ class CmdRegMfrl():
         {'level': WARM_REBOOT, 'description': 'Warm Reboot', 'mask': 0b1000000, 'support_reset_type': True, 'valid_default': True},
     ]
 
-    FULL_CHIP, PHY_LESS, NIC_ONLY, ARM_ONLY, ARM_OS_SHUTDOWN = 0, 1, 2, 3, 4
+    FULL_CHIP, PHY_LESS, NIC_ONLY, ARM_ONLY, ARM_OS_SHUTDOWN, NETWORK_RESET = 0, 1, 2, 3, 4, 5
     reset_types_db = [
         {'type': FULL_CHIP, 'description': 'Full chip reset', 'mask': 0b1, 'supported': True},
         {'type': PHY_LESS, 'description': 'Phy-less reset (keep network port active during reset)', 'mask': 0b10},
         {'type': NIC_ONLY, 'description': 'NIC only reset (for SoC devices)', 'mask': 0b100},
         {'type': ARM_ONLY, 'description': 'ARM only reset', 'mask': 0b1000},
-        {'type': ARM_OS_SHUTDOWN, 'description': 'ARM OS shut down', 'mask': 0b10000}
+        {'type': ARM_OS_SHUTDOWN, 'description': 'ARM OS shut down', 'mask': 0b10000},
+        {'type': NETWORK_RESET, 'description': 'Network reset (keep PCIe active during reset)', 'mask': 0b100000}
     ]
 
     RESET_STATE_ERROR_NEGOTIATION_TIMEOUT = 3
@@ -129,9 +130,10 @@ class CmdRegMfrl():
         else:
             raise RuntimeError("Reset-level {0} doesn't exist in reset-levels !".format(reset_level))
 
-    def __init__(self, reg_access, logger):
+    def __init__(self, reg_access, logger, is_vm=False):
         self._reg_access = reg_access
         self.logger = logger
+        self._is_vm = is_vm
         self._warning_printed = False
         self._reset_levels = CmdRegMfrl.reset_levels_db[:]  # copy
         self._reset_types = CmdRegMfrl.reset_types_db[:]   # copy
@@ -148,12 +150,18 @@ class CmdRegMfrl():
         reset_level = reg['reset_level']
         for reset_level_ii in self._reset_levels:
             reset_level_ii['supported'] = (reset_level & reset_level_ii['mask']) != 0
+            # A VM cannot reset the PCI link or reboot the host, so live patch is the only level it can run.
+            if self._is_vm and reset_level_ii['level'] != CmdRegMfrl.LIVE_PATCH:
+                reset_level_ii['supported'] = False
 
         # Update 'supported' field in reset_types
         reset_type = reg['reset_type']
         for reset_type_ii in self._reset_types:
             if 'supported' not in reset_type_ii:
                 reset_type_ii['supported'] = (reset_type & reset_type_ii['mask']) != 0
+            # A reset-type applies only to the levels a VM cannot run.
+            if self._is_vm:
+                reset_type_ii['supported'] = False
 
         self._reset_state = reg['reset_state']
 
@@ -221,7 +229,11 @@ class CmdRegMfrl():
 
         result += "\nReset-types "
         result += "(relevant only for reset-levels {0}):\n".format(','.join(relevant_levels))
-        default_reset_type = self.default_reset_type()
+        try:
+            default_reset_type = self.default_reset_type()
+        except CmdNotSupported:
+            # Every reset-type is disabled (a VM, or no reset-level is supported), so there is no default to mark.
+            default_reset_type = None
         for reset_type_ii in self._reset_types:
             type_ = reset_type_ii['type']
             description = reset_type_ii['description']
@@ -349,12 +361,16 @@ class CmdRegMfrl():
                     reset_level_2_send = reset_level_2_send | reset_level_ii['mask']
 
         # Reset-type to send
-        for reset_type_ii in self._reset_types:
-            if reset_type_ii['type'] == reset_type and reset_type_ii['supported']:
-                reset_type_2_send = reset_type
-                break
+        if self._is_vm:
+            # Only live patch passes the level check on a VM, and it takes no reset-type, so it goes with type 0.
+            reset_type_2_send = CmdRegMfrl.FULL_CHIP
         else:
-            raise CmdNotSupported('Failed to send MFRL! reset-type {0} is not supported!'.format(reset_type))
+            for reset_type_ii in self._reset_types:
+                if reset_type_ii['type'] == reset_type and reset_type_ii['supported']:
+                    reset_type_2_send = reset_type
+                    break
+            else:
+                raise CmdNotSupported('Failed to send MFRL! reset-type {0} is not supported!'.format(reset_type))
 
         self._write_reg(reset_level_2_send, reset_type_2_send, reset_sync, pci_reset_request_method)
 
@@ -367,6 +383,12 @@ class CmdRegMfrl():
                 if reset_level_ii['supported']:
                     self.logger.debug("Disabled reset level {0}".format(reset_level_ii['level']))
                 reset_level_ii['supported'] = False
+
+    def disable_all_reset_levels_and_types(self):
+        for reset_level_ii in self._reset_levels:
+            reset_level_ii['supported'] = False
+        for reset_type_ii in self._reset_types:
+            reset_type_ii['supported'] = False
 
     def get_reset_state(self):
         """

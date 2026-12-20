@@ -207,7 +207,7 @@ void MlxlinkCommander::init(bool warnIBDeviceCompatibility)
     _mf = _mf;
 
     _regLib =
-      new MlxRegLib(_mf, _extAdbFile, _useExtAdb);
+      new _MlxRegLib_impl<true>(_mf, _extAdbFile, _useExtAdb);
 
     _userInput = _userInput;
 
@@ -254,6 +254,8 @@ void MlxlinkCommander::openDevice(const std::string& mstDeviceName)
 
 MlxlinkCommander::MlxlinkCommander(const std::string& mstDeviceName) : MlxlinkCommander()
 {
+    _privateMaps = MlxlinkMaps::create();
+    _mlxlinkMaps = _privateMaps.get();
     _userInput._device = mstDeviceName;
     openDevice(mstDeviceName);
     init(false);
@@ -305,6 +307,7 @@ MlxlinkCommander::MlxlinkCommander() : _userInput()
     _isSwControled = false;
     _isSwControledStandAlone = false;
     _pcieMgmtSupported = false;
+    _dpnDomainUpdated = false;
     _isBonusPort = false;
     _selectedPortValid = false;
     _ignoreIbFECCheck = true;
@@ -379,10 +382,6 @@ MlxlinkCommander::~MlxlinkCommander()
     if (_regLib)
     {
         delete _regLib;
-    }
-    if (_mlxlinkMaps)
-    {
-        delete _mlxlinkMaps;
     }
 }
 
@@ -622,6 +621,7 @@ u_int32_t MlxlinkCommander::maxLocalPort()
         case DeviceQuantum2:
         case DeviceGB100:
         case DeviceGR100:
+        case DeviceGR150:
             return MAX_LOCAL_PORT_QUANTUM2;
 
         case DeviceQuantum3:
@@ -939,7 +939,9 @@ void MlxlinkCommander::updateNvlinkModeBStatus()
 
 bool MlxlinkCommander::deviceSupportsBonusPort() const
 {
-    return _devID == DeviceSpectrum4 || _devID == DeviceSpectrum5 || _devID == DeviceSpectrum6;
+    // The bonus port follows the Ethernet switch family from Spectrum-4 on.
+    return dm_dev_is_eth_switch(_devID) && _devID != DeviceSpectrum && _devID != DeviceSpectrum2 &&
+           _devID != DeviceSpectrum3;
 }
 
 bool MlxlinkCommander::probeLocalPortForBonusPort(u_int32_t localPort, u_int32_t& labelPort)
@@ -1096,7 +1098,7 @@ void MlxlinkCommander::appendBonusPortToSmpiTable(const PortGroup& portInfo, vec
     updateColumnWidthPopulateTable(hdr, pos++, tableData, NA_FIELD_VALUE, 0, false);
 }
 
-void MlxlinkCommander::appendBonusPortToSmpmiTable(const PortGroup& portInfo, vector<string>& tableData)
+void MlxlinkCommander::appendBonusPortToSmpmiTable(const PortGroup& portInfo, vector<string>& tableData, vector<pair<string, u_int32_t>>& hdr)
 {
     BonusPortTableFields fields;
     try
@@ -1109,7 +1111,6 @@ void MlxlinkCommander::appendBonusPortToSmpmiTable(const PortGroup& portInfo, ve
     }
 
     u_int32_t pos = 0;
-    auto& hdr = _mlxlinkMaps->_multiPortModuleInfoTableHeader;
     updateColumnWidthPopulateTable(hdr, pos++, tableData, fields.labelPortStr, fields.labelPortStr.length());
 
     // Cable S/N, P/N, and length are not applicable on bonus port.
@@ -1128,10 +1129,9 @@ void MlxlinkCommander::appendBonusPortToSmpmiTable(const PortGroup& portInfo, ve
     updateColumnWidthPopulateTable(hdr, pos++, tableData, NA_FIELD_VALUE, 0, false);
 }
 
-void MlxlinkCommander::appendBonusPortToSmpciTable(const PortGroup& portInfo, vector<string>& tableData)
+void MlxlinkCommander::appendBonusPortToSmpciTable(const PortGroup& portInfo, vector<string>& tableData, vector<pair<string, u_int32_t>>& hdr)
 {
     u_int32_t pos = 0;
-    auto& hdr = _mlxlinkMaps->_multiPortCpoInfoTableHeader;
 
     string labelPortStr = getLabelPortString(portInfo);
     updateColumnWidthPopulateTable(hdr, pos++, tableData, labelPortStr, labelPortStr.length());
@@ -2184,6 +2184,7 @@ vector<string> MlxlinkCommander::localToPortsPerGroup(vector<u_int32_t> localPor
         case DeviceQuantum2:
         case DeviceGB100:
         case DeviceGR100:
+        case DeviceGR150:
             regName = ACCESS_REG_PLIB;
             labelPortField = "ib_port";
             break;
@@ -3150,7 +3151,7 @@ void MlxlinkCommander::operatingInfoPageForBonusPort()
         setPrintVal(_operatingInfoCmd, "FEC", getStrByValue(_fecActive, _mlxlinkMaps->_fecModeActive),
                     _mlxlinkMaps->_fecModeActive[_fecActive] == "" ? MlxlinkRecord::state2Color(0) : color,
                     !_prbsTestMode, _linkUP);
-        setPrintVal(_operatingInfoCmd, "Loopback Mode", _mlxlinkMaps->_loopbackModeList[loopbackMode].second,
+        setPrintVal(_operatingInfoCmd, "Loopback Mode", getLoopbackModeStr(loopbackMode),
                     getLoopbackColor(loopbackMode), true, !_prbsTestMode && loopbackMode != -1);
         setPrintVal(_operatingInfoCmd, "Auto Negotiation", _mlxlinkMaps->_anDisableList[_anDisable] + _speedForce,
                     getAnDisableColor(_anDisable), true, !_prbsTestMode);
@@ -3221,7 +3222,7 @@ void MlxlinkCommander::operatingInfoPage()
         setPrintVal(_operatingInfoCmd, "Width", to_string(_numOfLanes) + "x", color, !_prbsTestMode, _linkUP);
         setPrintVal(_operatingInfoCmd, "FEC", getStrByValue(_fecActive, _mlxlinkMaps->_fecModeActive), _mlxlinkMaps->_fecModeActive[_fecActive] == "" ? MlxlinkRecord::state2Color(0) : color,
                     !_prbsTestMode, _linkUP);
-        setPrintVal(_operatingInfoCmd, "Loopback Mode", _mlxlinkMaps->_loopbackModeList[loopbackMode].second, getLoopbackColor(loopbackMode), true, !_prbsTestMode && loopbackMode != -1);
+        setPrintVal(_operatingInfoCmd, "Loopback Mode", getLoopbackModeStr(loopbackMode), getLoopbackColor(loopbackMode), true, !_prbsTestMode && loopbackMode != -1);
         setPrintVal(_operatingInfoCmd, "Auto Negotiation", _mlxlinkMaps->_anDisableList[_anDisable] + _speedForce, getAnDisableColor(_anDisable), true, !_prbsTestMode);
 
         getPrecodingStatus();
@@ -5311,13 +5312,15 @@ void MlxlinkCommander::initValidDPNList()
             }
             if (valid && getFieldValue("port_type") == PORT_TYPE_EP)
             {
-                _validDpns.push_back(DPN(0, pcieIndex, 0, getBDFStr(getFieldValue("bdf0"))));
+                _validDpns.push_back(DPN(0, pcieIndex, 0, getBDFStr(getFieldValue("bdf0")), getFieldValue("port_type"),
+                                         getFieldValue("link_width_active")));
             }
             else
             {
                 if (valid && getFieldValue("port_type") == PORT_TYPE_US)
                 {
-                    _validDpns.push_back(DPN(0, pcieIndex, 0, getBDFStr(getFieldValue("bdf0"))));
+                    _validDpns.push_back(DPN(0, pcieIndex, 0, getBDFStr(getFieldValue("bdf0")),
+                                             getFieldValue("port_type"), getFieldValue("link_width_active")));
                 }
                 for (depth = 1; depth < maxDepth; depth++)
                 {
@@ -5326,13 +5329,17 @@ void MlxlinkCommander::initValidDPNList()
                         sendPrmReg(ACCESS_REG_MPEIN, REG_GET, "depth=%d,pcie_index=%d,node=%d", depth, pcieIndex, 0);
                         if (getFieldValue("port_type") == PORT_TYPE_DS)
                         {
-                            _validDpns.push_back(DPN(depth, pcieIndex, 0, getBDFStr(getFieldValue("bdf0"))));
+                            _validDpns.push_back(DPN(depth, pcieIndex, 0, getBDFStr(getFieldValue("bdf0")),
+                                                     getFieldValue("port_type"),
+                                                     getFieldValue("link_width_active")));
                             for (node = 1; node < maxNumOfDsPort; node++)
                             {
                                 try
                                 {
                                     sendPrmReg(ACCESS_REG_MPEIN, REG_GET, "depth=%d,pcie_index=%d,node=%d", depth, pcieIndex, node);
-                                    _validDpns.push_back(DPN(depth, pcieIndex, node, getBDFStr(getFieldValue("bdf0"))));
+                                    _validDpns.push_back(DPN(depth, pcieIndex, node, getBDFStr(getFieldValue("bdf0")),
+                                                             getFieldValue("port_type"),
+                                                             getFieldValue("link_width_active")));
                                 }
                                 catch (...)
                                 {
@@ -5356,12 +5363,11 @@ void MlxlinkCommander::initValidDPNList()
 
 void MlxlinkCommander::updateDPNDomain()
 {
-    static bool updated = false;
-    if (updated)
+    if (_dpnDomainUpdated || _validDpns.empty())
     {
         return;
     }
-    updated = true;
+    _dpnDomainUpdated = true;
     for (u_int32_t i = 0; i < _validDpns.size(); i++)
     {
         try
@@ -5417,11 +5423,219 @@ void MlxlinkCommander::showPcieLinks()
     }
 }
 
+bool MlxlinkCommander::isPciePresetsSupported()
+{
+    // 5nm only, although the 7nm SLTP page carries the preset fields too: the page union is
+    // walked with its conditions off, so gen_speed and the preset fields always resolve to the
+    // 5nm offsets, which a 7nm part does not share.
+    return _productTechnology == PRODUCT_5NM;
+}
+
+string MlxlinkCommander::getPciePresetStr(const string& presetField, const string& validField)
+{
+    if (!getFieldValue(validField))
+    {
+        return PCIE_PRESET_NOT_SELECTED;
+    }
+
+    u_int32_t preset = getFieldValue(presetField);
+    map<u_int32_t, string>::iterator presetIt = _mlxlinkMaps->_pciePresetMapping.find(preset);
+    // Not getStrByValue(): it renders an unmapped value as N/A, which this table reserves
+    // for a read that failed. The field is 4 bits, so 11..15 are encodable although the spec
+    // names only P0..P10; they keep the P prefix rather than printing as a bare number, which
+    // would read as a different kind of value.
+    return (presetIt != _mlxlinkMaps->_pciePresetMapping.end()) ? presetIt->second : "P" + to_string(preset);
+}
+
+void MlxlinkCommander::buildPciePresetsSection(DPN& dpn, MlxlinkCmdPrint& presetsCmd)
+{
+    const u_int32_t presetGens[] = {SLTP_GEN_SPEED_GEN3, SLTP_GEN_SPEED_GEN4, SLTP_GEN_SPEED_GEN5, SLTP_GEN_SPEED_GEN6};
+    const char* const presetGenNames[] = {"Gen3", "Gen4", "Gen5", "Gen6"};
+    const u_int32_t numOfGens = sizeof(presetGens) / sizeof(presetGens[0]);
+
+    // Resolved here rather than through getLocalPortFromMPIR(), which swallows a failed
+    // MPIR and returns port 0 - that would report another link's presets under this
+    // heading. A throw here is caught per link by the caller.
+    sendPrmReg(ACCESS_REG_MPIR, REG_GET, "depth=%d,pcie_index=%d,node=%d", dpn.depth, dpn.pcieIndex, dpn.node);
+    // restored by the caller: updateField() injects _localPort into every later request, so
+    // leaving it on the last link walked would misaddress whatever runs after this report.
+    // MPIR splits the 10-bit port, and updateField() re-splits it on the way out.
+    _localPort = getFieldValue("local_port") | (getFieldValue("lp_msb") << 8);
+
+    char title[128];
+    snprintf(title, sizeof(title), "PCIe Selected Presets - depth %d, pcie_index %d, node %d (%s)", dpn.depth,
+             dpn.pcieIndex, dpn.node, (dpn.portType == PORT_TYPE_US) ? "Upstream Port" : "Downstream Port");
+
+    vector<string> headerCells;
+    for (u_int32_t gen = 0; gen < numOfGens; gen++)
+    {
+        headerCells.push_back(
+          MlxlinkRecord::addSpace(string(presetGenNames[gen]) + " Local", PCIE_PRESET_FIELD_LEN, false));
+        headerCells.push_back(
+          MlxlinkRecord::addSpace(string(presetGenNames[gen]) + " Remote", PCIE_PRESET_FIELD_LEN, false));
+    }
+
+    u_int32_t failedReads = 0;
+    string firstFailure = "";
+    vector<string> laneRows;
+    for (u_int32_t lane = 0; lane < dpn.widthActive; lane++)
+    {
+        vector<string> laneCells;
+        for (u_int32_t gen = 0; gen < numOfGens; gen++)
+        {
+            string localPreset = NA_FIELD_VALUE;
+            string remotePreset = NA_FIELD_VALUE;
+            try
+            {
+                sendPrmReg(ACCESS_REG_SLTP, REG_GET, "lane=%d,gen_speed=%d", lane, presetGens[gen]);
+                // read directly, not through a --db-aware readout check: these GETs never set
+                // c_db, so such a check would answer false and mask the invalid readout
+                if (!getFieldValue("status"))
+                {
+                    // the preset_valid bits are 0 here too, so without this the cells would read
+                    // as "firmware selected no preset" on a link that simply has not trained
+                    localPreset = PCIE_PRESET_READOUT_INVALID;
+                    remotePreset = PCIE_PRESET_READOUT_INVALID;
+                }
+                else
+                {
+                    localPreset = getPciePresetStr("local_preset", "local_preset_valid");
+                    remotePreset = getPciePresetStr("remote_preset", "remote_preset_valid");
+                }
+            }
+            catch (const std::exception& exc)
+            {
+                // No field is read from the parser buffer after a failed send: request and
+                // reply share it, so a read here would return a plausible zero.
+                failedReads++;
+                if (firstFailure.empty())
+                {
+                    firstFailure = exc.what();
+                }
+            }
+            laneCells.push_back(MlxlinkRecord::addSpace(localPreset, PCIE_PRESET_FIELD_LEN, false));
+            laneCells.push_back(MlxlinkRecord::addSpace(remotePreset, PCIE_PRESET_FIELD_LEN, false));
+        }
+        laneRows.push_back(getStringFromVector(laneCells));
+    }
+
+    // The presets genuinely differ between lanes on real hardware, so a single row is printed
+    // only when every lane agrees. Text-only: the row label reaches JSON verbatim, where a key
+    // set that changes with the data defeats a consumer indexing by lane.
+    bool oneAnswerForTheLink = !MlxlinkRecord::jsonFormat && laneRows.size() > 1;
+    for (size_t lane = 1; oneAnswerForTheLink && lane < laneRows.size(); lane++)
+    {
+        oneAnswerForTheLink = laneRows[lane] == laneRows.front();
+    }
+
+    setPrintTitle(presetsCmd, title, (oneAnswerForTheLink ? 1 : (u_int32_t)laneRows.size()) + 2);
+    // Status and Legend open every section, the down link included: the key set would otherwise
+    // change shape with the link state, and a --json consumer reading Legend for a down link
+    // would find nothing there.
+    const string linkStatus = dpn.widthActive ?
+                                to_string(dpn.widthActive) + (dpn.widthActive == 1 ? " lane active" : " lanes active") :
+                                "Link is down, no trained lanes to report";
+    setPrintVal(presetsCmd, "Status", linkStatus, ANSI_COLOR_RESET, true, true, false);
+    setPrintVal(presetsCmd, "Legend", getStringFromVector(headerCells), ANSI_COLOR_RESET, true, true, true);
+
+    if (oneAnswerForTheLink)
+    {
+        setPrintVal(presetsCmd, "All " + to_string(laneRows.size()) + " lanes", laneRows.front(), ANSI_COLOR_RESET,
+                    true, true, true);
+    }
+    else
+    {
+        for (size_t lane = 0; lane < laneRows.size(); lane++)
+        {
+            setPrintVal(presetsCmd, "Lane " + to_string(lane), laneRows[lane], ANSI_COLOR_RESET, true, true, true);
+        }
+    }
+
+    if (failedReads)
+    {
+        // Aggregated per link: one message per failed read would repeat the same transport
+        // error up to lanes x speeds times for a single unreachable link.
+        _allUnhandledErrors += "Reading PCIe presets for link [" + to_string(dpn.depth) + ", " +
+                               to_string(dpn.pcieIndex) + ", " + to_string(dpn.node) + "] failed for " +
+                               to_string(failedReads) + " of " + to_string(dpn.widthActive * numOfGens) +
+                               " lane/speed combinations, first error: " + firstFailure + "\n";
+    }
+}
+
+void MlxlinkCommander::showPciePresets()
+{
+    if (!isPciePresetsSupported())
+    {
+        // recorded, not thrown: commandsCaller() has no try/catch, so a throw escapes run()
+        // before its errors section and before the JSON block, leaving --json with no document
+        _allUnhandledErrors += "PCIe presets are supported only for 5nm devices\n";
+        return;
+    }
+
+    // nothing else resets this vector, so a second call would reprint every earlier section
+    _pciePresetsCmds.clear();
+
+    initValidDPNList();
+
+    const bool linkSelected = _userInput._sendDpn || _userInput._portSpecified;
+    u_int32_t switchPorts = 0;
+    u_int32_t origLocalPort = _localPort;
+    for (u_int32_t i = 0; i < _validDpns.size(); i++)
+    {
+        // --depth/--pcie_index/--node narrows to one link, as it does for --show_links; -p narrows
+        // the same way because labelToLocalPort() has already resolved it to its DPN
+        if (linkSelected && !(_validDpns[i] == _dpn))
+        {
+            continue;
+        }
+        if (_validDpns[i].portType != PORT_TYPE_US && _validDpns[i].portType != PORT_TYPE_DS)
+        {
+            continue;
+        }
+        switchPorts++;
+        try
+        {
+            MlxlinkCmdPrint presetsCmd;
+            buildPciePresetsSection(_validDpns[i], presetsCmd);
+            _pciePresetsCmds.push_back(presetsCmd);
+        }
+        catch (const std::exception& exc)
+        {
+            // Scoped to this link on purpose: the surrounding PCIe views wrap the whole
+            // walk in one try, so one bad link costs every link after it.
+            _allUnhandledErrors += "Showing PCIe presets for link [" + to_string(_validDpns[i].depth) + ", " +
+                                   to_string(_validDpns[i].pcieIndex) + ", " + to_string(_validDpns[i].node) +
+                                   "] raised the following exception: " + string(exc.what()) + "\n";
+        }
+        if (linkSelected)
+        {
+            break;
+        }
+    }
+    _localPort = origLocalPort;
+
+    if (!switchPorts)
+    {
+        MlxlinkRecord::printWar(linkSelected ? "The selected PCIe link is not an upstream or downstream port" :
+                                               "No upstream or downstream PCIe ports were detected on this device",
+                                _jsonRoot);
+        return;
+    }
+
+    if (_pciePresetsCmds.empty())
+    {
+        // every eligible link failed; the errors section carries the reason per link
+        return;
+    }
+
+    printOuptputVector(_pciePresetsCmds);
+}
+
 void MlxlinkCommander::showPcie()
 {
     try
     {
-        if (_userInput._links)
+        if (_userInput._links || _userInput._pciePresets)
         {
             return;
         }
@@ -5497,8 +5711,8 @@ void MlxlinkCommander::showPcieState(DPN& dpn)
     setPrintTitle(pcieInfoCmd, FIELD_PCIE_OPERATIONAL_INFO,
                   _userInput._extendedPcie ? (PCIE_INFO_LAST + EXTENDED_PCIE_INFO_LAST) : PCIE_INFO_LAST);
 
-    char dpnStr[15];
-    sprintf(dpnStr, "%d, %d, %d", dpn.depth, dpn.pcieIndex, dpn.node);
+    char dpnStr[48];
+    snprintf(dpnStr, sizeof(dpnStr), "%d, %d, %d", dpn.depth, dpn.pcieIndex, dpn.node);
     setPrintVal(pcieInfoCmd, FIELD_DEPTH_PCIE_INDEX_NODE, dpnStr);
     setPrintVal(pcieInfoCmd, FIELD_LINK_SPEED_ACTIVE_ENABLED,
                 pcieSpeedStr(getFieldValue("link_speed_active")) + linkSpeedEnabled);
@@ -5544,7 +5758,7 @@ void MlxlinkCommander::collectAMBER(AmberOutput output)
                     // Paths that don't record the selected port keep the port exactly as it was requested.
                     PortGroup pg{_localPort, _userInput._labelPort, 0,
                                  _userInput._splitProvided ? _userInput._splitPort : 0};
-                    if (_devID == DeviceQuantum2 || _devID == DeviceQuantum3 || _devID == DeviceNVLink6_Switch || dm_is_gpu(static_cast<dm_dev_id_t>(_devID)))
+                    if (dm_dev_is_ib_switch(_devID) || dm_is_gpu(static_cast<dm_dev_id_t>(_devID)))
                     {
                         pg.secondSplit = _userInput._secondSplitProvided ? _userInput._secondSplitPort : 0;
                     }
@@ -5817,7 +6031,7 @@ string MlxlinkCommander::getLabelPortString(const PortGroup& portInfo)
     return labelPortStr;
 }
 
-void MlxlinkCommander::updatePortModuleInfo(vector<string>& tableData, const PortGroup& portInfo, u_int32_t& posToUpdateWidthInVector)
+void MlxlinkCommander::updatePortModuleInfo(vector<string>& tableData, const PortGroup& portInfo, u_int32_t& posToUpdateWidthInVector, vector<pair<string, u_int32_t>>& header)
 {
     // Update local port and get cable parameters
     _localPort = portInfo.localPort;
@@ -5840,28 +6054,29 @@ void MlxlinkCommander::updatePortModuleInfo(vector<string>& tableData, const Por
     string resetColor = MlxlinkRecord::state2Color(RESET);
 
     // Update table with cable information
-    updateColumnWidthPopulateTable(_mlxlinkMaps->_multiPortModuleInfoTableHeader, posToUpdateWidthInVector++, tableData, _cableSN, _cableSN.length(), !_isSwControled);
-    updateColumnWidthPopulateTable(_mlxlinkMaps->_multiPortModuleInfoTableHeader, posToUpdateWidthInVector++, tableData, _cablePN, _cablePN.length(), !_isSwControled);
-    updateColumnWidthPopulateTable(_mlxlinkMaps->_multiPortModuleInfoTableHeader, posToUpdateWidthInVector++, tableData, cableLenStr, cableLenStr.length(), !_isSwControled);
-    updateColumnWidthPopulateTable(_mlxlinkMaps->_multiPortModuleInfoTableHeader, posToUpdateWidthInVector++, tableData, cableTypeStr, cableTypeStr.length());
+    updateColumnWidthPopulateTable(header, posToUpdateWidthInVector++, tableData, _cableSN, _cableSN.length(), !_isSwControled);
+    updateColumnWidthPopulateTable(header, posToUpdateWidthInVector++, tableData, _cablePN, _cablePN.length(), !_isSwControled);
+    updateColumnWidthPopulateTable(header, posToUpdateWidthInVector++, tableData, cableLenStr, cableLenStr.length(), !_isSwControled);
+    updateColumnWidthPopulateTable(header, posToUpdateWidthInVector++, tableData, cableTypeStr, cableTypeStr.length());
 
     // Update table with port state and speed information
-    updateColumnWidthPopulateTable(_mlxlinkMaps->_multiPortModuleInfoTableHeader, posToUpdateWidthInVector++, tableData,
+    updateColumnWidthPopulateTable(header, posToUpdateWidthInVector++, tableData,
                                    color + _mlxlinkMaps->_phyMgrStateForTableDisplay[_phyMngrFsmState] + resetColor, _mlxlinkMaps->_phyMgrStateForTableDisplay[_phyMngrFsmState].length());
-    updateColumnWidthPopulateTable(_mlxlinkMaps->_multiPortModuleInfoTableHeader, posToUpdateWidthInVector++, tableData, speedStr, speedStr.length());
-    updateColumnWidthPopulateTable(_mlxlinkMaps->_multiPortModuleInfoTableHeader, posToUpdateWidthInVector++, tableData, _mlxlinkMaps->_fecModeActiveForTableDispaly[_fecActive],
+    updateColumnWidthPopulateTable(header, posToUpdateWidthInVector++, tableData, speedStr, speedStr.length());
+    updateColumnWidthPopulateTable(header, posToUpdateWidthInVector++, tableData, _mlxlinkMaps->_fecModeActiveForTableDispaly[_fecActive],
                                    _mlxlinkMaps->_fecModeActiveForTableDispaly[_fecActive].length(), _phyMngrFsmState == PHY_MNGR_ACTIVE_LINKUP);
 
     // Update table with BER information
     std::string berStr = getBerString();
-    updateColumnWidthPopulateTable(_mlxlinkMaps->_multiPortModuleInfoTableHeader, posToUpdateWidthInVector++, tableData, berStr, berStr.length());
+    updateColumnWidthPopulateTable(header, posToUpdateWidthInVector++, tableData, berStr, berStr.length());
 }
 
 void MlxlinkCommander::showMultiPortModuleInfo()
 {
     // Set up table header with appropriate label
     string label_port = (_protoActive == IB) ? "Label(Pport)IBport" : "Label(Pport)";
-    _mlxlinkMaps->_multiPortModuleInfoTableHeader.insert(_mlxlinkMaps->_multiPortModuleInfoTableHeader.begin(), std::make_pair(label_port, label_port.length()));
+    auto header = _mlxlinkMaps->_multiPortModuleInfoTableHeader;
+    header.insert(header.begin(), std::make_pair(label_port, label_port.length()));
 
     std::vector<std::string> tableData = {};
     updateLocalPortGroup();
@@ -5872,7 +6087,7 @@ void MlxlinkCommander::showMultiPortModuleInfo()
         if (portInfo.isBonusPort)
         {
             _isBonusPort = true;
-            appendBonusPortToSmpmiTable(portInfo, tableData);
+            appendBonusPortToSmpmiTable(portInfo, tableData, header);
             continue;
         }
         _isBonusPort = false;
@@ -5881,14 +6096,14 @@ void MlxlinkCommander::showMultiPortModuleInfo()
         // Get and update label port string
         _localPort = portInfo.localPort;
         string labelPortStr = getLabelPortString(portInfo);
-        updateColumnWidthPopulateTable(_mlxlinkMaps->_multiPortModuleInfoTableHeader, posToUpdateWidthInVector++, tableData, labelPortStr, labelPortStr.length());
+        updateColumnWidthPopulateTable(header, posToUpdateWidthInVector++, tableData, labelPortStr, labelPortStr.length());
 
         // Update port information in table
-        updatePortModuleInfo(tableData, portInfo, posToUpdateWidthInVector);
+        updatePortModuleInfo(tableData, portInfo, posToUpdateWidthInVector, header);
     }
 
     // Print the final table
-    printMlxlinkTable(tableData, _mlxlinkMaps->_multiPortModuleInfoTableHeader);
+    printMlxlinkTable(tableData, header);
 }
 
 void MlxlinkCommander::showMultiPortCpoInfo()
@@ -5900,7 +6115,8 @@ void MlxlinkCommander::showMultiPortCpoInfo()
 
     // Set up table header with appropriate label
     string label_port = (_protoActive == IB) ? "Label(Pport)IBport" : "Label(Pport)";
-    _mlxlinkMaps->_multiPortCpoInfoTableHeader.insert(_mlxlinkMaps->_multiPortCpoInfoTableHeader.begin(), std::make_pair(label_port, label_port.length()));
+    auto header = _mlxlinkMaps->_multiPortCpoInfoTableHeader;
+    header.insert(header.begin(), std::make_pair(label_port, label_port.length()));
 
     std::vector<std::string> tableData = {};
     updateLocalPortGroup();
@@ -5917,7 +6133,7 @@ void MlxlinkCommander::showMultiPortCpoInfo()
         if (portInfo.isBonusPort)
         {
             _isBonusPort = true;
-            appendBonusPortToSmpciTable(portInfo, tableData);
+            appendBonusPortToSmpciTable(portInfo, tableData, header);
             continue;
         }
         _isBonusPort = false;
@@ -5927,7 +6143,7 @@ void MlxlinkCommander::showMultiPortCpoInfo()
         // Get and update label port string
         _localPort = portInfo.localPort;
         string labelPortStr = getLabelPortString(portInfo);
-        updateColumnWidthPopulateTable(_mlxlinkMaps->_multiPortCpoInfoTableHeader, posToUpdateWidthInVector++, tableData, labelPortStr, labelPortStr.length());
+        updateColumnWidthPopulateTable(header, posToUpdateWidthInVector++, tableData, labelPortStr, labelPortStr.length());
 
         // Get module number from PMLP register
         sendPrmReg(ACCESS_REG_PMLP, REG_GET);
@@ -5945,7 +6161,7 @@ void MlxlinkCommander::showMultiPortCpoInfo()
         {
             statusStr = "N/A";
         }
-        updateColumnWidthPopulateTable(_mlxlinkMaps->_multiPortCpoInfoTableHeader, posToUpdateWidthInVector++, tableData, statusStr, statusStr.length());
+        updateColumnWidthPopulateTable(header, posToUpdateWidthInVector++, tableData, statusStr, statusStr.length());
 
         // Get OE from PLLP register
         string oeStr = "N/A";
@@ -5960,7 +6176,7 @@ void MlxlinkCommander::showMultiPortCpoInfo()
             oeStr = "N/A";
         }
 
-        updateColumnWidthPopulateTable(_mlxlinkMaps->_multiPortCpoInfoTableHeader, posToUpdateWidthInVector++, tableData, oeStr, oeStr.length());
+        updateColumnWidthPopulateTable(header, posToUpdateWidthInVector++, tableData, oeStr, oeStr.length());
 
         // Get ELS from PMDR register
         string elsStr = "N/A";
@@ -5975,7 +6191,7 @@ void MlxlinkCommander::showMultiPortCpoInfo()
             elsStr = "N/A";
         }
 
-        updateColumnWidthPopulateTable(_mlxlinkMaps->_multiPortCpoInfoTableHeader, posToUpdateWidthInVector++, tableData, elsStr, elsStr.length());
+        updateColumnWidthPopulateTable(header, posToUpdateWidthInVector++, tableData, elsStr, elsStr.length());
 
         // Get Laser idx from PMDR register
         string laserIdxStr = "N/A";
@@ -6000,11 +6216,11 @@ void MlxlinkCommander::showMultiPortCpoInfo()
             laserIdxStr = "N/A";
         }
 
-        updateColumnWidthPopulateTable(_mlxlinkMaps->_multiPortCpoInfoTableHeader, posToUpdateWidthInVector++, tableData, laserIdxStr, laserIdxStr.length());
+        updateColumnWidthPopulateTable(header, posToUpdateWidthInVector++, tableData, laserIdxStr, laserIdxStr.length());
     }
 
     // Print the final table
-    printMlxlinkTable(tableData, _mlxlinkMaps->_multiPortCpoInfoTableHeader);
+    printMlxlinkTable(tableData, header);
 }
 
 void MlxlinkCommander::updatePortInfo(vector<string>& tableData, const PortGroup& portInfo, u_int32_t& posToUpdateWidthInVector)
@@ -8288,12 +8504,18 @@ u_int32_t MlxlinkCommander::getLoopbackMode(const string& lb)
 {
     auto it = find_if(_mlxlinkMaps->_loopbackModeList.begin(), _mlxlinkMaps->_loopbackModeList.end(), [lb](pair<u_int32_t, pair<string, string>> lpConf) { return lb == lpConf.second.first; });
 
-    if (it == _mlxlinkMaps->_loopbackModeList.end())
+    if (lb.empty() || it == _mlxlinkMaps->_loopbackModeList.end())
     {
         throw MlxRegException("Invalid loopback option: %s, see tool usage \"%s --help\"", lb.c_str(), MLXLINK_EXEC);
     }
 
     return it->first;
+}
+
+string MlxlinkCommander::getLoopbackModeStr(u_int32_t loopbackMode)
+{
+    auto it = _mlxlinkMaps->_loopbackModeList.find(loopbackMode);
+    return it != _mlxlinkMaps->_loopbackModeList.end() ? it->second.second : "";
 }
 
 void MlxlinkCommander::sendPepc()
@@ -9022,6 +9244,10 @@ void MlxlinkCommander::prepareJsonOut()
     _extPhyInfoCmd.toJsonFormat(_jsonRoot);
     _linkBlameInfoCmd.toJsonFormat(_jsonRoot);
     _validPcieLinks.toJsonFormat(_jsonRoot);
+    for (auto& pciePresetsCmd : _pciePresetsCmds)
+    {
+        pciePresetsCmd.toJsonFormat(_jsonRoot);
+    }
     _portGroupMapping.toJsonFormat(_jsonRoot);
     _plrInfoCmd.toJsonFormat(_jsonRoot);
     _apsuInfoCmd.toJsonFormat(_jsonRoot);

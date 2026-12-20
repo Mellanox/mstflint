@@ -53,7 +53,7 @@ class CmdRegMroq():
         {'method': ResetReqMethod.HOT_RESET, 'description': 'Hot reset (SBR)', 'mask': 0b10},
     ]
 
-    def __init__(self, reset_type, reg_access, mcam, logger, mst_driver_is_loaded):
+    def __init__(self, reset_type, reg_access, mcam, logger, mst_driver_is_loaded, is_vm=False):
         self._reg_access = reg_access
         self._logger = logger
         self._mroq_is_supported = False
@@ -70,6 +70,11 @@ class CmdRegMroq():
                     if mst_driver_is_loaded is False:
                         self._logger.debug("MST driver is not loaded, disabling sync 2")
                         self._pci_sync_for_fw_update_start = self._pci_sync_for_fw_update_start & ~CmdRegMroq.pci_sync_db[CmdRegMroq.SYNCED_TOOL_FLOW]['mask']
+                if is_vm:
+                    # Syncs and request methods serve only PCI reset, which a VM cannot run.
+                    self._logger.debug("Virtual machine, disabling all syncs and reset request methods")
+                    self._pci_sync_for_fw_update_start = 0
+                    self._pci_reset_req_method = 0
 
             except BaseException:
                 pass

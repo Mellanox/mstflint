@@ -304,7 +304,7 @@ static void    unsetenv(const char *e) {}
 #endif
 
 #define __STDC_FORMAT_MACROS
-#if !defined(__WIN__) && !defined(UEFI_BUILD)
+#if !defined(__WIN__)
     #include <inttypes.h>
 #endif
 

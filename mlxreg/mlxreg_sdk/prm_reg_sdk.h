@@ -89,6 +89,8 @@ protected:
     bool _isExternal;
 
 private:
+    // Defined in prm_reg_sdk_lib.cpp; another build can link its own definition that creates a derived library.
+    mlxreg::MlxRegLib* newRegLib(mfile* mf, const std::string& adbFile);
     // Helper functions
     static uint32_t strToUint32(const std::string& strInt, int& rc);
     static std::vector<std::string> strSplit(const std::string& str, const char delimiter, bool forcePairs, int& rc);
@@ -123,8 +125,7 @@ private:
                                           std::vector<uint32_t>& bufferOfSet,
                                           F** fields_ptr,
                                           uint32_t* number_of_fields);
-    std::string
-      fillRegisterMetadataBasicField(AdbInstanceAdvLegacy* adbField, void* metadataFieldVoidPtr, bool fullPath);
+    void fillRegisterMetadataBasicField(AdbInstanceAdvLegacy* adbField, void* metadataFieldVoidPtr, bool fullPath);
     void fillRegisterMetadataExpandedField(AdbInstanceAdvLegacy* adbField, void* metadataFieldVoidPtr);
     template<typename Metadata, typename Field>
     int32_t getRegisterMetadataInt(std::string regName, void* responseOutboxMap, bool expanded, bool fullPath);
@@ -138,7 +139,5 @@ private:
     bool _response_box_used;
     uint32_t _method;
     uint16_t _regId;
-
-    std::map<std::string, std::map<std::string, uint32_t>> _registerMapsCache;
 };
 #endif /* PRM_REG_SDK_H_ */

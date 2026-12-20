@@ -804,7 +804,7 @@ unique_ptr<MlxSign::Signer> MlxDpa::CreateSigner(string privateKeyPem, string ke
 {
     unique_ptr<MlxSign::Signer> signer = nullptr;
 
-#if !defined(UEFI_BUILD) && !defined(NO_OPEN_SSL)
+#if !defined(NO_OPEN_SSL)
     signer = unique_ptr<MlxSign::Signer>(new MlxSign::MlxSignRSAViaOpenssl(privateKeyPem));
 
     if (signer != nullptr && signer->Init() != MlxSign::MLX_SIGN_SUCCESS)

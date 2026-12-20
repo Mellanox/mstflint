@@ -102,6 +102,10 @@ namespace mft
                 message = "Not enough memory was allocated to retrieve the dump.";
                 break;
 
+            case Reason::BIG_ENDIAN_CONVERSION_FAILED:
+                message = "Failed to convert the data to big endian.";
+                break;
+
             case Reason::MKEY_FETCHER_GET_DEVICE_LIST_FAILED:
                 message = "ibv_get_device_list failed.";
                 break;

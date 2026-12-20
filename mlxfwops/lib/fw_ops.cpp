@@ -69,11 +69,9 @@ const char* file_handle_type_to_str(fw_hndl_type_t type);
 #include <mfaerr.h>
 #endif
 
-#if !defined(UEFI_BUILD)
 #if !defined(NO_OPEN_SSL)
 #include <mlxsign_lib/mlxsign_lib.h>
 #endif // NO_OPEN_SSL
-#endif // UEFI_BUILD
 
 #ifndef __WIN__
 #define OP_NOT_SUPPORTED EOPNOTSUPP
@@ -624,6 +622,7 @@ bool FwOperations::FwAccessCreate(fw_ops_params_t& fwParams, FBase** ioAccessP, 
             {
                 WriteToErrBuff(fwParams.errBuff, (char*)(*ioAccessP)->err(), fwParams.errBuffSize);
                 delete *ioAccessP;
+                *ioAccessP = NULL;
                 return false;
             }
         }
@@ -642,6 +641,7 @@ bool FwOperations::FwAccessCreate(fw_ops_params_t& fwParams, FBase** ioAccessP, 
                 mfa_release_image(imgbuf);
                 WriteToErrBuff(fwParams.errBuff, (char*)(*ioAccessP)->err(), fwParams.errBuffSize);
                 delete *ioAccessP;
+                *ioAccessP = NULL;
                 return false;
             }
             mfa_release_image(imgbuf);
@@ -659,6 +659,7 @@ bool FwOperations::FwAccessCreate(fw_ops_params_t& fwParams, FBase** ioAccessP, 
             {
                 WriteToErrBuff(fwParams.errBuff, (char*)(*ioAccessP)->err(), fwParams.errBuffSize);
                 delete *ioAccessP;
+                *ioAccessP = NULL;
                 return false;
             }
         }
@@ -676,6 +677,7 @@ bool FwOperations::FwAccessCreate(fw_ops_params_t& fwParams, FBase** ioAccessP, 
             {
                 WriteToErrBuff(fwParams.errBuff, (char*)(*ioAccessP)->err(), fwParams.errBuffSize);
                 delete *ioAccessP;
+                *ioAccessP = NULL;
                 return false;
             }
         }
@@ -694,6 +696,7 @@ bool FwOperations::FwAccessCreate(fw_ops_params_t& fwParams, FBase** ioAccessP, 
                 mfa_release_image(imgbuf);
                 WriteToErrBuff(fwParams.errBuff, (char*)(*ioAccessP)->err(), fwParams.errBuffSize);
                 delete *ioAccessP;
+                *ioAccessP = NULL;
                 return false;
             }
             mfa_release_image(imgbuf);
@@ -706,6 +709,7 @@ bool FwOperations::FwAccessCreate(fw_ops_params_t& fwParams, FBase** ioAccessP, 
                 printf("Failed to open PLDM package from buffer: %s\n", (*ioAccessP)->err());
                 WriteToErrBuff(fwParams.errBuff, (char*)(*ioAccessP)->err(), fwParams.errBuffSize);
                 delete *ioAccessP;
+                *ioAccessP = NULL;
                 return false;
             }
         }
@@ -720,19 +724,10 @@ bool FwOperations::FwAccessCreate(fw_ops_params_t& fwParams, FBase** ioAccessP, 
         {
             WriteToErrBuff(fwParams.errBuff, (char*)(*ioAccessP)->err(), fwParams.errBuffSize);
             delete *ioAccessP;
+            *ioAccessP = NULL;
             return false;
         }
 #endif
-    }
-    else if (fwParams.hndlType == FHT_UEFI_DEV)
-    {
-        *ioAccessP = new Flash;
-        if (!(*ioAccessP)->open(fwParams.uefiHndl, &fwParams.uefiExtra, false, !fwParams.shortErrors, fwParams.noFwCtrl))
-        {
-            WriteToErrBuff(fwParams.errBuff, (char*)(*ioAccessP)->err(), fwParams.errBuffSize);
-            delete *ioAccessP;
-            return false;
-        }
     }
     else if (fwParams.hndlType == FHT_MST_DEV)
     {
@@ -742,6 +737,7 @@ bool FwOperations::FwAccessCreate(fw_ops_params_t& fwParams, FBase** ioAccessP, 
             // TODO: release memory here ?
             WriteToErrBuff(fwParams.errBuff, (char*)(*ioAccessP)->err(), fwParams.errBuffSize);
             delete *ioAccessP;
+            *ioAccessP = NULL;
             return false;
         }
         // set no flash verify if needed (default =false)
@@ -1027,11 +1023,6 @@ FwOperations* FwOperations::FwOperationsCreate(void* fwHndl, void* info, char* p
         fwParams.buffHndl = (u_int32_t*)fwHndl;
         fwParams.buffSize = *((u_int32_t*)info);
     }
-    else if (hndlType == FHT_UEFI_DEV)
-    {
-        fwParams.uefiHndl = (uefi_Dev_t*)fwHndl;
-        fwParams.uefiExtra = *(uefi_dev_extra_t*)info;
-    }
     else if (hndlType == FHT_MST_DEV)
     {
         fwParams.mstHndl = (char*)fwHndl;
@@ -1115,8 +1106,6 @@ void FwOperations::BackUpFwParams(fw_ops_params_t& fwParams)
       fwParams.psid ? strcpy((char*)(new char[(strlen(fwParams.psid) + 1)]), fwParams.psid) : (char*)NULL;
     _fwParams.readOnly = fwParams.readOnly;
     _fwParams.shortErrors = fwParams.shortErrors;
-    _fwParams.uefiExtra = fwParams.uefiExtra;
-    _fwParams.uefiHndl = fwParams.uefiHndl;
     _fwParams.isCableFw = fwParams.isCableFw;
     _fwParams.ignoreCrcCheck = fwParams.ignoreCrcCheck;
 }
@@ -1129,8 +1118,6 @@ const char* file_handle_type_to_str(fw_hndl_type_t type)
             return "MST_DEVICE";
         case FHT_FW_FILE:
             return "FW_FILE";
-        case FHT_UEFI_DEV:
-            return "UEFI_DEVICE";
         case FHT_FW_BUFF:
             return "FW_BUFFER";
         case FHT_CABLE_DEV:
@@ -1190,16 +1177,12 @@ FwOperations* FwOperations::FwOperationsCreate(fw_ops_params_t& fwParams)
     else
 #endif
     {
-        if ((!fwParams.ignoreCacheRep && !fwParams.noFwCtrl && fwParams.hndlType == FHT_MST_DEV) || (fwParams.hndlType == FHT_UEFI_DEV && !fwParams.uefiExtra.dev_info.no_fw_ctrl))
+        if ((!fwParams.ignoreCacheRep && !fwParams.noFwCtrl && fwParams.hndlType == FHT_MST_DEV))
         {
             fw_comps_error_t fwCompsErr = FWCOMPS_SUCCESS;
             if (!fwParams.canSkipFwCtrl)
             { // CX3/PRO are unsupported
                 fwCompsAccess = new FwCompsMgr(fwParams.mstHndl, FwCompsMgr::DEVICE_HCA_SWITCH, fwParams.deviceIndex);
-            }
-            else if (fwParams.hndlType == FHT_UEFI_DEV)
-            {
-                fwCompsAccess = new FwCompsMgr(fwParams.uefiHndl, &fwParams.uefiExtra);
             }
             else
             {
@@ -1306,12 +1289,6 @@ FwOperations* FwOperations::FwOperationsCreate(fw_ops_params_t& fwParams)
                                  (fwParams.mstHndl ? fwParams.mstHndl : "unnamed"));
             return (FwOperations*)NULL;
         }
-        if (fwParams.hndlType == FHT_UEFI_DEV)
-        {
-            // IN UEFI we don't have an access to read devID from cr-space so we are reading it from FW  image signature
-            getFwFormatFromImg = true;
-        }
-
         fwFormat = CheckFwFormat(*ioAccess, getFwFormatFromImg, fwParams.swDevId);
     init_fwops:
         switch (fwFormat)
@@ -2305,7 +2282,6 @@ bool FwOperations::ReadBinFile(const char* fimage, vector<u_int8_t>& file_data)
 
 bool FwOperations::ReadBinFile(const char* fimage, u_int8_t*& file_data, int& file_size)
 {
-#ifndef UEFI_BUILD
     FILE* fh;
 
     if ((fh = fopen(fimage, "rb")) == NULL)
@@ -2332,25 +2308,45 @@ bool FwOperations::ReadBinFile(const char* fimage, u_int8_t*& file_data, int& fi
     if (fread(file_data, 1, read_file_size, fh) != (size_t)read_file_size)
     {
         delete[] file_data;
+        file_data = nullptr;
+        file_size = 0;
         fclose(fh);
         return errmsg("Failed to read from %s: %s\n", fimage, strerror(errno));
     }
     fclose(fh);
     return true;
-#else
-    return errmsg("Not implemented.\n");
-#endif
 }
 
 void FwOperations::SetDevFlags(chip_type_t chipType, u_int32_t devType, fw_img_type_t fwType, bool& ibDev, bool& ethDev)
 {
     (void)devType;
     ibDev = (fwType == FIT_FS3 && chipType != CT_SPECTRUM) || (chipType == CT_CONNECTX && !CntxEthOnly(devType));
-    ethDev = (chipType == CT_CONNECTX) || (chipType == CT_CONNECTX4) || (chipType == CT_CONNECTX4_LX) || (chipType == CT_CONNECTX5) || (chipType == CT_CONNECTX6) || (chipType == CT_CONNECTX6DX) ||
-             (chipType == CT_CONNECTX6LX) || (chipType == CT_SPECTRUM) || (chipType == CT_SPECTRUM2) || (chipType == CT_SPECTRUM3) || (chipType == CT_CONNECTX7) || (chipType == CT_QUANTUM2) ||
-             (chipType == CT_QUANTUM3) || (chipType == CT_NVLINK6_SWITCH) || (chipType == CT_SPECTRUM4) || (chipType == CT_SPECTRUM5) || (chipType == CT_SPECTRUM6) ||
-             (chipType == CT_BLUEFIELD) || (chipType == CT_BLUEFIELD2) || (chipType == CT_BLUEFIELD3) || (chipType == CT_CONNECTX8) || (chipType == CT_CONNECTX8_PURE_PCIE_SWITCH) ||
-             (chipType == CT_CONNECTX9) || (chipType == CT_CONNECTX9_PURE_PCIE_SWITCH) || (chipType == CT_BLUEFIELD4);
+    switch (chipType)
+    {
+        // Retimers are opted in one by one, and CT_CONNECTX has no hwDevData row to resolve.
+        case CT_CONNECTX:
+        // BF4_HW_ID (0x220) has no dev_mgt entry to resolve.
+        case CT_BLUEFIELD4:
+            ethDev = true;
+            break;
+
+        default:
+        {
+            // A NIC or switch that is not listed gets the flags of the newest devices. SetDevFlags is static, so it
+            // scans hwDevData itself instead of calling getInfoFromChipType().
+            dm_dev_id_t deviceId = DeviceUnknown;
+            for (int i = 0; hwDevData[i].name != NULL; i++)
+            {
+                if (hwDevData[i].chipType == chipType)
+                {
+                    dm_get_device_id_offline(hwDevData[i].hwDevId, 0, &deviceId);
+                    break;
+                }
+            }
+            ethDev = dm_dev_is_hca(deviceId) || dm_dev_is_switch(deviceId);
+            break;
+        }
+    }
 
     if ((!ibDev && !ethDev) || chipType == CT_UNKNOWN)
     {
@@ -3069,7 +3065,10 @@ bool FwOperations::CreateSignatureManager()
         {
             return errmsg("CreateSignatureManager: Unknown chip type\n");
         }
-        _signatureMngr = SignatureManagerFactory::GetInstance()->CreateSignatureManager(_fwImgInfo.ext_info.chip_type);
+        dm_dev_id_t deviceId = DeviceUnknown;
+        dm_get_device_id_offline(getInfoFromChipType(_fwImgInfo.ext_info.chip_type).hwDevId, 0, &deviceId);
+        _signatureMngr =
+          SignatureManagerFactory::GetInstance()->CreateSignatureManager(_fwImgInfo.ext_info.chip_type, deviceId);
         return true;
     }
     // here ioAccess must be initialized
@@ -3087,7 +3086,7 @@ bool FwOperations::CreateSignatureManager()
     else
     { // BIN file
         // For images we get the AbstractSignatureManager (base class) since we don't know the chip type in this stage
-        _signatureMngr = SignatureManagerFactory::GetInstance()->CreateSignatureManager(CT_UNKNOWN);
+        _signatureMngr = SignatureManagerFactory::GetInstance()->CreateSignatureManager(CT_UNKNOWN, DeviceUnknown);
         return true;
     }
     return false;
@@ -3187,21 +3186,10 @@ bool FwOperations::IsComponentSupported(FwComponent::comps_ids_t)
 
 bool FwOperations::IsExtendedGuidNumSupported()
 {
-    bool isSupported = false;
-    switch (_fwImgInfo.supportedHwId[0])
-    {
-        case SPECTRUM4_HW_ID:
-        case SPECTRUM5_HW_ID:
-        case SPECTRUM6_HW_ID:
-        case QUANTUM3_HW_ID:
-        case NVLINK6_SWITCH_HW_ID:
-            isSupported = true;
-            break;
-        default:
-            isSupported = false;
-            break;
-    }
-    return isSupported;
+    dm_dev_id_t deviceId = DeviceUnknown;
+    dm_get_device_id_offline(_fwImgInfo.supportedHwId[0], 0, &deviceId);
+    return dm_dev_is_switch(deviceId) && deviceId != DeviceSpectrum && deviceId != DeviceSpectrum2 &&
+           deviceId != DeviceSpectrum3;
 }
 
 void FwOperations::PrintSectionRange(VerifyCallBack verifyCallBackFunc,
@@ -3218,7 +3206,7 @@ void FwOperations::PrintSectionRange(VerifyCallBack verifyCallBackFunc,
     report_callback(verifyCallBackFunc, ss.str().c_str());
 }
 
-#if !defined(UEFI_BUILD) && !defined(NO_OPEN_SSL)
+#if !defined(NO_OPEN_SSL)
 bool FwOperations::CheckPemKeySize(const string privPemFileStr, u_int32_t& keySize)
 {
     MlxSignRSA rsa;

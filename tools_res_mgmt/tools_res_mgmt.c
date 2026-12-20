@@ -40,7 +40,7 @@
 #include "common/tools_time.h"
 #include "dev_mgt/tools_dev_types.h"
 
-#if !defined(__FreeBSD__) && !defined(UEFI_BUILD)
+#if !defined(__FreeBSD__)
 #include <mtcr_ib_res_mgt.h>
 #endif
 
@@ -190,6 +190,11 @@ static struct device_sem_info g_dev_sem_info_db[] = {
     1,           // vsec_sem_supported
   },
   {
+    DeviceGR150, // dev_id
+    {0x30978f8}, // hw_sem_addr
+    1,           // vsec_sem_supported
+  },
+  {
     DeviceSpectrum4, // dev_id
     {0xa52f8},       // hw_sem_addr
     1,               // vsec_sem_supported
@@ -315,7 +320,7 @@ static trm_sts unlock_icommand_gateway_semaphore(mfile* mf, u_int32_t addr)
     return TRM_STS_OK;
 }
 
-#if !defined(__FreeBSD__) && !defined(UEFI_BUILD)
+#if !defined(__FreeBSD__)
 /************************************
  * Function: release_vs_mad_semaphore()
  ************************************/
@@ -464,7 +469,7 @@ trm_sts trm_create(trm_ctx* trm_p, mfile* mf)
     memset((*trm_p), 0, sizeof(struct trm_t));
     (*trm_p)->mf = mf;
 
-#if !defined(__FreeBSD__) && !defined(UEFI_BUILD)
+#if !defined(__FreeBSD__)
     u_int32_t dev_flags = 0;
     if (!mget_mdevs_flags(mf, &dev_flags))
     {
@@ -524,7 +529,7 @@ trm_sts trm_lock(trm_ctx trm, trm_resourse res, unsigned int max_retries)
             if (trm->dev_sem_info->vsec_sem_supported && is_gw_access(trm->mf))
             {
                 return lock_icommand_gateway_semaphore(trm->mf, g_vsec_sem_addr[TRM_RES_ICMD], max_retries);
-#if !defined(__FreeBSD__) && !defined(UEFI_BUILD)
+#if !defined(__FreeBSD__)
             }
             else if (trm->dev_sem_info->vsec_sem_supported && (dev_type & MDEVS_IB))
             {
@@ -541,7 +546,7 @@ trm_sts trm_lock(trm_ctx trm, trm_resourse res, unsigned int max_retries)
             if (trm->dev_sem_info->vsec_sem_supported && is_gw_access(trm->mf))
             {
                 return lock_icommand_gateway_semaphore(trm->mf, g_vsec_sem_addr[TRM_RES_FLASH_PROGRAMING], max_retries);
-#if !defined(__FreeBSD__) && !defined(UEFI_BUILD)
+#if !defined(__FreeBSD__)
             }
             else if (trm->dev_sem_info->vsec_sem_supported && (dev_type & MDEVS_IB))
             {
@@ -596,7 +601,7 @@ trm_sts trm_unlock(trm_ctx trm, trm_resourse res)
             if (trm->dev_sem_info->vsec_sem_supported && is_gw_access(trm->mf))
             {
                 return unlock_icommand_gateway_semaphore(trm->mf, g_vsec_sem_addr[TRM_RES_ICMD]);
-#if !defined(__FreeBSD__) && !defined(UEFI_BUILD)
+#if !defined(__FreeBSD__)
             }
             else if (trm->dev_sem_info->vsec_sem_supported && (dev_type & MDEVS_IB))
             {
@@ -613,7 +618,7 @@ trm_sts trm_unlock(trm_ctx trm, trm_resourse res)
             if (trm->dev_sem_info->vsec_sem_supported && is_gw_access(trm->mf))
             {
                 return unlock_icommand_gateway_semaphore(trm->mf, g_vsec_sem_addr[TRM_RES_FLASH_PROGRAMING]);
-#if !defined(__FreeBSD__) && !defined(UEFI_BUILD)
+#if !defined(__FreeBSD__)
             }
             else if (trm->dev_sem_info->vsec_sem_supported && (dev_type & MDEVS_IB))
             {

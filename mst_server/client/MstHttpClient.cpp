@@ -38,7 +38,9 @@
 #include "json/reader.h"
 #include "json/value.h"
 #include <cctype>
+#include <cerrno>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <iostream>
 #include <sstream>
@@ -70,6 +72,25 @@ bool can_ask_user()
 #else
     return isatty(fileno(stdin)) != 0 && isatty(fileno(stderr)) != 0;
 #endif
+}
+
+// The body of a successful /device/open: the device's mtcr type as a whole
+// number. Anything else, such as the "ok" of a server that does not report the
+// type, reads as 0 (MST_ERROR), which mtcr takes as "not reported".
+uint32_t parse_opened_device_type(const std::string& body)
+{
+    if (body.empty() || !std::isdigit(static_cast<unsigned char>(body[0])))
+    {
+        return 0;
+    }
+    errno = 0;
+    char* end = nullptr;
+    unsigned long long value = std::strtoull(body.c_str(), &end, 0);
+    if (*end != '\0' || errno == ERANGE || value > UINT32_MAX)
+    {
+        return 0;
+    }
+    return static_cast<uint32_t>(value);
 }
 
 } // namespace
@@ -147,6 +168,16 @@ bool MstHttpClient::DecideTrust(const std::string& fingerprint)
         return false;
     }
 
+    // OpenSSL asks twice in one handshake about a self-signed certificate, and
+    // every reconnect is a new handshake. A key this client approved but could
+    // not record would be asked about each time, so it is approved again without
+    // a notice or a question. The record is checked first, so a key that differs
+    // from the recorded one is still refused.
+    if (fingerprint == trusted_fingerprint_)
+    {
+        return true;
+    }
+
     bool accepted = false;
     switch (tls_.policy)
     {
@@ -197,6 +228,7 @@ bool MstHttpClient::DecideTrust(const std::string& fingerprint)
         // asked for again next time, so it must not pass unnoticed.
         std::cerr << "-W- Cannot record the server key in " << known_hosts.Path() << ": " << error << "\n";
     }
+    trusted_fingerprint_ = fingerprint;
     return true;
 }
 
@@ -344,7 +376,7 @@ Result<uint32_t> MstHttpClient::GetCapabilities()
 
 // Device Management
 
-Result<bool> MstHttpClient::OpenDevice(const std::string& device_name, uint32_t device_type, int force_i2c_address)
+Result<uint32_t> MstHttpClient::OpenDevice(const std::string& device_name, uint32_t device_type, int force_i2c_address)
 {
     msthttp::Params params;
     params.emplace("device", device_name);
@@ -356,13 +388,13 @@ Result<bool> MstHttpClient::OpenDevice(const std::string& device_name, uint32_t 
     auto res = cli_->Post("/device/open", params);
     if (!res)
     {
-        return Result<bool>::Err(ERR_DEVICE_OPEN_FAILED, "HTTP connection failed");
+        return Result<uint32_t>::Err(ERR_DEVICE_OPEN_FAILED, "HTTP connection failed");
     }
     if (res->status != 200)
     {
-        return Result<bool>::Err(ERR_DEVICE_OPEN_FAILED, res->body);
+        return Result<uint32_t>::Err(ERR_DEVICE_OPEN_FAILED, res->body);
     }
-    return Result<bool>::Ok(true);
+    return Result<uint32_t>::Ok(parse_opened_device_type(res->body));
 }
 
 Result<bool> MstHttpClient::CloseDevice(const std::string& device_name)
@@ -697,6 +729,15 @@ Result<ICmdResponse> MstHttpClient::SendICMD(const std::string& device_name, con
     }
     if (res->status != 200)
     {
+        // The device failed the command: hand its status and syndrome to the
+        // caller. Any other error (or a server that predates the format) stays a
+        // plain failure.
+        ICmdResponse failed;
+        if (ParseIcmdFailure(res->body, &failed.status, &failed.syndrome))
+        {
+            failed.data = request.data;
+            return Result<ICmdResponse>::Ok(failed);
+        }
         return Result<ICmdResponse>::Err(ERR_DEVICE_SEND_ICMD_FAILED, res->body);
     }
 

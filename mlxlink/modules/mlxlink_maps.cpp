@@ -93,15 +93,15 @@ std::string getApsuRangeHelp(const string& flagName)
     return "[" + to_string(param->minValue) + "-" + to_string(param->maxValue) + "]";
 }
 
-MlxlinkMaps* MlxlinkMaps::instance = NULL;
-
 MlxlinkMaps* MlxlinkMaps::getInstance()
 {
-    if (!instance)
-    {
-        instance = new MlxlinkMaps();
-    }
+    static MlxlinkMaps* const instance = new MlxlinkMaps();
     return instance;
+}
+
+std::unique_ptr<MlxlinkMaps, MlxlinkMaps::Deleter> MlxlinkMaps::create()
+{
+    return std::unique_ptr<MlxlinkMaps, Deleter>(new MlxlinkMaps());
 }
 
 void MlxlinkMaps::initPublicStrings()
@@ -633,9 +633,6 @@ void MlxlinkMaps::initPrbsMapping()
     _prbsLaneRateList[14] = "164G";
     _prbsLaneRateList[15] = "189G";
     _prbsLaneRateList[16] = "172.5G";
-    _prbsLaneRateList[17] = "187G";
-    _prbsLaneRateList[18] = "176G";
-    _prbsLaneRateList[19] = "169G";
 
     // 1G
     _prbsLaneRate["1G"] = {LANE_RATE_1G_CAP, PRBS_1G, 0, PRBS_MODULATION_NRZ};
@@ -706,14 +703,6 @@ void MlxlinkMaps::initPrbsMapping()
     _prbsLaneRate["345G_2X_MODE_B"] = {0, PRBS_345G_2X_MODE_B, LANE_RATE_345G_2X_MODE_B_CAP_EXT,
                                        PRBS_MODULATION_PAM4_PRECODING};
 
-    // NVL7
-    _prbsLaneRate["187G_1X_MODE_A"] = {0, PRBS_187G_1X_MODE_A, LANE_RATE_187G_1X_MODE_A_CAP_EXT,
-                                       PRBS_MODULATION_PAM4_ENCODING};
-    _prbsLaneRate["176G_1X_MODE_A"] = {0, PRBS_176G_1X_MODE_A, LANE_RATE_176G_1X_MODE_A_CAP_EXT,
-                                       PRBS_MODULATION_PAM4_ENCODING};
-    _prbsLaneRate["169G_1X_MODE_A"] = {0, PRBS_169G_1X_MODE_A, LANE_RATE_169G_1X_MODE_A_CAP_EXT,
-                                       PRBS_MODULATION_PAM4_ENCODING};
-
     _prbsRxTuningStatus[0] = "PRBS mode tuning was not performed.";
     _prbsRxTuningStatus[1] = "Performing PRBS mode tuning.";
     _prbsRxTuningStatus[2] = "PRBS mode tuning completed.";
@@ -739,10 +728,6 @@ void MlxlinkMaps::initPrbsMapping()
       _prbsLaneRateCap[LANE_RATE_378G_2X_MODE_B_CAP] = "NVL6/378G_2x_mode_b (94.5 Gbd/189 Gb/s)";
 
       _prbsLaneRateCapExt[LANE_RATE_345G_2X_MODE_B_CAP_EXT] = "NVL6/345G_2x_mode_b (86.25 Gbd/172.5 Gb/s)";
-      _prbsLaneRateCapExt[LANE_RATE_187G_1X_MODE_A_CAP_EXT] = "NVL7/187G_1x_mode_a (93.5 Gbd/187 Gb/s)";
-      _prbsLaneRateCapExt[LANE_RATE_176G_1X_MODE_A_CAP_EXT] = "NVL7/176G_1x_mode_a (88 Gbd/176 Gb/s)";
-      _prbsLaneRateCapExt[LANE_RATE_169G_1X_MODE_A_CAP_EXT] = "NVL7/169G_1x_mode_a (84.5 Gbd/169 Gb/s)";
-
     _prbsLockStatus[0] = "Not locked";
     _prbsLockStatus[1] = "Locked";
 
@@ -2377,6 +2362,24 @@ void MlxlinkMaps::initHostClassMapping()
     _hostClass[7] = "Reserved";
 }
 
+void MlxlinkMaps::initPciePresetMapping()
+{
+    // PCIe link-equalisation presets P0-P10 as defined by the PCIe base spec. The PRM
+    // gives local_preset/remote_preset no enum, so 11-15 are reserved and are printed
+    // by the caller as their raw value rather than mapped here.
+    _pciePresetMapping[0] = "P0";
+    _pciePresetMapping[1] = "P1";
+    _pciePresetMapping[2] = "P2";
+    _pciePresetMapping[3] = "P3";
+    _pciePresetMapping[4] = "P4";
+    _pciePresetMapping[5] = "P5";
+    _pciePresetMapping[6] = "P6";
+    _pciePresetMapping[7] = "P7";
+    _pciePresetMapping[8] = "P8";
+    _pciePresetMapping[9] = "P9";
+    _pciePresetMapping[10] = "P10";
+}
+
 void MlxlinkMaps::initPmpeModuleStatusMapping()
 {
     _pmpeModuleStatusForTableDisplay[PMPE_MODULE_STATUS_PLUGGED_ENABLED] = "PLUGGED_EN";
@@ -2419,6 +2422,7 @@ MlxlinkMaps::MlxlinkMaps()
     initHostClassMapping();
     initPprmOperationRecoveryMapping();
     initPprmRecoveryStatusMapping();
+    initPciePresetMapping();
     initPmpeModuleStatusMapping();
     initElsMapping();
     initNvlinkPhy6CauseListMapping();
@@ -2510,11 +2514,6 @@ void MlxlinkMaps::initNvlinkPhy6CauseListMapping()
     _nvlinkPhy6CauseList2[CAUSE_LP_ERR4] = "lp_err4";
     _nvlinkPhy6CauseList2[CAUSE_PHY_ERROR_CAUSE] = "phy_error_cause";
     _nvlinkPhy6CauseList2[CAUSE_VCRC_ERROR_CAUSE] = "vcrc_error_cause";
-}
-
-MlxlinkMaps::~MlxlinkMaps()
-{
-    instance = nullptr;
 }
 
 void MlxlinkMaps::initSdkCableTechnologyMapping()

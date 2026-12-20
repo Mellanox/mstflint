@@ -54,7 +54,7 @@ public:
     virtual MlxSign::ErrorCode Sign(const vector<u_int8_t>& msg, vector<u_int8_t>& signature) const = 0;
 };
 
-#if !defined(UEFI_BUILD) && !defined(NO_OPEN_SSL)
+#if !defined(NO_OPEN_SSL)
 class MlxSignRSAViaOpenssl : public Signer
 {
 public:
@@ -70,7 +70,7 @@ private:
     MlxSignRSA _rsa;
 };
 
-#endif // #if !defined(UEFI_BUILD) && !defined(NO_OPEN_SSL)
+#endif // #if !defined(NO_OPEN_SSL)
 
 } // namespace MlxSign
 #endif /* USER_MLXSIGN_LIB_MLXSIGN_SIGNER_INTERFACE_H_ */

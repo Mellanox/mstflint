@@ -77,6 +77,7 @@ public:
     bool _linkModeForce;
     bool _pcie;
     bool _links;
+    bool _pciePresets;
     bool _sendDepth;
     bool _sendPcieIndex;
     bool _sendNode;

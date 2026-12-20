@@ -400,9 +400,7 @@ public:
     virtual bool getBFBComponentsVersions(std::map<std::string, std::string>& name_to_version, bool pending);
     void getSupportedHwId(u_int32_t** supportedHwId, u_int32_t& supportedHwIdNum);
     
-#ifndef UEFI_BUILD
     static bool CheckPemKeySize(const string privPemFileStr, u_int32_t& keySize);
-#endif
     class MLXFWOP_API RomInfo : FlintErrMsg
     {
     public:
@@ -566,9 +564,6 @@ public:
         // FHT_FW_BUFF
         u_int32_t* buffHndl;
         u_int32_t buffSize;
-        // FHT_UEFI_DEV
-        uefi_Dev_t* uefiHndl;
-        uefi_dev_extra_t uefiExtra;
         // FHT_MST_DEV
         char* mstHndl;
         bool forceLock;

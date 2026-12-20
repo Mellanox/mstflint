@@ -46,6 +46,7 @@
 #include "mst_server/service/MstServerTls.h"
 
 #include <openssl/crypto.h>
+#include <openssl/ssl.h>
 
 #include <chrono>
 #include <cstdlib>
@@ -71,6 +72,17 @@ bool configure_tls(mstserver::http::MstApp& app, const mstserver::tls::Identity&
         ctx.set_verify_mode(asio::ssl::verify_none);
         ctx.use_certificate_file(identity.cert_path, asio::ssl::context::pem);
         ctx.use_private_key_file(identity.key_path, asio::ssl::context::pem);
+        // OpenSSL sends TLS 1.3 session tickets right after the handshake. With
+        // Nagle on (Crow has no hook to turn it off), the first response then
+        // waits ~40 ms for the client's delayed ACK of them, on every new
+        // connection. mtcr makes a new client per open, so a ticket can only
+        // resume that client's reconnect after an idle close, and the resumed
+        // connection then stalls on its own new ticket all the same.
+        if (SSL_CTX_set_num_tickets(ctx.native_handle(), 0) != 1)
+        {
+            *error = "cannot turn off TLS session tickets";
+            return false;
+        }
         app.ssl(std::move(ctx));
     }
     catch (const std::exception& e)
@@ -144,7 +156,7 @@ int run_server(int port, std::string& passphrase, int ready_fd)
 
     mstserver::http::register_routes(app, service);
 
-    app.loglevel(crow::LogLevel::Warning);
+    app.loglevel(mstserver::http::http_log_level(std::getenv("NVTOOLSLOGGER_LEVEL")));
     app.port(static_cast<uint16_t>(port)).multithreaded();
 
     std::future<void> serving;

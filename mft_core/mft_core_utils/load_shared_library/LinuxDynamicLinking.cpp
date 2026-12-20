@@ -55,7 +55,8 @@ int LinuxDynamicLinking::LoadDynamicLibrary(const std::string& poLibraryName)
     //   an "handle" for the dynamic library.
     MFT_LOG_INFO(nvtoolslogger::Layer::MFT_CORE, ("dlopen function called, library name: " + poLibraryName).c_str());
 
-    m_pvLibraryHandle = dlopen(poLibraryName.c_str(), RTLD_LAZY);
+    // RTLD_NODELETE: dlclose never unloads, as an unload waits for any fork() in progress (atfork unregistration).
+    m_pvLibraryHandle = dlopen(poLibraryName.c_str(), RTLD_LAZY | RTLD_NODELETE);
 
     if (!m_pvLibraryHandle)
     {

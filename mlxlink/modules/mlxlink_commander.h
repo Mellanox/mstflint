@@ -51,6 +51,7 @@
 #include "mlxlink_amBER_collector.h"
 #include "mlxlink_ltx.h"
 #include <deque>
+#include <memory>
 
 #ifdef MST_UL
 #define MLXLINK_EXEC "mstlink"
@@ -91,6 +92,8 @@
 
 #define PCIE_LINKS_FLAG "show_links"
 #define PCIE_LINKS_FLAG_SHORT ' '
+#define PCIE_PRESETS_FLAG "show_pcie_presets"
+#define PCIE_PRESETS_FLAG_SHORT ' '
 #define MODULE_INFO_FLAG "show_module"
 #define MODULE_INFO_FLAG_SHORT 'm'
 #define BER_FLAG "show_counters"
@@ -532,6 +535,7 @@ enum OPTION_TYPE
     SAVE_LASER_SETPOINT,
     HANDLE_ELS_OPERATION,
     AMBER_REWRITE,
+    SHOW_PCIE_PRESETS,
 
     // Any new function's index should be added before FUNCTION_LAST in this enum
     FUNCTION_LAST
@@ -679,6 +683,7 @@ public:
     void showExternalPhy();
     void showPcie();
     void showPcieLinks();
+    void showPciePresets();
     void showOperationalInfo();
     void showCountersInfo();
     virtual void collectAMBER(AmberOutput output = AmberOutput::Csv);
@@ -723,6 +728,9 @@ public:
     u_int32_t getApsuParamValue(const APSU_CONFIG_PARAM& param, const string& userValue);
     void startSlrgPciScan(u_int32_t numOfLanesToUse);
     void initValidDPNList();
+    bool isPciePresetsSupported();
+    void buildPciePresetsSection(DPN& dpn, MlxlinkCmdPrint& presetsCmd);
+    string getPciePresetStr(const string& presetField, const string& validField);
     void updateDPNDomain();
     u_int32_t readBitFromField(const string& fieldName, u_int32_t bitIndex);
     string getSupportedFecForSpeed(const string& speed);
@@ -738,8 +746,8 @@ public:
     bool isBonusPort() const;
     bool deviceSupportsBonusPort() const;
     void appendBonusPortToSmpiTable(const PortGroup& portInfo, vector<string>& tableData);
-    void appendBonusPortToSmpmiTable(const PortGroup& portInfo, vector<string>& tableData);
-    void appendBonusPortToSmpciTable(const PortGroup& portInfo, vector<string>& tableData);
+    void appendBonusPortToSmpmiTable(const PortGroup& portInfo, vector<string>& tableData, vector<pair<string, u_int32_t>>& hdr);
+    void appendBonusPortToSmpciTable(const PortGroup& portInfo, vector<string>& tableData, vector<pair<string, u_int32_t>>& hdr);
     void collectBonusPortTableFields(const PortGroup& portInfo, BonusPortTableFields& fields);
     bool isBonusPortPplrLoopbackEnabled();
     string getBonusPortSmpiPlainState(bool& logicalLinkUp);
@@ -808,6 +816,7 @@ public:
     string getSupportedPrbsRates(u_int32_t modeSelector);
     string getSupportedPrbsModes(u_int32_t modeSelector);
     u_int32_t getLoopbackMode(const string& lb);
+    string getLoopbackModeStr(u_int32_t loopbackMode);
     string getLoopbackStr(u_int32_t loopbackCapMask);
     int getLinkDown();
     float getRawBERLimit();
@@ -876,6 +885,7 @@ public:
     MlxlinkCmdPrint _extPhyInfoCmd;
     MlxlinkCmdPrint _linkBlameInfoCmd;
     MlxlinkCmdPrint _validPcieLinks;
+    vector<MlxlinkCmdPrint> _pciePresetsCmds;
     MlxlinkCmdPrint _cableDumpRawCmd;
     MlxlinkCmdPrint _cableDDMCmd;
     MlxlinkCmdPrint _portGroupMapping;
@@ -1033,6 +1043,7 @@ public:
     bool _isCpo;
     bool _isSwControledStandAlone;
     bool _pcieMgmtSupported;
+    bool _dpnDomainUpdated;
     bool _isBonusPort;
     PortGroup _selectedPort;
     bool _selectedPortValid;
@@ -1048,6 +1059,7 @@ public:
     string _allUnhandledErrors;
     Json::Value _jsonRoot;
     MlxlinkMaps* _mlxlinkMaps;
+    std::unique_ptr<MlxlinkMaps, MlxlinkMaps::Deleter> _privateMaps;
     MlxlinkCablesCommander* _cablesCommander;
     MlxlinkLtx* _ltx;
     MlxlinkEyeOpener* _eyeOpener;
@@ -1067,7 +1079,7 @@ protected:
 
     // New helper functions for port info display
     string getLabelPortString(const PortGroup& portInfo);
-    void updatePortModuleInfo(vector<string>& tableData, const PortGroup& portInfo, u_int32_t& posToUpdateWidthInVector);
+    void updatePortModuleInfo(vector<string>& tableData, const PortGroup& portInfo, u_int32_t& posToUpdateWidthInVector, vector<pair<string, u_int32_t>>& header);
     void updatePortInfo(vector<string>& tableData, const PortGroup& portInfo, u_int32_t& posToUpdateWidthInVector);
     void updatePortStatisticalInfo(vector<string>& tableData, u_int32_t& posToUpdateWidthInVector);
 };

@@ -34,12 +34,20 @@ This file provides Python ctypes bindings for the MFT SDK I2C access functionali
 """
 
 import ctypes
-from ctypes import c_uint8
+from ctypes import POINTER, c_uint8, c_uint32
 from typing import List
 
 from .mft_sdk_types import MstDevice
 from .mft_sdk_errors import MstStatus, check_status, check_function_available
 from .mft_sdk_core import LIB
+
+# The prototypes of mft_sdk_i2c_access.h: without them ctypes cuts a handle given as an int to 32 bits.
+# Exported only by an SDK built with --enable-i2c.
+if hasattr(LIB, "mstSetI2cSecondary"):
+    LIB.mstSetI2cSecondary.argtypes = [MstDevice, c_uint8]
+    LIB.mstSetI2cSecondary.restype = c_uint32  # MstStatus
+    LIB.mstGetI2cSecondary.argtypes = [MstDevice, POINTER(c_uint8)]
+    LIB.mstGetI2cSecondary.restype = c_uint32  # MstStatus
 
 
 def mstSetI2cSecondary(device_handle: MstDevice, newI2cSecondary: int) -> None:

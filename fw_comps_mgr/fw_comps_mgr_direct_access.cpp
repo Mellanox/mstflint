@@ -42,15 +42,7 @@
 #include "nvtoolslogger/NvToolsLogger.h"
 #include "common/tools_endianness.h"
 
-#ifndef UEFI_BUILD
 #include <mft_sig_handler.h>
-#else
-// no signal handling.
-static void mft_signal_set_handling(int isOn)
-{
-    return;
-}
-#endif
 
 typedef struct reg_access_hca_mcda_reg_ext mcdaReg;
 
@@ -63,6 +55,8 @@ bool DirectComponentAccess::accessComponent(u_int32_t updateHandle,
                                             ProgressCallBackAdvSt* progressFuncAdv)
 {
     _stoppedByCaller = false;
+    _lastFwError = FWCOMPS_SUCCESS;
+    _lastRegisterAccessStatus = ME_REG_ACCESS_OK;
     int leftSize = (int)size;
     u_int32_t i = 0;
     mcdaReg accessData;
@@ -83,6 +77,11 @@ bool DirectComponentAccess::accessComponent(u_int32_t updateHandle,
     if (_mf->flags & MDEVS_IB && _mf->tp == MST_IB && maxDataSize > INBAND_MAX_REG_SIZE)
     {
         maxDataSize = INBAND_MAX_REG_SIZE - MCDA_REG_HEADER;
+    }
+    if (maxDataSize < (int)sizeof(u_int32_t))
+    {
+        _lastFwError = FWCOMPS_BAD_PARAM;
+        return false;
     }
     std::vector<u_int32_t> dataToRW(maxDataSize, 0);
     while (leftSize > 0)
@@ -128,17 +127,7 @@ bool DirectComponentAccess::accessComponent(u_int32_t updateHandle,
             }
         }
         int newPercentage = (((size - leftSize) * 100) / size);
-#ifdef UEFI_BUILD
-        if (newPercentage > progressPercentage && progressFuncAdv && progressFuncAdv->uefi_func)
-        {
-            progressPercentage = newPercentage;
-            if (progressFuncAdv->uefi_func((int)newPercentage))
-            {
-                setLastFwError(FWCOMPS_ABORTED);
-                return false;
-            }
-        }
-#else
+
         if (newPercentage > progressPercentage && progressFuncAdv && progressFuncAdv->func)
         {
             progressPercentage = newPercentage;
@@ -149,7 +138,7 @@ bool DirectComponentAccess::accessComponent(u_int32_t updateHandle,
                 return false;
             }
         }
-#endif
+
         leftSize -= maxDataSize;
     }
     if (progressFuncAdv && progressFuncAdv->func)

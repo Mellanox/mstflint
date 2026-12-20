@@ -87,6 +87,19 @@ std::string nameHex(const char* name)
     return hex.str();
 }
 
+// A native name as a big endian menu holds it: each 4-byte group in big endian byte order.
+std::string bigEndianName(const char* nativeName)
+{
+    std::string name(nativeName, MST_RESOURCE_DUMP_NAME_LENGTH);
+#if __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+    for (size_t i = 0; i < name.size(); i += 4)
+    {
+        std::reverse(name.begin() + i, name.begin() + i + 4);
+    }
+#endif
+    return name;
+}
+
 void printRecord(const MstResourceMenuRecord& record)
 {
     printf("%s: 0x%x (%s)\n", RD_FIELD_SEGMENT_TYPE, record.segmentType, nameHex(record.segmentName).c_str());
@@ -164,6 +177,37 @@ TEST_F(MftSdkResourceMenuTest, GetResourceMenu)
     ASSERT_EQ(mstFreeResourceMenu(&menu), MST_SUCCESS) << "Failed to free the resource menu";
     EXPECT_EQ(menu.records, nullptr) << "Freeing the resource menu should clear it";
     EXPECT_EQ(menu.numberOfRecords, 0u) << "Freeing the resource menu should clear its count";
+}
+
+// The big endian menu holds the native records, so its names are the native ones in big endian byte order.
+TEST_F(MftSdkResourceMenuTest, BigEndianMenuHoldsTheNativeRecords)
+{
+    MstStatus status = mstGetDeviceHandle(&mstDevice, g_devicePci.c_str());
+    ASSERT_EQ(status, MST_SUCCESS) << "Failed to get device handle for " << g_devicePci;
+
+    MstResourceMenu native;
+    status = mstGetResourceMenu(mstDevice, MST_RESOURCE_DUMP_ENDIANNESS_NATIVE, &native);
+    ASSERT_EQ(status, MST_SUCCESS) << "Failed to get the resource menu: " << mstGetLastErrorString(mstDevice);
+    MstResourceMenu big;
+    status = mstGetResourceMenu(mstDevice, MST_RESOURCE_DUMP_ENDIANNESS_BIG, &big);
+    EXPECT_EQ(status, MST_SUCCESS) << "Failed to get the big endian menu: " << mstGetLastErrorString(mstDevice);
+    EXPECT_EQ(big.numberOfRecords, native.numberOfRecords);
+
+    uint32_t wrong = 0;
+    for (uint32_t i = 0; i < native.numberOfRecords && i < big.numberOfRecords; i++)
+    {
+        const MstResourceMenuRecord& n = native.records[i];
+        const MstResourceMenuRecord& b = big.records[i];
+        if (bigEndianName(n.segmentName) != std::string(b.segmentName, MST_RESOURCE_DUMP_NAME_LENGTH) || bigEndianName(n.index1Name) != std::string(b.index1Name, MST_RESOURCE_DUMP_NAME_LENGTH) ||
+            bigEndianName(n.index2Name) != std::string(b.index2Name, MST_RESOURCE_DUMP_NAME_LENGTH))
+        {
+            wrong++;
+        }
+    }
+    EXPECT_EQ(wrong, 0u) << "records with other names, of " << native.numberOfRecords;
+
+    mstFreeResourceMenu(&native);
+    mstFreeResourceMenu(&big);
 }
 
 #ifndef MFT_SDK_SO_UNIFIED

@@ -47,6 +47,7 @@ if not getattr(sys, 'frozen', False):
             break
 
 from mlxpci_lib import CAP_DPC, CAP_PCI_EXPRESS, PCIDeviceFactory
+from mlxfwresetlib.logger import mlxpci_log_level
 
 # Offsets within the DPC extended capability structure (PCIe Base Spec)
 PCI_EXP_DPC_RP_PIO_MASK = 0x10
@@ -205,7 +206,7 @@ class RpPioDpcBlockChecker(object):
 
         self.logger.debug("rp_pio_dpc: checking root port %s for DPC capability" % root_port_dbdf)
         try:
-            pci_device = PCIDeviceFactory().get(root_port_dbdf, "debug")
+            pci_device = PCIDeviceFactory().get(root_port_dbdf, mlxpci_log_level())
             dpc_cap_offset = pci_device.get_extended_capability_offset(CAP_DPC)
         except Exception as e:
             self.logger.debug("rp_pio_dpc: failed to query DPC capability on %s: %s" % (root_port_dbdf, e))

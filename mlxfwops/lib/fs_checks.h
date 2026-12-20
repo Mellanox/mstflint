@@ -35,9 +35,7 @@
 #define FS_CHECKS_
 
 #include "fw_ops.h"
-#if !defined(UEFI_BUILD)
 #include <string>
-#endif
 
 class MLXFWOP_API FsChecks
 {
@@ -62,9 +60,7 @@ public:
     }
     bool ExecuteChecks(FwOperations** devFwOps, FwOperations::ExtBurnParams& burnParams, fw_info_t& devInfo);
     void UpdateContext(FwOperations** devFwOps, FwOperations::ExtBurnParams& burnParams, fw_info_t& devInfo);
-#if !defined(UEFI_BUILD)
     void GetUserQuestions(vector<string>& questions, const string& ident = "");
-#endif
     // virtual ~FsChecks()  {};
 
     static const char* AlignmentUserMessage;

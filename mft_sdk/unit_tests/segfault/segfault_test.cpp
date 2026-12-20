@@ -190,21 +190,18 @@ TEST_F(MftSdkSegfaultTest, DiscoverNullNumDiscoveredDevices)
     EXPECT_NO_CRASH(mstDiscoverAvailableDevices(interfaceTypes, 1, &devices, NULL));
 }
 
-// Garbage (non-NULL, never-allocated) opaque device handle. The SDK only
-// NULL-checks handles before reinterpret_cast'ing them to MftSdk* (no handle
-// registry), so any member access through a garbage handle crashes today.
-// Those tests are DISABLED_ contract tests until handle validation is added.
+// Garbage (non-NULL, never-allocated) opaque device handle. A handle is an id
+// the SDK looks up, so one it never handed out is never dereferenced.
 static const MstDevice kGarbageDevice = (MstDevice)0xDEADBEEF;
 
 // A4. mstReleaseDeviceHandle — garbage handle.
-//     Contract: return MST_ERROR_INVALID_ARGUMENT; today `delete` on the wild pointer crashes.
-TEST_F(MftSdkSegfaultTest, DISABLED_GarbageDeviceHandleRelease)
+TEST_F(MftSdkSegfaultTest, GarbageDeviceHandleRelease)
 {
     EXPECT_NO_CRASH(mstReleaseDeviceHandle(kGarbageDevice));
 }
 
-// A5. mstGetLastErrorString — garbage handle. Only computes the address of a
-//     member buffer (no dereference), so it must not crash and never be NULL.
+// A5. mstGetLastErrorString — garbage handle. It gets the fallback text, so it
+//     must not crash and never be NULL.
 TEST_F(MftSdkSegfaultTest, GarbageDeviceHandleGetLastError)
 {
     auto result = run_in_fork([]() { return mstGetLastErrorString(kGarbageDevice) ? MST_SUCCESS : MST_ERROR_UNKNOWN; });
@@ -216,9 +213,8 @@ TEST_F(MftSdkSegfaultTest, GarbageDeviceHandleGetLastError)
     }
 }
 
-// A6. mstFreeHcaCapabilityMap — struct with garbage internals.
-//     Contract: return MST_ERROR_INVALID_ARGUMENT; today `delete[]` on the garbage `capabilities` pointer crashes.
-TEST_F(MftSdkSegfaultTest, DISABLED_FreeHcaCapMapGarbageCapabilities)
+// A6. mstFreeHcaCapabilityMap — struct with garbage internals: the SDK frees only arrays it allocated.
+TEST_F(MftSdkSegfaultTest, FreeHcaCapMapGarbageCapabilities)
 {
     MstHcaCapabilityMap capMap;
     memset(&capMap, 0xAB, sizeof(capMap));
@@ -226,8 +222,7 @@ TEST_F(MftSdkSegfaultTest, DISABLED_FreeHcaCapMapGarbageCapabilities)
 }
 
 // A7. mstInitRegisterMap — garbage device handle.
-//     Contract: return MST_ERROR_INVALID_ARGUMENT; today the first member write through the wild MftSdk* crashes.
-TEST_F(MftSdkSegfaultTest, DISABLED_GarbageDeviceInitRegisterMap)
+TEST_F(MftSdkSegfaultTest, GarbageDeviceInitRegisterMap)
 {
     MstPrmRegisterMap map;
     memset(&map, 0, sizeof(map));
@@ -235,8 +230,7 @@ TEST_F(MftSdkSegfaultTest, DISABLED_GarbageDeviceInitRegisterMap)
 }
 
 // A8. mstGetTelemetryOperationalInfo — garbage device handle.
-//     Contract: return MST_ERROR_INVALID_ARGUMENT; today the wild MftSdk* member access crashes.
-TEST_F(MftSdkSegfaultTest, DISABLED_GarbageDeviceGetTelemetry)
+TEST_F(MftSdkSegfaultTest, GarbageDeviceGetTelemetry)
 {
     MstTelemetryOperationalInfo opInfo;
     MST_QUERY_INIT(&opInfo);
@@ -244,22 +238,28 @@ TEST_F(MftSdkSegfaultTest, DISABLED_GarbageDeviceGetTelemetry)
 }
 
 // A9. mstReadCRSpace — garbage device handle.
-//     Contract: return MST_ERROR_INVALID_ARGUMENT; today reading `_mf` through the wild MftSdk* crashes.
-TEST_F(MftSdkSegfaultTest, DISABLED_GarbageDeviceReadCRSpace)
+TEST_F(MftSdkSegfaultTest, GarbageDeviceReadCRSpace)
 {
     uint32_t data[4] = {0};
     EXPECT_NO_CRASH(mstReadCRSpace(kGarbageDevice, 0x0, data, sizeof(data)));
 }
 
 // A10. mstSetI2cSecondary — garbage device handle. Needs the optional i2c API.
-//      Contract: return MST_ERROR_INVALID_ARGUMENT; today reading `_mfiles` through the wild MftSdk* crashes.
-TEST_F(MftSdkSegfaultTest, DISABLED_GarbageDeviceSetI2c)
+TEST_F(MftSdkSegfaultTest, GarbageDeviceSetI2c)
 {
 #if MFT_SDK_HAS_I2C
     EXPECT_NO_CRASH(mstSetI2cSecondary(kGarbageDevice, 0x48));
 #else
     MFT_SDK_SKIP(MFT_SDK_I2C_ABSENT_REASON);
 #endif
+}
+
+// A11. mstFreePrmRegisterMap — struct with garbage internals: the SDK frees only arrays it allocated.
+TEST_F(MftSdkSegfaultTest, FreePrmRegisterMapGarbageFields)
+{
+    MstPrmRegisterMap map;
+    memset(&map, 0xAB, sizeof(map));
+    EXPECT_NO_CRASH(mstFreePrmRegisterMap(&map));
 }
 
 // ============================================================================
@@ -509,9 +509,7 @@ TEST_F(MftSdkSegfaultTest, SendRawPrmNullData)
 }
 
 // B12. mstGetCapabilitiesByType — NULL capabilityType string.
-//      Contract: return MST_ERROR_INVALID_ARGUMENT; today the NULL name reaches std::string construction
-//      inside the HCA-caps SDK (throws, surfacing as MST_ERROR_FAILED_TO_GET_HCA_CAPABILITIES, or crashes).
-TEST_F(MftSdkSegfaultTest, DISABLED_GetCapByTypeNullType)
+TEST_F(MftSdkSegfaultTest, GetCapByTypeNullType)
 {
     if (g_devicePci.empty())
     {
@@ -532,8 +530,8 @@ TEST_F(MftSdkSegfaultTest, DISABLED_GetCapByTypeNullType)
 }
 
 // B13. mstGetCapabilityValue — capability map used before mstInitHcaCapabilityMap/mstQueryHcaCapability.
-//      Contract: return an error; today the call runs on the not-yet-created HCA-caps SDK instance (NULL this) and
-//      crashes.
+//      Contract: return an error. No crash; on a non-FWCTL handle the call returns
+//      MST_ERROR_FAILED_TO_GET_HCA_CAPABILITIES before any map check.
 TEST_F(MftSdkSegfaultTest, DISABLED_GetCapabilityValueBeforeInit)
 {
     if (g_devicePci.empty())
@@ -556,7 +554,7 @@ TEST_F(MftSdkSegfaultTest, DISABLED_GetCapabilityValueBeforeInit)
 }
 
 // B14. mstSetCapabilityValue — capability map used before mstInitHcaCapabilityMap.
-//      Contract: return an error; same use-before-init crash as B13.
+//      Contract: return an error; the same as B13.
 TEST_F(MftSdkSegfaultTest, DISABLED_SetCapabilityValueBeforeInit)
 {
     if (g_devicePci.empty())
@@ -577,12 +575,45 @@ TEST_F(MftSdkSegfaultTest, DISABLED_SetCapabilityValueBeforeInit)
     mstReleaseDeviceHandle(dev);
 }
 
+// B15. A freed PRM register map, and a copy of it: the SDK takes only arrays it allocated and has not freed.
+TEST_F(MftSdkSegfaultTest, PrmRegisterMapAfterFree)
+{
+    if (g_devicePci.empty())
+    {
+        std::cout << "[  SKIPPED ] No device specified (-d flag)" << std::endl;
+        return;
+    }
+    MstDevice dev = nullptr;
+    MstStatus status = mstGetDeviceHandle(&dev, g_devicePci.c_str());
+    if (status != MST_SUCCESS)
+    {
+        std::cout << "[  SKIPPED ] Cannot open device " << g_devicePci << " (try running with sudo)" << std::endl;
+        return;
+    }
+    MstPrmRegisterMap map;
+    status = mstInitRegisterMap(dev, "MCAM", &map);
+    if (status != MST_SUCCESS)
+    {
+        mstReleaseDeviceHandle(dev);
+        std::cout << "[  SKIPPED ] Cannot init register map" << std::endl;
+        return;
+    }
+    MstPrmRegisterMap copy = map;
+    EXPECT_EQ(mstFreePrmRegisterMap(&map), MST_SUCCESS);
+    uint32_t value = 0;
+    EXPECT_NO_CRASH(mstGetPRMRegisterField(dev, &map, "access_reg_group", &value));
+    EXPECT_NO_CRASH(mstSetPRMRegisterField(dev, &copy, "access_reg_group", 1));
+    EXPECT_NO_CRASH(mstSendPRMRegister(dev, &copy, MST_PRM_GET));
+    EXPECT_NO_CRASH(mstFreePrmRegisterMap(&copy));
+    mstReleaseDeviceHandle(dev);
+}
+
 // ============================================================================
 // GROUP C: Logic bugs (no crash, but verifiable incorrect behaviour)
 // ============================================================================
 
-// C2. mstReleaseDeviceHandle sets only a local copy to nullptr
-//     The caller's variable retains the dangling pointer.
+// C2. mstReleaseDeviceHandle takes the handle by value, so the caller's copy
+//     keeps the released id; every later call with it returns INVALID_ARGUMENT.
 TEST_F(MftSdkSegfaultTest, ReleaseDoesNotNullCallerHandle)
 {
     if (g_devicePci.empty())
@@ -599,7 +630,8 @@ TEST_F(MftSdkSegfaultTest, ReleaseDoesNotNullCallerHandle)
     }
 
     mstReleaseDeviceHandle(dev);
-    EXPECT_NE(dev, nullptr) << "SDK should null the caller's handle but doesn't (local-only nullptr)";
+    EXPECT_NE(dev, nullptr) << "the caller's copy of the handle is not nulled";
+    EXPECT_EQ(mstReleaseDeviceHandle(dev), MST_ERROR_INVALID_ARGUMENT) << "a released handle must stay invalid";
 }
 
 // C3. mstGetDeviceHandle — NULL mstDevice pointer (no real device)
@@ -732,13 +764,29 @@ TEST_F(MftSdkSegfaultTest, FreeNullPointersSafe)
     mstFreeAmberReport(&amberReport);
 }
 
-// C6. mstGetAvailablePCIeSubinterfaces — NULL deviceInfo
+// C6. mstGetAvailablePCIeSubinterfaces — NULL deviceInfo; the outputs come back cleared
 TEST_F(MftSdkSegfaultTest, GetPcieSubinterfacesNullDeviceInfo)
 {
-    MstPcieSubInterfaceInfo* subs = nullptr;
-    unsigned int numSubs = 0;
+    MstPcieSubInterfaceInfo* subs = reinterpret_cast<MstPcieSubInterfaceInfo*>(0x1);
+    unsigned int numSubs = 7;
     MstStatus status = mstGetAvailablePCIeSubinterfaces(NULL, &subs, &numSubs);
     EXPECT_EQ(status, MST_ERROR_UNINITIALIZED);
+    EXPECT_EQ(subs, nullptr);
+    EXPECT_EQ(numSubs, 0u);
+}
+
+// C7. mstGetAvailablePCIeSubinterfaces — NULL output pointers, for a NIC that has a sub-interface (none is opened)
+TEST_F(MftSdkSegfaultTest, GetPcieSubinterfacesNullOutputs)
+{
+    MstDeviceInfo info;
+    memset(&info, 0, sizeof(info));
+    info.interfaceType = PCIe;
+    info.productType = NIC;
+    strncpy(info.deviceIdentifier, "ffff:ff:1f.7", sizeof(info.deviceIdentifier) - 1);
+    MstPcieSubInterfaceInfo* subs = nullptr;
+    unsigned int numSubs = 0;
+    EXPECT_NO_CRASH(mstGetAvailablePCIeSubinterfaces(&info, NULL, &numSubs));
+    EXPECT_NO_CRASH(mstGetAvailablePCIeSubinterfaces(&info, &subs, NULL));
 }
 
 // ============================================================================

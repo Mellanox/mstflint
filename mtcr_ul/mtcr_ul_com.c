@@ -142,6 +142,7 @@ static int get_inband_dev_from_pci(char* inband_dev, char* pci_dev);
 int check_force_config(unsigned my_domain, unsigned my_bus, unsigned my_dev, unsigned my_func);
 mfile* mopen_ul_int(const char* name, u_int32_t adv_opt);
 int init_dev_info_ul(mfile* mf, const char* dev_name, unsigned domain, unsigned bus, unsigned dev, unsigned func);
+void free_dev_info_ul(mfile* mf);
 /*
  * Lock file section:
  *
@@ -550,10 +551,11 @@ static int mtcr_pcicr_mclose(mfile* mf)
 {
     if (mf)
     {
-        if (mf->bar_virtual_addr)
+        if (mf->bar_virtual_addr && mf->bar_virtual_addr != MAP_FAILED)
         {
             munmap(mf->bar_virtual_addr, MTCR_MAP_SIZE);
         }
+        mf->bar_virtual_addr = NULL;
         if (mf->fd > 0)
         {
             close(mf->fd);
@@ -2837,6 +2839,7 @@ u_int32_t supported_device_ids[] = {DeviceSpectrum_HwId,
                                     DeviceSpectrum6_HwId,
                                     DeviceGB100_HwId,
                                     DeviceGR100_HwId,
+                                    DeviceGR150_HwId,
                                     DeviceConnectX8_Pure_PCIe_Switch_HwId,
                                     DeviceConnectX9_HwId,
                                     DeviceConnectX9_Pure_PCIe_Switch_HwId};
@@ -3319,7 +3322,7 @@ static long live_fish_id_database[] = {0x191, 0x246, 0x249, 0x24e, 0x1F6, 0x1F8,
                                        0x21e,                                                                                                          /* Connect-X8 */
                                        0x224,                                                                                                          /* Connect-X9 */
                                        0x21C,                                                                                                          /* BlueField3 */
-                                       0x220,                                                                                                          /* BlueField4 */
+                                       0x224,                                                                                                          /* BlueField4 */
                                        0x250,                                                                                                          /* Spectrum3 */
                                        0x254,                                                                                                          /* Spectrum4 */
                                        0x270,                                                                                                          /* Spectrum5 */
@@ -4444,12 +4447,14 @@ int init_dev_info_ul(mfile* mf, const char* dev_name, unsigned domain, unsigned 
     mf->dinfo = malloc(sizeof(*mf->dinfo));
     if (!mf->dinfo)
     {
-        errno = ENOMEM;
         ret = 2;
-        goto cleanup;
+        goto no_memory;
     }
 
     memcpy(mf->dinfo, &devs[i], sizeof(*mf->dinfo));
+    /* The name lists copied from devs[i] are its own, freed at cleanup: the device gets copies of them below. */
+    mf->dinfo->pci.ib_devs = NULL;
+    mf->dinfo->pci.net_devs = NULL;
     strncpy(mf->dinfo->dev_name, dev_name, sizeof(mf->dinfo->dev_name) / sizeof(mf->dinfo->dev_name[0]) - 1);
     if (mf->dinfo->type == MDEVS_TAVOR_CR)
     {
@@ -4467,15 +4472,18 @@ int init_dev_info_ul(mfile* mf, const char* dev_name, unsigned domain, unsigned 
             mf->dinfo->pci.ib_devs = malloc((cnt + 1) * sizeof(char*));
             if (!mf->dinfo->pci.ib_devs)
             {
-                errno = ENOMEM;
-                free(mf->dinfo);
                 ret = 3;
-                goto cleanup;
+                goto no_memory;
             }
 
             for (j = 0; j < cnt; j++)
             {
                 mf->dinfo->pci.ib_devs[j] = malloc(strlen(devs[i].pci.ib_devs[j]) + 1);
+                if (!mf->dinfo->pci.ib_devs[j])
+                {
+                    ret = 3;
+                    goto no_memory;
+                }
                 strcpy(mf->dinfo->pci.ib_devs[j], devs[i].pci.ib_devs[j]);
             }
             mf->dinfo->pci.ib_devs[cnt] = NULL;
@@ -4495,19 +4503,18 @@ int init_dev_info_ul(mfile* mf, const char* dev_name, unsigned domain, unsigned 
             mf->dinfo->pci.net_devs = malloc((cnt + 1) * sizeof(char*));
             if (!mf->dinfo->pci.net_devs)
             {
-                errno = ENOMEM;
-                if (mf->dinfo->pci.ib_devs)
-                {
-                    free(mf->dinfo->pci.ib_devs);
-                }
-                free(mf->dinfo);
                 ret = 4;
-                goto cleanup;
+                goto no_memory;
             }
 
             for (j = 0; j < cnt; j++)
             {
                 mf->dinfo->pci.net_devs[j] = malloc(strlen(devs[i].pci.net_devs[j]) + 1);
+                if (!mf->dinfo->pci.net_devs[j])
+                {
+                    ret = 4;
+                    goto no_memory;
+                }
                 strcpy(mf->dinfo->pci.net_devs[j], devs[i].pci.net_devs[j]);
             }
             mf->dinfo->pci.net_devs[cnt] = NULL;
@@ -4517,7 +4524,12 @@ int init_dev_info_ul(mfile* mf, const char* dev_name, unsigned domain, unsigned 
     {
         mf->pci_device_id = mf->dinfo->pci.dev_id;
     }
-    
+    goto cleanup;
+
+no_memory:
+    /* A failed malloc's NULL ends its list, so free_dev_info_ul frees what was copied so far. */
+    free_dev_info_ul(mf);
+    errno = ENOMEM;
 cleanup:
     mdevices_info_destroy_ul(devs, devs_len);
     return ret;
@@ -4655,7 +4667,7 @@ static int get_inband_dev_from_pci(char* inband_dev, char* pci_dev)
             continue;
         }
         snprintf(subdirname, DEV_DIR_MAX_SIZE - 1, "%s/%.100s/device", dirname, dir->d_name);
-        link_size = readlink(subdirname, linkname, DEV_DIR_MAX_SIZE);
+        link_size = readlink(subdirname, linkname, DEV_DIR_MAX_SIZE - 1);
 
         if (link_size < BDF_NAME_SIZE)
         {
@@ -4664,6 +4676,7 @@ static int get_inband_dev_from_pci(char* inband_dev, char* pci_dev)
              */
             continue;
         }
+        linkname[link_size] = '\0'; // readlink() does not terminate
         dev_type = mtcr_parse_name(&linkname[link_size - BDF_NAME_SIZE], &curr_force, &curr_domain, &curr_bus, &curr_dev, &curr_func);
 
         if ((domain == curr_domain) && (bus == curr_bus) && (dev == curr_dev) && (func == curr_func))
@@ -5580,7 +5593,12 @@ int read_device_id(mfile* mf, u_int32_t* device_id)
 
     // Accesing GPU Devices directly via PCIe is not always possible,
     // so we need to get the HW device ID from the PCI device ID in case of failure.
-    if (mf->dinfo && is_gpu_pci_device(mf->dinfo->pci.dev_id) && !is_gpu_device(*device_id))
+    // pciconf cannot reach the GPU CR-space offset, so there the read is not the HW ID register,
+    // even when it looks like a GPU ID (GR150 reads GB100's ID there).
+    int is_gpu = mf->dinfo && is_gpu_pci_device(mf->dinfo->pci.dev_id);
+    int pciconf_read = (mf->tp == MST_PCICONF);
+    int hw_id_read_failed = !is_gpu_device(*device_id);
+    if (is_gpu && (pciconf_read || hw_id_read_failed))
     {
         mf->rev_id = 0;
         *device_id = get_hw_dev_id_by_pci_id(mf->dinfo->pci.dev_id);

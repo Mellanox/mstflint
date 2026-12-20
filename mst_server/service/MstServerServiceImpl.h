@@ -50,6 +50,10 @@ struct DeviceData
     std::string device_name;
     mfile* mf;
     uint32_t device_type;
+    // mf->tp as the open left it, which OpenDevice reports. Set before the entry
+    // is shared and never changed, so it is read without op_mutex; mf->tp itself
+    // can be rewritten by PciChange.
+    uint32_t tp_at_open;
 
     // Serializes every mtcr call on this handle. mtcr guards its gateway
     // sequences with flock() on mfile::file_lock_descriptor, but an flock is
@@ -57,7 +61,7 @@ struct DeviceData
     // pass it: only the server can keep them apart.
     std::mutex op_mutex;
 
-    DeviceData() : mf(nullptr), device_type(0) {}
+    DeviceData() : mf(nullptr), device_type(0), tp_at_open(0) {}
     // Closes mf. Defined in the .cpp so this header need not include mtcr.
     ~DeviceData();
 
@@ -77,7 +81,7 @@ public:
     Result<uint32_t> GetCapabilities() override;
 
     // Device Management
-    Result<bool> OpenDevice(const std::string& device_name, uint32_t device_type, int force_i2c_address) override;
+    Result<uint32_t> OpenDevice(const std::string& device_name, uint32_t device_type, int force_i2c_address) override;
     Result<bool> CloseDevice(const std::string& device_name) override;
 
     // Device Information

@@ -45,7 +45,7 @@ bool ConnectX6FwOperationsSignatureManager::AddSignature(mfile* mf,
                                                          u_int32_t imageOffset)
 {
     (void)mf;
-#if !defined(UEFI_BUILD) && !defined(NO_OPEN_SSL)
+#if !defined(NO_OPEN_SSL)
     int signature_size = 3 * HMAC_SIGNATURE_LENGTH;
     uint8_t signature_data[3 * HMAC_SIGNATURE_LENGTH] = {0};
     // FOR BOOT, CRITICAL, NON-CRITICAL

@@ -104,7 +104,7 @@
 #define U16H_FMT "0x%04x"
 #define U8H_FMT "0x%02x"
 
-#if defined(ARCH_x86) || defined(ARCH_ppc) || defined(UEFI_BUILD) || defined(ARCH_arm6l) || defined(ARCH_m68k) || \
+#if defined(ARCH_x86) || defined(ARCH_ppc) || defined(ARCH_arm6l) || defined(ARCH_m68k) || \
   defined(ARCH_hppa)
 #if defined(__MINGW32__) || defined(__MINGW64__)
 #include <inttypes.h>
@@ -428,7 +428,7 @@ typedef uint8_t u_int8_t;
 #endif
 
 #define __STDC_FORMAT_MACROS
-#if !defined(__WIN__) && !defined(UEFI_BUILD)
+#if !defined(__WIN__)
 #include <inttypes.h>
 #endif
 

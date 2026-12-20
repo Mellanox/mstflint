@@ -39,13 +39,10 @@
 AbstractComponentAccess*
   ComponentAccessFactory::createDataAccessObject(FwCompsMgr* manager, mfile* mf, bool isMCDDRegisterSupported)
 {
-#ifndef UEFI_BUILD
-
     if (getenv("DISABLE_DMA_ACCESS") != NULL)
     {
         return new DirectComponentAccess(manager, mf);
     }
-#endif
 
     // DMA is supported only when COMMAND[BME] is set in PCI configuration
     bool isBmeSet = false;

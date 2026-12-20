@@ -53,14 +53,6 @@ extern bool _no_burn;
 
 extern const char* g_sectNames[];
 
-#ifdef UEFI_BUILD
-// no signal handling.
-void mft_signal_set_handling(int isOn)
-{
-    return;
-}
-#endif
-
 ////////////////////////////////////////////////////////////////////////
 //
 // FPldm Class Implementation
@@ -111,7 +103,6 @@ bool FPldm::open(const char* fname, bool read_only, bool advErr)
 
 bool FImage::open(const char* fname, bool read_only, bool advErr)
 {
-#ifndef UEFI_BUILD
     int fsize;
     FILE* fh;
 
@@ -153,9 +144,6 @@ bool FImage::open(const char* fname, bool read_only, bool advErr)
     _isFile = true;
     fclose(fh);
     return true;
-#else
-    return false;
-#endif
 } // FImage::open
 
 bool FImage::open(u_int32_t* buf, u_int32_t len, bool advErr)
@@ -519,15 +507,6 @@ bool Flash::open(const char* device,
     // "no":"yes",
     // ignore_cashe_replacement, rc);
     return open_com_checks(device, rc, force_lock);
-}
-
-////////////////////////////////////////////////////////////////////////
-bool Flash::open(uefi_Dev_t* uefi_dev, uefi_dev_extra_t* uefi_extra, bool force_lock, bool advErr, int no_fw_ctrl)
-{
-    int rc;
-    _advErrors = advErr;
-    rc = mf_open_uefi(&_mfl, uefi_dev, uefi_extra, no_fw_ctrl);
-    return open_com_checks("uefi", rc, force_lock);
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -1557,10 +1536,8 @@ bool Flash::set_attr(char* param_name, char* param_val_str, const ext_flash_attr
         char* endp;
         u_int8_t dummy_cycles_val;
         dummy_cycles_val = strtoul(param_val_str, &endp, 0);
-        u_int8_t lower_bound =
-          (is_macronix_special_case_for_dummy_cycles(_mfl) || is_issi_special_case_for_dummy_cycles(_mfl) || is_gigadevice_gd25lfxxx_512(_mfl)) ? MIN_NUM_OF_CYCLES_FOR_MX25UXXX_IS25LPXXX : MIN_NUM_OF_CYCLES;
-        u_int8_t upper_bound =
-          (is_macronix_special_case_for_dummy_cycles(_mfl) || is_gigadevice_gd25lfxxx_512(_mfl)) ? MAX_NUM_OF_CYCLES_FOR_MX25UXXX : MAX_NUM_OF_CYCLES;
+        u_int8_t lower_bound = 0, upper_bound = 0;
+        mf_get_dummy_cycles_range(_mfl, &lower_bound, &upper_bound);
         if (*endp != '\0' || dummy_cycles_val < lower_bound || dummy_cycles_val > upper_bound)
         {
             // value is actually [0.15] but in most flashes val=0 and val=15 indicate default state (thus they are the
@@ -1854,7 +1831,6 @@ bool Flash::restore_write_protect_info(write_protect_info_backup_t& protect_info
 
 void Flash::deal_with_signal(mflash* mfl)
 {
-#ifndef UEFI_BUILD
     int sig;
     sig = mft_signal_is_fired();
     if (sig)
@@ -1872,7 +1848,6 @@ void Flash::deal_with_signal(mflash* mfl)
         raise(sig);
     }
     mft_signal_set_handling(0);
-#endif
     return;
 }
 

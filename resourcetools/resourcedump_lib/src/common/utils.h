@@ -35,6 +35,7 @@
 
 #include <common/compatibility.h>
 #include <common/tools_endianness.h>
+#include "resource_dump_error_handling.h"
 
 #include <string>
 #include <iostream>
@@ -51,6 +52,7 @@ template<typename ISTREAM, typename OSTREAM>
 std::string get_big_endian_string_impl(ISTREAM& is, OSTREAM& os)
 {
     stringstream be_stream;
+    be_stream.exceptions(ios::badbit); // a failed write (std::bad_alloc) throws instead of shortening the result
     is.seekg(0);
     union
     {
@@ -58,16 +60,23 @@ std::string get_big_endian_string_impl(ISTREAM& is, OSTREAM& os)
         uint32_t as_int;
     } dword;
 
-    for (typename OSTREAM::pos_type i = 0; i < os.tellp() / 4; i += 1)
+    try
     {
-        is.read(dword.as_bytes, 4);
-        if (__BYTE_ORDER != __BIG_ENDIAN)
+        for (typename OSTREAM::pos_type i = 0; i < os.tellp() / 4; i += 1)
         {
-            dword.as_int = mft_cpu_to_be32(dword.as_int);
+            is.read(dword.as_bytes, 4);
+            if (__BYTE_ORDER != __BIG_ENDIAN)
+            {
+                dword.as_int = mft_cpu_to_be32(dword.as_int);
+            }
+            be_stream.write(dword.as_bytes, 4);
         }
-        be_stream.write(dword.as_bytes, 4);
+        return be_stream.str();
     }
-    return be_stream.str();
+    catch (const std::ios_base::failure&)
+    {
+        throw ResourceDumpException(ResourceDumpException::Reason::BIG_ENDIAN_CONVERSION_FAILED);
+    }
 }
 
 template<typename STREAM>

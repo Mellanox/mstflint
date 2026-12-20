@@ -631,7 +631,8 @@ string MlxlinkAmBerCollector::getCurrentTimeStamp()
 
     char buffer[80];
     std::time_t curTime_secs = curTime.tv_sec;
-    strftime(buffer, 80, "%x-%X", localtime(&curTime_secs));
+    struct tm localTime = getLocalTime(curTime_secs);
+    strftime(buffer, 80, "%x-%X", &localTime);
 
     char currentTime[84] = "";
     sprintf(currentTime, "%s.%03d", buffer, millis);

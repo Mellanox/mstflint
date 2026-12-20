@@ -1,9 +1,5 @@
 /*
- *
- * mft_uefi_common.h - Mellanox Technilogies LTD. UEFI common structs header file
- * ==================================================================
- *
- * Copyright (c) 2005-2021 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ * Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
  *
  * This software is available to you under a choice of one of two
  * licenses.  You may choose to be licensed under the terms of the GNU
@@ -33,30 +29,11 @@
  * CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  *
- *  Version: $Id: $
- *
  */
-#ifndef MFT_MLXFWOPS_UEFI_C_MFT_UEFI_COMMON_H_
-#define MFT_MLXFWOPS_UEFI_C_MFT_UEFI_COMMON_H_
 
-typedef struct _MLX4_DEV uefi_Dev_t;
+#include "prm_reg_sdk.h"
 
-typedef int (*f_fw_cmd)(uefi_Dev_t* dev, void* buffer, int* w_size, int* r_size);
-typedef int (*f_dma_alloc)(uefi_Dev_t* dev, u_int64_t* pa, u_int64_t* va);
-
-typedef struct uefi_dev_info
+mlxreg::MlxRegLib* PrmRegSdk::newRegLib(mfile* mf, const std::string& adbFile)
 {
-    u_int32_t hw_dev_id;
-    u_int32_t rev_id;
-    u_int32_t max_buffer_size;
-    u_int8_t no_fw_ctrl;
-} uefi_dev_info_t;
-
-typedef struct uefi_dev_extra
-{
-    f_fw_cmd fw_cmd_func;
-    f_dma_alloc dma_func;
-    uefi_dev_info_t dev_info;
-} uefi_dev_extra_t;
-
-#endif /* MFT_MLXFWOPS_UEFI_C_MFT_UEFI_COMMON_H_ */
+    return new mlxreg::_MlxRegLib_impl<true>(mf, adbFile, _isExternal);
+}

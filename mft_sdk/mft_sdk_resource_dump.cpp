@@ -40,6 +40,7 @@
 #include <fstream>
 #include <string>
 #include "mft_sdk/mft_sdk.h"
+#include "mft_sdk/mft_sdk_call.h"
 #include "mft_sdk/mft_sdk_class.hpp"
 #include "dump_command.h"
 #include "query_command.h"
@@ -324,12 +325,7 @@ extern "C"
 {
     MstStatus mstGetResourceMenu(MstDevice mstDevice, MstResourceDumpEndianness endianness, MstResourceMenu* menu)
     {
-        if (!mstDevice)
-        {
-            return MST_ERROR_INVALID_ARGUMENT;
-        }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->getResourceMenu(endianness, menu);
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_DUMP_RESOURCE, [&](MftSdk& instance) { return instance.getResourceMenu(endianness, menu); });
     }
 
     MstStatus mstFreeResourceMenu(MstResourceMenu* menu)
@@ -349,12 +345,7 @@ extern "C"
                               MstResourceDumpEndianness endianness,
                               MstResourceDumpData* dumpData)
     {
-        if (!mstDevice)
-        {
-            return MST_ERROR_INVALID_ARGUMENT;
-        }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->dumpResource(request, endianness, dumpData);
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_DUMP_RESOURCE, [&](MftSdk& instance) { return instance.dumpResource(request, endianness, dumpData); });
     }
 
     MstStatus mstFreeResourceDump(MstResourceDumpData* dumpData)
@@ -376,12 +367,7 @@ extern "C"
                                       size_t bufferSize,
                                       size_t* dumpSize)
     {
-        if (!mstDevice)
-        {
-            return MST_ERROR_INVALID_ARGUMENT;
-        }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->dumpResourceToBuffer(request, endianness, buffer, bufferSize, dumpSize);
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_DUMP_RESOURCE, [&](MftSdk& instance) { return instance.dumpResourceToBuffer(request, endianness, buffer, bufferSize, dumpSize); });
     }
 
     MstStatus mstDumpResourceToFile(MstDevice mstDevice,
@@ -389,11 +375,6 @@ extern "C"
                                     MstResourceDumpEndianness endianness,
                                     const char* filename)
     {
-        if (!mstDevice)
-        {
-            return MST_ERROR_INVALID_ARGUMENT;
-        }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->dumpResourceToFile(request, endianness, filename);
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_DUMP_RESOURCE, [&](MftSdk& instance) { return instance.dumpResourceToFile(request, endianness, filename); });
     }
 } // extern "C"

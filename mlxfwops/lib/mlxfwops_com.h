@@ -37,10 +37,6 @@
 #include <compatibility.h>
 #include "tools_layouts/reg_access_hca_layouts.h"
 
-#ifdef UEFI_BUILD
-#include <mft_uefi_common.h>
-#endif
-
 #ifdef __WIN__
 
 #ifdef MLXFWOP_EXPORTS
@@ -55,9 +51,7 @@
 #define MLXFWOPCALL
 #endif
 
-#ifndef UEFI_BUILD
 #define EFIAPI
-#endif
 
 #define SPECTRUM_HW_ID 585
 #define SPECTRUM2_HW_ID 590
@@ -84,7 +78,7 @@
 #define BF_HW_ID 529
 #define BF2_HW_ID 532
 #define BF3_HW_ID 540
-#define BF4_HW_ID 544
+#define BF4_HW_ID 548
 
 #define INBAND_MAX_REG_SIZE 44
 #define MCDA_REG_HEADER 16
@@ -632,7 +626,6 @@ typedef enum fw_hndl_type
 {
     FHT_MST_DEV,
     FHT_FW_FILE,
-    FHT_UEFI_DEV,
     FHT_FW_BUFF,
     FHT_CABLE_DEV,
 } fw_hndl_type_t;

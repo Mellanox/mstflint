@@ -80,3 +80,13 @@ private:
 
 // The device-defaults context, initialized once and shared.
 const MstTelemetryContext& defaultTelemetryContext();
+
+// Copies a record the SDK filled into the caller's struct. A caller built with older headers passes a smaller
+// struct and says so in header.size: it gets at most that many bytes, and no valid bit or FEC histogram bin for
+// data that did not fit.
+void copyToCaller(MstTelemetryOperationalInfo* caller, MstTelemetryOperationalInfo& filled);
+void copyToCaller(MstFecHistogram* caller, MstFecHistogram& filled);
+void copyToCaller(MstCountersInfo* caller, MstCountersInfo& filled);
+void copyToCaller(MstCableDDMInfo* caller, MstCableDDMInfo& filled);
+void copyToCaller(MstTroubleShootingInfo* caller, MstTroubleShootingInfo& filled);
+void copyToCaller(MstModuleInfo* caller, MstModuleInfo& filled);

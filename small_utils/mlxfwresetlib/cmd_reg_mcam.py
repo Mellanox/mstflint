@@ -117,6 +117,10 @@ class CmdRegMcam():
             mroq_sup = extractField(mcam_get_result["mng_access_reg_cap_mask"][3 - 1], 15, 1)
         return True if mroq_sup == 1 else False
 
+    def is_any_sync_supported(self, tool_owner_support):
+        'Reset-level 3 needs a sync owner, so it is only usable while one of these is supported'
+        return tool_owner_support or self.is_reset_by_fw_driver_sync_supported()
+
     def reset_sync_query_text(self, tool_owner_support):
         result = ""
         result += "Reset-sync (relevant only for reset-level 3):\n"

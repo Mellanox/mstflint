@@ -66,6 +66,7 @@ class Layer(IntEnum):
     CABLE_ACCESS = 14
     CABLE_CDB = 15
     MLXFWMANAGER = 16
+    MSTDUMP = 17
 
 
 _LIB_NAME = "libnvtoolslogger.so"
@@ -118,6 +119,20 @@ _lib.mft_log.argtypes = [
 ]
 _lib.mft_log.restype = None
 
+# extern "C" void mft_log_set_level(int layer, int severity)
+_lib.mft_log_set_level.argtypes = [
+    ctypes.c_int,      # layer
+    ctypes.c_int,      # severity
+]
+_lib.mft_log_set_level.restype = None
+
+# extern "C" int mft_log_is_enabled(int layer, int severity)
+_lib.mft_log_is_enabled.argtypes = [
+    ctypes.c_int,      # layer
+    ctypes.c_int,      # severity
+]
+_lib.mft_log_is_enabled.restype = ctypes.c_int
+
 
 class Logger:
     """Pythonic facade over the native nvtoolslogger C ABI."""
@@ -154,3 +169,12 @@ class Logger:
     @classmethod
     def fatal(cls, layer, message):
         cls._log_internal(layer, Severity.FATAL, message)
+
+    @staticmethod
+    def set_level(layer, severity):
+        """Apply a tool's log flag to one layer for this run only; see NvToolsLogger::setLevel."""
+        _lib.mft_log_set_level(int(layer), int(severity))
+
+    @staticmethod
+    def is_enabled(layer, severity):
+        return _lib.mft_log_is_enabled(int(layer), int(severity)) != 0

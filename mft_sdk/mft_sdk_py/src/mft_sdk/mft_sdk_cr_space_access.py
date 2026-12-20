@@ -34,12 +34,18 @@ Python ctypes bindings for the NVIDIA MFT SDK
 This file provides Python ctypes bindings for the MFT SDK CR space access functionality.
 """
 
-from ctypes import POINTER, c_uint32
+from ctypes import POINTER, c_int, c_uint32
 from typing import List
 
 from .mft_sdk_types import MstDevice
 from .mft_sdk_errors import MstStatus, check_status
 from .mft_sdk_core import LIB
+
+# The prototypes of mft_sdk_cr_space_access.h: without them ctypes cuts a handle given as an int to 32 bits.
+LIB.mstReadCRSpace.argtypes = [MstDevice, c_uint32, POINTER(c_uint32), c_int]
+LIB.mstReadCRSpace.restype = c_uint32  # MstStatus
+LIB.mstWriteCRSpace.argtypes = [MstDevice, c_uint32, POINTER(c_uint32), c_int]
+LIB.mstWriteCRSpace.restype = c_uint32  # MstStatus
 
 
 def mstReadCRSpace(device_handle: MstDevice, address: int, byte_length: int) -> List[int]:

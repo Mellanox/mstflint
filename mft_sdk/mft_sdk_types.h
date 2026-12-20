@@ -46,7 +46,8 @@ extern "C"
 #define MAX_DEVICE_IDENTIFIER_LENGTH 256
 
     /**
-     * @brief Opaque handle to an MST device opened through the MFT SDK.
+     * @brief Opaque handle to an MST device opened through the MFT SDK: an id that is never reused, not a pointer.
+     * Every function that returns MstStatus returns MST_ERROR_INVALID_ARGUMENT for a NULL, unknown or released handle.
      */
     typedef struct mstDevice_t* MstDevice;
 
@@ -97,6 +98,7 @@ extern "C"
      */
     typedef enum MstDeviceType
     {
+        /* Values are ABI. */
         ConnectX4,
         ConnectX4LX,
         ConnectX5,
@@ -108,8 +110,7 @@ extern "C"
         ConnectX8_Pure_PCIe_Switch,
         ConnectX9,
         ConnectX9_Pure_PCIe_Switch,
-        ConnectX10,
-        BlueField,
+        BlueField = 12,
         BlueField2,
         BlueField3,
         BlueField4,
@@ -119,20 +120,16 @@ extern "C"
         Spectrum4,
         Spectrum5,
         Spectrum6,
-
-        Spectrum7,
-        Quantum2,
+        Quantum2 = 23,
         Quantum3,
         NVLink6_Switch,
-        NVLink7_Switch,
-        GB100,
+        GB100 = 27,
         GR100,
         GR150,
         GR150A01P,
         NR10,
         FN100,
-        NVLink8_Switch,
-        UnknownDeviceType
+        UnknownDeviceType = 34
     } MstDeviceType;
 
     /**

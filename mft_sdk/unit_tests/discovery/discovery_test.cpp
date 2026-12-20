@@ -145,9 +145,10 @@ protected:
 
 TEST_F(MftSdkDiscoveryNoDeviceTest, GetDeviceHandleNullIdentifier)
 {
-    MstDevice dev = nullptr;
+    MstDevice dev = reinterpret_cast<MstDevice>(static_cast<uintptr_t>(0xAAAAAAAA));
     MstStatus status = mstGetDeviceHandle(&dev, NULL);
     EXPECT_EQ(status, MST_ERROR_INVALID_ARGUMENT);
+    EXPECT_EQ(dev, nullptr);
 }
 
 TEST_F(MftSdkDiscoveryNoDeviceTest, GetDeviceHandleInvalidDevice)
@@ -155,25 +156,37 @@ TEST_F(MftSdkDiscoveryNoDeviceTest, GetDeviceHandleInvalidDevice)
     MstDevice dev = nullptr;
     MstStatus status = mstGetDeviceHandle(&dev, "nonexistent_device_xyz_12345");
     EXPECT_EQ(status, MST_ERROR_FAILED_TO_OPEN_DEVICE);
+    EXPECT_EQ(dev, nullptr);
 
     const char* initErr = mstGetInitErrorString();
     EXPECT_NE(initErr, nullptr);
     EXPECT_GT(strlen(initErr), 0u) << "Init error string should be non-empty after failed open";
 }
 
+TEST_F(MftSdkDiscoveryNoDeviceTest, FailedOpenClearsHandleAndReleaseIsSafe)
+{
+    MstDevice dev = reinterpret_cast<MstDevice>(static_cast<uintptr_t>(0xAAAAAAAA));
+    MstStatus status = mstGetDeviceHandle(&dev, "no-such-device");
+    EXPECT_EQ(status, MST_ERROR_FAILED_TO_OPEN_DEVICE);
+    EXPECT_EQ(dev, nullptr);
+    EXPECT_EQ(mstReleaseDeviceHandle(dev), MST_ERROR_INVALID_ARGUMENT);
+}
+
 TEST_F(MftSdkDiscoveryNoDeviceTest, GetDeviceHandleByFwctlInvalid)
 {
-    MstDevice dev = nullptr;
+    MstDevice dev = reinterpret_cast<MstDevice>(static_cast<uintptr_t>(0xAAAAAAAA));
     MstStatus status = mstGetDeviceHandleByFwctlDeviceName(&dev, "fwctl99999");
     EXPECT_EQ(status, MST_ERROR_FAILED_TO_OPEN_DEVICE);
+    EXPECT_EQ(dev, nullptr);
 }
 
 TEST_F(MftSdkDiscoveryNoDeviceTest, GetDeviceHandleByBdfUnsupportedType)
 {
     MstPciBDF bdf = {0, 0, 0, 0};
-    MstDevice dev = nullptr;
+    MstDevice dev = reinterpret_cast<MstDevice>(static_cast<uintptr_t>(0xAAAAAAAA));
     MstStatus status = mstGetDeviceHandleByBDF(&dev, bdf, UnknownPCIeSubInterfaceType);
     EXPECT_EQ(status, MST_ERROR_NOT_SUPPORTED);
+    EXPECT_EQ(dev, nullptr);
 }
 
 TEST_F(MftSdkDiscoveryNoDeviceTest, GetDeviceHandleByBdfFwctlNonexistent)
@@ -445,26 +458,35 @@ TEST_F(MftSdkDiscoveryNoDeviceTest, GetPcieSubinterfacesSwitchProduct)
 TEST_F(MftSdkDiscoveryNoDeviceTest, DiscoverUnsupportedInterfaceNoDevices)
 {
     MstInterfaceType types[] = {UnknownInterfaceType};
-    MstDeviceInfo* devices = nullptr;
-    unsigned int numDevices = 0;
+    MstDeviceInfo sentinel;
+    memset(&sentinel, 0, sizeof(sentinel));
+    MstDeviceInfo* devices = &sentinel;
+    unsigned int numDevices = 0xA5A5A5A5u;
     MstStatus status = mstDiscoverAvailableDevices(types, 1, &devices, &numDevices);
     EXPECT_EQ(status, MST_ERROR_NO_AVAILABLE_DEVICES);
+    EXPECT_EQ(devices, nullptr);
+    EXPECT_EQ(numDevices, 0u);
+    EXPECT_EQ(mstFreeDiscoveredDevices(devices), MST_ERROR_INVALID_ARGUMENT);
 }
 
 TEST_F(MftSdkDiscoveryNoDeviceTest, DiscoverNullDiscoveredDevices)
 {
     MstInterfaceType types[] = {PCIe};
-    unsigned int numDevices = 0;
+    unsigned int numDevices = 0xA5A5A5A5u;
     MstStatus status = mstDiscoverAvailableDevices(types, 1, NULL, &numDevices);
     EXPECT_EQ(status, MST_ERROR_INVALID_ARGUMENT);
+    EXPECT_EQ(numDevices, 0u);
 }
 
 TEST_F(MftSdkDiscoveryNoDeviceTest, DiscoverNullNumDiscoveredDevices)
 {
     MstInterfaceType types[] = {PCIe};
-    MstDeviceInfo* devices = nullptr;
+    MstDeviceInfo sentinel;
+    memset(&sentinel, 0, sizeof(sentinel));
+    MstDeviceInfo* devices = &sentinel;
     MstStatus status = mstDiscoverAvailableDevices(types, 1, &devices, NULL);
     EXPECT_EQ(status, MST_ERROR_INVALID_ARGUMENT);
+    EXPECT_EQ(devices, nullptr);
 }
 
 TEST_F(MftSdkDiscoveryNoDeviceTest, GetLastErrorNullDevice)

@@ -39,16 +39,57 @@
 #include <utility>
 #include <tuple>
 #include "mft_sdk/mft_sdk.h"
+#include "mft_sdk/mft_sdk_call.h"
 #include "mft_sdk/mft_sdk_class.hpp"
 #include "mlxreg/mlxreg_sdk/mlxreg_sdk.h"
 
-void MftSdk::initMlxregSdkInstance()
+namespace
 {
+// Records the map's fields array. If that throws, frees the array: no SDK call would accept or free it unrecorded.
+void addFieldsArray(MstPrmRegisterMap* map)
+{
+    try
+    {
+        if (map->fields)
+        {
+            MftSdkCall::addArray(map->fields, map->name, map->number_of_fields);
+        }
+    }
+    catch (...)
+    {
+        free_register_map(map);
+        map->number_of_fields = 0;
+        throw;
+    }
+}
+} // namespace
+
+// Starts the register library: mopen and the ADB parse. A failed start keeps no instance, so the next call starts it
+// again rather than the library restarting it inside a request.
+MstStatus MftSdk::initMlxregSdkInstance()
+{
+    std::lock_guard<std::mutex> start(MftSdkCall::startMutex());
 #ifdef MFT_SDK_EXTERNAL
     _mlxregSdkInstance = std::unique_ptr<PrmRegSdk>(new PrmRegSdk(_deviceIdentifier.c_str()));
 #else
     _mlxregSdkInstance = std::unique_ptr<PrmRegSdkInt>(new PrmRegSdkInt(_deviceIdentifier.c_str()));
 #endif
+    try
+    {
+        const MstStatus status = setErrorFromMlxregSDKError(_mlxregSdkInstance->initRegLib());
+        if (status != MST_SUCCESS)
+        {
+            _mlxregSdkInstance.reset(); // closes what the failed start opened
+            return status;
+        }
+        _mfiles.push_back(_mlxregSdkInstance->getMFile());
+        return status;
+    }
+    catch (...)
+    {
+        _mlxregSdkInstance.reset();
+        throw;
+    }
 }
 
 /**
@@ -62,8 +103,10 @@ MstStatus MftSdk::initMlxregSdk(const char* regName, const MstPrmRegAccessMethod
     clearError();
     if (_mlxregSdkInstance == nullptr)
     {
-        initMlxregSdkInstance();
-        _mfiles.push_back(_mlxregSdkInstance->getMFile());
+        if (initMlxregSdkInstance() != MST_SUCCESS)
+        {
+            return _lastError.status;
+        }
     }
     _mlxregSdkInstance->initPrmCommand(regName, (uint32_t)method, "");
     return _lastError.status;
@@ -74,8 +117,10 @@ MstStatus MftSdk::initMlxregSdkById(uint16_t regId, MstPrmRegAccessMethod method
     clearError();
     if (_mlxregSdkInstance == nullptr)
     {
-        initMlxregSdkInstance();
-        _mfiles.push_back(_mlxregSdkInstance->getMFile());
+        if (initMlxregSdkInstance() != MST_SUCCESS)
+        {
+            return _lastError.status;
+        }
     }
     _mlxregSdkInstance->initPrmCommand(regId, (uint32_t)method);
     return _lastError.status;
@@ -118,35 +163,76 @@ MstStatus MftSdk::setErrorFromMlxregSDKError(int32_t errorCode)
 
 MstStatus MftSdk::sendPRMRegister(MstPrmRegisterMap* registerMap, const MstPrmRegAccessMethod method)
 {
-    initMlxregSdk("", method);
-    int32_t errorCode = _mlxregSdkInstance->performRegRequestUsingMap((void*)registerMap);
-    return setErrorFromMlxregSDKError(errorCode);
+    if (initMlxregSdk("", method) != MST_SUCCESS)
+    {
+        return _lastError.status;
+    }
+    // The send may replace the array: forget it first, and record the one the map holds afterwards.
+    if (!MftSdkCall::removeArray(registerMap->fields, registerMap->name, registerMap->number_of_fields))
+    {
+        setLastError(MST_ERROR_INVALID_ARGUMENT, "Register map is not initialized");
+        return MST_ERROR_INVALID_ARGUMENT;
+    }
+    try
+    {
+        setErrorFromMlxregSDKError(_mlxregSdkInstance->performRegRequestUsingMap((void*)registerMap));
+    }
+    catch (const std::exception& e)
+    {
+        setLastError(MST_ERROR_FAILED_TO_SEND_ACCESS_REG, e.what());
+    }
+    addFieldsArray(registerMap);
+    return _lastError.status;
 }
 
 MstStatus MftSdk::setPRMRegisterField(MstPrmRegisterMap* registerMap, const char* fieldName, uint32_t value)
 {
-    initMlxregSdk();
+    if (initMlxregSdk() != MST_SUCCESS)
+    {
+        return _lastError.status;
+    }
+    std::unique_lock<std::mutex> hold; // a free of the map waits until the library is done with its array
+    if (!MftSdkCall::hasArray(registerMap->fields, registerMap->name, registerMap->number_of_fields, &hold))
+    {
+        setLastError(MST_ERROR_INVALID_ARGUMENT, "Register map is not initialized");
+        return MST_ERROR_INVALID_ARGUMENT;
+    }
     int32_t errorCode = _mlxregSdkInstance->setField(fieldName, value, (void*)registerMap);
     return setErrorFromMlxregSDKError(errorCode);
 }
 
 MstStatus MftSdk::getPRMRegisterField(MstPrmRegisterMap* registerMap, const char* fieldName, uint32_t* value)
 {
-    initMlxregSdk();
+    if (initMlxregSdk() != MST_SUCCESS)
+    {
+        return _lastError.status;
+    }
+    std::unique_lock<std::mutex> hold; // a free of the map waits until the library is done with its array
+    if (!MftSdkCall::hasArray(registerMap->fields, registerMap->name, registerMap->number_of_fields, &hold))
+    {
+        setLastError(MST_ERROR_INVALID_ARGUMENT, "Register map is not initialized");
+        return MST_ERROR_INVALID_ARGUMENT;
+    }
     int32_t errorCode = _mlxregSdkInstance->getField(fieldName, value, (void*)registerMap);
     return setErrorFromMlxregSDKError(errorCode);
 }
 
 MstStatus MftSdk::sendRawPRMRegister(uint16_t regId, MstPrmRegAccessMethod method, void* data, uint32_t dataSize)
 {
-    initMlxregSdkById(regId, method);
+    if (initMlxregSdkById(regId, method) != MST_SUCCESS)
+    {
+        return _lastError.status;
+    }
     int32_t errorCode = _mlxregSdkInstance->performRawRegRequest(data, dataSize);
     return setErrorFromMlxregSDKError(errorCode);
 }
 
 MstStatus MftSdk::showAllPRMRegisters(std::vector<std::string>& registers)
 {
-    initMlxregSdk();
+    if (initMlxregSdk() != MST_SUCCESS)
+    {
+        return _lastError.status;
+    }
     int32_t errorCode = _mlxregSdkInstance->showAllRegisters(registers);
     return setErrorFromMlxregSDKError(errorCode);
 }
@@ -157,8 +243,12 @@ MstStatus MftSdk::initRegisterMap(const char* regName, MstPrmRegisterMap* regist
     {
         return MST_ERROR_INVALID_ARGUMENT;
     }
-    initMlxregSdk(regName);
+    if (initMlxregSdk(regName) != MST_SUCCESS)
+    {
+        return _lastError.status;
+    }
     int32_t errorCode = _mlxregSdkInstance->getRegisterFields(regName, registerMap);
+    addFieldsArray(registerMap);
     return setErrorFromMlxregSDKError(errorCode);
 }
 
@@ -168,7 +258,10 @@ MstStatus MftSdk::getRegisterMetadata(const char* regName, MstPrmRegisterMetadat
     {
         return MST_ERROR_INVALID_ARGUMENT;
     }
-    initMlxregSdk(regName);
+    if (initMlxregSdk(regName) != MST_SUCCESS)
+    {
+        return _lastError.status;
+    }
     int32_t errorCode = _mlxregSdkInstance->getRegisterMetadata(regName, registerMetadata);
     return setErrorFromMlxregSDKError(errorCode);
 }
@@ -179,7 +272,10 @@ MstStatus MftSdk::getRegisterExpandedMetadata(const char* regName, MstPrmRegiste
     {
         return MST_ERROR_INVALID_ARGUMENT;
     }
-    initMlxregSdk(regName);
+    if (initMlxregSdk(regName) != MST_SUCCESS)
+    {
+        return _lastError.status;
+    }
     int32_t errorCode = _mlxregSdkInstance->getRegisterExpandedMetadata(regName, registerMetadata);
     return setErrorFromMlxregSDKError(errorCode);
 }
@@ -197,8 +293,7 @@ extern "C"
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->sendRawPRMRegister(regId, method, data, dataSize);
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_SEND_ACCESS_REG, [&](MftSdk& instance) { return instance.sendRawPRMRegister(regId, method, data, dataSize); });
     }
 
     MstStatus mstSendPRMRegister(MstDevice mstDevice, MstPrmRegisterMap* registerMap, const MstPrmRegAccessMethod method)
@@ -207,8 +302,7 @@ extern "C"
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->sendPRMRegister(registerMap, method);
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_SEND_ACCESS_REG, [&](MftSdk& instance) { return instance.sendPRMRegister(registerMap, method); });
     }
 
     MstStatus
@@ -219,8 +313,7 @@ extern "C"
             return MST_ERROR_INVALID_ARGUMENT;
         }
 
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->setPRMRegisterField(registerMap, fieldName, value);
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_SEND_ACCESS_REG, [&](MftSdk& instance) { return instance.setPRMRegisterField(registerMap, fieldName, value); });
     }
 
     MstStatus mstGetPRMRegisterField(MstDevice mstDevice,
@@ -232,8 +325,7 @@ extern "C"
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->getPRMRegisterField(registerMap, fieldName, value);
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_SEND_ACCESS_REG, [&](MftSdk& instance) { return instance.getPRMRegisterField(registerMap, fieldName, value); });
     }
 
     MstStatus mstShowAllPRMRegisters(MstDevice mstDevice, char*** registerNamesArray, unsigned int* numRegisters)
@@ -243,8 +335,7 @@ extern "C"
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        MstStatus status = instance->showAllPRMRegisters(registerVector);
+        MstStatus status = mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_SEND_ACCESS_REG, [&](MftSdk& instance) { return instance.showAllPRMRegisters(registerVector); });
         if (status != MST_SUCCESS)
         {
             return status;
@@ -254,6 +345,7 @@ extern "C"
         *registerNamesArray = (char**)malloc(sizeof(char*) * registerVector.size());
         if (!*registerNamesArray)
         {
+            *numRegisters = 0;
             return MST_ERROR_FAILED_TO_ALLOCATE_MEMORY;
         }
         for (unsigned int i = 0; i < registerVector.size(); i++)
@@ -266,6 +358,8 @@ extern "C"
                     free((*registerNamesArray)[j]);
                 }
                 free(*registerNamesArray);
+                *registerNamesArray = NULL;
+                *numRegisters = 0;
                 return MST_ERROR_FAILED_TO_ALLOCATE_MEMORY;
             }
             std::memcpy((*registerNamesArray)[i], registerVector[i].c_str(), registerVector[i].size() + 1);
@@ -293,8 +387,8 @@ extern "C"
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->initRegisterMap(regName, registerMap);
+        memset(registerMap, 0, sizeof(*registerMap)); // first: the caller may free it after any failure
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_SEND_ACCESS_REG, [&](MftSdk& instance) { return instance.initRegisterMap(regName, registerMap); });
     }
 
     MstStatus mstFreePrmRegisterMap(MstPrmRegisterMap* registerMap)
@@ -303,7 +397,21 @@ extern "C"
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
-        free_register_map(registerMap);
+        if (registerMap->fields)
+        {
+            const MstStatus status = MftSdkCall::usable(); // not a call: the free waits for no device
+            if (status != MST_SUCCESS)
+            {
+                return status;
+            }
+            // Waits for a get or set that uses the array.
+            if (!MftSdkCall::removeArray(registerMap->fields, registerMap->name, registerMap->number_of_fields))
+            {
+                return MST_ERROR_INVALID_ARGUMENT;
+            }
+            free_register_map(registerMap);
+        }
+        registerMap->number_of_fields = 0;
         return MST_SUCCESS;
     }
 
@@ -313,8 +421,8 @@ extern "C"
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->getRegisterMetadata(regName, registerMetadata);
+        memset(registerMetadata, 0, sizeof(*registerMetadata)); // first: the caller may free it after any failure
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_SEND_ACCESS_REG, [&](MftSdk& instance) { return instance.getRegisterMetadata(regName, registerMetadata); });
     }
 
     MstStatus mstFreePrmRegisterMetadata(MstPrmRegisterMetadata* registerMetadata)
@@ -335,8 +443,8 @@ extern "C"
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->getRegisterExpandedMetadata(regName, registerMetadata);
+        memset(registerMetadata, 0, sizeof(*registerMetadata)); // first: the caller may free it after any failure
+        return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_SEND_ACCESS_REG, [&](MftSdk& instance) { return instance.getRegisterExpandedMetadata(regName, registerMetadata); });
     }
 
     MstStatus mstFreePrmRegisterExpandedMetadata(MstPrmRegisterExpandedMetadata* registerMetadata)

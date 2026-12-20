@@ -54,9 +54,7 @@
 #include "flint_base.h"
 #include <mflash.h>
 
-#ifndef UEFI_BUILD
 #include <mft_sig_handler.h>
-#endif
 
 #include <string>
 #include <vector>
@@ -128,9 +126,6 @@ public:
 
     FBase(bool is_flash) : _is_image_in_odd_chunks(false), _log2_chunk_size(0), _is_flash(is_flash), _advErrors(true) {}
     virtual ~FBase() {}
-
-    virtual bool
-      open(uefi_Dev_t* uefi_dev, uefi_dev_extra_t* uefi_extra, bool force_lock = false, bool advErr = true, int no_fw_ctrl = 0) = 0;
 
     virtual bool open(const char*, bool, bool) = 0;
 
@@ -267,11 +262,7 @@ protected:
 
     void check_uefi_build()
     {
-#ifndef UEFI_BUILD
         throw;
-#else
-        return;
-#endif
     }
 
     bool _is_image_in_odd_chunks;
@@ -308,11 +299,6 @@ public:
         return false;
     }
     virtual bool erase_sector(u_int32_t)
-    {
-        check_uefi_build();
-        return false;
-    }
-    virtual bool open(uefi_Dev_t*, uefi_dev_extra_t*, bool, bool, int = 0)
     {
         check_uefi_build();
         return false;
@@ -435,15 +421,9 @@ public:
                       int no_fw_ctrl = 0);
     using FBase::open;
 
-    virtual bool open(uefi_Dev_t* uefi_dev, uefi_dev_extra_t* uefi_extra, bool force_lock = false, bool advErr = true, int no_fw_ctrl = 0);
-
     virtual bool open(const char*, bool, bool)
     {
-#ifndef UEFI_BUILD
         throw;
-#else
-        return false;
-#endif
     }
 
     virtual void close();

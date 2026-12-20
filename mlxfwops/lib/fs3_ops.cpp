@@ -51,12 +51,9 @@
 #else
 #include "connectx4lx_layouts.h"
 #include "cx4fw_layouts.h"
-#ifndef UEFI_BUILD
 #include <cmdif/cib_cif.h>
 #endif
-#endif
 
-#if !defined(UEFI_BUILD)
 #include "mad_ifc/mad_ifc.h"
 #include <ctype.h>
 #include <sstream>
@@ -67,7 +64,6 @@
 #endif
 #if !defined(NO_CS_CMD)
 #include <tools_crypto/tools_md5.h>
-#endif
 #endif
 
 #include "fs3_ops.h"
@@ -719,7 +715,6 @@ bool Fs3Operations::FsIntQueryAux(bool readRom, bool quickQuery, bool ignoreDToc
 
 bool Fs3Operations::getRunningFwVersion()
 {
-#ifndef UEFI_BUILD
     reg_access_status_t reg_access_rc;
     struct reg_access_hca_mgir_ext mgir;
     memset(&mgir, 0, sizeof(mgir));
@@ -760,13 +755,11 @@ bool Fs3Operations::getRunningFwVersion()
             _fwImgInfo.ext_info.running_fw_ver[2] = fwVer.fw_version.SUBMINOR;
         }
     }
-#endif
     return true;
 }
 
 void Fs3Operations::deal_with_signal()
 {
-#ifndef UEFI_BUILD
     int sig;
     sig = mft_signal_is_fired();
     if (sig)
@@ -776,7 +769,6 @@ void Fs3Operations::deal_with_signal()
         raise(sig);
     }
     mft_signal_set_handling(0);
-#endif
     return;
 }
 
@@ -786,7 +778,7 @@ reg_access_status_t Fs3Operations::getGI(mfile* mf, struct reg_access_hca_mgir_e
     u_int32_t tp = 0;
 
     mget_mdevs_type(mf, &tp);
-#if !defined(UEFI_BUILD) && !defined(NO_INBAND)
+#if !defined(NO_INBAND)
     mft_signal_set_handling(1);
     if ((tp == MST_IB) && !supports_reg_access_gmp(mf, MACCESS_REG_METHOD_GET))
     {
@@ -1637,22 +1629,9 @@ bool Fs3Operations::FwCheckIfWeCanBurnWithFwControl(FwOperations* imageOps)
      *  - if the runnig fw is signed and the fw we are going to burn is not signed
      */
 
-    fw_info_t dev_info_img;
-
-    if (_fwParams.hndlType == FHT_UEFI_DEV)
-    {
-        memset(&dev_info_img, 0, sizeof(dev_info_img));
-        if (!((Fs3Operations*)imageOps)->FwQuery(&dev_info_img))
-        {
-            return false;
-        }
-    }
-
     bool result = ((_fsCommonInfo.runFromAny && (_fwImgInfo.imgStart == 0x0 || _fwImgInfo.imgStart == 0x400000)) &&
                    isOld4MBImage(imageOps)) ||
-                  (!_fsCommonInfo.runFromAny && ((Fs3Operations*)imageOps)->_fwImgInfo.cntxLog2ChunkSize == 0x17) ||
-                  (_fwParams.hndlType == FHT_UEFI_DEV && (!(dev_info_img.fs3_info.security_mode & SMM_SIGNED_FW)) &&
-                   (_fsCommonInfo.ext_info.security_mode & SMM_SIGNED_FW));
+                  (!_fsCommonInfo.runFromAny && ((Fs3Operations*)imageOps)->_fwImgInfo.cntxLog2ChunkSize == 0x17);
 
     /* printf("-D- result=%d\n", result); */
     return result;
@@ -2836,7 +2815,7 @@ bool Fs3Operations::reburnItocSection(PrintCallBack callBackFunc, bool burnFails
 
 bool Fs3Operations::extractUUIDFromString(const char* uuid, std::vector<u_int32_t>& uuidData)
 {
-#if !defined(UEFI_BUILD) && !defined(NO_OPEN_SSL)
+#if !defined(NO_OPEN_SSL)
     string strData;
     string uuidString = uuid;
     /* remove whitespace and hyphens */
@@ -2879,7 +2858,7 @@ bool Fs3Operations::FwSignWithTwoRSAKeys(const char* privPemFile1,
                                          const char* uuid2,
                                          PrintCallBack printFunc)
 {
-#if !defined(UEFI_BUILD) && !defined(NO_OPEN_SSL)
+#if !defined(NO_OPEN_SSL)
     MlxSignRSA rsa1, rsa2;
 
     int rc = rsa1.setPrivKeyFromFile(privPemFile1);
@@ -3029,7 +3008,7 @@ bool Fs3Operations::FwInsertEncSHA(MlxSign::SHAType shaType,
                                    const char* uuid,
                                    PrintCallBack printFunc)
 {
-#if !defined(UEFI_BUILD) && !defined(NO_OPEN_SSL)
+#if !defined(NO_OPEN_SSL)
     MlxSignRSA rsa;
     int rc;
     vector<u_int8_t> sha, encSha, sig;
@@ -3111,13 +3090,13 @@ bool Fs3Operations::FwInsertEncSHA(MlxSign::SHAType shaType,
     }
 
     return true;
-#else  /* if !defined(UEFI_BUILD) && !defined(NO_OPEN_SSL) */
+#else  /* if !defined(NO_OPEN_SSL) */
     (void)shaType;
     (void)privPemFile;
     (void)uuid;
     (void)printFunc;
     return errmsg("FwInsertEncSHA256 is not supported.");
-#endif /* if !defined(UEFI_BUILD) && !defined(NO_OPEN_SSL) */
+#endif /* if !defined(NO_OPEN_SSL) */
 }
 
 bool Fs3Operations::FwInsertSHA256(PrintCallBack printFunc)
@@ -3567,7 +3546,7 @@ bool Fs3Operations::RestoreDevToc(vector<u_int8_t>& img,
 
 bool Fs3Operations::FwCalcSHA(MlxSign::SHAType shaType, vector<u_int8_t>& sha, vector<u_int8_t>& fourMbImage)
 {
-#if !defined(UEFI_BUILD) && !defined(NO_OPEN_SSL)
+#if !defined(NO_OPEN_SSL)
     vector<u_int8_t> img;
     MlxSignSHA* mlxSignSHA = NULL;
     FwInit();
@@ -3795,7 +3774,7 @@ bool Fs3Operations::Fs3IsfuActivateImage(u_int32_t newImageStart)
 
 bool Fs3Operations::FwCalcMD5(u_int8_t md5sum[16])
 {
-#if defined(UEFI_BUILD) || defined(NO_CS_CMD)
+#if defined(NO_CS_CMD)
     (void)md5sum;
     return errmsg("Operation not supported");
 #else
@@ -4042,7 +4021,7 @@ bool Fs3Operations::DeviceTimestampEnabled()
 bool Fs3Operations::CalcHMAC(const vector<u_int8_t>& key, vector<u_int8_t>& digest)
 {
     /*The function assume that the Query was done before calling it.*/
-#if !defined(UEFI_BUILD) && !defined(NO_OPEN_SSL)
+#if !defined(NO_OPEN_SSL)
     vector<u_int8_t> data;
 
     if (!FwExtract4MBImage(data, false))

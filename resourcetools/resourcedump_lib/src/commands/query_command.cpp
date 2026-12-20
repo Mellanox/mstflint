@@ -34,7 +34,6 @@
 #include "resource_dump_error_handling.h"
 #include "resource_dump_types.h"
 #include "resource_dump_segments.h"
-#include "utils.h"
 
 #include <common/compatibility.h>
 
@@ -65,11 +64,6 @@ void QueryCommand::init_streams()
 {
     _ostream = _sstream;
     _istream = _sstream;
-}
-
-string QueryCommand::get_big_endian_string()
-{
-    return get_big_endian_string_impl<stringstream>(*(static_pointer_cast<stringstream>(_sstream)));
 }
 
 bool QueryCommand::validate()

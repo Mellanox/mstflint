@@ -35,6 +35,7 @@
  */
 
 #include "mft_sdk/mft_sdk_errors.h"
+#include "mft_sdk/mft_sdk_call.h"
 #include "mft_sdk/mft_sdk_class.hpp"
 #include <cstdarg>
 #include <cstdio>
@@ -72,17 +73,27 @@ uint32_t MftSdk::getSyndromeCode() const
     return _syndromeCode;
 }
 
+MstStatus mftSdkRecord(MstStatus status, const char* what, MftSdk* device)
+{
+    MstErrorInfo& error = device ? device->_lastError : g_initError;
+    error.status = status;
+    snprintf(error.errorMessage, sizeof(error.errorMessage), "%s", what); // no allocation: it may be std::bad_alloc
+    return status;
+}
+
 // Pure C API Functions:
 extern "C"
 {
     const char* mstGetLastErrorString(MstDevice mstDevice)
     {
-        if (!mstDevice)
+        static thread_local char lastError[MAX_ERROR_MESSAGE_LENGTH]; // valid after the call, whatever others do
+        MftSdkCall call(mstDevice);
+        if (!call.device())
         {
             return "MST Device was not initialized";
         }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->getLastError();
+        strncpy(lastError, call.device()->getLastError(), sizeof(lastError) - 1);
+        return lastError;
     }
 
     const char* mstGetInitErrorString(void)
@@ -92,11 +103,7 @@ extern "C"
 
     uint32_t mstGetSyndrome(MstDevice mstDevice)
     {
-        if (!mstDevice)
-        {
-            return 0;
-        }
-        MftSdk* instance = reinterpret_cast<MftSdk*>(mstDevice);
-        return instance->getSyndromeCode();
+        MftSdkCall call(mstDevice);
+        return call.device() ? call.device()->getSyndromeCode() : 0;
     }
 }

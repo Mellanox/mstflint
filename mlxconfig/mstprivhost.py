@@ -36,6 +36,7 @@ from __future__ import print_function
 import argparse
 import os
 import subprocess
+from shlex import quote as _shquote
 import sys
 import tempfile
 import re
@@ -174,14 +175,14 @@ class PrivilegeMgr(object):
 
     def initParams(self):
         priv_other_host = False
-        cmd = self.QUERY_NVGC_CMD_LINE % (self._device)
+        cmd = self.QUERY_NVGC_CMD_LINE % (_shquote(self._device))
         exit_code, stdout, stderr = self._exec_cmd(cmd)
         if not exit_code:
             priv_other_host = self.getFieldFromReg(
                 stdout, "priv_nv_other_host")
             if priv_other_host == 1:
                 self._isARM = True
-                cmd = self.QUERY_MMHI_CMD_LINE % (self._device)
+                cmd = self.QUERY_MMHI_CMD_LINE % (_shquote(self._device))
                 exit_code, stdout, stderr = self._exec_cmd(cmd)
                 if not exit_code:
                     self._current_host = self.getFieldFromReg(
@@ -197,7 +198,7 @@ class PrivilegeMgr(object):
 
     def isHwAccessDisabled(self):
         hw_disable = 0
-        cmd = self.QUERY_HW_ACCESS_STATUS % (self._device)
+        cmd = self.QUERY_HW_ACCESS_STATUS % (_shquote(self._device))
         exit_code, stdout, _ = self._exec_cmd(cmd)
         if not exit_code:
             hw_disable = int(stdout.splitlines()[4].split('|')[1], 16) & 0xff
@@ -298,44 +299,46 @@ class PrivilegeMgr(object):
         # If no configuration queried, then return error code 1
         return len(current_conf) == 0
 
-    def parseRawTlv(self, host_index, data, valid):
-        tlv = {"host index": host_index, "level": "PRIVILEGED",
-               "disable_rshim": "FALSE", "disable_tracer": "FALSE",
-               "disable_port_owner": "FALSE", "disable_counter_rd": "FALSE"}
-        if valid:
-            conf_data = int(self.TLV_DATA_RE.search(data).group(1), 16)
-            level = int((conf_data & self.LIMITED) / self.LIMITED)
-            disable_rshim = (conf_data & self.DISABLE_RSHIM) / \
-                self.DISABLE_RSHIM
-            disable_tracer = (
-                conf_data & self.DISABLE_TRACER) / self.DISABLE_TRACER
-            disable_port_owner = (
-                conf_data & self.DISABLE_PORT_OWNER) / self.DISABLE_PORT_OWNER
-            disable_counter_rd = (
-                conf_data & self.DISABLE_COUNTER_RD) / self.DISABLE_COUNTER_RD
-            tlv.update({"level": ("PRIVILEGED", "RESTRICTED")[level]})
-            tlv.update({"disable_rshim": str(bool(disable_rshim)).upper()})
-            tlv.update({"disable_tracer": str(bool(disable_tracer)).upper()})
-            tlv.update({"disable_port_owner": str(
-                bool(disable_port_owner)).upper()})
-            tlv.update({"disable_counter_rd": str(
-                bool(disable_counter_rd)).upper()})
+    def parseRawTlv(self, host_index, data):
+        tlv = {"host index": host_index}
+        conf_data = int(self.TLV_DATA_RE.search(data).group(1), 16)
+        level = int((conf_data & self.LIMITED) / self.LIMITED)
+        disable_rshim = (conf_data & self.DISABLE_RSHIM) / \
+            self.DISABLE_RSHIM
+        disable_tracer = (
+            conf_data & self.DISABLE_TRACER) / self.DISABLE_TRACER
+        disable_port_owner = (
+            conf_data & self.DISABLE_PORT_OWNER) / self.DISABLE_PORT_OWNER
+        disable_counter_rd = (
+            conf_data & self.DISABLE_COUNTER_RD) / self.DISABLE_COUNTER_RD
+        tlv.update({"level": ("PRIVILEGED", "RESTRICTED")[level]})
+        tlv.update({"disable_rshim": str(bool(disable_rshim)).upper()})
+        tlv.update({"disable_tracer": str(bool(disable_tracer)).upper()})
+        tlv.update({"disable_port_owner": str(
+            bool(disable_port_owner)).upper()})
+        tlv.update({"disable_counter_rd": str(
+            bool(disable_counter_rd)).upper()})
         return tlv
 
     def queryConf(self, host_index):
         # UpdateTlvFile file for query
         self.updateTlvFile(host_index, True)
         # Run query operation
-        cmd = self.QUERY_CMD_LINE % (self._device, self._file_name)
+        cmd = self.QUERY_CMD_LINE % (_shquote(self._device), _shquote(self._file_name))
         exit_code, stdout, _ = self._exec_cmd(cmd)
-        return self.parseRawTlv(host_index, stdout, not exit_code)
+        # A TLV that was never written reads back with rc 0 and its default
+        # value, so a failure means the level is unknown and must not be shown
+        if exit_code:
+            target = "host %d" % host_index if self._isARM else "the host"
+            raise PrivilegeException("Failed to query the configuration of %s" % target)
+        return self.parseRawTlv(host_index, stdout)
 
     def setPrivilegeConf(self, host_index, disable_info=False):
         self._nv_host_priv_conf = 0
         self.updateTlvFile(host_index, disable_info)
         if not disable_info:
             info("configuring device...", end='', hide=self._disable_out)
-        cmd = self.CONFIG_CMD_LINE % (self._device, self._file_name)
+        cmd = self.CONFIG_CMD_LINE % (_shquote(self._device), _shquote(self._file_name))
         exit_code, stdout, stderr = self._exec_cmd(cmd)
         if not disable_info:
             if not exit_code:
@@ -345,10 +348,14 @@ class PrivilegeMgr(object):
         return exit_code
 
     def setRestrictConf(self, host_index):
-        current_conf = self.queryConf(host_index)
-        # If host is restricted, remove the restiction to applay the new
-        # restrict command
-        if current_conf["level"] == "RESTRICTED":
+        # Remove the restriction before applying the new one. When the current
+        # level cannot be read, the restriction is written directly, so a
+        # failed write never leaves the host privileged
+        try:
+            restricted = self.queryConf(host_index)["level"] == "RESTRICTED"
+        except PrivilegeException:
+            restricted = False
+        if restricted:
             self.setPrivilegeConf(host_index, disable_info=True)
         # Update the TLV with the restriction bytes and port function
         # configuration
@@ -358,7 +365,7 @@ class PrivilegeMgr(object):
         self.updateTlvFile(host_index)
         # Send the new configuration by mlxconfig
         info("configuring device...", end='', hide=self._disable_out)
-        cmd = self.CONFIG_CMD_LINE % (self._device, self._file_name)
+        cmd = self.CONFIG_CMD_LINE % (_shquote(self._device), _shquote(self._file_name))
         exit_code, stdout, stderr = self._exec_cmd(cmd)
         if not exit_code:
             self.printCmd("Done!")
@@ -386,7 +393,7 @@ class PrivilegeMgr(object):
 
     def validate(self):
         # get device ID
-        cmd_line = self.MCRA_CMD_LINE % self._device
+        cmd_line = self.MCRA_CMD_LINE % _shquote(self._device)
         exit_code, stdout, _ = self._exec_cmd(cmd_line)
         if exit_code != 0:
             raise PrivilegeException("Unknown device '%s'!" % self._device)

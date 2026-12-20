@@ -85,7 +85,8 @@ class HotResetFlow():
             res = mst_dev.send_hot_reset(in_parallel, drivers_safety_check_manager._dbdf_target_device_dict[HotResetFlow.DOMAIN], drivers_safety_check_manager._dbdf_target_device_dict[HotResetFlow.BUS], drivers_safety_check_manager._dbdf_target_device_dict[HotResetFlow.DEVICE], drivers_safety_check_manager._dbdf_target_device_dict[HotResetFlow.FUNCTION], drivers_safety_check_manager._dbdf_sd_partner_dict.get(HotResetFlow.DOMAIN, 0), drivers_safety_check_manager._dbdf_sd_partner_dict.get(HotResetFlow.BUS, 0), drivers_safety_check_manager._dbdf_sd_partner_dict.get(HotResetFlow.DEVICE, 0), drivers_safety_check_manager._dbdf_sd_partner_dict.get(HotResetFlow.FUNCTION, 0))  # Using get() with default 0 for aux values when device is not socket direct (then dbdf_sd_partner_dict is empty)
 
             if res != 0:
-                raise HotResetError('Failed to reset the device (pci_reset_bus failed)')
+                raise HotResetError('Failed to reset the device (hot reset ioctl returned {0}). '
+                                    'The mstflint_access driver reports the reason in dmesg'.format(res))
             time.sleep(2)  # Per MosheS request, need 2 sec sleep to let driver load
 
         except Exception as e:

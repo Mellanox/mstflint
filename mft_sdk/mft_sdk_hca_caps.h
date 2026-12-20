@@ -111,7 +111,14 @@ extern "C"
     } MstHcaCapability;
 
     /**
-     * @brief Runtime HCA capability map used to query and set capability values.
+     * @brief Runtime HCA capability map used to query and set capability values. The SDK owns its capabilities array:
+     * mstInitHcaCapabilityMap and mstQueryHcaCapability allocate it, mstFreeHcaCapabilityMap frees it, and every map
+     * call but mstInitHcaCapabilityMap rejects, with MST_ERROR_INVALID_ARGUMENT, an array that is not one the SDK
+     * allocated for the map's capability type and has not freed yet, or a map that counts more capabilities than its
+     * array has (a stale copy of a freed map passes once the SDK reuses its array's address for a map of that type),
+     * and mstSetHcaCapability one built for another capability type. The calls that take a device report a failed HCA
+     * start first (MST_ERROR_FAILED_TO_GET_HCA_CAPABILITIES, as on a non-FWCTL device). A freed map must be initialized
+     * again before a query.
      */
     typedef struct MstHcaCapabilityMap_t
     {

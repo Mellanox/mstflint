@@ -222,18 +222,12 @@ namespace nvtoolslogger
 {
 struct NvToolsLogger::Impl
 {
-    bool _initialized;
     std::array<std::shared_ptr<spdlog::logger>, MFT_LAYER_COUNT> _loggers;
-
-    Impl() : _initialized(false) {}
+    // Created on first use and shared by every overridden layer, as initialize() shares its sinks.
+    spdlog::sink_ptr _overrideSink;
 
     void initialize()
     {
-        if (_initialized)
-        {
-            return;
-        }
-
         nvtoolslogger::LogConfig config;
         nvtoolslogger::Severity envLevel;
         if (getEnvSeverityOverride(envLevel))
@@ -249,12 +243,7 @@ struct NvToolsLogger::Impl
             }
         }
 
-        // Deliberately the _st (single-threaded) sink variants: they take no lock,
-        // so a log record costs a level compare and a formatted write. The contract
-        // this buys is on the call sites, not here - MFT_LOG_* must be called from
-        // one thread per process. A tool that needs to log from several threads has
-        // to move this file to the _mt variants first; sharing sink instances across
-        // layers means there is no way to make only one layer thread-safe.
+        // _mt sinks: SDK calls on different devices log from different threads at once.
         std::vector<spdlog::sink_ptr> sinks;
 
         // Resolved after the loop so that enabling both console sinks, or having stdout
@@ -288,15 +277,14 @@ struct NvToolsLogger::Impl
                         {
                             // Shared by concurrent tool runs: plain append, because per-process
                             // size rotation would rename the file out from under the others.
-                            sinks.push_back(std::make_shared<spdlog::sinks::basic_file_sink_st>(customPath));
+                            sinks.push_back(std::make_shared<spdlog::sinks::basic_file_sink_mt>(customPath));
                         }
                         else
                         {
                             std::string logDir = getBaseLogDirectory();
                             cleanupOldLogFiles(logDir, config.getMaxLogDirFiles());
                             std::string logPath = logDir + getProcessLogName() + ".log";
-                            sinks.push_back(std::make_shared<spdlog::sinks::rotating_file_sink_st>(
-                              logPath, LOG_FILE_MAX_SIZE, LOG_FILE_MAX_FILES));
+                            sinks.push_back(std::make_shared<spdlog::sinks::rotating_file_sink_mt>(logPath, LOG_FILE_MAX_SIZE, LOG_FILE_MAX_FILES));
                         }
                     }
                     catch (const spdlog::spdlog_ex& ex)
@@ -306,7 +294,7 @@ struct NvToolsLogger::Impl
                     break;
                 }
                 case nvtoolslogger::Sink::SYSLOG:
-                    sinks.push_back(std::make_shared<spdlog::sinks::syslog_sink_st>("mft", LOG_PID, LOG_USER, false));
+                    sinks.push_back(std::make_shared<spdlog::sinks::syslog_sink_mt>("mft", LOG_PID, LOG_USER, false));
                     break;
                 default:
                     break;
@@ -315,16 +303,16 @@ struct NvToolsLogger::Impl
 
         if (isStdout)
         {
-            sinks.push_back(std::make_shared<spdlog::sinks::stdout_color_sink_st>());
+            sinks.push_back(std::make_shared<spdlog::sinks::stdout_color_sink_mt>());
         }
         if (isStderr)
         {
-            sinks.push_back(std::make_shared<spdlog::sinks::stderr_color_sink_st>());
+            sinks.push_back(std::make_shared<spdlog::sinks::stderr_color_sink_mt>());
         }
 
         if (sinks.empty())
         {
-            sinks.push_back(std::make_shared<spdlog::sinks::stderr_color_sink_st>());
+            sinks.push_back(std::make_shared<spdlog::sinks::stderr_color_sink_mt>());
         }
 
         const auto& layerTable = nvtoolslogger::getLayerTable();
@@ -352,7 +340,6 @@ struct NvToolsLogger::Impl
             _loggers[idx] = logger;
         }
 
-        _initialized = true;
         logStartupInfo();
     }
 
@@ -414,19 +401,6 @@ struct NvToolsLogger::Impl
         metaLogger->set_pattern(LOG_PATTERN_STANDARD);
     }
 
-    void destroy()
-    {
-        if (!_initialized)
-        {
-            return;
-        }
-        for (auto& logger : _loggers)
-        {
-            logger.reset();
-        }
-        _initialized = false;
-    }
-
     void log(int layer, int severity, const char* file, int line, const char* func, const char* message)
     {
         if (layer < 0 || layer >= MFT_LAYER_COUNT)
@@ -445,12 +419,50 @@ struct NvToolsLogger::Impl
         }
         logger->log(spdlog::source_loc{file, line, func}, toSpdlogLevel(severity), message);
     }
+
+    void setLevel(nvtoolslogger::Layer layer, nvtoolslogger::Severity severity)
+    {
+        int idx = static_cast<int>(layer);
+        // The meta layer follows whether the session logs at all, so it is never overridden.
+        if (idx <= static_cast<int>(nvtoolslogger::Layer::LOGGER) || idx >= MFT_LAYER_COUNT)
+        {
+            return;
+        }
+
+        if (!_overrideSink)
+        {
+            _overrideSink = std::make_shared<spdlog::sinks::stderr_color_sink_mt>();
+        }
+
+        auto logger = std::make_shared<spdlog::logger>(std::string(nvtoolslogger::getLayerName(layer)), _overrideSink);
+        logger->set_level(toSpdlogLevel(severity));
+        logger->set_pattern(LOG_PATTERN_STANDARD);
+        logger->flush_on(spdlog::level::err);
+
+        _loggers[idx] = logger;
+    }
+
+    bool isEnabled(int layer, int severity) const
+    {
+        if (layer < 0 || layer >= MFT_LAYER_COUNT)
+        {
+            return false;
+        }
+        // "off" is a layer setting, not a message severity; spdlog would report it as always enabled.
+        if (severity < MFT_SEV_DEBUG || severity > MFT_SEV_FATAL)
+        {
+            return false;
+        }
+
+        const auto& logger = _loggers[layer];
+        return logger && logger->should_log(toSpdlogLevel(severity));
+    }
 };
 
 NvToolsLogger& NvToolsLogger::getInstance()
 {
-    static NvToolsLogger instance;
-    return instance;
+    static NvToolsLogger* const instance = new NvToolsLogger; // never destroyed: callers may log during exit()
+    return *instance;
 }
 
 NvToolsLogger::NvToolsLogger() : _impl(new Impl())
@@ -459,20 +471,9 @@ NvToolsLogger::NvToolsLogger() : _impl(new Impl())
     initialize();
 }
 
-NvToolsLogger::~NvToolsLogger()
-{
-    destroy();
-    delete _impl;
-}
-
 void NvToolsLogger::initialize()
 {
     _impl->initialize();
-}
-
-void NvToolsLogger::destroy()
-{
-    _impl->destroy();
 }
 
 void NvToolsLogger::log(Layer layer, Severity severity, const char* message, const char* file, int line, const char* func)
@@ -523,8 +524,21 @@ void NvToolsLogger::logf(Layer layer, Severity severity, const char* file, int l
     _impl->log(static_cast<int>(layer), static_cast<int>(severity), file, line, func, buffer);
 }
 
+void NvToolsLogger::setLevel(Layer layer, Severity severity)
+{
+    ErrnoGuard errnoGuard;
+    _impl->setLevel(layer, severity);
+}
+
+bool NvToolsLogger::isEnabled(Layer layer, Severity severity) const
+{
+    return _impl->isEnabled(static_cast<int>(layer), static_cast<int>(severity));
+}
+
 } // namespace nvtoolslogger
 
+// The C entry points catch every exception: their C callers' frames may have no unwind tables, so a throw through
+// them (such as std::bad_alloc while the logger is built on first use) aborts the process.
 extern "C" void mft_log(int layer, int severity, const char* file, int line, const char* func, const char* message)
 {
     if (layer < 0 || layer >= MFT_LAYER_COUNT)
@@ -535,8 +549,14 @@ extern "C" void mft_log(int layer, int severity, const char* file, int line, con
     {
         return;
     }
-    nvtoolslogger::NvToolsLogger::getInstance().log(static_cast<nvtoolslogger::Layer>(layer),
-                                             static_cast<nvtoolslogger::Severity>(severity), message, file, line, func);
+    try
+    {
+        nvtoolslogger::NvToolsLogger::getInstance().log(static_cast<nvtoolslogger::Layer>(layer),
+                                                 static_cast<nvtoolslogger::Severity>(severity), message, file, line, func);
+    }
+    catch (...)
+    {
+    }
 }
 
 extern "C" void mft_log_fmt(int layer, int severity, const char* file, int line, const char* func, const char* fmt, ...)
@@ -557,6 +577,47 @@ extern "C" void mft_log_fmt(int layer, int severity, const char* file, int line,
     buffer[sizeof(buffer) - 1] = '\0';
     va_end(args);
 
-    nvtoolslogger::NvToolsLogger::getInstance().log(static_cast<nvtoolslogger::Layer>(layer),
-                                             static_cast<nvtoolslogger::Severity>(severity), buffer, file, line, func);
+    try
+    {
+        nvtoolslogger::NvToolsLogger::getInstance().log(static_cast<nvtoolslogger::Layer>(layer),
+                                                 static_cast<nvtoolslogger::Severity>(severity), buffer, file, line, func);
+    }
+    catch (...)
+    {
+    }
+}
+
+extern "C" void mft_log_set_level(int layer, int severity)
+{
+    if (layer < 0 || layer >= MFT_LAYER_COUNT)
+    {
+        return;
+    }
+    if (severity < MFT_SEV_DEBUG || severity > MFT_SEV_NONE)
+    {
+        return;
+    }
+    try
+    {
+        nvtoolslogger::NvToolsLogger::getInstance().setLevel(static_cast<nvtoolslogger::Layer>(layer),
+                                                             static_cast<nvtoolslogger::Severity>(severity));
+    }
+    catch (...)
+    {
+    }
+}
+
+extern "C" int mft_log_is_enabled(int layer, int severity)
+{
+    try
+    {
+        return nvtoolslogger::NvToolsLogger::getInstance().isEnabled(static_cast<nvtoolslogger::Layer>(layer),
+                                                                     static_cast<nvtoolslogger::Severity>(severity)) ?
+                 1 :
+                 0;
+    }
+    catch (...)
+    {
+        return 0;
+    }
 }

@@ -1099,6 +1099,7 @@ clean_up:
         if (buf != nullptr)
         {
             free(buf);
+            *filebuf = nullptr;
         }
     }
     return res;

@@ -70,9 +70,6 @@ int check_access_type(mflash* mfl)
                 return MFE_UNKOWN_ACCESS_TYPE;
         }
     }
-    else if (mfl->access_type == MFAT_UEFI)
-    {
-    }
     else
     {
         return MFE_UNKOWN_ACCESS_TYPE;
@@ -160,7 +157,6 @@ int sx_block_write_by_type(mflash* mfl, u_int32_t addr, u_int32_t size, u_int8_t
 
 static int lock_flash_programing_sem(mflash* mfl)
 {
-#ifndef UEFI_BUILD
     int rc = 0;
     if (mfl->opts[MFO_FW_ACCESS_TYPE_BY_MFILE] == ATBM_ICMD || mfl->opts[MFO_FW_ACCESS_TYPE_BY_MFILE] == ATBM_INBAND)
     {
@@ -170,13 +166,11 @@ static int lock_flash_programing_sem(mflash* mfl)
             return MFE_SEM_LOCKED;
         }
     }
-#endif
     return MFE_OK;
 }
 
 static int unlock_flash_programing_sem(mflash* mfl)
 {
-#ifndef UEFI_BUILD
     int rc = 0;
     if (mfl->opts[MFO_FW_ACCESS_TYPE_BY_MFILE] == ATBM_ICMD || mfl->opts[MFO_FW_ACCESS_TYPE_BY_MFILE] == ATBM_INBAND)
     {
@@ -186,7 +180,6 @@ static int unlock_flash_programing_sem(mflash* mfl)
             return MFE_SEM_LOCKED;
         }
     }
-#endif
     return MFE_OK;
 }
 
@@ -226,7 +219,7 @@ int sx_erase_sect_by_type(mflash* mfl, u_int32_t addr, u_int32_t erase_size)
 int mf_update_boot_addr_by_type(mflash* mfl, u_int32_t boot_addr)
 {
     int rc = 0;
-    if (mfl->access_type == MFAT_UEFI || mfl->opts[MFO_FW_ACCESS_TYPE_BY_MFILE] == ATBM_MLNXOS_CMDIF)
+    if (mfl->opts[MFO_FW_ACCESS_TYPE_BY_MFILE] == ATBM_MLNXOS_CMDIF)
     {
         // No CR-Space access - use mfpa register
         mfpa_command_args mfpa_args;

@@ -50,6 +50,7 @@
 
 #include "mtcr.h"
 #include "mlxfwops/lib/components/fs_cert_ops.h"
+#include "common/bit_slice.h"
 #include <common/compatibility.h>
 #include <fw_comps_mgr/fw_comps_mgr.h>
 #include <mlxfwops/lib/fw_version.h>
@@ -73,7 +74,7 @@
 #define MODULUS_OFFSET 38
 #define BP_SIZE 4
 
-#if !defined(__WIN__) && !defined(__DJGPP__) && !defined(UEFI_BUILD) && defined(HAVE_TERMIOS_H)
+#if !defined(__WIN__) && !defined(__DJGPP__) && defined(HAVE_TERMIOS_H)
 // used in mygetchar
 #include <termios.h>
 #endif
@@ -935,7 +936,7 @@ bool SubCommand::getGUIDFromStr(string str, guid_t& guid, string prefixErr)
     return true;
 }
 
-#if !defined(__WIN__) && !defined(__DJGPP__) && !defined(UEFI_BUILD) && defined(HAVE_TERMIOS_H)
+#if !defined(__WIN__) && !defined(__DJGPP__) && defined(HAVE_TERMIOS_H)
 static int mygetch(void)
 {
     struct termios oldt;
@@ -2255,7 +2256,7 @@ SignRSASubCommand::~SignRSASubCommand() {}
 unique_ptr<MlxSign::Signer> SignRSASubCommand::createSigner()
 {
     unique_ptr<MlxSign::Signer> signer = nullptr;
-#if !defined(UEFI_BUILD) && !defined(NO_OPEN_SSL)
+#if !defined(NO_OPEN_SSL)
     signer = unique_ptr<MlxSign::Signer>(new MlxSign::MlxSignRSAViaOpenssl(_flintParams.privkey_file.c_str()));
 #else
     reportErr(true, "RSA sign is not supported.\n");
@@ -3185,6 +3186,12 @@ FlintStatus BurnSubCommand::BurnCMISCable()
 
     if (!_flintParams.image.empty())
     {
+        // Checked before the image is parsed, the same as a LinkX burn: a package is the wrong input
+        // whatever the cable is.
+        if (IsFirmwarePackage(_flintParams.image))
+        {
+            return FLINT_FAILED;
+        }
         if (burnFlow == CableBurnFlow::Burn3rdParty)
         {
             if (!readFromFile(_flintParams.image, fwImage))
@@ -3368,13 +3375,12 @@ FlintStatus BurnSubCommand::PerformBurn(std::vector<u_int8_t>& fwImage, std::vec
             cableCommander.CommitImage();
         }
     }
-    catch (const std::exception& e)
+    catch (const CmisCdbAccessException& e)
     {
         MLXFWOPS_LOG_DEBUG("cable burn failed with erro =%s", e.what());
-        string err = "got unknown status (0x43) in response to cdb command.";
         string err2 = "time out while waiting for command completion.";
         string err3 = "Cable access R/W failed status: 4. ";
-        if (e.what() == err || e.what() == err3)
+        if (e.GetCdbStatus() == CmisCdbAccess::CDB_STATUS_PREVIOUS_CMD_NOT_ABORTED || e.what() == err3)
         {
             return FLINT_BURN_ERROR;
         }
@@ -3382,6 +3388,12 @@ FlintStatus BurnSubCommand::PerformBurn(std::vector<u_int8_t>& fwImage, std::vec
         {
             return FLINT_BURN_TO;
         }
+        cerr << e.what() << endl;
+        return FLINT_FAILED;
+    }
+    catch (const std::exception& e)
+    {
+        MLXFWOPS_LOG_DEBUG("cable burn failed with erro =%s", e.what());
         cerr << e.what() << endl;
         return FLINT_FAILED;
     }
@@ -7405,6 +7417,9 @@ FlintStatus HwSubCommand::printAttr(const ext_flash_attr_t& attr)
         }
     }
 
+    // The JEDEC ID is byte-swapped, so the vendor is its low byte.
+    printf("  Vendor                  %s\n", mf_vendor2str(EXTRACT(attr.jedec_id, 0, 8)));
+
     return FLINT_SUCCESS;
 }
 
@@ -8698,7 +8713,7 @@ FlintStatus SubCommand::UnlockDevice(FwOperations* fwOps)
     return FLINT_SUCCESS;
 }
 
-#if !defined(UEFI_BUILD) && !defined(NO_OPEN_SSL)
+#if !defined(NO_OPEN_SSL)
 /***********************
  * Class: ExportPublicSubCommand
  ***********************/

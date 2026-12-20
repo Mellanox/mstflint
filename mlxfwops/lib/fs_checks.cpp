@@ -32,10 +32,8 @@
  */
 
 #include "fs_checks.h"
-#ifndef UEFI_BUILD
 #include <iostream>
 #include <sstream>
-#endif
 
 const char* FsChecks::AlignmentUserMessage =
   "An update is needed for the flash layout.\n"
@@ -69,7 +67,6 @@ bool FsChecks::ExecuteChecks(FwOperations** devFwOps, FwOperations::ExtBurnParam
         isFsCtrlOperations = true;
         _isItWasFwControlFlow = true;
         _fwParams.noFwCtrl = true;
-        _fwParams.uefiExtra.dev_info.no_fw_ctrl = true;
         tempDevFwOps = FwOperations::FwOperationsCreate(_fwParams);
         if (!tempDevFwOps)
         {
@@ -100,8 +97,7 @@ bool FsChecks::ExecuteChecks(FwOperations** devFwOps, FwOperations::ExtBurnParam
     }
 
     // Check if we can burn with mcc:
-    if (isFsCtrlOperations && (tempDevFwOps->FwCheckIfWeCanBurnWithFwControl(_imageFwOps) ||
-                               (_fwParams.hndlType == FHT_UEFI_DEV && _burnParams.allowPsidChange)))
+    if (isFsCtrlOperations && (tempDevFwOps->FwCheckIfWeCanBurnWithFwControl(_imageFwOps)))
     {
         _isFallBackToRegularFlowNeeded = true;
     }
@@ -160,7 +156,6 @@ void FsChecks::UpdateContext(FwOperations** devFwOps, FwOperations::ExtBurnParam
     }
 }
 
-#if !defined(UEFI_BUILD)
 string AddIdentToString(const string& ident, const string& s)
 {
     std::stringstream ss;
@@ -201,5 +196,3 @@ void FsChecks::GetUserQuestions(vector<string>& questions, const string& ident)
         questions.push_back(AddIdentToString(ident, question));
     }
 }
-
-#endif

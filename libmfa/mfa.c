@@ -141,6 +141,7 @@ clean_up_map:
     free((*mfa_d)->map);
 clean_up:
     free(*mfa_d);
+    *mfa_d = NULL;
     return res;
 }
 

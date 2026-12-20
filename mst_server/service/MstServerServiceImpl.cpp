@@ -114,6 +114,7 @@ std::shared_ptr<DeviceData>
     device_data->device_name = device_name;
     device_data->mf = mf;
     device_data->device_type = device_type;
+    device_data->tp_at_open = static_cast<uint32_t>(mf->tp);
 
     std::lock_guard<std::mutex> lock(devices_mutex_);
     auto it = devices_.find(device_name);
@@ -177,15 +178,16 @@ Result<uint32_t> MstServerServiceImpl::GetCapabilities()
 
 // Device Management
 
-Result<bool>
+Result<uint32_t>
   MstServerServiceImpl::OpenDevice(const std::string& device_name, uint32_t device_type, int force_i2c_address)
 {
-    if (!GetOrOpenDevice(device_name, device_type, force_i2c_address))
+    std::shared_ptr<DeviceData> device = GetOrOpenDevice(device_name, device_type, force_i2c_address);
+    if (!device)
     {
-        return Result<bool>::Err(ERR_DEVICE_OPEN_FAILED, "Failed to open device: " + device_name);
+        return Result<uint32_t>::Err(ERR_DEVICE_OPEN_FAILED, "Failed to open device: " + device_name);
     }
 
-    return Result<bool>::Ok(true);
+    return Result<uint32_t>::Ok(device->tp_at_open);
 }
 
 Result<bool> MstServerServiceImpl::CloseDevice(const std::string& device_name)
@@ -534,18 +536,18 @@ Result<ICmdResponse> MstServerServiceImpl::SendICMD(const std::string& device_na
     }
     std::lock_guard<std::mutex> device_lock(device->op_mutex);
     mfile* mf = device->mf;
+    // mtcr writes the syndrome only when the FW fails a command, and the handle is
+    // shared by every client, so a failure before the FW runs would otherwise
+    // report an earlier command's syndrome.
+    mf->icmd.syndrome = 0;
     int ret = icmd_send_command(mf, request.opcode, request.data, request.data_size, request.skip_write);
-    if (!ret)
-    {
-        ICmdResponse response;
-        response.data = request.data;
-        response.syndrome = mf->icmd.syndrome;
-        return Result<ICmdResponse>::Ok(response);
-    }
-    else
-    {
-        return Result<ICmdResponse>::Err(static_cast<ErrorCode>(mf->icmd.syndrome), "Failed to send ICMD");
-    }
+    // A failed command still returns its status and syndrome, for the route to
+    // report as the legacy mtserver's "E <status> <syndrome>" reply does.
+    ICmdResponse response;
+    response.data = request.data;
+    response.syndrome = mf->icmd.syndrome;
+    response.status = ret;
+    return Result<ICmdResponse>::Ok(response);
 }
 
 Result<RegAccessResponse> MstServerServiceImpl::AccessRegister(const std::string& device_name,
