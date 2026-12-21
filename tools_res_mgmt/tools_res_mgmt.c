@@ -513,11 +513,31 @@ trm_sts trm_destroy(trm_ctx trm)
 }
 
 /************************************
+ * Function: msem_to_trm_sts
+ ************************************/
+// MSEM is the flash semaphore when PRM goes over fwctl; TRM_STS_RES_NOT_SUPPORTED sends the caller to the VSEC one
+static trm_sts msem_to_trm_sts(int msem_rc)
+{
+    switch (msem_rc)
+    {
+        case ME_OK:
+            return TRM_STS_OK;
+        case ME_SEM_LOCKED:
+            return TRM_STS_RES_BUSY;
+        case ME_NOT_IMPLEMENTED:
+            return TRM_STS_RES_NOT_SUPPORTED;
+        default:
+            return TRM_STS_CR_ACCESS_ERR;
+    }
+}
+
+/************************************
  * Function: trm_lock
  ************************************/
 trm_sts trm_lock(trm_ctx trm, trm_resourse res, unsigned int max_retries)
 {
     u_int32_t dev_type = 0;
+    trm_sts msem_sts = TRM_STS_RES_NOT_SUPPORTED;
     if (mget_mdevs_flags(trm->mf, &dev_type))
     {
         return TRM_STS_DEV_NOT_SUPPORTED;
@@ -543,6 +563,11 @@ trm_sts trm_lock(trm_ctx trm, trm_resourse res, unsigned int max_retries)
             break;
 
         case TRM_RES_FLASH_PROGRAMING:
+            msem_sts = msem_to_trm_sts(msem_flash_lock(trm->mf, max_retries));
+            if (msem_sts != TRM_STS_RES_NOT_SUPPORTED)
+            {
+                return msem_sts;
+            }
             if (trm->dev_sem_info->vsec_sem_supported && is_gw_access(trm->mf))
             {
                 return lock_icommand_gateway_semaphore(trm->mf, g_vsec_sem_addr[TRM_RES_FLASH_PROGRAMING], max_retries);
@@ -589,6 +614,7 @@ trm_sts trm_try_lock(trm_ctx trm, trm_resourse res)
 trm_sts trm_unlock(trm_ctx trm, trm_resourse res)
 {
     u_int32_t dev_type = 0;
+    trm_sts msem_sts = TRM_STS_RES_NOT_SUPPORTED;
     if (mget_mdevs_flags(trm->mf, &dev_type))
     {
         return TRM_STS_DEV_NOT_SUPPORTED;
@@ -615,6 +641,11 @@ trm_sts trm_unlock(trm_ctx trm, trm_resourse res)
             break;
 
         case TRM_RES_FLASH_PROGRAMING:
+            msem_sts = msem_to_trm_sts(msem_flash_unlock(trm->mf, 0));
+            if (msem_sts != TRM_STS_RES_NOT_SUPPORTED)
+            {
+                return msem_sts;
+            }
             if (trm->dev_sem_info->vsec_sem_supported && is_gw_access(trm->mf))
             {
                 return unlock_icommand_gateway_semaphore(trm->mf, g_vsec_sem_addr[TRM_RES_FLASH_PROGRAMING]);
@@ -645,6 +676,24 @@ trm_sts trm_unlock(trm_ctx trm, trm_resourse res)
             break;
     }
     return TRM_STS_RES_NOT_SUPPORTED;
+}
+
+/************************************
+ * Function: trm_force_unlock
+ ************************************/
+trm_sts trm_force_unlock(trm_ctx trm, trm_resourse res)
+{
+    trm_sts msem_sts = TRM_STS_RES_NOT_SUPPORTED;
+    if (res == TRM_RES_FLASH_PROGRAMING)
+    { // MSEM stays held after its owner dies, so free it whoever holds it
+        msem_sts = msem_to_trm_sts(msem_flash_unlock(trm->mf, 1));
+    }
+    trm_sts sts = trm_unlock(trm, res);
+    if (msem_sts != TRM_STS_OK && msem_sts != TRM_STS_RES_NOT_SUPPORTED)
+    {
+        return msem_sts;
+    }
+    return (sts == TRM_STS_RES_NOT_SUPPORTED) ? msem_sts : sts;
 }
 
 /************************************

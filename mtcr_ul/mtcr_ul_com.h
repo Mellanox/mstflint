@@ -207,6 +207,14 @@ int change_i2c_secondary_address(mfile* mf, DType dtype);
 #endif
 void switch_access_funcs(mfile* mf);
 
+/* Read the PCI device id of a PCI function from sysfs; 0 on success. */
+int read_sysfs_pci_device_id(const char* pci_dev_name, u_int16_t* pci_device_id);
+int read_sysfs_pci_device_id_dbdf(unsigned int domain,
+                                  unsigned int bus,
+                                  unsigned int dev,
+                                  unsigned int func,
+                                  u_int16_t* pci_device_id);
+
 #ifdef __cplusplus
 }
 #endif

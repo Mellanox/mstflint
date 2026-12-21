@@ -30,6 +30,10 @@
  * SOFTWARE.
  */
 #include <stdio.h>
+#include <stdlib.h>
+#include <dirent.h>
+#include <libgen.h>
+#include <limits.h>
 #include <fcntl.h>
 #include <unistd.h>
 #include <sys/types.h>
@@ -48,6 +52,8 @@
 #include "fwctrl.h"
 #include "fwctrl_ioctl.h"
 #include "mtcr_int_defs.h"
+#include "mtcr_common.h"
+#include "tools_dev_types.h"
 #include "nvtoolslogger/nvtoolslogger_c.h"
 
 
@@ -159,8 +165,11 @@ int fwctl_control_access_register(int    fd,
 
     rpc = (struct fwctl_rpc) {
         .size = sizeof(rpc),
+        /* mlx5ctl_validate_rpc() accepts ACCESS_REG writes (op_mod 0) at
+         * FWCTL_RPC_CONFIGURATION and requires DEBUG_READ_ONLY for reads;
+         * scope >= DEBUG_WRITE requires CAP_SYS_RAWIO and sets TAINT_FWCTL. */
         .scope = (method == FWCTL_METHOD_READ) ? FWCTL_RPC_DEBUG_READ_ONLY
-                                               : FWCTL_RPC_DEBUG_WRITE_FULL,
+                                               : FWCTL_RPC_CONFIGURATION,
         .in = (uintptr_t)in,
         .in_len = inlen,
         .out = (uintptr_t)out,
@@ -177,12 +186,10 @@ int fwctl_control_access_register(int    fd,
 
     err = ioctl(fd, FWCTL_RPC, &rpc);
     if (err) {
-        MTCR_LOG_ERROR("FWCTL_IOCTL_CMD_RPC ioctl() failed: err=%d, errno=%d (%s)", err, errno, strerror(errno));
+        err = -errno;
+        MTCR_LOG_ERROR("FWCTL_IOCTL_CMD_RPC ioctl() failed: errno=%d (%s)", -err, strerror(-err));
         goto out;
     }
-
-    data = MLX5_ADDR_OF(access_register_out, out, register_data);
-    memcpy(data_in, data, size_in);
 
     cmd_status = MLX5_GET(access_register_out, out, status);
     if (cmd_status) {
@@ -194,6 +201,9 @@ int fwctl_control_access_register(int    fd,
         *reg_status = translate_cmd_status_to_reg_status(cmd_status);
         MTCR_LOG_DEBUG("Mapped FW cmd_status=0x%x to reg_status=0x%x (%s)", cmd_status, *reg_status, m_err2str(*reg_status));
     } else {
+        // Copied only on success, so a failed access leaves the caller's input intact for the VSEC fallback
+        data = MLX5_ADDR_OF(access_register_out, out, register_data);
+        memcpy(data_in, data, size_in);
         *reg_status = 0;
         mf->icmd.syndrome = 0;
         MTCR_LOG_DEBUG("FWCTL_IOCTL_CMD_RPC succeeded: reg_id=0x%x, method=0x%x", reg_id, method);
@@ -386,7 +396,7 @@ static int fwctl_hca_cap_do_rpc(mfile* mf,
 {
     struct fwctl_rpc rpc = (struct fwctl_rpc){
       .size = sizeof(rpc),
-      .scope = 0,
+      .scope = FWCTL_RPC_CONFIGURATION,
       .in_len = in_len,
       .out_len = out_len,
       .in = (uint64_t)(uintptr_t)in,
@@ -474,4 +484,202 @@ int fwctl_set_hca_capability(mfile* mf,
 
     return fwctl_hca_cap_do_rpc(mf, in, sizeof(in), out, sizeof(out), capability_type, cap_mode,
                                 get_set_hca_cap_status);
+}
+
+int fwctl_dev_path_by_pci(unsigned int domain,
+                          unsigned int bus,
+                          unsigned int dev,
+                          unsigned int func,
+                          char* path,
+                          unsigned int path_size)
+{
+    DIR* dir;
+    struct dirent* ent;
+    char link_path[PATH_MAX];
+    char resolved_path[PATH_MAX];
+    unsigned int d, b, dv, f;
+
+    dir = opendir("/sys/class/fwctl");
+    if (!dir)
+    {
+        return -1;
+    }
+
+    while ((ent = readdir(dir)) != NULL)
+    {
+        if (ent->d_name[0] == '.')
+        {
+            continue;
+        }
+
+        snprintf(link_path, sizeof(link_path), "/sys/class/fwctl/%s/device", ent->d_name);
+
+        if (!realpath(link_path, resolved_path))
+        {
+            continue;
+        }
+
+        char* pci_name = basename(resolved_path);
+        if (!pci_name)
+        {
+            continue;
+        }
+
+        if (sscanf(pci_name, "%8x:%x:%x.%x", &d, &b, &dv, &f) != 4)
+        {
+            continue;
+        }
+
+        if ((d == domain) && (b == bus) && (dv == dev) && (f == func))
+        {
+            snprintf(path, path_size, "/dev/fwctl/%s", ent->d_name);
+            closedir(dir);
+            return 0;
+        }
+    }
+
+    closedir(dir);
+    return -1;
+}
+
+#define FWCTL_SUPPORTED_ENV "MFT_FWCTL_SUPPORTED"
+
+/* AUTO_FALLBACK uses fwctl only on ConnectX-7/8/9 whose FW supports it. */
+static int is_fwctl_supported(mfile* mf, u_int32_t domain, u_int8_t bus, u_int8_t dev, u_int8_t func)
+{
+    u_int32_t hw_dev_id = 0;
+    u_int16_t pci_device_id = 0;
+
+    if (mread4(mf, mf->cr_space_offset + HW_ID_ADDR, &hw_dev_id) != 4)
+    {
+        MTCR_LOG_DEBUG("is_fwctl_supported: failed to read the HW device id");
+        return 0;
+    }
+    switch (hw_dev_id & 0xffff)
+    {
+        case DeviceConnectX7_HwId:
+        case DeviceConnectX8_HwId:
+            break;
+        case DeviceConnectX9_HwId:
+            // BlueField-4 shares the ConnectX-9 HW device id, only its PCI device id tells them apart
+            if (read_sysfs_pci_device_id_dbdf(domain, bus, dev, func, &pci_device_id) ||
+                is_bluefield4_pci_device(pci_device_id))
+            {
+                MTCR_LOG_DEBUG("is_fwctl_supported: PCI device id 0x%x is not ConnectX-9", pci_device_id);
+                return 0;
+            }
+            break;
+        default:
+            MTCR_LOG_DEBUG("is_fwctl_supported: HW device id 0x%x is not ConnectX-7/8/9", hw_dev_id & 0xffff);
+            return 0;
+    }
+    // FW will report this over fwctl; until then the environment variable stands in for it
+    return getenv(FWCTL_SUPPORTED_ENV) != NULL;
+}
+
+/* any_device_type skips the AUTO_FALLBACK device check. */
+static void
+  open_fwctl_dev_com(mfile* mf, u_int32_t domain, u_int8_t bus, u_int8_t dev, u_int8_t func, int any_device_type)
+{
+    ul_ctx_t* ctx = mf->ul_ctx;
+    char fwctl_dev[DEV_NAME_SZ];
+
+    if (mf->fwctl_fd > 0 || mf->tp == MST_FWCTL_CONTROL_DRIVER)
+    {
+        MTCR_LOG_DEBUG("open_fwctl_dev: fwctl device is already open");
+        return;
+    }
+
+    MTCR_LOG_DEBUG("open_fwctl_dev: domain: %x, bus: %x, dev: %x, func: %x", domain, bus, dev, func);
+
+    if (fwctl_dev_path_by_pci(domain, bus, dev, func, fwctl_dev, sizeof(fwctl_dev)))
+    {
+        if (!access_mode_allows_prm_vsec(ctx->access_mode))
+        {
+            MTCR_LOG_ERROR("PRM access method: none, %04x:%02x:%02x.%x has no fwctl device and access_mode=%s", domain,
+                           bus, dev, func, fwctl_access_mode_name(ctx->access_mode));
+        }
+        else
+        {
+            MTCR_LOG_INFO("PRM access method: VSEC, %04x:%02x:%02x.%x has no fwctl device", domain, bus, dev, func);
+        }
+        return;
+    }
+
+    if (ctx->access_mode == FWCTL_ACCESS_AUTO_FALLBACK && !any_device_type &&
+        !is_fwctl_supported(mf, domain, bus, dev, func))
+    {
+        MTCR_LOG_INFO("PRM access method: VSEC, %04x:%02x:%02x.%x does not support fwctl (access_mode=%s)", domain, bus,
+                      dev, func, fwctl_access_mode_name(ctx->access_mode));
+        return;
+    }
+
+    MTCR_LOG_DEBUG("open_fwctl_dev: opening fwctl device: %s", fwctl_dev);
+    mf->fwctl_fd = open(fwctl_dev, O_RDWR | O_SYNC);
+    if (mf->fwctl_fd < 0)
+    {
+        MTCR_LOG_ERROR("open_fwctl_dev: failed to open fwctl device: %s (%s)", fwctl_dev, strerror(errno));
+        if (!access_mode_allows_prm_vsec(ctx->access_mode))
+        {
+            MTCR_LOG_ERROR("PRM access method: none, access_mode=%s", fwctl_access_mode_name(ctx->access_mode));
+        }
+        else
+        {
+            MTCR_LOG_INFO("PRM access method: VSEC");
+        }
+        return;
+    }
+    MTCR_LOG_DEBUG("open_fwctl_dev: opened fwctl device: %s", fwctl_dev);
+    ctx->fwctl_dbdf[0] = domain;
+    ctx->fwctl_dbdf[1] = bus;
+    ctx->fwctl_dbdf[2] = dev;
+    ctx->fwctl_dbdf[3] = func;
+    MTCR_LOG_INFO("PRM access method: fwctl (%s), access_mode=%s", fwctl_dev, fwctl_access_mode_name(ctx->access_mode));
+}
+
+/* The device open calls this only when the access mode lets PRM access use fwctl. */
+void open_fwctl_dev(mfile* mf, u_int32_t domain, u_int8_t bus, u_int8_t dev, u_int8_t func)
+{
+    open_fwctl_dev_com(mf, domain, bus, dev, func, 0);
+}
+
+/* A burn is faster over fwctl, so the burn moves its device there on any device type. Call it after the device open
+ * has read MCAM: over fwctl, ConnectX-5 and older answer MCAM with zeros, which hides MCC. */
+void set_fwctl_auto_fallback_all_devices(mfile* mf, u_int32_t domain, u_int8_t bus, u_int8_t dev, u_int8_t func)
+{
+    ul_ctx_t* ctx = mf->ul_ctx;
+
+    if (!access_mode_allows_fwctl(ctx->access_mode))
+    {
+        MTCR_LOG_INFO("PRM access method: VSEC, %04x:%02x:%02x.%x stays off fwctl for the burn (access_mode=%s)",
+                      domain, bus, dev, func, fwctl_access_mode_name(ctx->access_mode));
+        return;
+    }
+    MTCR_LOG_DEBUG("set_fwctl_auto_fallback_all_devices: %04x:%02x:%02x.%x uses fwctl on any device type", domain, bus,
+                   dev, func);
+    open_fwctl_dev_com(mf, domain, bus, dev, func, 1);
+    // Also when the device open already put it on fwctl: FW keeps the update handle on the path that took it
+    ctx->fwctl_fw_update = mf->fwctl_fd > 0;
+    MTCR_LOG_DEBUG("set_fwctl_auto_fallback_all_devices: fwctl_fw_update=%d", ctx->fwctl_fw_update);
+}
+
+int fwctl_reopen_dev(mfile* mf)
+{
+    ul_ctx_t* ctx = mf->ul_ctx;
+    char fwctl_dev[DEV_NAME_SZ];
+
+    if (fwctl_dev_path_by_pci(ctx->fwctl_dbdf[0], ctx->fwctl_dbdf[1], ctx->fwctl_dbdf[2], ctx->fwctl_dbdf[3], fwctl_dev,
+                              sizeof(fwctl_dev)))
+    {
+        return -1;
+    }
+    int fd = open(fwctl_dev, O_RDWR | O_SYNC);
+    if (fd < 0)
+    {
+        return -1;
+    }
+    close(mf->fwctl_fd);
+    mf->fwctl_fd = fd;
+    MTCR_LOG_INFO("Reopened fwctl device %s after its driver was reloaded", fwctl_dev);
+    return 0;
 }

@@ -180,6 +180,22 @@ void mdevices_info_destroy(dev_info* dev_info, int len)
     }
 }
 
+#if defined(__linux__) && !defined(__VMKERNEL_UW_NATIVE__)
+// This library has no ECAM access, so a mode that allows VSEC through ECAM only rejects every local PCI device.
+int mtcr_attach_ecam(mfile* mf, const char* name)
+{
+    ul_ctx_t* ctx = mf->ul_ctx;
+
+    if (ctx && !access_mode_allows_legacy_vsec(ctx->access_mode) && (mf->tp == MST_PCICONF || mf->tp == MST_PCI))
+    {
+        MTCR_LOG_AND_SET_ERROR("Cannot open %s: libmtcr_ul has no ECAM access and mstflint.conf sets access_mode=%s",
+                               name, fwctl_access_mode_name(ctx->access_mode));
+        return -1;
+    }
+    return 0;
+}
+#endif
+
 mfile* mopen(const char* name)
 {
     return mopen_ul(name);

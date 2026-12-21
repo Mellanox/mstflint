@@ -375,3 +375,13 @@ const char* m_err2str(MError status)
         return "Unknown error code";
     }
 }
+
+int is_cr_space_accessible(mfile* mf)
+{
+    if (!mf)
+    {
+        return 0;
+    }
+    // fwctl passes only PRM commands to FW, it has no path to CR space.
+    return mf->tp != MST_FWCTL_CONTROL_DRIVER;
+}

@@ -47,7 +47,12 @@ libmtcr_ul_la_SOURCES = mtcr_ul.c mtcr_ib.h  mtcr_int_defs.h\
 			fwctrl.c fwctrl.h fwctrl_ioctl.h \
 			mtcr_remote.c mtcr_remote.h \
 			mtcr_gpu.c mtcr_gpu.h
-libmtcr_ul_la_CFLAGS = -W -Wall -g -MP -MD -fPIC -DMTCR_API="" -DMST_UL
+# mstflint.conf: the access mode the library reads when it opens a device
+mstflintconfdir = $(INSTALL_BASEDIR)/etc/mstflint
+dist_mstflintconf_DATA = mstflint.conf
+
+libmtcr_ul_la_CFLAGS = -W -Wall -g -MP -MD -fPIC -DMTCR_API="" -DMST_UL \
+                       -DMSTFLINT_CONF_FILE=\"$(mstflintconfdir)/mstflint.conf\"
 # The MTCR layer of the central NVIDIA Tools logger. Every tool links
 # libmtcr_ul, so this is what puts mft_log() in reach of the whole suite.
 # -lstdc++ is already in LDFLAGS below, so the C++ logger adds no new link

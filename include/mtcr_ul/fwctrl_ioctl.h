@@ -53,6 +53,16 @@ void mlx5lib_free_umem_mkey_buff(mfile* mf);
 extern "C" {
 #endif
 
+int fwctl_reopen_dev(mfile* mf);
+
+/* Writes the /dev/fwctl path of the PCI function to path; returns 0 when the function has one. */
+int fwctl_dev_path_by_pci(unsigned int domain,
+                          unsigned int bus,
+                          unsigned int dev,
+                          unsigned int func,
+                          char* path,
+                          unsigned int path_size);
+
 /* Human-readable string for an MLX5_CMD_STAT_* FW command status. */
 const char* mlx5_cmd_status_str(__u8 status);
 

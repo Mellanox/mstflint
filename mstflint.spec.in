@@ -219,6 +219,7 @@ fi
 %if %{enablecables}
    %{_bindir}/mstcable_discovery
 %endif
+%config(noreplace) %{CONF_DIR}/mstflint.conf
 %if %{enablefwmgr}
  %{_bindir}/mstfwmanager
  %{_bindir}/mstarchive
