@@ -4850,6 +4850,121 @@ int supports_reg_access_smp(mfile* mf)
     return 0;
 }
 
+#define MSEM_REG_ID 0x906f
+#define MSEM_REG_SIZE 0x20
+#define MSEM_SEM_TYPE_FLASH_PROGRAMMING 0x1
+#define MSEM_OP_ALLOC_ID 0x1
+#define MSEM_FLASH_REG_RETRIES 40 /* as mflash waits for the flash semaphore */
+
+/* Over fwctl FW serves the flash registers only while the flash semaphore is held through MSEM (syndrome 0x3280be
+ * otherwise), and a fwctl-only device has no VSEC semaphore. */
+static int use_msem(mfile* mf)
+{
+    return !mf->msem_unsupported && (mf->tp == MST_FWCTL_CONTROL_DRIVER || mf->fwctl_fd > 0);
+}
+
+static int msem_access(mfile* mf, int method, u_int32_t sem_val, u_int32_t op, u_int32_t* out_sem_val, u_int32_t* out_counter)
+{
+    u_int32_t data[MSEM_REG_SIZE / 4] = {0};
+    int reg_status = 0;
+    int fd = (mf->fwctl_fd > 0) ? mf->fwctl_fd : mf->fd;
+
+    data[0] = mft_cpu_to_be32(MSEM_SEM_TYPE_FLASH_PROGRAMMING);
+    data[1] = mft_cpu_to_be32(sem_val);
+    data[2] = mft_cpu_to_be32(op);
+    int rc = fwctl_control_access_register(fd, data, sizeof(data), MSEM_REG_ID, method, &reg_status, mf);
+    if (reg_status == ME_REG_ACCESS_DEV_BUSY || reg_status == ME_REG_ACCESS_NOT_READY ||
+        reg_status == ME_REG_ACCESS_INTERNAL_ERROR)
+    {
+        MTCR_LOG_ERROR("MSEM access failed, reg_status=0x%x", reg_status);
+        return reg_status;
+    }
+    if (reg_status)
+    {
+        MTCR_LOG_INFO("FW refused MSEM (reg_status=0x%x), using the VSEC flash semaphore", reg_status);
+        mf->msem_unsupported = 1;
+        return ME_NOT_IMPLEMENTED;
+    }
+    if (rc)
+    {
+        MTCR_LOG_ERROR("MSEM access failed, rc=%d", rc);
+        return rc;
+    }
+    if (out_sem_val)
+    {
+        *out_sem_val = mft_be32_to_cpu(data[1]);
+    }
+    if (out_counter)
+    {
+        *out_counter = mft_be32_to_cpu(data[3]);
+    }
+    return ME_OK;
+}
+
+int msem_flash_lock(mfile* mf, unsigned int max_retries)
+{
+    u_int32_t sem_val = 0;
+    unsigned int retries = 0;
+    int rc = ME_OK;
+
+    if (!use_msem(mf))
+    {
+        return ME_NOT_IMPLEMENTED;
+    }
+    if (!mf->msem_id)
+    {
+        rc = msem_access(mf, FWCTL_METHOD_WRITE, 0, MSEM_OP_ALLOC_ID, NULL, &mf->msem_id);
+        if (rc)
+        {
+            return rc;
+        }
+        if (!mf->msem_id) /* sem_val 0 means free, so it can not be an owner id */
+        {
+            mf->msem_unsupported = 1;
+            return ME_NOT_IMPLEMENTED;
+        }
+    }
+    while (1)
+    { /* FW ignores the write while another owner holds it, so write then read back (like the VSEC semaphore) */
+        rc = msem_access(mf, FWCTL_METHOD_WRITE, mf->msem_id, 0, NULL, NULL);
+        if (!rc)
+        {
+            rc = msem_access(mf, FWCTL_METHOD_READ, 0, 0, &sem_val, NULL);
+        }
+        if (rc)
+        {
+            return rc;
+        }
+        if (sem_val == mf->msem_id)
+        {
+            mf->msem_flash_held = 1;
+            return ME_OK;
+        }
+        if (retries++ >= max_retries)
+        {
+            MTCR_LOG_DEBUG("MSEM flash semaphore is held by id 0x%x", sem_val);
+            return ME_SEM_LOCKED;
+        }
+        msleep((rand() % 5) + 1);
+    }
+}
+
+int msem_flash_unlock(mfile* mf, int force)
+{
+    if (!use_msem(mf) || (!mf->msem_flash_held && !force))
+    {
+        return ME_NOT_IMPLEMENTED;
+    }
+    int rc = msem_access(mf, FWCTL_METHOD_WRITE, 0, 0, NULL, NULL);
+    mf->msem_flash_held = 0; /* even on failure, so the next flash access takes it again */
+    return rc;
+}
+
+static int is_flash_sem_reg(u_int16_t reg_id)
+{
+    return reg_id == 0x9010 || reg_id == 0x9011 || reg_id == 0x9012; /* MFPA, MFBA, MFBE */
+}
+
 int maccess_reg_ul(mfile* mf, u_int16_t reg_id, maccess_reg_method_t reg_method, void* reg_data, u_int32_t reg_size, u_int32_t r_size_reg, u_int32_t w_size_reg, int* reg_status)
 {
     MTCR_LOG_DEBUG("Sending Access Register:");
@@ -4896,7 +5011,23 @@ int maccess_reg_ul(mfile* mf, u_int16_t reg_id, maccess_reg_method_t reg_method,
     {
         int method = (reg_method == MACCESS_REG_METHOD_GET) ? FWCTL_METHOD_READ : FWCTL_METHOD_WRITE;
         int fd = (mf->fwctl_fd > 0) ? mf->fwctl_fd : mf->fd;
+        /* a single flash register access (mstreg) takes the flash semaphore itself, mflash already holds it */
+        int msem_taken = 0;
+        if (is_flash_sem_reg(reg_id) && !mf->msem_flash_held)
+        {
+            int lock_rc = msem_flash_lock(mf, MSEM_FLASH_REG_RETRIES);
+            if (lock_rc != ME_OK && lock_rc != ME_NOT_IMPLEMENTED)
+            { /* FW serves the flash registers whoever holds MSEM */
+                *reg_status = 0;
+                return lock_rc;
+            }
+            msem_taken = (lock_rc == ME_OK);
+        }
         rc = fwctl_control_access_register(fd, reg_data, reg_size, reg_id, method, reg_status, mf);
+        if (msem_taken && msem_flash_unlock(mf, 0))
+        {
+            MTCR_LOG_ERROR("Failed to free the MSEM flash semaphore after register 0x%04x", reg_id);
+        }
         return (*reg_status) ? *reg_status : rc;
     }
 
@@ -5471,6 +5602,16 @@ int is_remote_dev(mfile* mf)
     }
 
     return 0;
+}
+
+int is_cr_space_accessible(mfile* mf)
+{
+    if (!mf)
+    {
+        return 0;
+    }
+    /* fwctl passes only PRM commands to FW, it has no path to CR space. */
+    return mf->tp != MST_FWCTL_CONTROL_DRIVER;
 }
 
 static int check_zf_through_memory(mfile* mf)

@@ -156,6 +156,11 @@ struct mfile_t {
     /* MFT core wrapper objects. */
     struct mft_core_wrapper mft_core_object;
     int                     fwctl_fd;
+    /* MSEM, the flash semaphore over fwctl: id FW allocated to this mfile, whether this mfile holds it, and whether
+     * FW lacks it (ConnectX-5 and older, VF) so the VSEC semaphore is used */
+    u_int32_t               msem_id;
+    int                     msem_flash_held;
+    int                     msem_unsupported;
     int                     is_remote;
     int                     is_zombiefish;
     int                     vsc_recovery_space_flash_control_vld;
