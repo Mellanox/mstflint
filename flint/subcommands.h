@@ -807,4 +807,30 @@ public:
     FlintStatus executeCommand();
 };
 
+class L4CertOps;
+struct L4Identity;
+struct L4IdChoice;
+
+class L4CertSubCommand : public SubCommand
+{
+public:
+    L4CertSubCommand();
+    ~L4CertSubCommand(){};
+    FlintStatus executeCommand() override;
+    bool verifyParams() override;
+
+private:
+    bool checkL4Params();
+    mfile* deviceHandle();
+    FlintStatus stageFailed(L4CertOps& ops);
+    bool getIdentity(mfile* mf, L4CertOps& ops, L4Identity& identity);
+    FlintStatus burnStages(mfile* mf, L4CertOps& ops, const std::vector<u_int8_t>& der);
+    FlintStatus identifyOperation();
+    FlintStatus burnOperation();
+    FlintStatus dumpOperation();
+
+    // The exit code of the last failure, by its kind.
+    FlintStatus _l4Failure = FLINT_FAILED;
+};
+
 #endif
