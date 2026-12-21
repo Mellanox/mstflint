@@ -2791,7 +2791,7 @@ def reset_flow_host(device, args, command):
     MstFlags = "" if (args.mst_flags is None) else args.mst_flags
 
     logger.info('Create FWResetStatusChecker')
-    FWResetStatusChecker = FirmwareResetStatusChecker(RegAccessObj)
+    FWResetStatusChecker = FirmwareResetStatusChecker(RegAccessObj, logger)
 
     try:
         if args.pci_bridge:
@@ -3069,7 +3069,7 @@ def reset_flow_switch(device, args, command):
             "Other tool is accessing the device! Please try again later")
 
     logger.info('Create FWResetStatusChecker')
-    FWResetStatusChecker = FirmwareResetStatusChecker(RegAccessObj)
+    FWResetStatusChecker = FirmwareResetStatusChecker(RegAccessObj, logger)
 
     if command == "query":
         raise RuntimeError("query is not supported for switch devices")
