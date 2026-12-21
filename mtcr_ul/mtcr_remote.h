@@ -113,6 +113,10 @@ int mtcr_remote_maccess_reg(mfile* mf,
                             int* reg_status);
 int mtcr_remote_icmd_send_command(mfile* mf, int opcode, void* data, int data_size, int skip_write);
 
+/* The access type the server opened the device with (MType), or 0 when mf is not remote or the server does not
+ * report it. */
+u_int32_t mtcr_remote_server_tp(mfile* mf);
+
 #ifdef __cplusplus
 }
 #endif

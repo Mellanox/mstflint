@@ -678,8 +678,10 @@ int fwctl_reopen_dev(mfile* mf)
     {
         return -1;
     }
-    close(mf->fwctl_fd);
-    mf->fwctl_fd = fd;
+    // A PCI open keeps its fwctl device in fwctl_fd; a fwctl open (its name, or kernel lockdown) uses fd
+    int* active_fd = (mf->fwctl_fd > 0) ? &mf->fwctl_fd : &mf->fd;
+    close(*active_fd);
+    *active_fd = fd;
     MTCR_LOG_INFO("Reopened fwctl device %s after its driver was reloaded", fwctl_dev);
     return 0;
 }

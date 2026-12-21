@@ -71,6 +71,7 @@ typedef struct mtcr_remote_ctx
 {
     mst_http_client_t client;
     char device[DEV_NAME_SZ]; /* device path as the server knows it */
+    u_int32_t server_tp;      /* access type of the server's open, 0 when the server does not report it */
 } mtcr_remote_ctx;
 
 static mtcr_remote_ctx* remote_ctx_of(mfile* mf)
@@ -365,7 +366,7 @@ int mtcr_remote_open(mfile* mf, const char* name)
     /* The forced I2C address rides with the open: mtcr consumes it while
      * opening the device and never afterwards, so the server has to receive it
      * here rather than on an already-open handle. */
-    if (mst_http_client_open_device(rctx->client, rctx->device, 0, get_force_i2c_address()) != 0)
+    if (mst_http_client_open_device_v2(rctx->client, rctx->device, 0, get_force_i2c_address(), &rctx->server_tp) != 0)
     {
         /* /health already answered, so the server is there and speaking the
          * protocol; a 401 means the stored session token is stale rather than
@@ -468,6 +469,13 @@ int mtcr_remote_icmd_send_command(mfile* mf, int opcode, void* data, int data_si
     return (rc == 0) ? ME_OK : ME_ERROR;
 }
 
+u_int32_t mtcr_remote_server_tp(mfile* mf)
+{
+    mtcr_remote_ctx* rctx = (mf && mf->is_remote) ? remote_ctx_of(mf) : NULL;
+
+    return rctx ? rctx->server_tp : 0;
+}
+
 #else /* !ENABLE_MTCR_REMOTE */
 
 /* Built without --enable-remote: only the name predicate exists, and it never
@@ -480,6 +488,12 @@ const char* mtcr_remote_dev_dir(void)
 int mtcr_remote_is_remote_name(const char* name)
 {
     (void)name;
+    return 0;
+}
+
+u_int32_t mtcr_remote_server_tp(mfile* mf)
+{
+    (void)mf;
     return 0;
 }
 

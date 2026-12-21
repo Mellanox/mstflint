@@ -41,7 +41,6 @@
 
 void swap_pci_address_space(mfile* mf);
 int is_bluefield4_pci_device(u_int16_t pci_device_id);
-int is_cr_space_accessible(mfile* mf);
 
 void mtcr_clear_last_err(void);
 void mtcr_set_last_err(const char* fmt, ...);

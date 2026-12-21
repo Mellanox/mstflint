@@ -92,7 +92,7 @@ typedef struct ul_ctx
     /* PRM access over fwctl (mf->fwctl_fd), kept here so the installed mtcr_mf.h layout is unchanged */
     int access_mode;             /* access_mode in mstflint.conf, read when a local PCI device is opened */
     unsigned int fwctl_dbdf[4];  /* PCI function of fwctl_fd, to reopen it after a driver reload */
-    int fwctl_fw_update;         /* a burn runs over fwctl: MCC, MCDA and MCDD do not fall back to VSEC */
+    int fwctl_fw_update;         /* MCC was set over fwctl, or a burn moved here: MCC, MCDA and MCDD stay on fwctl */
     /* MSEM, the flash semaphore over fwctl: id FW allocated to this mfile, whether this mfile holds it, and whether
      * FW lacks it (ConnectX-5 and older, VF) so the VSEC semaphore is used */
     u_int32_t msem_id;

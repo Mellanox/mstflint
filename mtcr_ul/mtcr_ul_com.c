@@ -1237,11 +1237,28 @@ static void fwctl_set_pci_info(mfile* mf, const char* full_path_name)
     if (sscanf(pci_name, "%x:%x:%x.%x", &domain, &bus, &dev, &func) != 4)
     {
         MTCR_LOG_INFO("no PCI device info for %s: %s is not a PCI address", full_path_name, resolved);
+        return;
     }
-    else if (init_dev_info_ul(mf, full_path_name, domain, bus, dev, func))
+    // The PCI function lets a register access reopen the device after its driver is reloaded
+    ul_ctx_t* ctx = mf->ul_ctx;
+    ctx->fwctl_dbdf[0] = domain;
+    ctx->fwctl_dbdf[1] = bus;
+    ctx->fwctl_dbdf[2] = dev;
+    ctx->fwctl_dbdf[3] = func;
+    if (init_dev_info_ul(mf, full_path_name, domain, bus, dev, func))
     {
         MTCR_LOG_INFO("no PCI device info for %s: reading the device info of %s failed", full_path_name, pci_name);
     }
+}
+
+int is_cr_space_accessible(mfile* mf)
+{
+    if (!mf)
+    {
+        return 0;
+    }
+    // fwctl passes only PRM commands to FW, it has no path to CR space; a remote open has the server's access type
+    return mf->tp != MST_FWCTL_CONTROL_DRIVER && mtcr_remote_server_tp(mf) != MST_FWCTL_CONTROL_DRIVER;
 }
 
 static int fwctrl_driver_open(mfile* mf, const char* name)
@@ -5283,7 +5300,9 @@ static int fwctl_reg_access(mfile* mf,
 {
     ul_ctx_t* ctx = mf->ul_ctx;
 
-    if (!access_mode_allows_prm_vsec(ctx->access_mode) && mf->tp != MST_FWCTL_CONTROL_DRIVER && mf->fwctl_fd <= 0)
+    // The access mode chooses between fwctl and VSEC for a local PCI device only; IB and the other accesses keep theirs
+    if (!access_mode_allows_prm_vsec(ctx->access_mode) && (mf->tp == MST_PCICONF || mf->tp == MST_PCI) &&
+        mf->fwctl_fd <= 0)
     {
         MTCR_LOG_ERROR("Register 0x%04x not sent: access_mode=%s and no fwctl device is open", reg_id,
                        fwctl_access_mode_name(ctx->access_mode));
@@ -5311,13 +5330,19 @@ static int fwctl_reg_access(mfile* mf,
         msem_taken = (lock_rc == ME_OK);
     }
     *rc = fwctl_control_access_register(fd, reg_data, reg_size, reg_id, method, reg_status, mf);
-    if (*rc == -ENODEV && mf->fwctl_fd > 0 && !fwctl_reopen_dev(mf))
+    if (*rc == -ENODEV && !fwctl_reopen_dev(mf))
     {
-        *rc = fwctl_control_access_register(mf->fwctl_fd, reg_data, reg_size, reg_id, method, reg_status, mf);
+        fd = (mf->fwctl_fd > 0) ? mf->fwctl_fd : mf->fd;
+        *rc = fwctl_control_access_register(fd, reg_data, reg_size, reg_id, method, reg_status, mf);
     }
     if (msem_taken && msem_flash_unlock(mf, 0))
     {
         MTCR_LOG_ERROR("Failed to free the MSEM flash semaphore after register 0x%04x", reg_id);
+    }
+    // FW keeps the update handle on the path that set MCC, so for every caller the update registers stay on fwctl
+    if (!*rc && !(*reg_status) && reg_id == REG_ID_MCC && reg_method == MACCESS_REG_METHOD_SET)
+    {
+        ctx->fwctl_fw_update = 1;
     }
     if (mf->tp == MST_FWCTL_CONTROL_DRIVER || (!*rc && !(*reg_status)))
     {
