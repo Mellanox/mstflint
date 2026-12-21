@@ -35,6 +35,11 @@
 * $Authors      : Ahmad Soboh (ahmads@mellanox.com)
 """
 
+import time
+
+# time.monotonic is Python 3.3+; the tool still runs on Python 2, where wall-clock time is the best there is
+_now = getattr(time, 'monotonic', time.time)
+
 ######################################################################
 # Description:  FirmwareResetStatusChecker
 # OS Support :  Linux/Windows.
@@ -52,16 +57,20 @@ class FirmwareResetStatusChecker(object):
     FirmwareResetStatusFailed = 0x1
     FirmwareResetStatusUnknown = 0x2
 
-    def __init__(self, regAccessObj):
+    def __init__(self, regAccessObj, logger=None):
         self._RegAccessObj = regAccessObj
+        self._logger = logger
         self._UptimeBeforeReset = 0x0
         self._UptimeBeforeStatus = FirmwareResetStatusChecker.FirmwareUptimeStatusInit
+        self._UptimeBeforeTime = 0.0
         self._UptimeAfterReset = 0x0
         self._UptimeAfterStatus = FirmwareResetStatusChecker.FirmwareUptimeStatusInit
+        self._UptimeAfterTime = 0.0
 
     def UpdateUptimeBeforeReset(self):
         try:
             self._UptimeBeforeReset = self._RegAccessObj.getFWUptime()
+            self._UptimeBeforeTime = _now()
             self._UptimeBeforeStatus = FirmwareResetStatusChecker.FirmwareUptimeStatusBeforeDone
         except Exception as e:
             self._UptimeBeforeStatus = FirmwareResetStatusChecker.FirmwareUptimeStatusError
@@ -69,6 +78,7 @@ class FirmwareResetStatusChecker(object):
     def UpdateUptimeAfterReset(self):
         try:
             self._UptimeAfterReset = self._RegAccessObj.getFWUptime()
+            self._UptimeAfterTime = _now()
             self._UptimeAfterStatus = FirmwareResetStatusChecker.FirmwareUptimeStatusAfterDone
         except Exception as e:
             self._UptimeAfterStatus = FirmwareResetStatusChecker.FirmwareUptimeStatusError
@@ -76,7 +86,17 @@ class FirmwareResetStatusChecker(object):
     def GetStatus(self):
         if self._UptimeBeforeStatus == FirmwareResetStatusChecker.FirmwareUptimeStatusBeforeDone and\
                 self._UptimeAfterStatus == FirmwareResetStatusChecker.FirmwareUptimeStatusAfterDone:
-            if self._UptimeAfterReset < self._UptimeBeforeReset:
+            # Without a reset the uptime keeps counting, so it would reach before + elapsed.
+            # Comparing against the bare "before" value misses a reset done a few seconds after
+            # the previous one. The uptime is truncated to whole seconds while elapsed is not,
+            # so without a reset "after" can read up to (but under) 1 second below
+            # before + elapsed - e.g. 6.0 -> 6, 7.9 s later 13.9 -> 13 < 13.9. The -1 keeps
+            # that case from passing as a reset.
+            elapsed = self._UptimeAfterTime - self._UptimeBeforeTime
+            if self._logger:
+                self._logger.debug('MGIR.uptime before={0} after={1}, {2:.1f} seconds apart'.format(
+                    self._UptimeBeforeReset, self._UptimeAfterReset, elapsed))
+            if self._UptimeAfterReset < self._UptimeBeforeReset + elapsed - 1:
                 return FirmwareResetStatusChecker.FirmwareResetStatusDone
             else:
                 if self._UptimeBeforeReset > 5:  # 5 seconds
