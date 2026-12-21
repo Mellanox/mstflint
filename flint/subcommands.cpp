@@ -9113,6 +9113,12 @@ bool L4CertSubCommand::checkL4Params()
         reportErr(true, FLINT_L4_CERT_FLAG_ERROR, "--cert_file", operation.c_str());
         return false;
     }
+    const char* rejected = L4CertOps::flagNotForOperation(operation, _flintParams.output_file_specified);
+    if (rejected != NULL)
+    {
+        reportErr(true, FLINT_L4_CERT_FLAG_ERROR, rejected, operation.c_str());
+        return false;
+    }
     if (operation == "burn" && !hasCertFile)
     {
         reportErr(true, FLINT_L4_CERT_MISSING_FLAG_ERROR, "the operation burn", "--cert_file");
@@ -9189,7 +9195,9 @@ FlintStatus L4CertSubCommand::burnStages(mfile* mf, L4CertOps& ops, const std::v
         return stageFailed(ops);
     }
     printf("-I- The L4 certificate was burned and verified.\n");
-    printf("-I- Power cycle the device to load the new L4 certificate.\n");
+    printf("-I- To load the new L4 certificate, warm reboot the host with 'mstfwreset -d %s -l 4 reset' if the "
+           "device supports it, or power cycle the device.\n",
+           _flintParams.device.c_str());
     return FLINT_SUCCESS;
 }
 
@@ -9207,6 +9215,7 @@ FlintStatus L4CertSubCommand::identifyOperation()
     }
     if (_flintParams.output_file_specified)
     {
+        MLXFWOPS_LOG_DEBUG("Identifier: %s = %s", L4CertOps::idTypeName(identity.type), identity.value.c_str());
         std::string json = L4CertOps::identityToJson(identity);
         if (!writeToFile(_flintParams.output_file, std::vector<u_int8_t>(json.begin(), json.end())))
         {

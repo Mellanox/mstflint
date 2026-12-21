@@ -40,8 +40,10 @@
 #include "mlxfwops/lib/flint_base.h"
 #include "mtcr.h"
 
-// Error code of the pre-burn checks (the certificate header, the size and the ECID).
-// TODO: more codes, to map the commands to the exit codes of the arch doc.
+// The product families that have an L4 certificate. The family is the bucket of the certificate service.
+#define L4_FAMILY_CX9 "CX9"
+#define L4_FAMILY_BF4U "BF4U"
+
 enum L4CertErrCode
 {
     L4_ERR_PRE_BURN_CHECK = 1,
@@ -54,7 +56,6 @@ enum L4CertErrCode
     L4_ERR_DEVICE_UNSUPPORTED = 8
 };
 
-// The identifier of a device, as the user and the certificate service see it.
 enum L4IdType
 {
     L4_ID_ULT,
@@ -67,7 +68,7 @@ struct L4Identity
     L4Identity() : type(L4_ID_MDIR_DEVID) {}
     L4IdType type;
     std::string value;
-    std::string family; // the product family: CX9 or BF4.1
+    std::string family; // the product family: CX9 or BF4U
 };
 
 // The result of reading one copy of the certificate, and of the dump of both copies.
@@ -115,13 +116,17 @@ public:
         ULT_LOT_MIN_LEN = 6
     };
 
+    // The flag that the operation does not accept, or NULL if all are accepted. --output_file is not for the
+    // operations that burn.
+    static const char* flagNotForOperation(const std::string& operation, bool hasOutputFile);
+
     // The name of an identifier type: ULT, MDIR_DEVID or SN.
     static const char* idTypeName(L4IdType type);
 
     // Parses the name of an identifier type, in any case.
     bool parseIdType(const std::string& name, L4IdType& type);
 
-    // The product family of the device: CX9 for ConnectX-9, BF4.1 for BlueField-4.1.
+    // The product family of the device: CX9 for ConnectX-9, BF4U for BlueField-4.1.
     // Any other device fails. BF4.0 and BF4.1 cannot be told apart yet.
     bool deviceFamily(mfile* mf, std::string& family);
 
