@@ -60,6 +60,7 @@ enum mft_layer
     MFT_LAYER_MLXFWMANAGER,
     MFT_LAYER_MSTDUMP,
     MFT_LAYER_MLXCONFIG,
+    MFT_LAYER_DEV_MGT,
 
     MFT_LAYER_COUNT
 };
@@ -95,6 +96,7 @@ enum class Layer
     MLXFWMANAGER = MFT_LAYER_MLXFWMANAGER,
     MSTDUMP = MFT_LAYER_MSTDUMP,
     MLXCONFIG = MFT_LAYER_MLXCONFIG,
+    DEV_MGT = MFT_LAYER_DEV_MGT,
     ALL = MFT_LAYER_COUNT
 };
 
@@ -126,6 +128,7 @@ inline const std::vector<LayerEntry>& getLayerTable()
       {Layer::MLXFWMANAGER, "mlxfwmanager"},
       {Layer::MSTDUMP, "mstdump"},
       {Layer::MLXCONFIG, "mlxconfig"},
+      {Layer::DEV_MGT, "dev_mgt"},
       {Layer::ALL, "all"},
     };
     return table;
