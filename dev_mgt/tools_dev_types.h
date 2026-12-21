@@ -52,6 +52,19 @@ extern "C"
 #include <common/compatibility.h>
 #include "include/mtcr_ul/mtcr.h"
 
+#define DEV_MGT_LOG_DEBUG(...)                                    \
+    do                                                            \
+    {                                                             \
+        if (mft_log_is_enabled(MFT_LAYER_DEV_MGT, MFT_SEV_DEBUG)) \
+        {                                                         \
+            MFT_LOG_C_DEBUGF(MFT_LAYER_DEV_MGT, __VA_ARGS__);     \
+        }                                                         \
+    } while (0)
+#define DEV_MGT_LOG_INFO(...) MFT_LOG_C_INFOF(MFT_LAYER_DEV_MGT, __VA_ARGS__)
+#define DEV_MGT_LOG_WARNING(...) MFT_LOG_C_WARNINGF(MFT_LAYER_DEV_MGT, __VA_ARGS__)
+#define DEV_MGT_LOG_ERROR(...) MFT_LOG_C_ERRORF(MFT_LAYER_DEV_MGT, __VA_ARGS__)
+#define DEV_MGT_LOG_FATAL(...) MFT_LOG_C_FATALF(MFT_LAYER_DEV_MGT, __VA_ARGS__)
+
     typedef enum get_dev_id_error_t
     {
         GET_DEV_ID_SUCCESS,

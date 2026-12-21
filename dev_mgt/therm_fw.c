@@ -39,16 +39,9 @@
 #include "therm_fw.h"
 #include "tools_dev_types.h"
 #include "common/tools_endianness.h"
+#include "nvtoolslogger/nvtoolslogger_c.h"
 
 #define SKIP_INLINE_METHODS
-
-// #define DEBUG
-
-#ifdef DEBUG
-#define DPRINTF(str, ...) fprintf(stderr, "%s (%d): " str, __FUNCTION__, __LINE__, ##__VA_ARGS__)
-#else
-#define DPRINTF(...)
-#endif
 
 #define MAX_NUM_OF_DIODES 160    // To fit the max number of diodes for the new generation (16 and 7nm)
 #define MAX_SENSORS_PER_MODULE 2 // ELS + OE
@@ -190,8 +183,11 @@ static td_fw_result_t _read_one_state_duration(mfile* mf, u_int16_t sensor_index
     memset(&mtsh, 0, sizeof(mtsh));
     mtsh.sensor_index = sensor_index;
 
-    if (reg_access_mtsh(mf, REG_ACCESS_METHOD_GET, &mtsh) != ME_OK)
+    reg_access_status_t mtsh_rc = reg_access_mtsh(mf, REG_ACCESS_METHOD_GET, &mtsh);
+    if (mtsh_rc != ME_OK)
     {
+        DEV_MGT_LOG_ERROR("failed to read MTSH for sensor_index %u: %s", (unsigned)sensor_index,
+                          reg_access_err2str(mtsh_rc));
         return TDFWE_REG_ACCESS_ERR;
     }
     out->sensor_index = sensor_index;
@@ -245,6 +241,7 @@ td_fw_result_t td_fw_read_all_state_durations(mfile* mf, td_fw_state_durations_d
     arr = (td_fw_state_durations_data_t*)malloc(sizeof(*arr) * (size_t)total);
     if (!arr)
     {
+        DEV_MGT_LOG_ERROR("memory allocation failed for %d thermal state duration entries", total);
         return TDFWE_MEM_ALLOC_FAIL;
     }
     memset(arr, 0, sizeof(*arr) * (size_t)total);
@@ -326,12 +323,13 @@ td_fw_result_t _td_fw_get_max_diode_idx(mfile* mf, int* max_diode_idx)
     }
 
     // send mtcap register
-    DPRINTF("sending mtcap register")
+    DEV_MGT_LOG_DEBUG("sending mtcap register");
     rc = reg_access_mtcap(mf, REG_ACCESS_METHOD_GET, &mtcap);
 
     if (rc)
     {
-        DPRINTF("reg_access failed (0x%x): %s", rc, reg_access_err2str(rc));
+        DEV_MGT_LOG_WARNING("reg_access failed (0x%x): %s, falling back to %d diodes", rc, reg_access_err2str(rc),
+                            MAX_NUM_OF_DIODES);
         *max_diode_idx = MAX_NUM_OF_DIODES;
         return TDFW_SUCCESS;
     }
@@ -346,6 +344,7 @@ td_fw_result_t td_fw_get_diode_cnt(mfile* mf, int* diode_cnt)
     rc = _td_fw_get_max_diode_idx(mf, &max_diode_idx);
     if (rc)
     {
+        DEV_MGT_LOG_ERROR("failed to query the max diode index (0x%x)", (unsigned)rc);
         return TDFWE_ICMD;
     }
     // update diode_cnt
@@ -544,6 +543,7 @@ td_fw_result_t td_fw_read_diodes(mfile* mf, int diode_idx, int* diodes_read, td_
         rc = _td_fw_get_max_diode_idx(mf, &max_diode_num);
         if (rc)
         {
+            DEV_MGT_LOG_ERROR("failed to query the max diode index (0x%x)", (unsigned)rc);
             return TDFWE_ICMD;
         }
     }
@@ -613,7 +613,7 @@ td_fw_result_t td_fw_read_diode(mfile* mf, int diode_idx, td_data_fw* diode_data
         return TDFWE_INV_ARG;
     }
     // send mtmp register and put results in diode_data
-    DPRINTF("sending mtmp register with diode index: 0x%x\n", diode_idx);
+    DEV_MGT_LOG_DEBUG("sending mtmp register with diode index: 0x%x", diode_idx);
     mtmp.i = 1;
     mtmp.sensor_index = diode_idx;
     rc = reg_access_mtmp(mf, REG_ACCESS_METHOD_GET, &mtmp);
@@ -621,7 +621,8 @@ td_fw_result_t td_fw_read_diode(mfile* mf, int diode_idx, td_data_fw* diode_data
     {
         if (rc == ME_REG_ACCESS_BAD_PARAM || rc == ME_REG_ACCESS_RES_NOT_AVLBL)
         { // diode doesnt exist or not active
-            DPRINTF("reg_access failed (0x%x): %s, diode id 0x%x doesnt exist", rc, reg_access_err2str(rc), diode_idx);
+            DEV_MGT_LOG_DEBUG("reg_access failed (0x%x): %s, diode id 0x%x doesnt exist", rc, reg_access_err2str(rc),
+                              diode_idx);
             snprintf(td_fw_err_str, TD_FW_MAX_ERR_LEN, "Failed to query diode(0x%x), diode does not exist.", diode_idx);
             return TDFWW_DIODE_IDX_NO_EXIST;
         }
@@ -630,7 +631,7 @@ td_fw_result_t td_fw_read_diode(mfile* mf, int diode_idx, td_data_fw* diode_data
             // On IB the diode enumeration walk overshoots the last sensor; on the GMP path
             // (no SMP fallback) that returns ME_MAD_SEND_FAILED. Tolerate it (fall through)
             // so previously collected reads are kept instead of aborting the whole read.
-            DPRINTF("reg_access failed (0x%x): %s", rc, reg_access_err2str(rc));
+            DEV_MGT_LOG_ERROR("reg_access failed (0x%x): %s", rc, reg_access_err2str(rc));
             snprintf(td_fw_err_str, TD_FW_MAX_ERR_LEN, "Failed to query diode: %s", reg_access_err2str(rc));
             return TDFWE_ICMD;
         }
@@ -649,11 +650,9 @@ td_fw_result_t td_fw_read_diode(mfile* mf, int diode_idx, td_data_fw* diode_data
         mtmp.sensor_name_hi = mft_cpu_to_be32(mtmp.sensor_name_hi);
         memcpy(diode_data->diode_name, (char*)&mtmp.sensor_name_hi, 4);
         memcpy(&(diode_data->diode_name[4]), (char*)&mtmp.sensor_name_lo, 4);
-        // strncpy(td_data_fw->diode_name, _diode_idx_to_str(diode_idx), MAX_DIODE_LEN -1);
-        // printf("-D- diode idx= %d , name : %s\n", diode_idx, td_data_fw->diode_name)
-        DPRINTF("diode(0x%x) %s, max_temp: %d, temp: %d, threshold_hi: %d, threshold_lo: %d\n", diode_idx,
-                td_data_fw->diode_name, td_data_fw->max_temp, td_data_fw->temp,
-                td_data_fw->threshold_hi, td_data_fw->threshold_lo);
+        DEV_MGT_LOG_DEBUG("diode(0x%x) %.8s, max_temp: %.1f, temp: %.1f, threshold_hi: %.1f, threshold_lo: %.1f",
+                          diode_idx, diode_data->diode_name, diode_data->max_temp, diode_data->temp,
+                          diode_data->threshold_hi, diode_data->threshold_lo);
     }
 
     return TDFW_SUCCESS;

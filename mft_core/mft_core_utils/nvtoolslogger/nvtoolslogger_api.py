@@ -68,6 +68,7 @@ class Layer(IntEnum):
     MLXFWMANAGER = 16
     MSTDUMP = 17
     MLXCONFIG = 18
+    DEV_MGT = 19
 
 
 _LIB_NAME = "libnvtoolslogger.so"
