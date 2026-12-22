@@ -203,7 +203,6 @@ private:
     void initAmberSheetsToDump();
     u_int32_t fixFieldsData();
     void exportToCSV();
-    void exportToConsole();
     std::vector<AmberReportField> _collectVisibleFields() const;
     void prepareOutput(AmberOutput output);
     void appendPortToJson();

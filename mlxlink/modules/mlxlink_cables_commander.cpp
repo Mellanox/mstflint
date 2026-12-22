@@ -1580,7 +1580,7 @@ void MlxlinkCablesCommander::showPrbsTestMode()
 
     prbsOutput.toJsonFormat(_jsonRoot);
 
-    cout << prbsOutput;
+    MlxlinkRecord::out() << prbsOutput;
 }
 
 void MlxlinkCablesCommander::getPMPDInfo(vector<string>& traffic,
@@ -1652,7 +1652,7 @@ void MlxlinkCablesCommander::showPrpsDiagInfo()
 
     diagOutput.toJsonFormat(_jsonRoot);
 
-    cout << diagOutput;
+    MlxlinkRecord::out() << diagOutput;
 }
 
 void MlxlinkCablesCommander::clearPrbsDiagInfo()
@@ -1713,7 +1713,7 @@ void MlxlinkCablesCommander::showControlParams()
     setPrintVal(controlParamsOutput, _modulePMCRParams[CABLE_CONTROL_PARAMETERS_SET_RX_AMP].first, strFmt);
 
     controlParamsOutput.toJsonFormat(_jsonRoot);
-    cout << controlParamsOutput;
+    MlxlinkRecord::out() << controlParamsOutput;
 }
 
 u_int32_t MlxlinkCablesCommander::pmcrStrToValue(ControlParam paramId, const string& value)
@@ -1915,7 +1915,7 @@ void MlxlinkCablesCommander::showModuleCapabilities()
     setPrintVal(moduleCapOutput, "Transceiver Level Loopback", getTransceiverLoopbackCapStr());
 
     moduleCapOutput.toJsonFormat(_jsonRoot);
-    cout << moduleCapOutput;
+    MlxlinkRecord::out() << moduleCapOutput;
 }
 
 void MlxlinkCablesCommander::showModuleInfo()
@@ -1943,7 +1943,7 @@ void MlxlinkCablesCommander::showModuleInfo()
     setPrintVal(moduleInfoOutput, "Transceiver Level Loopback", getTransceiverLoopbackStr());
 
     moduleInfoOutput.toJsonFormat(_jsonRoot);
-    cout << moduleInfoOutput;
+    MlxlinkRecord::out() << moduleInfoOutput;
 }
 
 string MlxlinkCablesCommander::getTransceiverLoopbackCapStr()

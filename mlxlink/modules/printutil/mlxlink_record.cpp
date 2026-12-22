@@ -40,7 +40,14 @@
 
 bool MlxlinkRecord::jsonFormat = false;
 std::ostream* MlxlinkRecord::cOut = &std::cout;
-FILE* MlxlinkRecord::stdOut = stdout;
+bool MlxlinkRecord::silent = false;
+
+std::ostream& MlxlinkRecord::out()
+{
+    /* Writing to a stream with badbit set is a no-op, so a silenced caller needs no branch. */
+    static std::ostream discarded(NULL);
+    return MlxlinkRecord::silent ? discarded : *MlxlinkRecord::cOut;
+}
 
 MlxlinkRecord::MlxlinkRecord()
 {
@@ -148,16 +155,35 @@ std::string MlxlinkRecord::supported2Color(const std::string& supported)
 
 void MlxlinkRecord::changeColorOS(const std::string& color, bool newLine)
 {
+    changeColorOS(*MlxlinkRecord::cOut, color, newLine);
+}
+
+void MlxlinkRecord::changeColorOS(std::ostream& out, const std::string& color, bool newLine)
+{
+    /* Colour is a console concern, and the gate belongs here rather than in each caller. Keyed on
+     * the stream rather than on cOut: printErr and printWar write std::cerr while cOut is
+     * std::cout, so comparing against cOut left errors and warnings uncoloured. A report capture
+     * points the record stream at its own buffer, and an SDK reader of that buffer wants text,
+     * not a terminal; without this the Errors section wrapped every captured report in raw
+     * escapes.
+     */
+    const bool console = (&out == &std::cout) || (&out == &std::cerr);
 #if defined(__linux__) || defined(__FreeBSD__)
-    std::cout << color << "";
+    if (console)
+    {
+        out << color << "";
+    }
 #elif defined(_WIN32) || defined(_WIN64) || defined(__MINGW32__) || defined(__MINGW64__)
-    short unsigned int col = MlxlinkRecord::getWinColor(color);
-    SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), col);
+    if (console)
+    {
+        short unsigned int col = MlxlinkRecord::getWinColor(color);
+        SetConsoleTextAttribute(GetStdHandle(&out == &std::cerr ? STD_ERROR_HANDLE : STD_OUTPUT_HANDLE), col);
+    }
 #endif
-    std::cout << "";
+    out << "";
     if (newLine)
     {
-        std::cout << " " << std::endl;
+        out << " " << std::endl;
     }
 }
 
@@ -282,11 +308,17 @@ std::string MlxlinkRecord::addSpaceForModulePrbs(const std::string& str)
 
 void MlxlinkRecord::printErrorsSection(const std::string& title, const std::string& lines)
 {
-    changeColorOS(ANSI_COLOR_RED, true);
-    std::cout << std::endl << title << std::endl;
+    /* The colour transitions and the rule take the same stream as the text, so a silenced run
+    * drops the whole section. The gate is MlxlinkRecord::silent, which only MlxlinkReportCapture
+    * sets; MlxlinkCommander::setSilentMode() quiets that one commander's printOutput and leaves
+    * this section printing. Before the transitions moved onto out(), the escapes and a bare rule
+    * of dashes reached the terminal with no title and no error under them.
+    */
+    changeColorOS(MlxlinkRecord::out(), ANSI_COLOR_RED, true);
+    MlxlinkRecord::out() << std::endl << title << std::endl;
     PRINT_UNDER_TITLE((int)title.length());
-    std::cout << lines;
-    changeColorOS(ANSI_COLOR_RESET, false);
+    MlxlinkRecord::out() << lines;
+    changeColorOS(MlxlinkRecord::out(), ANSI_COLOR_RESET, false);
 }
 
 void MlxlinkRecord::printCmdLine(const std::string& line, Json::Value& jsonRoot)
@@ -296,14 +328,14 @@ void MlxlinkRecord::printCmdLine(const std::string& line, Json::Value& jsonRoot)
         jsonRoot[JSON_RESULT_SECTION][JSON_CONFIG_SECTION].append(line);
         return;
     }
-    std::cout << std::endl << line << "..." << std::endl;
+    MlxlinkRecord::out() << std::endl << line << "..." << std::endl;
 }
 
 void MlxlinkRecord::printErr(const std::string& err)
 {
-    changeColorOS(ANSI_COLOR_RED, true);
+    changeColorOS(std::cerr, ANSI_COLOR_RED, true);
     std::cerr << err << std::endl;
-    changeColorOS(ANSI_COLOR_RESET, true);
+    changeColorOS(std::cerr, ANSI_COLOR_RESET, true);
 }
 
 void MlxlinkRecord::printWar(const std::string& war, Json::Value& jsonRoot)
@@ -314,9 +346,9 @@ void MlxlinkRecord::printWar(const std::string& war, Json::Value& jsonRoot)
           jsonRoot[JSON_RESULT_SECTION][JSON_WARN_SECTION][JSON_MSG].asString() + war;
         return;
     }
-    changeColorOS(ANSI_COLOR_YELLOW, true);
+    changeColorOS(std::cerr, ANSI_COLOR_YELLOW, true);
     std::cerr << war << std::endl;
-    changeColorOS(ANSI_COLOR_RESET, false);
+    changeColorOS(std::cerr, ANSI_COLOR_RESET, false);
 }
 
 std::ostream& operator<<(std::ostream& out, const MlxlinkRecord& mlxlinkRecord)
@@ -325,7 +357,13 @@ std::ostream& operator<<(std::ostream& out, const MlxlinkRecord& mlxlinkRecord)
     {
         return out;
     }
-    bool changeColor = mlxlinkRecord.color != ANSI_COLOR_RESET;
+    /* Colour only on a console stream. A report capture aliases cOut to its own buffer and an SDK
+     * caller reads that back as text, so testing against cOut would be exactly backwards: the
+     * version row came back wrapped in raw escapes where it should read 4.39.0-0. Under --json
+     * cOut is std::cerr, which is still a console, so the terminal keeps its colour.
+     */
+    const bool console = (&out == &std::cout) || (&out == &std::cerr);
+    bool changeColor = mlxlinkRecord.color != ANSI_COLOR_RESET && console;
     out << mlxlinkRecord.key << std::setw(mlxlinkRecord.lineLen - mlxlinkRecord.key.length()) << ": ";
     if (changeColor)
     {

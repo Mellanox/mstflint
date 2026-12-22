@@ -33,12 +33,31 @@
  */
 
 #include "mlxlink_utils.h"
+#include <sstream>
 #include <algorithm>
+#if defined(_WIN32) || defined(_WIN64) || defined(__MINGW32__) || defined(__MINGW64__)
+#include <io.h>
+#else
+#include <unistd.h>
+#endif
 
 void termHandler(int sig)
 {
-    printf("Interrupted, Exiting...\n");
-    exit(sig);
+    /* The only write here that is async-signal-safe, and the only one a report capture cannot
+     * take.
+     */
+    static const char interrupted[] = "Interrupted, Exiting...\n";
+#if defined(_WIN32) || defined(_WIN64) || defined(__MINGW32__) || defined(__MINGW64__)
+    _write(2, interrupted, (unsigned int)(sizeof(interrupted) - 1));
+#else
+    ssize_t written = ::write(STDERR_FILENO, interrupted, sizeof(interrupted) - 1);
+    (void)written;
+#endif
+    /* _exit, not exit: exit() runs the atexit chain and flushes stdio, and a signal landing in the
+     * middle of a stream write re-enters that stream from the handler. Nothing here registers an
+     * atexit handler, and neither form closes the device, so the flush is all exit() would add.
+     */
+    _exit(sig);
 }
 
 u_int32_t findMaxKey(vector<string> keys)
@@ -1734,6 +1753,19 @@ void setPrintVal(MlxlinkCmdPrint& mlxlinkCmdPrint,
                  bool arrayValue,
                  bool colorKey)
 {
+    /* setPrintTitle reserves the rows a section declares. Writing past that reservation is an
+     * out-of-bounds vector write, so grow instead: a miscounted budget then shows as an extra row
+     * rather than memory corruption.
+     */
+    if (mlxlinkCmdPrint.lastInsertedRow >= mlxlinkCmdPrint.mlxlinkRecords.size())
+    {
+        /* Growing keeps the run alive, but it means setPrintTitle reserved fewer rows than the
+         * flow writes; record it so a test can see what the output cannot.
+         */
+        mlxlinkCmdPrint.overflowed = true;
+        mlxlinkCmdPrint.mlxlinkRecords.resize(mlxlinkCmdPrint.lastInsertedRow + 1);
+    }
+
     mlxlinkCmdPrint.mlxlinkRecords[mlxlinkCmdPrint.lastInsertedRow].key = key;
     mlxlinkCmdPrint.mlxlinkRecords[mlxlinkCmdPrint.lastInsertedRow].val = valid ? value : NA_FIELD_VALUE;
     mlxlinkCmdPrint.mlxlinkRecords[mlxlinkCmdPrint.lastInsertedRow].color = color;
@@ -1956,18 +1988,22 @@ bool askUser(const char* question, bool force)
     void (*old)(int);
     old = signal(SIGINT, termHandler);
 
-    printf("\n %s ? (y/n) [n] : ", question);
+    /* A prompt the reader cannot see is a hang: std::cerr is the one stream no report capture
+     * redirects.
+     */
+    std::cerr << "\n " << question << " ? (y/n) [n] : ";
     if (force)
     {
-        printf("y\n");
+        std::cerr << "y\n";
     }
     else
     {
-        fflush(stdout);
+        std::cerr << std::flush;
         string answer;
         getline(cin, answer);
         if (strcasecmp(answer.c_str(), "y") && strcasecmp(answer.c_str(), "yes"))
         {
+            signal(SIGINT, old);
             return false;
         }
     }
@@ -2053,12 +2089,14 @@ void printMlxlinkTable(const std::vector<std::string>& tableData,
     {
         return;
     }
+
     std::string tableHeaderRow = generateTableRow(tableHeader, "|");
     std::string underscoreRow(tableHeaderRow.length() - 2, '-');
     std::string rule = "|" + underscoreRow + "|";
-    std::cout << rule << std::endl;
-    std::cout << tableHeaderRow << std::endl;
-    std::cout << rule << std::endl;
+    std::ostringstream table;
+    table << rule << "\n";
+    table << tableHeaderRow << "\n";
+    table << rule << "\n";
     u_int32_t numRows = (u_int32_t)(tableData.size() / numCols);
     for (u_int32_t i = 0; i < numRows; i++)
     {
@@ -2067,12 +2105,14 @@ void printMlxlinkTable(const std::vector<std::string>& tableData,
         {
             rowData.push_back(std::make_pair(tableData[i * numCols + j], tableHeader[j].second));
         }
-        std::cout << generateTableRow(rowData, "|") << std::endl;
+        table << generateTableRow(rowData, "|") << "\n";
         if (std::find(separatorAfterRows.begin(), separatorAfterRows.end(), i) != separatorAfterRows.end())
         {
-            std::cout << rule << std::endl;
+            table << rule << "\n";
         }
     }
+    MlxlinkRecord::out() << table.str();
+    MlxlinkRecord::out() << std::flush;
 }
 
 void updateColumnWidthPopulateTable(std::vector<std::pair<std::string, u_int32_t>>& vectorToAmend,
@@ -2106,22 +2146,24 @@ void updateColumnWidthPopulateTable(std::vector<std::pair<std::string, u_int32_t
 
 void printProgressBar(int completion, const std::string& preStr, const std::string& endStr)
 {
+    std::ostringstream bar;
     if (completion < 100)
     {
-        std::cout << "\r" << preStr << std::setw(3) << completion << "%" << std::flush;
+        bar << "\r" << preStr << std::setw(3) << completion << "%";
     }
     else if (completion == 100)
     {
-        std::cout << "\r" << preStr << " DONE\n" << std::flush;
+        bar << "\r" << preStr << " DONE\n";
     }
     else
     { // printing endStr
         if (!endStr.empty())
         {
-            std::cout << "\r" << endStr << std::endl;
+            bar << "\r" << endStr << "\n";
         }
     }
-    std::cout << std::flush;
+    MlxlinkRecord::out() << bar.str();
+    MlxlinkRecord::out() << std::flush;
 }
 
 struct tm getLocalTime(time_t seconds)

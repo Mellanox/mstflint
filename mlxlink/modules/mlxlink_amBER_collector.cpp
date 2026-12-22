@@ -3979,21 +3979,6 @@ void MlxlinkAmBerCollector::exportToCSV()
     berFile.close();
 }
 
-void MlxlinkAmBerCollector::exportToConsole()
-{
-    // Printing all fields to the console (for debugging, will be removed later)
-    for (auto it = _amberCollection.begin(); it != _amberCollection.end(); it++)
-    {
-        for (auto fieldIt = (*it).second.begin(); fieldIt != (*it).second.end(); fieldIt++)
-        {
-            if ((*fieldIt).isVisible())
-            {
-                cout << *fieldIt << endl;
-            }
-        }
-    }
-}
-
 void MlxlinkAmBerCollector::updateModeAsActive()
 {
     u_int32_t protoMask = (_isNvlinkModeB || _isNvlinkModeA) ? (u_int32_t)PTYS_PROTO_MASK_NVLINK : _protoActive;

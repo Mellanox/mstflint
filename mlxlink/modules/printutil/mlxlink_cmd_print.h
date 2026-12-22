@@ -54,6 +54,16 @@ public:
     std::string title;
     std::vector<MlxlinkRecord> mlxlinkRecords;
     bool visible;
+
+    /* Scaffolding: nothing sets this yet, so every section still publishes as an object. The
+     * commit that makes a repeating section publish every instance is what starts writing it.
+     */
+    bool repeatable;
+    /* Set when setPrintVal had to grow the section past what initRecords reserved. The grow
+     * keeps the run alive, so a miscounted setPrintTitle prints an extra row and nothing
+     * fails; a test asserts this is false to see the overrun the output hides.
+     */
+    bool overflowed;
     u_int32_t lastInsertedRow;
     int lineLen;
 };
