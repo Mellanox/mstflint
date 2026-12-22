@@ -924,7 +924,7 @@ public:
     void showMultiPortModuleInfo();
     void showMultiPortCpoInfo();
     string getBerString();
-    void updateLocalPortGroup();
+    virtual void updateLocalPortGroup();
     std::string getSpeedStrForTableView();
     bool checkAllPortsDown();
     void configurePeqForAllPorts(bool brLanesCap);
