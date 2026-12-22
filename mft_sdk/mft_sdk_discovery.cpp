@@ -42,7 +42,7 @@
 #include <string>
 #include <stdint.h>
 #include "mft_sdk/mft_sdk_discovery.h"
-#include "mft_sdk/mft_sdk_call.h"
+#include "mft_sdk/mft_sdk_call.hpp"
 #include "mft_sdk/mft_sdk_class.hpp"
 #include "mtcr.h"
 #include "dev_mgt/tools_dev_types.h"

@@ -42,7 +42,7 @@
 #include <vector>
 
 #include "mft_sdk/mft_sdk_amber.h"
-#include "mft_sdk/mft_sdk_call.h"
+#include "mft_sdk/mft_sdk_call.hpp"
 #include "mft_sdk/mft_sdk_class.hpp"
 
 namespace

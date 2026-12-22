@@ -39,7 +39,7 @@
 #include <utility>
 #include <tuple>
 #include "mft_sdk/mft_sdk.h"
-#include "mft_sdk/mft_sdk_call.h"
+#include "mft_sdk/mft_sdk_call.hpp"
 #include "mft_sdk/mft_sdk_class.hpp"
 #include "mlxreg/mlxreg_sdk/mlxreg_sdk.h"
 
