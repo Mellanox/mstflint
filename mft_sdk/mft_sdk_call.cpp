@@ -61,6 +61,7 @@ public:
         ++_serving;
         _turn.notify_all();
     }
+    bool idle() const noexcept { return _next == _serving; } // only where no other thread runs: a forked child
 
 private:
     std::mutex _mutex;
@@ -70,9 +71,15 @@ private:
 
 struct MftSdkSlot
 {
-    MftSdkLane lane;
+    std::unique_ptr<MftSdkLane> lane{new MftSdkLane}; // replaced in a forked child
     std::unique_ptr<MftSdk> device; // null once the handle is released; changed only by the lane's holder
+    bool lost = false;              // in a forked child: a call on it was in progress at the fork
 };
+
+#ifdef __GLIBC__ // not in the unnamed namespace: gcc 15 gives them internal linkage there
+extern "C" int __register_atfork(void (*)(void), void (*)(void), void (*)(void), void*);
+extern "C" void* __dso_handle;
+#endif
 
 namespace
 {
@@ -92,9 +99,98 @@ Handles* const g_handles = new Handles;
 uintptr_t g_lastId = 0;
 std::mutex g_arraysMutex; // guards g_arrays
 Arrays* const g_arrays = new Arrays;
-MftSdkLane* const g_setup = new MftSdkLane;
+MftSdkLane* g_setup = new MftSdkLane; // see MftSdkSetup; replaced in a forked child
+bool g_unusable = false;              // set only in a child forked inside an SDK call, setup or fork handler
 
 thread_local MftSdkSlot* t_slot = nullptr; // the handle whose lane this thread's call holds
+thread_local bool t_inSetup = false;       // this thread is inside an MftSdkSetup scope
+
+enum ForkState
+{
+    FORK_NONE,
+    FORK_LOCKED, // this thread's fork() holds the SDK's global locks
+    FORK_INSIDE  // this thread forks inside an SDK call or setup: the child cannot trust the SDK's state
+};
+thread_local ForkState t_fork = FORK_NONE;
+thread_local int t_forkCancel = 0;      // the cancel state this thread's fork() restores
+thread_local unsigned t_forkNested = 0; // fork()s from this thread's fork handlers
+
+// The standard fork() handlers: the forking thread takes the SDK's global locks, so the child gets them in a known
+// state. They do not wait for device calls: in the child, a handle whose call was in progress, or queued, at the fork
+// fails its calls, and every other handle keeps working.
+void forkPrepare()
+{
+    if (t_fork != FORK_NONE)
+    {
+        ++t_forkNested; // a fork() from a fork handler: the outer one keeps what it holds
+        return;
+    }
+    pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, &t_forkCancel); // a cancel acts after the SDK's fork handlers
+    if (t_slot || t_inSetup || g_unusable)
+    {
+        t_fork = FORK_INSIDE; // this thread already holds a lane or the setup: taking more could deadlock
+        return;
+    }
+    g_setup->lock();
+    g_handlesMutex.lock();
+    g_arraysMutex.lock();
+    t_fork = FORK_LOCKED;
+}
+
+void forkParent()
+{
+    if (t_forkNested)
+    {
+        --t_forkNested;
+        return;
+    }
+    if (t_fork == FORK_LOCKED)
+    {
+        g_arraysMutex.unlock();
+        g_handlesMutex.unlock();
+        g_setup->unlock();
+    }
+    t_fork = FORK_NONE;
+    pthread_setcancelstate(t_forkCancel, &t_forkCancel);
+}
+
+// The other threads do not exist here: what they held or waited for is replaced, never unlocked. The objects replaced
+// are never destroyed, as their mutexes may be locked.
+void forkChild()
+{
+    if (t_forkNested)
+    {
+        --t_forkNested;
+        g_unusable = true;
+        return;
+    }
+    if (t_fork == FORK_LOCKED)
+    {
+        g_arraysMutex.unlock();
+        g_handlesMutex.unlock();
+        g_setup = new MftSdkLane;
+        for (Handles::value_type& entry : *g_handles)
+        {
+            MftSdkSlot& slot = *entry.second;
+            slot.lost = slot.lost || !slot.lane->idle();
+            slot.lane.release();
+            slot.lane.reset(new MftSdkLane);
+        }
+    }
+    else
+    {
+        g_unusable = true;
+    }
+    t_fork = FORK_NONE;
+    pthread_setcancelstate(t_forkCancel, &t_forkCancel);
+}
+
+// A failure (ENOMEM) leaves fork() as it was without the SDK's handlers.
+#ifdef __GLIBC__ // pthread_atfork itself, as libc_nonshared.a defines it: the build's glibc links no such archive
+const int g_atfork = __register_atfork(forkPrepare, forkParent, forkChild, __dso_handle);
+#else
+const int g_atfork = pthread_atfork(forkPrepare, forkParent, forkChild);
+#endif
 
 std::shared_ptr<MftSdkSlot> find(MstDevice handle)
 {
@@ -108,9 +204,15 @@ MftSdkCall::MftSdkCall(MstDevice handle) :
     _device(nullptr), _status(MST_ERROR_INVALID_ARGUMENT), _nested(false), _cancelState(0)
 {
     pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, &_cancelState); // a cancelled waiter would leave its ticket behind
-    std::shared_ptr<MftSdkSlot> slot = find(handle);
+    std::shared_ptr<MftSdkSlot> slot = usable() == MST_SUCCESS ? find(handle) : std::shared_ptr<MftSdkSlot>();
     if (!slot)
     {
+        _status = usable() == MST_SUCCESS ? MST_ERROR_INVALID_ARGUMENT : MST_ERROR_UNKNOWN;
+        return;
+    }
+    if (slot->lost)
+    {
+        _status = MST_ERROR_UNKNOWN;
         return;
     }
     if (t_slot)
@@ -121,7 +223,7 @@ MftSdkCall::MftSdkCall(MstDevice handle) :
         _device = _nested ? slot->device.get() : nullptr;
         return;
     }
-    slot->lane.lock();
+    slot->lane->lock();
     _slot = std::move(slot);
     t_slot = _slot.get();
     _device = _slot->device.get(); // null if the handle was released while this call waited
@@ -133,7 +235,7 @@ MftSdkCall::~MftSdkCall()
     if (_slot)
     {
         t_slot = nullptr;
-        _slot->lane.unlock();
+        _slot->lane->unlock();
     }
     pthread_setcancelstate(_cancelState, &_cancelState);
 }
@@ -150,6 +252,10 @@ MstDevice MftSdkCall::publish(std::unique_ptr<MftSdk> device)
 
 MstStatus MftSdkCall::release(MstDevice handle)
 {
+    if (usable() != MST_SUCCESS)
+    {
+        return MST_ERROR_UNKNOWN;
+    }
     if (t_slot)
     {
         return MST_ERROR_NOT_SUPPORTED; // its lane could be the one this thread holds
@@ -165,26 +271,38 @@ MstStatus MftSdkCall::release(MstDevice handle)
         slot = std::move(it->second);
         g_handles->erase(it); // later calls with this handle find nothing
     }
+    if (slot->lost)
+    {
+        slot->device.release(); // its state may be half changed: closing it could send commands
+        return MST_SUCCESS;
+    }
     int cancelState = 0;
     pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, &cancelState);
-    slot->lane.lock();
+    slot->lane->lock();
     {
         MftSdkSetup setup; // mclose
         slot->device.reset();
     }
-    slot->lane.unlock();
+    slot->lane->unlock();
     pthread_setcancelstate(cancelState, &cancelState);
     return MST_SUCCESS;
+}
+
+MstStatus MftSdkCall::usable()
+{
+    return g_unusable ? MST_ERROR_UNKNOWN : MST_SUCCESS;
 }
 
 MftSdkSetup::MftSdkSetup() : _cancelState(0)
 {
     pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, &_cancelState); // a cancelled waiter would leave its ticket behind
     g_setup->lock();
+    t_inSetup = true;
 }
 
 MftSdkSetup::~MftSdkSetup()
 {
+    t_inSetup = false;
     g_setup->unlock();
     pthread_setcancelstate(_cancelState, &_cancelState);
 }
