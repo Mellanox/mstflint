@@ -7209,8 +7209,7 @@ FlintStatus HwSubCommand::printAttr(const ext_flash_attr_t& attr)
                 printf("Quad En not implemented.\n");
                 break;
             default:
-                printf("Failed to get " QUAD_EN_PARAM " attribute: %s (%s)", errno == 0 ? "" : strerror(errno),
-                       mf_err2str(attr.mf_get_quad_en_rc));
+                printf("Failed to get " QUAD_EN_PARAM " attribute: %s", mf_err2str(attr.mf_get_quad_en_rc));
                 return FLINT_FAILED;
         }
     }
@@ -7232,8 +7231,7 @@ FlintStatus HwSubCommand::printAttr(const ext_flash_attr_t& attr)
                 break;
 
             default:
-                printf("Failed to get " DUMMY_CYCLES_PARAM " attribute: %s (%s)", errno == 0 ? "" : strerror(errno),
-                       mf_err2str(attr.mf_get_dummy_cycles_rc));
+                printf("Failed to get " DUMMY_CYCLES_PARAM " attribute: %s", mf_err2str(attr.mf_get_dummy_cycles_rc));
                 return FLINT_FAILED;
         }
     }
@@ -7265,8 +7263,7 @@ FlintStatus HwSubCommand::printAttr(const ext_flash_attr_t& attr)
                 if (rc != MFE_NOT_SUPPORTED_OPERATION)
                 {
                     // We ignore the read when operation is not supported!
-                    printf("Failed to get write_protected info: %s (%s)", errno == 0 ? "" : strerror(errno),
-                           mf_err2str(rc));
+                    printf("Failed to get write_protected info: %s", mf_err2str(rc));
                     return FLINT_FAILED;
                 }
             }
@@ -7296,7 +7293,7 @@ FlintStatus HwSubCommand::printAttr(const ext_flash_attr_t& attr)
                 printf("Driver-strength not supported by FW, retry with -ocr.\n");
                 break;
             default:
-                printf("Failed to get " DRIVER_STRENGTH_PARAM " attribute: %s (%s)", errno == 0 ? "" : strerror(errno),
+                printf("Failed to get " DRIVER_STRENGTH_PARAM " attribute: %s",
                        mf_err2str(attr.mf_get_driver_strength_rc));
                 return FLINT_FAILED;
         }
@@ -7333,8 +7330,7 @@ FlintStatus HwSubCommand::printAttr(const ext_flash_attr_t& attr)
                 printf(SRWD_PARAM "not implemented.\n");
                 break;
             default:
-                printf("Failed to get " SRWD_PARAM " attribute: %s (%s)", errno == 0 ? "" : strerror(errno),
-                       mf_err2str(attr.mf_get_srwd_rc));
+                printf("Failed to get " SRWD_PARAM " attribute: %s", mf_err2str(attr.mf_get_srwd_rc));
                 return FLINT_FAILED;
         }
     }
@@ -7360,8 +7356,7 @@ FlintStatus HwSubCommand::printAttr(const ext_flash_attr_t& attr)
                 printf(CMP_PARAM "not implemented.\n");
                 break;
             default:
-                printf("Failed to get " CMP_PARAM " attribute: %s (%s)", errno == 0 ? "" : strerror(errno),
-                       mf_err2str(attr.mf_get_cmp_rc));
+                printf("Failed to get " CMP_PARAM " attribute: %s", mf_err2str(attr.mf_get_cmp_rc));
                 return FLINT_FAILED;
         }
     }
@@ -7393,8 +7388,7 @@ FlintStatus HwSubCommand::printAttr(const ext_flash_attr_t& attr)
                 break;
 
             default:
-                printf("Failed to get " SRP_PARAM " attribute: %s (%s)", errno == 0 ? "" : strerror(errno),
-                       mf_err2str(attr.mf_get_srp_rc));
+                printf("Failed to get " SRP_PARAM " attribute: %s", mf_err2str(attr.mf_get_srp_rc));
                 return FLINT_FAILED;
         }
     }
@@ -7422,8 +7416,7 @@ FlintStatus HwSubCommand::printAttr(const ext_flash_attr_t& attr)
                 break;
 
             default:
-                printf("Failed to get " SRP_PARAM " attribute: %s (%s)", errno == 0 ? "" : strerror(errno),
-                       mf_err2str(attr.mf_get_srp_rc));
+                printf("Failed to get " SRP_PARAM " attribute: %s", mf_err2str(attr.mf_get_srp_rc));
                 return FLINT_FAILED;
         }
     }

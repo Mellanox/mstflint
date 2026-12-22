@@ -428,6 +428,12 @@ bool Flash::open_com_checks(const char* device, int rc, bool force_lock)
 
     if (rc != MFE_OK)
     {
+        // Suggesting -clear_semaphore would be circular when the forced open is what failed.
+        if ((rc == MFE_SEM_LOCKED) && force_lock)
+        {
+            return errmsg("Failed to force-clear the semaphore: it is held by another process and could not be "
+                          "released.");
+        }
         if (rc == MFE_SEM_LOCKED)
         {
             return errmsgAdv(
@@ -453,7 +459,7 @@ bool Flash::open_com_checks(const char* device, int rc, bool force_lock)
               "\n-E- Please use the -override_cache_replacement option in order to access the flash directly.");
         }
 
-        return errmsg("%s%s%s", errno == 0 ? "" : strerror(errno), errno == 0 ? "" : ". ", mf_err2str(rc));
+        return errmsg("%s", mf_err2str(rc));
     }
 
     rc = mf_get_attr(_mfl, &_attr);
@@ -1091,7 +1097,7 @@ bool Flash::get_attr(ext_flash_attr_t& attr)
     rc = (MfError)mf_get_jedec_id(_mfl, &attr.jedec_id);
     if (rc != MFE_OK)
     {
-        return errmsg("%s (%s)", errno == 0 ? "" : strerror(errno), mf_err2str(rc));
+        return errmsg("%s", mf_err2str(rc));
     }
     attr.banks_num = _attr.banks_num;
     attr.hw_dev_id = _attr.hw_dev_id;
@@ -1351,8 +1357,7 @@ bool Flash::get_data_for_protect_info(const ext_flash_attr_t& attr,
             if (ret_val != MFE_NOT_SUPPORTED_OPERATION)
             {
                 // We ignore the read when operation is not supported!
-                printf("Failed to get write_protected info: %s (%s)", errno == 0 ? "" : strerror(errno),
-                mf_err2str(ret_val));
+                printf("Failed to get write_protected info: %s", mf_err2str(ret_val));
                 valid = false;
             }
         }

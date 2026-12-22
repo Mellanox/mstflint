@@ -2560,9 +2560,11 @@ int icmd_init(mflash* mfl)
             }
             return MFE_OK;
         }
-        if (icmd_clear_semaphore(mfl->mf) != ME_OK)
+        int rc = icmd_clear_semaphore(mfl->mf);
+        if (rc != ME_OK)
         {
-            return MFE_CR_ERROR;
+            MFLASH_LOG_ERROR("Failed to clear the ICMD semaphore: %s (rc = 0x%x)", m_err2str((MError)rc), rc);
+            return MError2MfError((MError)rc);
         }
     }
     return MFE_OK;
