@@ -46,6 +46,14 @@ using namespace mft_core;
 MftSdk::MftSdk(const std::string& deviceIdentifier) : _deviceIdentifier(deviceIdentifier)
 {
     clearError();
+    // An empty identifier reaches mopen as "", which fails without setting errno; reject
+    // it here so callers get this message instead of mopen's misleading "Success".
+    if (_deviceIdentifier.empty())
+    {
+        std::string errorMessage = "Device identifier is empty";
+        setInitError(MST_ERROR_FAILED_TO_OPEN_DEVICE, errorMessage.c_str());
+        throw MftGeneralException(errorMessage);
+    }
     _mf = mopen(_deviceIdentifier.c_str());
     if (!_mf)
     {
