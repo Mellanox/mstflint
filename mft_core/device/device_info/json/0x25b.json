@@ -63,11 +63,6 @@
       "is_dynamic_device_without_irisc_id": true,
       "support_nvrisc": true
     },
-    "devmon_info": {
-      "market_name": "Quantum-3",
-      "project_name": "sunbird",
-      "hw_rev_id": -1
-    },
     "mtcr_icmd_info": {
       "cmd_ptr_address": 2097152,
       "cmd_ptr_bitlen": 24,

@@ -8,11 +8,6 @@
         },
         "cable_info": {
             "cable_type": "SFP"
-        },
-        "devmon_info": {
-          "market_name": "",
-          "project_name": "cable_sfp",
-          "hw_rev_id": 1
         }
     }
 }

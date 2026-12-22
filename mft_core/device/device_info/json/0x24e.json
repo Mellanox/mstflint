@@ -63,11 +63,6 @@
       "is_dynamic_device_without_irisc_id": true,
       "support_nvrisc": false
     },
-    "devmon_info": {
-      "market_name": "Spectrum-2",
-      "project_name": "phoenix",
-      "hw_rev_id": -1
-    },
     "mtcr_icmd_info": {
       "cmd_ptr_address": 1048576,
       "cmd_ptr_bitlen": 24,

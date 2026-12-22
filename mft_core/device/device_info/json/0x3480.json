@@ -61,11 +61,6 @@
       "is_dynamic_device_without_irisc_id": true,
       "support_nvrisc": true
     },
-    "devmon_info": {
-      "market_name": "GR150",
-      "project_name": "rubin_ultra",
-      "hw_rev_id": -1
-    },
     "mtcr_icmd_info": {
       "cmd_ptr_address": 51380224,
       "cmd_ptr_bitlen": 32,
@@ -82,10 +77,6 @@
           "device_name": "GR150A01P",
           "device_short_name": "gr150a01p",
           "fw_name": "Rubin_Ultra_A01P"
-        },
-        "devmon_info": {
-          "project_name": "rubin_ultra",
-          "hw_rev_id": 1
         }
         
       }

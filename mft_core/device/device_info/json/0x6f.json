@@ -9,11 +9,6 @@
         "linkx_info": {
             "i2c_secondary" : 18,
             "addr_width" : 2
-        },
-        "devmon_info": {
-          "market_name": "",
-          "project_name": "menhit",
-          "hw_rev_id": -1
         }
     }
 }

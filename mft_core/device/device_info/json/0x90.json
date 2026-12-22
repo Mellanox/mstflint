@@ -9,11 +9,6 @@
         "linkx_info": {
             "i2c_secondary" : 118,
             "addr_width" : 2
-        },
-        "devmon_info": {
-            "market_name": "",
-            "project_name": "sagittaz",
-            "hw_rev_id": -1
         }
     }
 }

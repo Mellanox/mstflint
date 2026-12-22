@@ -11,6 +11,7 @@
 #include "tools_layouts/reg_access_hca_layouts.h"
 #include "reg_access/reg_access.h"
 #include "common/tools_time.h"
+#include "nvtoolslogger/nvtoolslogger_c.h"
 
 dm_dev_id_t mcables_get_connected_device_type(mfile* mf)
 {
@@ -114,8 +115,11 @@ int is_secondary(mfile* mf, bool* isSecondary)
         return MCABLES_ACCESS_ERROR;
     }
 #ifdef ENABLE_MST_DEV_I2C
-    if (mcables_is_i2c_vmdl(mf))
+    // A cable reached over direct I2C has no parent ASIC to answer PMAOS, so it is always primary.
+    if (mcables_is_i2c_vmdl(mf) || ctx->cable_access == MLXCABLES_MTUSB_ACCESS)
     {
+        CABLE_ACCESS_LOG_DEBUG("Cable accessed over direct I2C (src_tp=0x%x), skipping PMAOS secondary check",
+                               ctx->src_tp);
         *isSecondary = false;
         return ret;
     }
@@ -126,9 +130,11 @@ int is_secondary(mfile* mf, bool* isSecondary)
     struct reg_access_switch_pmaos_reg_ext pmaos;
     memset(&pmaos, 0, sizeof(pmaos));
     pmaos.module = ctx->port;
-    if (reg_access_pmaos(mf, REG_ACCESS_METHOD_GET, &pmaos))
+    int rc = reg_access_pmaos(mf, REG_ACCESS_METHOD_GET, &pmaos);
+    if (rc)
     {
-        printf("-E- Failed to get the module state from the cable\n");
+        // FW refuses PMAOS for SW-controlled modules (e.g. DVS independent module mode).
+        CABLE_ACCESS_LOG_WARNING("Failed to read PMAOS for module %d, rc=%d", ctx->port, rc);
         ret = MCABLES_REG_FAILED;
     }
     mf->tp = tmp_tp;
@@ -379,7 +385,7 @@ bool cableAccess::isSecondary()
     bool isSecondary = false;
     if (is_secondary(_mf, &isSecondary) != MCABLES_OK)
     {
-        // PMAOS is not readable when the modules are SW controlled; treat the cable as primary, like MFT.
+        CABLE_ACCESS_LOG_WARNING("Failed to get the module state from the cable, treating it as primary");
         return false;
     }
     return isSecondary;

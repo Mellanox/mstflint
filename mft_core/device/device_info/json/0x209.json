@@ -73,11 +73,6 @@
       "is_dynamic_device_without_irisc_id": false,
       "support_nvrisc": false
     },
-    "devmon_info": {
-      "market_name": "4115",
-      "project_name": "shomron",
-      "hw_rev_id": -1
-    },
     "mtcr_icmd_info": {
       "cmd_ptr_address": 0,
       "cmd_ptr_bitlen": 24,

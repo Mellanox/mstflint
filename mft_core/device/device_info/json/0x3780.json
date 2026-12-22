@@ -60,11 +60,6 @@
       "is_dynamic_device_without_irisc_id": true,
       "support_nvrisc": true
     },
-    "devmon_info": {
-      "market_name": "FN100",
-      "project_name": "feynman",
-      "hw_rev_id": -1
-    },
     "mtcr_icmd_info": {
       "cmd_ptr_address": 51380224,
       "cmd_ptr_bitlen": 32,

@@ -8,11 +8,6 @@
         },
         "cable_info": {
             "cable_type": "CMIS"
-        },
-        "devmon_info": {
-          "market_name": "",
-          "project_name": "cable_cmis",
-          "hw_rev_id": 0
         }
     }
 }

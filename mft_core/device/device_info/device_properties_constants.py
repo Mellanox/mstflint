@@ -119,11 +119,6 @@ PROP_SUPPORT_PHY_UC = "supportPhyUc"
 PROP_IS_DYNAMIC_DEVICE_WITHOUT_IRISC_ID = "is_dynamic_device_without_irisc_id"
 PROP_SUPPORT_NVRISC = "support_nvrisc"
 
-# Devmon properties
-PROP_MARKET_NAME = "market_name"
-PROP_PROJECT_NAME = "project_name"
-PROP_HW_REV_ID = "hw_rev_id"
-
 # ICMD properties
 PROP_CMD_PTR_ADDRESS = "cmd_ptr_address"
 PROP_CMD_PTR_BITLEN = "cmd_ptr_bitlen"

@@ -34,6 +34,7 @@
 
 #include <iostream>
 #include <cstring>
+#include <sys/stat.h>
 
 #include "common/tools_version.h"
 
@@ -109,6 +110,15 @@ bool parsePositiveCount(const std::string& value, uint32_t max, uint32_t& out)
 bool isAbsolutePath(const std::string& path)
 {
     return !path.empty() && path[0] == '/';
+}
+
+// The file sink can only open a regular file; a directory would make every tool fail to
+// open it and fall back to logging on the console while the config still reports "file".
+bool isDirectoryPath(const std::string& path)
+{
+    struct stat st;
+    bool isExistingDir = stat(path.c_str(), &st) == 0 && S_ISDIR(st.st_mode);
+    return isExistingDir || path[path.size() - 1] == '/';
 }
 } // namespace
 
@@ -317,15 +327,21 @@ ParseStatus LogConfigUi::HandleOption(std::string name, std::string value)
         {
             _logFilePath.clear();
         }
-        else if (isAbsolutePath(value))
-        {
-            _logFilePath = value;
-        }
-        else
+        else if (!isAbsolutePath(value))
         {
             std::cerr << "Error: Invalid path '" << value << "' for --" << LOG_FILE_FLAG
                       << ". Expected an absolute path or '" << LOG_FILE_DEFAULT_VALUE << "'." << std::endl;
             return PARSE_ERROR;
+        }
+        else if (isDirectoryPath(value))
+        {
+            std::cerr << "Error: Invalid path '" << value << "' for --" << LOG_FILE_FLAG
+                      << ". Expected a file path, not a directory." << std::endl;
+            return PARSE_ERROR;
+        }
+        else
+        {
+            _logFilePath = value;
         }
         _hasLogFilePath = true;
         _sinksToEnable.push_back(Sink::FILE_SINK);
