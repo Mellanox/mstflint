@@ -90,6 +90,15 @@ bool L4CertOps::checkCert(const std::vector<u_int8_t>& der)
     return true;
 }
 
+const char* L4CertOps::flagNotForOperation(const std::string& operation, bool hasOutputFile)
+{
+    if (hasOutputFile && operation == "burn")
+    {
+        return "--output_file";
+    }
+    return NULL;
+}
+
 void L4CertOps::appendCrc(std::vector<u_int8_t>& der)
 {
     u_int32_t crc = pldm_crc32(der.empty() ? NULL : &der[0], der.size());
@@ -271,12 +280,12 @@ bool L4CertOps::deviceFamily(mfile* mf, std::string& family)
     }
     if (type == DeviceConnectX9)
     {
-        family = "CX9";
+        family = L4_FAMILY_CX9;
     }
     else if (type == DeviceBlueField4)
     {
         // BF4.0 and BF4.1 cannot be told apart yet (open question).
-        family = "BF4.1";
+        family = L4_FAMILY_BF4U;
     }
     else
     {
