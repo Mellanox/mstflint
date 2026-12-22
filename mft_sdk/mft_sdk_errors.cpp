@@ -35,7 +35,7 @@
  */
 
 #include "mft_sdk/mft_sdk_errors.h"
-#include "mft_sdk/mft_sdk_call.h"
+#include "mft_sdk/mft_sdk_call.hpp"
 #include "mft_sdk/mft_sdk_class.hpp"
 #include <cstdarg>
 #include <cstdio>

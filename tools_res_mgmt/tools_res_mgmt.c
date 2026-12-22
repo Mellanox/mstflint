@@ -44,11 +44,6 @@
 #include <mtcr_ib_res_mgt.h>
 #endif
 
-#ifdef __WIN__
-#include <process.h>
-#define getpid() _getpid()
-#endif
-
 #include "tools_res_mgmt.h"
 #include "tools_time.h"
 
@@ -241,7 +236,7 @@ static trm_sts lock_hw_semaphore(mfile* mf, u_int32_t addr, unsigned int max_ret
     while (((rc = mread4(mf, addr, &val)) == 4) && val == 1 && cnt < max_retries)
     {
         cnt++;
-        int sleep_time = sleep_t != 0 ? sleep_t : ((rand() % 5) + 1);
+        int sleep_time = sleep_t != 0 ? sleep_t : (int)(mft_backoff_ms(5) + 1);
         msleep(sleep_time);
     }
 
@@ -275,22 +270,18 @@ static trm_sts unlock_hw_semaphore(mfile* mf, u_int32_t addr)
  ************************************/
 static trm_sts lock_icommand_gateway_semaphore(mfile* mf, u_int32_t addr, unsigned int max_retries)
 {
-    static u_int32_t pid = 0;
+    u_int32_t owner = tools_semaphore_owner();
     u_int32_t read_val = 0;
     unsigned cnt = 0;
 
-    if (!pid)
-    {
-        pid = getpid();
-    }
     do
     { // loop while the semaphore is taken by someone else
         if (cnt++ > max_retries)
         {
             return TRM_STS_RES_BUSY;
         }
-        // write pid to semaphore
-        if (MWRITE4_SEMAPHORE(mf, addr, pid))
+        // write owner to semaphore
+        if (MWRITE4_SEMAPHORE(mf, addr, owner))
         {
             return TRM_STS_CR_ACCESS_ERR;
         }
@@ -299,12 +290,12 @@ static trm_sts lock_icommand_gateway_semaphore(mfile* mf, u_int32_t addr, unsign
         {
             return TRM_STS_CR_ACCESS_ERR;
         }
-        if (read_val == pid)
+        if (read_val == owner)
         {
             break;
         }
-        msleep(((rand() % 5) + 1));
-    } while (read_val != pid);
+        msleep(mft_backoff_ms(5) + 1);
+    } while (read_val != owner);
     return TRM_STS_OK;
 }
 
@@ -421,7 +412,7 @@ static trm_sts lock_vs_mad_semaphore(trm_ctx trm, trm_resourse resource, unsigne
         rc = mib_semaphore_lock_vs_mad(trm->mf, SMP_SEM_LOCK, g_vsec_sem_addr[resource], 0, &new_lock_key, &is_leaseable, &new_lease_exponent, SEM_LOCK_SET);
         if (rc == (int)ME_MAD_BUSY || new_lock_key == 0)
         {
-            msleep(((rand() % 5) + 1));
+            msleep(mft_backoff_ms(5) + 1);
         }
     } while (rc == (int)ME_MAD_BUSY || new_lock_key == 0);
 

@@ -39,7 +39,7 @@
 #include <utility>
 #include <tuple>
 #include "mft_sdk/mft_sdk.h"
-#include "mft_sdk/mft_sdk_call.h"
+#include "mft_sdk/mft_sdk_call.hpp"
 #include "mft_sdk/mft_sdk_class.hpp"
 #include "mlxreg/mlxreg_sdk/mlxreg_sdk.h"
 
@@ -68,7 +68,7 @@ void addFieldsArray(MstPrmRegisterMap* map)
 // again rather than the library restarting it inside a request.
 MstStatus MftSdk::initMlxregSdkInstance()
 {
-    std::lock_guard<std::mutex> start(MftSdkCall::startMutex());
+    MftSdkSetup setup;
 #ifdef MFT_SDK_EXTERNAL
     _mlxregSdkInstance = std::unique_ptr<PrmRegSdk>(new PrmRegSdk(_deviceIdentifier.c_str()));
 #else
@@ -397,13 +397,13 @@ extern "C"
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
+        const MstStatus entry = MftSdkCall::usable();
+        if (entry != MST_SUCCESS)
+        {
+            return entry; // the map stays registered: it can be freed once the SDK is usable again
+        }
         if (registerMap->fields)
         {
-            const MstStatus status = MftSdkCall::usable(); // not a call: the free waits for no device
-            if (status != MST_SUCCESS)
-            {
-                return status;
-            }
             // Waits for a get or set that uses the array.
             if (!MftSdkCall::removeArray(registerMap->fields, registerMap->name, registerMap->number_of_fields))
             {

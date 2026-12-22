@@ -172,6 +172,20 @@ TEST_F(MftSdkDiscoveryNoDeviceTest, FailedOpenClearsHandleAndReleaseIsSafe)
     EXPECT_EQ(mstReleaseDeviceHandle(dev), MST_ERROR_INVALID_ARGUMENT);
 }
 
+// An empty identifier must be rejected before mopen, which fails on "" without setting
+// errno; otherwise the init error reads the misleading "mopen: Success".
+TEST_F(MftSdkDiscoveryNoDeviceTest, GetDeviceHandleEmptyIdentifier)
+{
+    MstDevice dev = nullptr;
+    MstStatus status = mstGetDeviceHandle(&dev, "");
+    EXPECT_EQ(status, MST_ERROR_FAILED_TO_OPEN_DEVICE);
+
+    const char* initErr = mstGetInitErrorString();
+    ASSERT_NE(initErr, nullptr);
+    EXPECT_GT(strlen(initErr), 0u) << "Empty identifier should produce an init error message";
+    EXPECT_EQ(strstr(initErr, "Success"), nullptr) << "Empty identifier reported the misleading 'Success'";
+}
+
 TEST_F(MftSdkDiscoveryNoDeviceTest, GetDeviceHandleByFwctlInvalid)
 {
     MstDevice dev = reinterpret_cast<MstDevice>(static_cast<uintptr_t>(0xAAAAAAAA));

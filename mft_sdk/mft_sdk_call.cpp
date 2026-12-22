@@ -33,12 +33,9 @@
  *  Version: $Id$
  *
  */
+#include "mft_sdk/mft_sdk_call.hpp"
 
-#include "mft_sdk/mft_sdk_call.h"
-
-#include <chrono>
 #include <condition_variable>
-#include <cstdint>
 #include <map>
 #include <string>
 #include <unordered_map>
@@ -47,7 +44,8 @@
 
 #include "mft_sdk/mft_sdk_class.hpp"
 
-// Ticket lock: the calls on one card get in strictly in arrival order (a std::mutex lets a caller that re-locks barge).
+// A handle's lane: a ticket lock, so its calls get in strictly in arrival order (a std::mutex lets a caller that
+// re-locks barge in ahead of the waiters).
 class MftSdkLane
 {
 public:
@@ -63,11 +61,19 @@ public:
         ++_serving;
         _turn.notify_all();
     }
+    bool idle() const noexcept { return _next == _serving; } // only where no other thread runs: a forked child
 
 private:
     std::mutex _mutex;
     std::condition_variable _turn;
     unsigned long _next = 0, _serving = 0;
+};
+
+struct MftSdkSlot
+{
+    std::unique_ptr<MftSdkLane> lane{new MftSdkLane}; // replaced in a forked child
+    std::unique_ptr<MftSdk> device; // null once the handle is released; changed only by the lane's holder
+    bool lost = false;              // in a forked child: a call on it was in progress at the fork
 };
 
 #ifdef __GLIBC__ // not in the unnamed namespace: gcc 15 gives them internal linkage there
@@ -77,78 +83,7 @@ extern "C" void* __dso_handle;
 
 namespace
 {
-// One queue for the whole SDK, in arrival order. Calls on cards go in together; a call that runs alone waits for those
-// inside, and everyone who arrives after it waits for it.
-class Gate
-{
-public:
-    void lock(bool alone) noexcept
-    {
-        std::unique_lock<std::mutex> guard(_mutex);
-        const unsigned long ticket = _next++;
-        _changed.wait(guard, [&] { return ticket == _head && !_alone && !_draining && !(alone && _shared); });
-        ++_head;
-        if (alone)
-        {
-            _alone = true;
-        }
-        else
-        {
-            ++_shared;
-        }
-        _changed.notify_all(); // the next ticket may go in too
-    }
-    void unlock(bool alone) noexcept
-    {
-        std::lock_guard<std::mutex> guard(_mutex);
-        if (alone)
-        {
-            _alone = false;
-        }
-        else
-        {
-            --_shared;
-        }
-        _changed.notify_all();
-    }
-    // fork(): stop admitting, wait for the calls inside, then hold the gate alone; unlock(true) ends it. At most one
-    // drain per admitted ticket, so forks in a loop cannot starve the queue. false: timed out, nothing held.
-    bool drainFor(std::chrono::milliseconds timeout) noexcept
-    {
-        std::unique_lock<std::mutex> guard(_mutex);
-        const std::chrono::steady_clock::time_point deadline = std::chrono::steady_clock::now() + timeout;
-        bool drained = _changed.wait_until(guard, deadline, [&] { return _head == _next || _head != _drainedAt; });
-        if (drained)
-        {
-            ++_draining;
-            drained = _changed.wait_until(guard, deadline, [&] { return !_shared && !_alone; });
-            --_draining;
-        }
-        if (drained)
-        {
-            _alone = true;
-            _drainedAt = _head;
-        }
-        _changed.notify_all();
-        return drained;
-    }
-
-private:
-    std::mutex _mutex;
-    std::condition_variable _changed;
-    unsigned long _next = 0, _head = 0; // tickets handed out / the ticket that goes in next
-    unsigned long _drainedAt = ~0UL;    // _head when a fork() last drained the gate
-    unsigned _shared = 0, _draining = 0;
-    bool _alone = false;
-};
-
-struct Entry
-{
-    MftSdk* device;
-    MftSdkLane* lane; // null: the device's calls run alone
-};
-typedef std::unordered_map<uintptr_t, Entry> Handles;
-
+typedef std::unordered_map<uintptr_t, std::shared_ptr<MftSdkSlot>> Handles;
 struct Array
 {
     std::string type;
@@ -156,71 +91,50 @@ struct Array
 };
 typedef std::map<const void*, Array> Arrays;
 
-enum
-{
-    TAKEN_NOTHING,
-    TAKEN_NESTED, // a call inside another one that already covers it
-    TAKEN_LANE,   // the card's lane, then the gate shared
-    TAKEN_ALONE   // the gate alone
-};
-
-const std::chrono::milliseconds FORK_WAIT(60000);   // longest a fork() waits for the SDK calls in progress
 const uintptr_t HANDLE_TAG = 0x4d46540000000000ULL; // non-canonical: no address equals a handle
 
 // Never destroyed: exit() must not destroy what a running call or a waiter uses.
-Gate* const g_gate = new Gate;
-std::map<std::string, MftSdkLane>* const g_lanes = new std::map<std::string, MftSdkLane>; // changed only alone
+std::mutex g_handlesMutex; // guards g_handles and g_lastId, never held while waiting for a lane
 Handles* const g_handles = new Handles;
-Arrays* const g_arrays = new Arrays;
-std::mutex g_handlesMutex; // guards g_handles, g_lastId and g_arrays: a device call looks its handle up before it waits
 uintptr_t g_lastId = 0;
-std::mutex g_startMutex;
+std::mutex g_arraysMutex; // guards g_arrays
+Arrays* const g_arrays = new Arrays;
+MftSdkLane* g_setup = new MftSdkLane; // see MftSdkSetup; replaced in a forked child
+bool g_unusable = false;              // set only in a child forked inside an SDK call, setup or fork handler
 
-struct Context // this thread's public calls (trivial type: no TLS destructor)
+thread_local MftSdkSlot* t_slot = nullptr; // the handle whose lane this thread's call holds
+thread_local bool t_inSetup = false;       // this thread is inside an MftSdkSetup scope
+
+enum ForkState
 {
-    unsigned depth;
-    bool alone;
-    MftSdkLane* lane;
+    FORK_NONE,
+    FORK_LOCKED, // this thread's fork() holds the SDK's global locks
+    FORK_INSIDE  // this thread forks inside an SDK call or setup: the child cannot trust the SDK's state
 };
-thread_local Context t_call;
-thread_local char t_fork = 0;           // 1: this thread's fork() holds the drained gate; 2: its drain timed out;
-                                        // 3: it holds nothing (a fork() inside a call or in an unusable process)
-thread_local int t_forkCancel;          // the cancel state this thread's fork() parent or child handler restores
-thread_local unsigned t_forkNested = 0; // fork()s from this thread's fork handlers while t_fork is set
-bool g_unusable = false;                // set only in a child forked inside a call, inside another fork() or after
-                                        // a timed-out drain
+thread_local ForkState t_fork = FORK_NONE;
+thread_local int t_forkCancel = 0;      // the cancel state this thread's fork() restores
+thread_local unsigned t_forkNested = 0; // fork()s from this thread's fork handlers
 
-// The handle table's lock, unless this thread's fork() holds it: its fork handlers may call the SDK.
-std::unique_lock<std::mutex> lockHandles()
-{
-    return t_fork == 1 ? std::unique_lock<std::mutex>() : std::unique_lock<std::mutex>(g_handlesMutex);
-}
-
-MftSdk* find(MstDevice handle, MftSdkLane** lane)
-{
-    const std::unique_lock<std::mutex> guard = lockHandles();
-    const Handles::const_iterator it = g_handles->find(reinterpret_cast<uintptr_t>(handle));
-    if (it == g_handles->end())
-    {
-        return nullptr;
-    }
-    *lane = it->second.lane;
-    return it->second.device;
-}
-
+// The standard fork() handlers: the forking thread takes the SDK's global locks, so the child gets them in a known
+// state. They do not wait for device calls: in the child, a handle whose call was in progress, or queued, at the fork
+// fails its calls, and every other handle keeps working.
 void forkPrepare()
 {
-    if (t_fork)
+    if (t_fork != FORK_NONE)
     {
-        ++t_forkNested; // the outer fork() keeps what it holds
+        ++t_forkNested; // a fork() from a fork handler: the outer one keeps what it holds
         return;
     }
     pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, &t_forkCancel); // a cancel acts after the SDK's fork handlers
-    t_fork = t_call.depth || g_unusable ? 3 : g_gate->drainFor(FORK_WAIT) ? 1 : 2;
-    if (t_fork == 1)
+    if (t_slot || t_inSetup || g_unusable)
     {
-        g_handlesMutex.lock(); // the child must not copy it while another thread looks a handle up
+        t_fork = FORK_INSIDE; // this thread already holds a lane or the setup: taking more could deadlock
+        return;
     }
+    g_setup->lock();
+    g_handlesMutex.lock();
+    g_arraysMutex.lock();
+    t_fork = FORK_LOCKED;
 }
 
 void forkParent()
@@ -230,16 +144,19 @@ void forkParent()
         --t_forkNested;
         return;
     }
-    if (t_fork == 1)
+    if (t_fork == FORK_LOCKED)
     {
+        g_arraysMutex.unlock();
         g_handlesMutex.unlock();
-        g_gate->unlock(true);
+        g_setup->unlock();
     }
-    t_fork = 0;
+    t_fork = FORK_NONE;
     pthread_setcancelstate(t_forkCancel, &t_forkCancel);
 }
 
-void forkChild() // never unlock or notify what another thread held: it and its waiters do not exist here
+// The other threads do not exist here: what they held or waited for is replaced, never unlocked. The objects replaced
+// are never destroyed, as their mutexes may be locked.
+void forkChild()
 {
     if (t_forkNested)
     {
@@ -247,156 +164,183 @@ void forkChild() // never unlock or notify what another thread held: it and its 
         g_unusable = true;
         return;
     }
-    if (t_fork == 1)
+    if (t_fork == FORK_LOCKED)
     {
-        new (g_gate) Gate();
-        g_handlesMutex.unlock(); // this thread's, from forkPrepare
-        for (std::map<std::string, MftSdkLane>::iterator it = g_lanes->begin(); it != g_lanes->end(); ++it)
+        g_arraysMutex.unlock();
+        g_handlesMutex.unlock();
+        g_setup = new MftSdkLane;
+        for (Handles::value_type& entry : *g_handles)
         {
-            new (&it->second) MftSdkLane();
+            MftSdkSlot& slot = *entry.second;
+            slot.lost = slot.lost || !slot.lane->idle();
+            slot.lane.release();
+            slot.lane.reset(new MftSdkLane);
         }
     }
     else
     {
-        g_unusable = true; // a call was running at the fork: what it changed may be half done
+        g_unusable = true;
     }
-    t_fork = 0;
+    t_fork = FORK_NONE;
     pthread_setcancelstate(t_forkCancel, &t_forkCancel);
 }
 
-#ifdef __GLIBC__ // what libc_nonshared.a's pthread_atfork does; aarch64 glibc exports no pthread_atfork
+// A failure (ENOMEM) leaves fork() as it was without the SDK's handlers.
+#ifdef __GLIBC__ // pthread_atfork itself, as libc_nonshared.a defines it: the build's glibc links no such archive
 const int g_atfork = __register_atfork(forkPrepare, forkParent, forkChild, __dso_handle);
 #else
 const int g_atfork = pthread_atfork(forkPrepare, forkParent, forkChild);
 #endif
+
+std::shared_ptr<MftSdkSlot> find(MstDevice handle)
+{
+    std::lock_guard<std::mutex> guard(g_handlesMutex);
+    const Handles::const_iterator it = g_handles->find(reinterpret_cast<uintptr_t>(handle));
+    return it == g_handles->end() ? std::shared_ptr<MftSdkSlot>() : it->second;
+}
 } // namespace
 
-// In a child forked inside a call or inside another fork(), and in this thread's fork handlers while its fork() holds
-// nothing (a timed-out drain, a fork() inside a call) or is nested in another, the SDK's state may be half changed:
-// calls fail without touching it.
-MstStatus MftSdkCall::usable()
-{
-    return g_unusable || t_fork >= 2 || t_forkNested ? MST_ERROR_UNKNOWN : MST_SUCCESS;
-}
-
-MftSdkCall::MftSdkCall() : _device(nullptr), _status(usable()), _lane(nullptr), _taken(TAKEN_NOTHING)
+MftSdkCall::MftSdkCall(MstDevice handle) :
+    _device(nullptr), _status(MST_ERROR_INVALID_ARGUMENT), _nested(false), _cancelState(0)
 {
     pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, &_cancelState); // a cancelled waiter would leave its ticket behind
-    if (_status == MST_SUCCESS)
+    const MstStatus entry = usable();
+    if (entry != MST_SUCCESS)
     {
-        enter(true, nullptr);
+        _status = entry;
+        return;
     }
-}
-
-MftSdkCall::MftSdkCall(MstDevice handle) : _device(nullptr), _status(usable()), _lane(nullptr), _taken(TAKEN_NOTHING)
-{
-    pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, &_cancelState);
-    MftSdkLane* lane = nullptr;
-    if (_status == MST_SUCCESS && find(handle, &lane) && enter(lane == nullptr, lane))
+    std::shared_ptr<MftSdkSlot> slot = find(handle);
+    if (!slot)
     {
-        _device = find(handle, &lane); // null if it was closed while this call waited
+        return; // MST_ERROR_INVALID_ARGUMENT
     }
-    if (_status == MST_SUCCESS && !_device)
+    if (slot->lost)
     {
-        _status = MST_ERROR_INVALID_ARGUMENT;
+        _status = MST_ERROR_UNKNOWN;
+        return;
     }
-}
-
-// A call inside another one passes through when the outer call covers it; one that could deadlock is refused.
-bool MftSdkCall::enter(bool alone, MftSdkLane* lane)
-{
-    Context& call = t_call;
-    if (call.depth || t_fork == 1) // t_fork 1: an earlier fork handler of this thread, which holds the gate alone
+    if (t_slot)
     {
-        if (!call.alone && t_fork != 1 && (alone || lane != call.lane))
-        {
-            _status = MST_ERROR_NOT_SUPPORTED;
-            return false;
-        }
-        _taken = TAKEN_NESTED;
+        // A call inside a call on another handle could wait for a thread that waits for this one.
+        _nested = t_slot == slot.get();
+        _status = _nested ? MST_SUCCESS : MST_ERROR_NOT_SUPPORTED;
+        _device = _nested ? slot->device.get() : nullptr;
+        return;
     }
-    else
-    {
-        if (lane)
-        {
-            lane->lock(); // the lane before the gate: a card's waiting calls hold no place in the queue
-        }
-        g_gate->lock(alone);
-        _taken = alone ? TAKEN_ALONE : TAKEN_LANE;
-        _lane = lane;
-        call.alone = alone;
-        call.lane = lane;
-    }
-    ++call.depth;
-    return true;
+    slot->lane->lock();
+    _slot = std::move(slot);
+    t_slot = _slot.get();
+    _device = _slot->device.get(); // null if the handle was released while this call waited
+    _status = _device ? MST_SUCCESS : MST_ERROR_INVALID_ARGUMENT;
 }
 
 MftSdkCall::~MftSdkCall()
 {
-    if (_taken != TAKEN_NOTHING)
+    if (_slot)
     {
-        --t_call.depth;
-    }
-    if (_taken > TAKEN_NESTED && !g_unusable)
-    {
-        g_gate->unlock(_taken == TAKEN_ALONE);
-        if (_lane)
-        {
-            _lane->unlock();
-        }
+        t_slot = nullptr;
+        _slot->lane->unlock();
     }
     pthread_setcancelstate(_cancelState, &_cancelState);
 }
 
 MstDevice MftSdkCall::publish(std::unique_ptr<MftSdk> device)
 {
-    const std::string slot = device->pciSlot();
-    MftSdkLane* lane = slot.empty() ? nullptr : &(*g_lanes)[slot]; // lanes are never erased
-    const std::unique_lock<std::mutex> guard = lockHandles();
+    std::shared_ptr<MftSdkSlot> slot = std::make_shared<MftSdkSlot>();
+    slot->device = std::move(device);
+    std::lock_guard<std::mutex> guard(g_handlesMutex);
     const uintptr_t id = HANDLE_TAG | ++g_lastId;
-    (*g_handles)[id] = Entry{device.get(), lane}; // a throw here leaves the device owned by the unique_ptr
-    device.release();
+    (*g_handles)[id] = slot; // a throw here leaves the device owned by the slot, which frees it
     return reinterpret_cast<MstDevice>(id);
 }
 
-MftSdk* MftSdkCall::unpublish(MstDevice handle)
+MstStatus MftSdkCall::release(MstDevice handle)
 {
-    const std::unique_lock<std::mutex> guard = lockHandles();
-    const Handles::iterator it = g_handles->find(reinterpret_cast<uintptr_t>(handle));
-    if (it == g_handles->end())
+    const MstStatus entry = usable();
+    if (entry != MST_SUCCESS)
     {
-        return nullptr;
+        return entry;
     }
-    MftSdk* device = it->second.device;
-    g_handles->erase(it);
-    return device;
+    if (t_slot)
+    {
+        return MST_ERROR_NOT_SUPPORTED; // its lane could be the one this thread holds
+    }
+    std::shared_ptr<MftSdkSlot> slot;
+    {
+        std::lock_guard<std::mutex> guard(g_handlesMutex);
+        const Handles::iterator it = g_handles->find(reinterpret_cast<uintptr_t>(handle));
+        if (it == g_handles->end())
+        {
+            return MST_ERROR_INVALID_ARGUMENT;
+        }
+        slot = std::move(it->second);
+        g_handles->erase(it); // later calls with this handle find nothing
+    }
+    if (slot->lost)
+    {
+        slot->device.release(); // its state may be half changed: closing it could send commands
+        return MST_SUCCESS;
+    }
+    int cancelState = 0;
+    pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, &cancelState);
+    slot->lane->lock();
+    {
+        MftSdkSetup setup; // mclose
+        slot->device.reset();
+    }
+    slot->lane->unlock();
+    pthread_setcancelstate(cancelState, &cancelState);
+    return MST_SUCCESS;
 }
 
-std::mutex& MftSdkCall::startMutex()
+MstStatus MftSdkCall::usable()
 {
-    return g_startMutex;
+    if (g_unusable)
+    {
+        return MST_ERROR_UNKNOWN;
+    }
+    // Inside this thread's fork(), between forkPrepare and forkParent or forkChild, run the fork handlers registered
+    // before the SDK's; inside its setup scope runs code the SDK calls, such as an interposed libc function. This
+    // thread holds the SDK's locks in both, so a call from there would wait for itself.
+    return t_fork == FORK_NONE && !t_inSetup ? MST_SUCCESS : MST_ERROR_NOT_SUPPORTED;
+}
+
+MftSdkSetup::MftSdkSetup() : _cancelState(0)
+{
+    pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, &_cancelState); // a cancelled waiter would leave its ticket behind
+    g_setup->lock();
+    t_inSetup = true;
+}
+
+MftSdkSetup::~MftSdkSetup()
+{
+    t_inSetup = false;
+    g_setup->unlock();
+    pthread_setcancelstate(_cancelState, &_cancelState);
 }
 
 void MftSdkCall::addArray(const void* array, const char* type, uint32_t size)
 {
-    const std::unique_lock<std::mutex> guard = lockHandles();
+    std::lock_guard<std::mutex> guard(g_arraysMutex);
     g_arrays->insert(std::make_pair(array, Array{type, size}));
 }
 
 bool MftSdkCall::hasArray(const void* array, const char* type, uint32_t size, std::unique_lock<std::mutex>* hold)
 {
-    std::unique_lock<std::mutex> guard = lockHandles();
+    std::unique_lock<std::mutex> guard(g_arraysMutex);
+    const Arrays::const_iterator it = g_arrays->find(array);
+    const bool found = it != g_arrays->end() && it->second.type == type && size <= it->second.size;
     if (hold)
     {
         *hold = std::move(guard); // the caller keeps the registry locked
     }
-    const Arrays::const_iterator it = g_arrays->find(array);
-    return it != g_arrays->end() && it->second.type == type && size <= it->second.size;
+    return found;
 }
 
 bool MftSdkCall::removeArray(const void* array, const char* type, uint32_t size)
 {
-    const std::unique_lock<std::mutex> guard = lockHandles();
+    std::lock_guard<std::mutex> guard(g_arraysMutex);
     const Arrays::iterator it = g_arrays->find(array);
     if (it == g_arrays->end() || it->second.type != type || size > it->second.size)
     {

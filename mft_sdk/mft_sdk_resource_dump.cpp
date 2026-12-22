@@ -40,7 +40,7 @@
 #include <fstream>
 #include <string>
 #include "mft_sdk/mft_sdk.h"
-#include "mft_sdk/mft_sdk_call.h"
+#include "mft_sdk/mft_sdk_call.hpp"
 #include "mft_sdk/mft_sdk_class.hpp"
 #include "dump_command.h"
 #include "query_command.h"
