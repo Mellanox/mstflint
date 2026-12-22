@@ -301,8 +301,9 @@ MstStatus MftSdkCall::usable()
         return MST_ERROR_UNKNOWN;
     }
     // Inside this thread's fork(), between forkPrepare and forkParent or forkChild, run the fork handlers registered
-    // before the SDK's: this thread holds the SDK's locks, so any call from them would wait for itself.
-    return t_fork == FORK_NONE ? MST_SUCCESS : MST_ERROR_NOT_SUPPORTED;
+    // before the SDK's; inside its setup scope runs code the SDK calls, such as an interposed libc function. This
+    // thread holds the SDK's locks in both, so a call from there would wait for itself.
+    return t_fork == FORK_NONE && !t_inSetup ? MST_SUCCESS : MST_ERROR_NOT_SUPPORTED;
 }
 
 MftSdkSetup::MftSdkSetup() : _cancelState(0)

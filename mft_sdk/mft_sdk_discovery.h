@@ -48,6 +48,9 @@
  *   concurrently.
  * - Two handles to one device are independent. Do not issue conflicting operations through them at the same time,
  *   such as clearing counters through one handle while reading them through the other.
+ * - Code that the SDK runs on the calling thread while it opens, lists or closes devices (such as an
+ *   interposed libc function) gets MST_ERROR_NOT_SUPPORTED from SDK functions, with the same exceptions as a fork
+ *   handler (see fork() below). Inside a device call, a call on another handle returns it as well.
  * - Threads that share a handle share its last error and syndrome. To read the error of each call reliably, give
  *   each thread its own handle. The error of a failed mstGetDeviceHandle call is kept per thread.
  *
