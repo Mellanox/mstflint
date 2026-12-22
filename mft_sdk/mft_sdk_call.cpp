@@ -92,7 +92,7 @@ Handles* const g_handles = new Handles;
 uintptr_t g_lastId = 0;
 std::mutex g_arraysMutex; // guards g_arrays
 Arrays* const g_arrays = new Arrays;
-std::mutex g_startMutex;
+MftSdkLane* const g_setup = new MftSdkLane;
 
 thread_local MftSdkSlot* t_slot = nullptr; // the handle whose lane this thread's call holds
 
@@ -168,15 +168,25 @@ MstStatus MftSdkCall::release(MstDevice handle)
     int cancelState = 0;
     pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, &cancelState);
     slot->lane.lock();
-    slot->device.reset();
+    {
+        MftSdkSetup setup; // mclose
+        slot->device.reset();
+    }
     slot->lane.unlock();
     pthread_setcancelstate(cancelState, &cancelState);
     return MST_SUCCESS;
 }
 
-std::mutex& MftSdkCall::startMutex()
+MftSdkSetup::MftSdkSetup() : _cancelState(0)
 {
-    return g_startMutex;
+    pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, &_cancelState); // a cancelled waiter would leave its ticket behind
+    g_setup->lock();
+}
+
+MftSdkSetup::~MftSdkSetup()
+{
+    g_setup->unlock();
+    pthread_setcancelstate(_cancelState, &_cancelState);
 }
 
 void MftSdkCall::addArray(const void* array, const char* type, uint32_t size)

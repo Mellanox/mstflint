@@ -62,7 +62,6 @@ public:
     // Waits for the handle's calls in progress, then closes its device. MST_ERROR_INVALID_ARGUMENT for an unknown
     // handle.
     static MstStatus release(MstDevice handle);
-    static std::mutex& startMutex(); // held while a backend opens its device and parses its ADB (process-wide state)
     // The arrays of the caller's maps that the SDK allocated and has not freed, each with the type it was built for (an
     // HCA capability array its capability type, a PRM fields array its register name) and its size. A map call takes no
     // other array, nor a map that counts more entries than its array has. hasArray can move its lock into hold:
@@ -79,6 +78,23 @@ private:
     MftSdk* _device;
     MstStatus _status;
     bool _nested; // inside a call on the same handle: holds nothing of its own
+    int _cancelState;
+};
+
+// The scope in which devices open, close or are listed, and in which a backend starts (mopen + ADB parse): mtcr keeps
+// process-wide state for those, such as the forced I2C address, the GPU BAR size and the VFIO device registry, and a
+// backend start opens its device again. One scope at a time, in arrival order; a pthread_cancel acts after it ends.
+// Taken inside a device call, never the other way around. Defined in
+// mft_sdk_call.cpp.
+class MftSdkSetup
+{
+public:
+    MftSdkSetup();
+    ~MftSdkSetup();
+
+private:
+    MftSdkSetup(const MftSdkSetup&);
+    MftSdkSetup& operator=(const MftSdkSetup&);
     int _cancelState;
 };
 
