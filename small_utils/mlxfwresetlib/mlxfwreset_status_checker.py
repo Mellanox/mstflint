@@ -77,8 +77,10 @@ class FirmwareResetStatusChecker(object):
 
     def UpdateUptimeAfterReset(self):
         try:
-            self._UptimeAfterReset = self._RegAccessObj.getFWUptime()
+            # Taken before the read (and the before-time after its read), so elapsed never exceeds the
+            # time between the two FW samples and a slow read can't make a missed reset look done
             self._UptimeAfterTime = _now()
+            self._UptimeAfterReset = self._RegAccessObj.getFWUptime()
             self._UptimeAfterStatus = FirmwareResetStatusChecker.FirmwareUptimeStatusAfterDone
         except Exception as e:
             self._UptimeAfterStatus = FirmwareResetStatusChecker.FirmwareUptimeStatusError
