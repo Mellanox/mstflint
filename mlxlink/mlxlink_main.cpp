@@ -44,20 +44,9 @@ int main(int argc, char** argv)
         MlxlinkUi mlxlink;
         exitCode = mlxlink.run(argc, argv);
     }
-    catch (MlxRegException& exp)
-    {
-        MlxlinkRecord::printErr("-E- " + string(exp.what_s()));
-        exitCode = 1;
-    }
-    catch (AdbException& exp)
-    {
-        MlxlinkRecord::printErr("-E- " + string(exp.what_s()));
-        exitCode = 1;
-    }
     catch (const std::exception& exp)
     {
-        MlxlinkRecord::printErr("-E- General Exception: " + string(exp.what()));
-        exitCode = 1;
+        exitCode = reportUncaughtException(exp);
     }
     return exitCode;
 }
