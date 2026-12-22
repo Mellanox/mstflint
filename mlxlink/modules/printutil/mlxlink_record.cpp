@@ -153,11 +153,6 @@ std::string MlxlinkRecord::supported2Color(const std::string& supported)
     return (supported != "") ? ANSI_COLOR_GREEN : ANSI_COLOR_RED;
 }
 
-void MlxlinkRecord::changeColorOS(const std::string& color, bool newLine)
-{
-    changeColorOS(*MlxlinkRecord::cOut, color, newLine);
-}
-
 void MlxlinkRecord::changeColorOS(std::ostream& out, const std::string& color, bool newLine)
 {
     /* Colour is a console concern, and the gate belongs here rather than in each caller. Keyed on
@@ -176,8 +171,30 @@ void MlxlinkRecord::changeColorOS(std::ostream& out, const std::string& color, b
 #elif defined(_WIN32) || defined(_WIN64) || defined(__MINGW32__) || defined(__MINGW64__)
     if (console)
     {
-        short unsigned int col = MlxlinkRecord::getWinColor(color);
-        SetConsoleTextAttribute(GetStdHandle(&out == &std::cerr ? STD_ERROR_HANDLE : STD_OUTPUT_HANDLE), col);
+        const HANDLE handle = GetStdHandle(&out == &std::cerr ? STD_ERROR_HANDLE : STD_OUTPUT_HANDLE);
+
+        /* Remember what the operator had, once per handle, so a reset puts their scheme back. The
+         * reset used to write white, which left every console this ever painted light grey on exit
+         * - reachable now that errors and warnings paint it too.
+         */
+        static bool savedOut = false, savedErr = false;
+        static WORD originalOut = 0, originalErr = 0;
+        const bool isErr = (&out == &std::cerr);
+        bool& saved = isErr ? savedErr : savedOut;
+        WORD& original = isErr ? originalErr : originalOut;
+        if (!saved)
+        {
+            CONSOLE_SCREEN_BUFFER_INFO info;
+            if (GetConsoleScreenBufferInfo(handle, &info))
+            {
+                original = info.wAttributes;
+                saved = true;
+            }
+        }
+
+        const short unsigned int col =
+          (saved && color == ANSI_COLOR_RESET) ? original : MlxlinkRecord::getWinColor(color);
+        SetConsoleTextAttribute(handle, col);
     }
 #endif
     out << "";
@@ -367,12 +384,12 @@ std::ostream& operator<<(std::ostream& out, const MlxlinkRecord& mlxlinkRecord)
     out << mlxlinkRecord.key << std::setw(mlxlinkRecord.lineLen - mlxlinkRecord.key.length()) << ": ";
     if (changeColor)
     {
-        MlxlinkRecord::changeColorOS(mlxlinkRecord.color);
+        MlxlinkRecord::changeColorOS(out, mlxlinkRecord.color);
     }
     out << mlxlinkRecord.val << std::endl;
     if (changeColor)
     {
-        MlxlinkRecord::changeColorOS(ANSI_COLOR_RESET);
+        MlxlinkRecord::changeColorOS(out, ANSI_COLOR_RESET);
     }
     return out;
 }
