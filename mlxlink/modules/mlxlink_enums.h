@@ -2824,6 +2824,13 @@ enum TEST_MODE_FSM_STATE
     TEST_MODE_FSM_TUNING                      // Mode A links test mode FSM
 };
 
+enum PddrModuleInfoExt
+{
+    PDDR_MODULE_INFO_EXT_DBM = 0x0,
+    PDDR_MODULE_INFO_EXT_UW = 0x1,
+    PDDR_MODULE_INFO_EXT_TENTH_UW = 0x2
+};
+
 enum PMPE_MODULE_STATUS
 {
     PMPE_MODULE_STATUS_PLUGGED_ENABLED = 1,

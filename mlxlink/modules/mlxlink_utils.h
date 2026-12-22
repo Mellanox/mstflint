@@ -44,6 +44,12 @@
 
 using namespace std;
 
+#define PDDR_POWER_COUNTS_PER_MW 1000.0
+#define PDDR_TENTH_UW_COUNTS_PER_MW 10000.0
+#define POWER_NO_READING_DBM (-40.0f)
+#define PDDR_TENTH_UW_PER_UW 10
+#define PDDR_TENTH_UW_MATCH_TOLERANCE 10
+
 enum CABLE_MULTIPLIER
 {
     CABLE_0_0_MUL,
@@ -136,7 +142,8 @@ bool isQsfpCable(u_int32_t identifier);
 string getCmisCableType(u_int32_t cableType, u_int32_t cableLength);
 string getCableType(u_int32_t cableType);
 string getTemp(u_int32_t temp, int celsParam = 256);
-float getPower(u_int16_t power, bool isModuleExtSupported = false);
+float powerCountsToDbm(u_int16_t counts, double countsPerMilliWatt);
+float getPower(u_int16_t power, PddrModuleInfoExt moduleInfoExt = PDDR_MODULE_INFO_EXT_DBM);
 int getHeight(u_int16_t height);
 int getPhase(u_int8_t phase);
 int getVersion(u_int8_t version);

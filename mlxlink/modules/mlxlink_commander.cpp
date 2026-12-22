@@ -2437,7 +2437,7 @@ void MlxlinkCommander::preparePowerAndCdrSection(bool valid)
     setPrintVal(_moduleInfoCmd, "LOS Alarm", NA_FIELD_VALUE, ANSI_COLOR_RESET, true, valid);
 }
 
-void MlxlinkCommander::prepareDDMSection(bool valid, bool isModuleExtSupported)
+void MlxlinkCommander::prepareDDMSection(bool valid, PddrModuleInfoExt moduleInfoExt)
 {
     std::vector<float> rxPowerLane, txPowerLane, biasCurrentLane;
     float rxPowerHighTH, rxPowerLowTH, txPowerHighTH, txPowerLowTH;
@@ -2454,11 +2454,11 @@ void MlxlinkCommander::prepareDDMSection(bool valid, bool isModuleExtSupported)
 
     if (!_userInput._isEls)
     {
-        rxPowerHighTH = getPower(getFieldValue("rx_power_high_th"), isModuleExtSupported);
-        rxPowerLowTH = getPower(getFieldValue("rx_power_low_th"), isModuleExtSupported);
-        txPowerHighTH = getPower(getFieldValue("tx_power_high_th"), isModuleExtSupported);
-        txPowerLowTH = getPower(getFieldValue("tx_power_low_th"), isModuleExtSupported);
-        if (isModuleExtSupported)
+        rxPowerHighTH = getPower(getFieldValue("rx_power_high_th"), moduleInfoExt);
+        rxPowerLowTH = getPower(getFieldValue("rx_power_low_th"), moduleInfoExt);
+        txPowerHighTH = getPower(getFieldValue("tx_power_high_th"), moduleInfoExt);
+        txPowerLowTH = getPower(getFieldValue("tx_power_low_th"), moduleInfoExt);
+        if (moduleInfoExt != PDDR_MODULE_INFO_EXT_DBM)
         {
             rxPowerHighTH = convertFloatPrec(rxPowerHighTH);
             rxPowerLowTH = convertFloatPrec(rxPowerLowTH);
@@ -2469,8 +2469,8 @@ void MlxlinkCommander::prepareDDMSection(bool valid, bool isModuleExtSupported)
         for (u_int32_t lane = 0; lane < _numOfLanes; lane++)
         {
             string laneStr = to_string(_moduleLanesMapping[lane]);
-            rxPowerLane.push_back(getPower(getFieldValue("rx_power_lane" + laneStr), isModuleExtSupported));
-            txPowerLane.push_back(getPower(getFieldValue("tx_power_lane" + laneStr), isModuleExtSupported));
+            rxPowerLane.push_back(getPower(getFieldValue("rx_power_lane" + laneStr), moduleInfoExt));
+            txPowerLane.push_back(getPower(getFieldValue("tx_power_lane" + laneStr), moduleInfoExt));
         }
         rxPowerStr = getValueAndThresholdsStr<string, float>(getStringFromVector(rxPowerLane), rxPowerLowTH, rxPowerHighTH);
         txPowerStr = getValueAndThresholdsStr<string, float>(getStringFromVector(txPowerLane), txPowerLowTH, txPowerHighTH);
@@ -2503,8 +2503,8 @@ void MlxlinkCommander::prepareDDMSection(bool valid, bool isModuleExtSupported)
     setPrintVal(_moduleInfoCmd, "Temperature [C]", getValueAndThresholdsStr<string, string>(temp, tempLowTH, tempHighTH), ANSI_COLOR_RESET, true, valid);
     setPrintVal(_moduleInfoCmd, "Voltage [mV]", getValueAndThresholdsStr<float, float>(voltage, voltageLowTH, voltageHighTH), ANSI_COLOR_RESET, true, valid);
     setPrintVal(_moduleInfoCmd, "Bias Current [mA]", biasStr, ANSI_COLOR_RESET, true, valid);
-    setPrintVal(_moduleInfoCmd, "Rx Power Current [dBm]", rxPowerStr, ANSI_COLOR_RESET, true, valid);
-    setPrintVal(_moduleInfoCmd, "Tx Power Current [dBm]", txPowerStr, ANSI_COLOR_RESET, true, valid);
+    setPrintVal(_moduleInfoCmd, FIELD_RX_POWER_CURRENT, rxPowerStr, ANSI_COLOR_RESET, true, valid);
+    setPrintVal(_moduleInfoCmd, FIELD_TX_POWER_CURRENT, txPowerStr, ANSI_COLOR_RESET, true, valid);
 }
 
 string MlxlinkCommander::getValuesOfActiveLanes(const string& row, bool moduleLanes)
@@ -2851,22 +2851,54 @@ void MlxlinkCommander::initAdditionalModuleInfoFields(RegToModuleInfoFields& inf
                     "ELS Serial Number", _isCpo && _protoActive == ETH, false, true);
 }
 
-bool MlxlinkCommander::checkIfModuleExtSupported()
+// Firmware echoes back whatever encoding is requested, so the echo proves nothing; only the
+// readings tell the encodings apart. Leaves the page loaded at the encoding it returns.
+PddrModuleInfoExt MlxlinkCommander::getModuleInfoExtMode()
 {
-    bool isModuleExtSupported = false;
+    queryPddrModuleInfoPage("module_info_ext=" + to_string(PDDR_MODULE_INFO_EXT_DBM));
+    const u_int32_t dbmReading = getFieldValue("rx_power_high_th");
 
-    queryPddrModuleInfoPage("module_info_ext=0");
-    float rxPowerHighTH_sec = getFieldValue("rx_power_high_th");
+    queryPddrModuleInfoPage("module_info_ext=" + to_string(PDDR_MODULE_INFO_EXT_UW));
+    const u_int32_t uwReading = getFieldValue("rx_power_high_th");
 
-    queryPddrModuleInfoPage("module_info_ext=1");
-    float rxPowerHighTH_fst = getFieldValue("rx_power_high_th");
-
-    if (rxPowerHighTH_sec != rxPowerHighTH_fst)
+    if (uwReading == dbmReading)
     {
-        isModuleExtSupported = true;
+        queryPddrModuleInfoPage("module_info_ext=" + to_string(PDDR_MODULE_INFO_EXT_DBM));
+
+        return PDDR_MODULE_INFO_EXT_DBM;
     }
 
-    return isModuleExtSupported;
+    if (isTenthMicroWattHonoured(uwReading))
+    {
+        return PDDR_MODULE_INFO_EXT_TENTH_UW;
+    }
+
+    queryPddrModuleInfoPage("module_info_ext=" + to_string(PDDR_MODULE_INFO_EXT_UW));
+
+    return PDDR_MODULE_INFO_EXT_UW;
+}
+
+// One threshold reads ten times larger at 0.1 uW than at uW, so that ratio is what separates
+// firmware honouring the finer encoding from firmware answering the request with its uW counts;
+// a reading that merely differs from the dBm one does not. Rejecting the request outright is
+// another way of not honouring it, so a failed query is not allowed to lose the Module Info
+// section. Saturating the 16-bit field costs resolution and never prints a wrong number.
+bool MlxlinkCommander::isTenthMicroWattHonoured(u_int32_t uwReading)
+{
+    try
+    {
+        queryPddrModuleInfoPage("module_info_ext=" + to_string(PDDR_MODULE_INFO_EXT_TENTH_UW));
+    }
+    catch (const MlxRegException&)
+    {
+        return false;
+    }
+
+    const u_int32_t tenthUwReading = getFieldValue("rx_power_high_th");
+    const u_int32_t expected = uwReading * PDDR_TENTH_UW_PER_UW;
+    const u_int32_t delta = tenthUwReading > expected ? tenthUwReading - expected : expected - tenthUwReading;
+
+    return tenthUwReading != uwReading && delta <= PDDR_TENTH_UW_MATCH_TOLERANCE;
 }
 
 bool MlxlinkCommander::checkDPNvSupport()
@@ -2921,13 +2953,11 @@ void MlxlinkCommander::showModuleInfo()
         sendPrmReg(ACCESS_REG_PMAOS, REG_GET, "module=%d,slot_index=%d", _moduleNumber, _slotIndex);
 
         u_int32_t oper_status = getFieldValue("oper_status");
-        bool isModuleExtSupported = false;
         bool valid = (_cableMediaType != UNIDENTIFIED) && _plugged;
         setPrintTitle(_moduleInfoCmd, "Module Info", _productTechnology >= PRODUCT_16NM ? MODULE_INFO_AMBER : MODULE_INFO_LAST);
         if (!_isSwControled)
         {
-            isModuleExtSupported = checkIfModuleExtSupported();
-            prepareDDMSection(valid, isModuleExtSupported);
+            prepareDDMSection(valid, getModuleInfoExtMode());
         }
 
         prepareStaticInfoSection(valid);

@@ -35,6 +35,7 @@
  */
 
 #include <string.h>
+#include <algorithm>
 #include <cstddef>
 #include <cstdlib>
 #include <limits>
@@ -981,6 +982,20 @@ void MftSdk::setPowerAndCdrInfoFromJson(const Json::Value& moduleInfoJson, MstMo
                       moduleInfo->header, TELEMETRY_MODULE_INFO_CDR_RX);
     parseCdrLanesData(getJsonStringValue(moduleInfoJson, FIELD_CDR_TX), moduleInfo->powerAndCdrInfo.cdrTx,
                       moduleInfo->header, TELEMETRY_MODULE_INFO_CDR_TX);
+
+    const std::string rxPower = getJsonStringValue(moduleInfoJson, FIELD_RX_POWER_CURRENT);
+    if (rxPower != NA_FIELD_VALUE && !rxPower.empty() &&
+        parseModulePowerLanes(rxPower, moduleInfo->powerInfo.rxPowerCurrent))
+    {
+        mstQuerySetBit(moduleInfo->header, TELEMETRY_MODULE_INFO_RX_POWER_CURRENT);
+    }
+
+    const std::string txPower = getJsonStringValue(moduleInfoJson, FIELD_TX_POWER_CURRENT);
+    if (txPower != NA_FIELD_VALUE && !txPower.empty() &&
+        parseModulePowerLanes(txPower, moduleInfo->powerInfo.txPowerCurrent))
+    {
+        mstQuerySetBit(moduleInfo->header, TELEMETRY_MODULE_INFO_TX_POWER_CURRENT);
+    }
 }
 
 void MftSdk::setLatencyInfoFromJson(const Json::Value& moduleInfoJson, MstModuleInfo* moduleInfo)
@@ -994,7 +1009,16 @@ void MftSdk::setLatencyInfoFromJson(const Json::Value& moduleInfoJson, MstModule
                               moduleInfo->header, TELEMETRY_MODULE_INFO_ROUND_TRIP_LATENCY, parseFloatFromString);
 }
 
-bool MftSdk::parseSnrLanesFromString(const std::string& fieldValue, float* lanes)
+// 0.0 dBm is a healthy 1 mW, so neither a lane past the module's count nor one the module reports
+// as unavailable may be left reading it. Both carry the no-reading value the CLI prints instead.
+bool MftSdk::parseModulePowerLanes(const std::string& fieldValue, float* lanes)
+{
+    std::fill(lanes, lanes + MAX_NUM_OF_LANES, MST_MODULE_POWER_NO_READING_DBM);
+
+    return parseSnrLanesFromString(fieldValue, lanes, MST_MODULE_POWER_NO_READING_DBM);
+}
+
+bool MftSdk::parseSnrLanesFromString(const std::string& fieldValue, float* lanes, float unavailableLane)
 {
     if (fieldValue == NA_FIELD_VALUE || fieldValue.empty())
     {
@@ -1007,7 +1031,7 @@ bool MftSdk::parseSnrLanesFromString(const std::string& fieldValue, float* lanes
         const std::string& part = parts[i];
         if (part.empty() || part == NA_FIELD_VALUE)
         {
-            lanes[i] = 0.0f;
+            lanes[i] = unavailableLane;
         }
         else
         {
@@ -1018,7 +1042,7 @@ bool MftSdk::parseSnrLanesFromString(const std::string& fieldValue, float* lanes
             }
             catch (...)
             {
-                lanes[i] = 0.0f;
+                lanes[i] = unavailableLane;
             }
         }
     }

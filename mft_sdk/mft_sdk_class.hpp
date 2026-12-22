@@ -222,7 +222,8 @@ private:
                                       MstDate* manufacturingDate,
                                       mstQueryHeader& header,
                                       uint8_t bitIndex);
-    bool parseSnrLanesFromString(const std::string& fieldValue, float* lanes);
+    bool parseSnrLanesFromString(const std::string& fieldValue, float* lanes, float unavailableLane = 0.0f);
+    bool parseModulePowerLanes(const std::string& fieldValue, float* lanes);
     void parseCdrLanesData(const std::string& fieldValue, uint8_t* lanes, mstQueryHeader& header, uint8_t bitIndex);
     void parseLanesDataAsUint8(const std::string& fieldValue, uint8_t* lanes, mstQueryHeader& header, uint8_t bitIndex);
     ScientificNotation parseScientificNotation(const std::string& value);
