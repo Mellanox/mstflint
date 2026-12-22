@@ -5233,7 +5233,7 @@ int msem_flash_lock(mfile* mf, unsigned int max_retries)
             MTCR_LOG_DEBUG("MSEM flash semaphore is held by id 0x%x (rc=%d)", sem_val, rc);
             return rc ? rc : ME_SEM_LOCKED;
         }
-        msleep((rand() % 5) + 1);
+        msleep(mft_backoff_ms(5) + 1);
     }
 }
 

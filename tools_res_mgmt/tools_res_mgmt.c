@@ -241,7 +241,7 @@ static trm_sts lock_hw_semaphore(mfile* mf, u_int32_t addr, unsigned int max_ret
     while (((rc = mread4(mf, addr, &val)) == 4) && val == 1 && cnt < max_retries)
     {
         cnt++;
-        int sleep_time = sleep_t != 0 ? sleep_t : ((rand() % 5) + 1);
+        int sleep_time = sleep_t != 0 ? sleep_t : (int)(mft_backoff_ms(5) + 1);
         msleep(sleep_time);
     }
 
@@ -303,7 +303,7 @@ static trm_sts lock_icommand_gateway_semaphore(mfile* mf, u_int32_t addr, unsign
         {
             break;
         }
-        msleep(((rand() % 5) + 1));
+        msleep(mft_backoff_ms(5) + 1);
     } while (read_val != pid);
     return TRM_STS_OK;
 }
@@ -421,7 +421,7 @@ static trm_sts lock_vs_mad_semaphore(trm_ctx trm, trm_resourse resource, unsigne
         rc = mib_semaphore_lock_vs_mad(trm->mf, SMP_SEM_LOCK, g_vsec_sem_addr[resource], 0, &new_lock_key, &is_leaseable, &new_lease_exponent, SEM_LOCK_SET);
         if (rc == (int)ME_MAD_BUSY || new_lock_key == 0)
         {
-            msleep(((rand() % 5) + 1));
+            msleep(mft_backoff_ms(5) + 1);
         }
     } while (rc == (int)ME_MAD_BUSY || new_lock_key == 0);
 

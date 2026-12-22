@@ -558,9 +558,11 @@ static int is_fwctl_supported(mfile* mf, u_int32_t domain, u_int8_t bus, u_int8_
     switch (hw_dev_id & 0xffff)
     {
         case DeviceConnectX7_HwId:
+        case DeviceConnectX7_RMA_HwId:
         case DeviceConnectX8_HwId:
             break;
         case DeviceConnectX9_HwId:
+        case DeviceConnectX9_RMA_HwId:
             // BlueField-4 shares the ConnectX-9 HW device id, only its PCI device id tells them apart
             if (read_sysfs_pci_device_id_dbdf(domain, bus, dev, func, &pci_device_id) ||
                 is_bluefield4_pci_device(pci_device_id))

@@ -651,7 +651,7 @@ static int icmd_take_semaphore_com(mfile* mf, u_int32_t expected_read_val)
                 break;
             }
         }
-        msleep(rand() % 50);
+        msleep(mft_backoff_ms(50));
     } while (read_val != expected_read_val);
 
     mf->icmd.took_semaphore = 1;
