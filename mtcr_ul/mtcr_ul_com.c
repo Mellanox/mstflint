@@ -80,6 +80,8 @@
 #include <string.h>
 #include <stdlib.h>
 #include <libgen.h>
+#include <ctype.h>
+#include <strings.h>
 #include <sys/file.h>
 #include <linux/types.h>
 
@@ -95,6 +97,7 @@
 
 #include "common/bit_slice.h"
 #include "common/tools_time.h"
+#include "reg_access/reg_ids.h"
 #include "common/tools_endianness.h"
 #include "tools_utils.h"
 #include "mtcr_ul_com.h"
@@ -136,6 +139,15 @@ typedef enum
 #define DRIVER_CR_NAME "/dev/" DBDF "_mstcr"
 #define DRIVER_CONF_NAME "/dev/" DBDF "_mstconf"
 #define NET_DEV_PREFIX "net-"
+#define FWCTL_ACCESS_MODE_FIELD "access_mode"
+#define FWCTL_ACCESS_MODE_AUTO_FALLBACK "AUTO_FALLBACK"
+#define FWCTL_ACCESS_MODE_FWCTL_ONLY "FWCTL_ONLY"
+#define FWCTL_ACCESS_MODE_VSEC_ECAM_ONLY "VSEC_ECAM_ONLY"
+#define FWCTL_ACCESS_MODE_VSEC_LEGACY_ONLY "VSEC_LEGACY_ONLY"
+#ifndef MSTFLINT_CONF_FILE
+#define MSTFLINT_CONF_FILE "/etc/mstflint/mstflint.conf"
+#endif
+#define KERNEL_LOCKDOWN_FILE "/sys/kernel/security/lockdown"
 
 /* Forward decl*/
 static int get_inband_dev_from_pci(char* inband_dev, char* pci_dev);
@@ -688,6 +700,8 @@ end:
             mf->vsec_addr = conf_mf->vsec_addr;
             mf->functional_vsec_supp = conf_mf->functional_vsec_supp;
             mf->address_space = conf_mf->address_space;
+            mf->fwctl_fd = conf_mf->fwctl_fd; // PRM access uses the fwctl device the conf open mapped, if any
+            memcpy(ctx->fwctl_dbdf, conf_ctx->fwctl_dbdf, sizeof(ctx->fwctl_dbdf));
             ctx->res_fdlock = conf_ctx->fdlock;
             ctx->res_mread4 = conf_ctx->mread4;
             ctx->res_mwrite4 = conf_ctx->mwrite4;
@@ -1107,21 +1121,95 @@ static int nvml_open(mfile* mf, const char* name)
 #endif
 }
 
+static int parse_sysfs_pci_device_id_value(const char* buf, u_int16_t* pci_device_id)
+{
+    char* end = NULL;
+    unsigned long value;
+
+    if (!buf || !pci_device_id)
+    {
+        return -1;
+    }
+
+    errno = 0;
+    value = strtoul(buf, &end, 0);
+    if (errno != 0 || end == buf)
+    {
+        return -1;
+    }
+
+    while (*end == ' ' || *end == '\t' || *end == '\n' || *end == '\r')
+    {
+        end++;
+    }
+    if (*end != '\0')
+    {
+        return -1;
+    }
+
+    if (value > 0xFFFFUL)
+    {
+        return -1;
+    }
+
+    *pci_device_id = (u_int16_t)value;
+    return 0;
+}
+
+int read_sysfs_pci_device_id(const char* pci_dev_name, u_int16_t* pci_device_id)
+{
+    char path[128];
+    char buf[32];
+    FILE* f;
+
+    if (!pci_dev_name || !pci_device_id)
+    {
+        return -1;
+    }
+
+    snprintf(path, sizeof(path), "/sys/bus/pci/devices/%s/device", pci_dev_name);
+    f = fopen(path, "r");
+    if (!f)
+    {
+        return -1;
+    }
+    if (!fgets(buf, sizeof(buf), f))
+    {
+        fclose(f);
+        return -1;
+    }
+    fclose(f);
+
+    return parse_sysfs_pci_device_id_value(buf, pci_device_id);
+}
+
+int read_sysfs_pci_device_id_dbdf(unsigned int domain,
+                                  unsigned int bus,
+                                  unsigned int dev,
+                                  unsigned int func,
+                                  u_int16_t* pci_device_id)
+{
+    char pci_dev_name[32];
+
+    snprintf(pci_dev_name, sizeof(pci_dev_name), "%04x:%02x:%02x.%x", domain, bus, dev, func);
+    return read_sysfs_pci_device_id(pci_dev_name, pci_device_id);
+}
+
 /*
- * Read the PCI device id from sysfs into mf->pci_device_id.
- * Needed to disambiguate devices that share the same hw_dev_id over fwctl
+ * Fill the PCI details of a fwctl open from its sysfs device: mf->pci_device_id, and mf->dinfo with the BDF and the
+ * RDMA and net devices, as the PCI opens do. The PCI device id tells apart devices that share a hw_dev_id over fwctl
  * (e.g. BlueField4 and ConnectX9 both report 0x224).
- * On sysfs lookup failure, leave mf->pci_device_id unchanged; open still succeeds.
+ * The open succeeds without them, mf->dinfo then stays NULL.
  */
-static void fwctl_set_pci_device_id(mfile* mf, const char* full_path_name)
+static void fwctl_set_pci_info(mfile* mf, const char* full_path_name)
 {
     char device_link[128];
     char resolved[PATH_MAX];
     char name_copy[60];
-    char fname[128];
-    char inbuf[64] = {0};
     const char* node_name;
-    FILE* f;
+    const char* pci_name;
+    u_int16_t pci_device_id = 0;
+    unsigned int domain = 0, bus = 0, dev = 0, func = 0;
 
     strncpy(name_copy, full_path_name, sizeof(name_copy) - 1);
     name_copy[sizeof(name_copy) - 1] = '\0';
@@ -1135,23 +1223,42 @@ static void fwctl_set_pci_device_id(mfile* mf, const char* full_path_name)
     }
 
     // The resolved path basename is the PCI address (e.g. "0005:41:00.0").
-    snprintf(fname, sizeof(fname), "/sys/bus/pci/devices/%s/device", basename(resolved));
-    f = fopen(fname, "r");
-    if (f == NULL)
+    pci_name = basename(resolved);
+    if (read_sysfs_pci_device_id(pci_name, &pci_device_id) != 0)
     {
-        MTCR_LOG_WARNING("failed to open %s", fname);
-        return;
-    }
-    if (fgets(inbuf, sizeof(inbuf), f))
-    {
-        mf->pci_device_id = (u_int16_t)strtol(inbuf, NULL, 0);
-        MTCR_LOG_DEBUG("pci_device_id=0x%x", mf->pci_device_id);
+        MTCR_LOG_WARNING("failed to read pci device id for %s", resolved);
     }
     else
     {
-        MTCR_LOG_WARNING("failed to read pci device id from %s", fname);
+        mf->pci_device_id = pci_device_id;
+        MTCR_LOG_DEBUG("pci_device_id=0x%x", pci_device_id);
     }
-    fclose(f);
+
+    if (sscanf(pci_name, "%x:%x:%x.%x", &domain, &bus, &dev, &func) != 4)
+    {
+        MTCR_LOG_INFO("no PCI device info for %s: %s is not a PCI address", full_path_name, resolved);
+        return;
+    }
+    // The PCI function lets a register access reopen the device after its driver is reloaded
+    ul_ctx_t* ctx = mf->ul_ctx;
+    ctx->fwctl_dbdf[0] = domain;
+    ctx->fwctl_dbdf[1] = bus;
+    ctx->fwctl_dbdf[2] = dev;
+    ctx->fwctl_dbdf[3] = func;
+    if (init_dev_info_ul(mf, full_path_name, domain, bus, dev, func))
+    {
+        MTCR_LOG_INFO("no PCI device info for %s: reading the device info of %s failed", full_path_name, pci_name);
+    }
+}
+
+int is_cr_space_accessible(mfile* mf)
+{
+    if (!mf)
+    {
+        return 0;
+    }
+    // fwctl passes only PRM commands to FW, it has no path to CR space; a remote open has the server's access type
+    return mf->tp != MST_FWCTL_CONTROL_DRIVER && mtcr_remote_server_tp(mf) != MST_FWCTL_CONTROL_DRIVER;
 }
 
 static int fwctrl_driver_open(mfile* mf, const char* name)
@@ -1188,7 +1295,7 @@ static int fwctrl_driver_open(mfile* mf, const char* name)
     mf->bar_virtual_addr = NULL;
 
     fwctl_set_device_id(mf);
-    fwctl_set_pci_device_id(mf, full_path_name);
+    fwctl_set_pci_info(mf, full_path_name);
 
     MTCR_LOG_DEBUG("fwctl: device id is %d:", mf->device_hw_id);
     return 0;
@@ -1283,6 +1390,14 @@ end:
         init_dev_info_ul(mf, driver_conf_name, domain_p, bus_p, dev_p, func_p);
     }
 
+#if defined(__linux__) && !defined(__VMKERNEL_UW_NATIVE__)
+    /* Route PRM access through fwctl when mstflint.conf allows it and the device exposes one; CR space stays on the
+     * driver nodes. */
+    if (!rc && access_mode_allows_fwctl(ctx->access_mode))
+    {
+        open_fwctl_dev(mf, domain_p, (u_int8_t)bus_p, (u_int8_t)dev_p, (u_int8_t)func_p);
+    }
+#endif
     return rc;
 }
 
@@ -1547,54 +1662,6 @@ void set_fwctl_dev(char* fwctl_dev, u_int32_t domain, u_int8_t bus, u_int8_t dev
 
         if ((d == domain) && (b == bus) && (dv == dev) && (f == func)) {
             snprintf(fwctl_dev, DEV_NAME_SZ, "/dev/fwctl/%s", ent->d_name);
-            break;
-        }
-    }
-
-    closedir(dir);
-}
-
-void open_fwctl_dev(mfile* mf, u_int32_t domain, u_int8_t bus, u_int8_t dev, u_int8_t func)
-{
-    DIR          * dir;
-    struct dirent* ent;
-    char           link_path[PATH_MAX];
-    char           resolved_path[PATH_MAX];
-    unsigned int   d, b, dv, f;
-
-    dir = opendir("/sys/class/fwctl");
-    if (!dir) {
-        return;
-    }
-
-    while ((ent = readdir(dir)) != NULL) {
-        if (ent->d_name[0] == '.') {
-            continue;
-        }
-
-        snprintf(link_path, sizeof(link_path), "/sys/class/fwctl/%s/device", ent->d_name);
-
-        if (!realpath(link_path, resolved_path)) {
-            continue;
-        }
-
-        char* pci_name = basename(resolved_path);
-        if (!pci_name) {
-            continue;
-        }
-
-        if (sscanf(pci_name, "%8x:%x:%x.%x", &d, &b, &dv, &f) != 4) {
-            continue;
-        }
-
-        if ((d == domain) && (b == bus) && (dv == dev) && (f == func)) {
-            char fwctl_dev[DEV_NAME_SZ];
-            snprintf(fwctl_dev, DEV_NAME_SZ, "/dev/fwctl/%s", ent->d_name);
-            mf->fwctl_fd = open(fwctl_dev, O_RDWR | O_SYNC);
-            if (mf->fwctl_fd < 0) {
-                closedir(dir);
-                return;
-            }
             break;
         }
     }
@@ -2056,6 +2123,11 @@ static int mtcr_pciconf_mclose(mfile* mf)
         {
             close(mf->fd);
         }
+        if (mf->fwctl_fd > 0)
+        {
+            close(mf->fwctl_fd);
+            mf->fwctl_fd = -1;
+        }
         if (rc != 4)
         {
             return 1;
@@ -2357,6 +2429,20 @@ static int mtcr_pciconf_open(mfile* mf, const char* name, u_int32_t adv_opt)
         {
             MTCR_LOG_DEBUG("Failed to open cable device: %s", mf->dev_name);
             return -1;
+        }
+    }
+#endif
+
+#if defined(__linux__) && !defined(__VMKERNEL_UW_NATIVE__)
+    /* Route PRM access through fwctl when mstflint.conf allows it and the device exposes one. The access type stays
+     * pciconf so CR space keeps using VSEC, and maccess_reg() falls back to it when fwctl fails
+     * unless the paths in mstflint.conf exclude VSEC for PRM. */
+    {
+        unsigned domain = 0, bus = 0, dev = 0, func = 0;
+        if (access_mode_allows_fwctl(ctx->access_mode) &&
+            _extract_dbdf_from_full_name(name, &domain, &bus, &dev, &func) == 0)
+        {
+            open_fwctl_dev(mf, domain, (u_int8_t)bus, (u_int8_t)dev, (u_int8_t)func);
         }
     }
 #endif
@@ -4100,6 +4186,147 @@ void mpci_change_ul(mfile* mf)
     mf->res_fd = fd;
 }
 
+#if defined(__linux__) && !defined(__VMKERNEL_UW_NATIVE__)
+/* The file lists the lockdown modes with the active one in brackets, e.g. "none [integrity] confidentiality". */
+static int kernel_lockdown_enabled(void)
+{
+    char line[128] = {0};
+    char* mode = NULL;
+    FILE* f = fopen(KERNEL_LOCKDOWN_FILE, "r");
+
+    if (!f)
+    {
+        return 0;
+    }
+    if (!fgets(line, sizeof(line), f))
+    {
+        line[0] = '\0';
+    }
+    fclose(f);
+    mode = strchr(line, '[');
+    return mode && strchr(mode, ']') && strncmp(mode, "[none]", strlen("[none]")) != 0;
+}
+
+/* Copies the value of the uncommented "<key>=<value>" line of mstflint.conf, without the blanks around it. Returns
+ * NULL when the file or the key is missing. */
+static char* mstflint_conf_get_value(const char* key, char* value, size_t value_size)
+{
+    char line[256];
+    char* found = NULL;
+    size_t key_len = strlen(key);
+    FILE* f = fopen(MSTFLINT_CONF_FILE, "r");
+
+    if (!f)
+    {
+        return NULL;
+    }
+    while (!found && fgets(line, sizeof(line), f))
+    {
+        char* p = line + strspn(line, " \t");
+        char* end = NULL;
+
+        if (strncmp(p, key, key_len))
+        {
+            continue;
+        }
+        p += key_len;
+        p += strspn(p, " \t");
+        if (*p != '=')
+        {
+            continue;
+        }
+        p++;
+        p += strspn(p, " \t");
+        end = p + strlen(p);
+        while (end > p && isspace((unsigned char)end[-1]))
+        {
+            end--;
+        }
+        *end = '\0';
+        snprintf(value, value_size, "%s", p);
+        found = value;
+    }
+    fclose(f);
+    return found;
+}
+
+/* Returns the FWCTL_ACCESS_* path a list entry names, or -1 when it names none. */
+static int fwctl_access_path(const char* entry)
+{
+    if (!strcasecmp(entry, FWCTL_ACCESS_MODE_FWCTL_ONLY))
+    {
+        return FWCTL_ACCESS_FWCTL_ONLY;
+    }
+    if (!strcasecmp(entry, FWCTL_ACCESS_MODE_VSEC_ECAM_ONLY))
+    {
+        return FWCTL_ACCESS_VSEC_ECAM_ONLY;
+    }
+    if (!strcasecmp(entry, FWCTL_ACCESS_MODE_VSEC_LEGACY_ONLY))
+    {
+        return FWCTL_ACCESS_VSEC_LEGACY_ONLY;
+    }
+    return -1;
+}
+
+/* AUTO_FALLBACK selects the default. Any other value is a comma separated list of the paths to
+ * allow, e.g. FWCTL_ONLY,VSEC_LEGACY_ONLY. One unknown entry, or a value too long to read whole, falls back to the
+ * default. */
+int get_fwctl_access_mode(void)
+{
+    char value[128];
+    char* saveptr = NULL;
+    char* entry = NULL;
+    int mode = FWCTL_ACCESS_AUTO_FALLBACK;
+
+    if (mstflint_conf_get_value(FWCTL_ACCESS_MODE_FIELD, value, sizeof(value)) == NULL)
+    {
+        MTCR_LOG_WARNING("%s not set in %s, using %s", FWCTL_ACCESS_MODE_FIELD, MSTFLINT_CONF_FILE,
+                         FWCTL_ACCESS_MODE_AUTO_FALLBACK);
+        return FWCTL_ACCESS_AUTO_FALLBACK;
+    }
+    // The reader cuts a longer value to fit, and the part cut off may hold an unknown entry.
+    if (strlen(value) == sizeof(value) - 1)
+    {
+        MTCR_LOG_WARNING("%s in %s is too long, using %s", FWCTL_ACCESS_MODE_FIELD, MSTFLINT_CONF_FILE,
+                         FWCTL_ACCESS_MODE_AUTO_FALLBACK);
+        return FWCTL_ACCESS_AUTO_FALLBACK;
+    }
+    if (!strcasecmp(value, FWCTL_ACCESS_MODE_AUTO_FALLBACK))
+    {
+        return FWCTL_ACCESS_AUTO_FALLBACK;
+    }
+    for (entry = strtok_r(value, ", \t", &saveptr); entry; entry = strtok_r(NULL, ", \t", &saveptr))
+    {
+        int path = fwctl_access_path(entry);
+        if (path < 0)
+        {
+            MTCR_LOG_WARNING("Unknown %s entry \"%s\" in %s, using %s", FWCTL_ACCESS_MODE_FIELD, entry,
+                             MSTFLINT_CONF_FILE, FWCTL_ACCESS_MODE_AUTO_FALLBACK);
+            return FWCTL_ACCESS_AUTO_FALLBACK;
+        }
+        mode |= path;
+    }
+    return mode;
+}
+#endif
+
+const char* fwctl_access_mode_name(int mode)
+{
+    // Indexed by the OR of the paths, so the name lists them in the order mstflint.conf documents.
+    static const char* const names[] = {
+      FWCTL_ACCESS_MODE_AUTO_FALLBACK,
+      FWCTL_ACCESS_MODE_FWCTL_ONLY,
+      FWCTL_ACCESS_MODE_VSEC_ECAM_ONLY,
+      FWCTL_ACCESS_MODE_FWCTL_ONLY "," FWCTL_ACCESS_MODE_VSEC_ECAM_ONLY,
+      FWCTL_ACCESS_MODE_VSEC_LEGACY_ONLY,
+      FWCTL_ACCESS_MODE_FWCTL_ONLY "," FWCTL_ACCESS_MODE_VSEC_LEGACY_ONLY,
+      FWCTL_ACCESS_MODE_VSEC_ECAM_ONLY "," FWCTL_ACCESS_MODE_VSEC_LEGACY_ONLY,
+      FWCTL_ACCESS_MODE_FWCTL_ONLY "," FWCTL_ACCESS_MODE_VSEC_ECAM_ONLY "," FWCTL_ACCESS_MODE_VSEC_LEGACY_ONLY,
+    };
+
+    return names[mode & (FWCTL_ACCESS_FWCTL_ONLY | FWCTL_ACCESS_VSEC_PATHS)];
+}
+
 mfile* mopen_ul_int(const char* name, u_int32_t adv_opt)
 {
     mfile* mf;
@@ -4155,6 +4382,38 @@ mfile* mopen_ul_int(const char* name, u_int32_t adv_opt)
                    domain, bus, dev, func, force, adv_opt);
 
     int return_mf = 1;
+    ul_ctx_t* ctx = mf->ul_ctx;
+#if defined(__linux__) && !defined(__VMKERNEL_UW_NATIVE__)
+    ctx->access_mode = get_fwctl_access_mode();
+    MTCR_LOG_INFO("Opening %s with access_mode=%s", name, fwctl_access_mode_name(ctx->access_mode));
+    // Kernel lockdown blocks PCI config space and BAR access, so a PCI device is reached through its fwctl device.
+    // AUTO_FALLBACK takes it too, since neither ECAM nor legacy VSEC works there.
+    if ((dev_type == MST_PCICONF || dev_type == MST_PCI) && !force && kernel_lockdown_enabled())
+    {
+        char fwctl_dev[DEV_NAME_SZ];
+
+        if (!access_mode_allows_fwctl(ctx->access_mode))
+        {
+            MTCR_LOG_AND_SET_ERROR("Cannot open %s: kernel lockdown is enabled and %s sets access_mode=%s", name,
+                                   MSTFLINT_CONF_FILE, fwctl_access_mode_name(ctx->access_mode));
+            errno = EPERM;
+            goto open_failed;
+        }
+        if (fwctl_dev_path_by_pci(domain, bus, dev, func, fwctl_dev, sizeof(fwctl_dev)))
+        {
+            MTCR_LOG_AND_SET_ERROR("Cannot open %s: kernel lockdown is enabled and the device has no fwctl device",
+                                   name);
+            errno = EPERM;
+            goto open_failed;
+        }
+        MTCR_LOG_INFO("Kernel lockdown is enabled, opening %s through its fwctl device %s", name, fwctl_dev);
+        if (fwctrl_driver_open(mf, fwctl_dev))
+        {
+            goto open_failed;
+        }
+        return mf;
+    }
+#endif
     switch (dev_type)
     {
         case MST_DRIVER_CR:
@@ -4330,7 +4589,8 @@ mfile* mopen_ul_int(const char* name, u_int32_t adv_opt)
         goto open_failed;
     }
 
-    if (dev_type == MST_PCICONF)
+    // ECAM attaches only to a config space handle.
+    if (dev_type == MST_PCICONF || (dev_type == MST_PCI && !access_mode_allows_legacy_vsec(ctx->access_mode)))
     {
         goto access_config_forced;
     }
@@ -4407,7 +4667,7 @@ access_config_forced:
     if (!domain)
     {
         sprintf(pbuf, "/proc/bus/pci/%2.2x/%2.2x.%1.1x", bus, dev, func);
-        if (!mtcr_pciconf_open(mf, pdbuf, adv_opt))
+        if (!mtcr_pciconf_open(mf, pbuf, adv_opt))
         {
             return mf;
         }
@@ -4539,6 +4799,14 @@ mfile* mopen_ul(const char* name)
 {
     mtcr_clear_last_err();
     mfile* mf = mopen_ul_int(name, 0);
+#if defined(__linux__) && !defined(__VMKERNEL_UW_NATIVE__)
+    if (mf && mtcr_attach_ecam(mf, name))
+    {
+        mclose(mf);
+        errno = EOPNOTSUPP;
+        return NULL;
+    }
+#endif
 
     if (mf)
     {
@@ -4850,6 +5118,278 @@ int supports_reg_access_smp(mfile* mf)
     return 0;
 }
 
+#if defined(__linux__) && !defined(__VMKERNEL_UW_NATIVE__)
+#define MSEM_REG_SIZE 0x20
+#define MSEM_SEM_TYPE_FLASH_PROGRAMMING 0x1
+#define MSEM_OP_ALLOC_ID 0x1
+#define MSEM_FLASH_REG_RETRIES 40 // as mflash waits for the flash semaphore
+
+static const char* msem_method_name(maccess_reg_method_t method)
+{
+    return (method == MACCESS_REG_METHOD_GET) ? "GET" : "SET";
+}
+
+/* Over fwctl FW serves the flash registers only while the flash semaphore is held through MSEM (syndrome 0x3280be
+ * otherwise), and a fwctl-only device has no VSEC semaphore. */
+static int use_msem(mfile* mf)
+{
+    ul_ctx_t* ctx = mf->ul_ctx;
+
+    return !ctx->msem_unsupported && (mf->tp == MST_FWCTL_CONTROL_DRIVER || mf->fwctl_fd > 0);
+}
+
+static int msem_access(mfile* mf,
+                       maccess_reg_method_t method,
+                       u_int32_t sem_val,
+                       u_int32_t op,
+                       u_int32_t* out_sem_val,
+                       u_int32_t* out_counter)
+{
+    ul_ctx_t* ctx = mf->ul_ctx;
+    u_int32_t data[MSEM_REG_SIZE / 4] = {0};
+    int reg_status = 0;
+
+    data[0] = mft_cpu_to_be32(MSEM_SEM_TYPE_FLASH_PROGRAMMING);
+    data[1] = mft_cpu_to_be32(sem_val);
+    data[2] = mft_cpu_to_be32(op);
+    int rc = maccess_reg_ul(mf, REG_ID_MSEM, method, data, sizeof(data), sizeof(data), sizeof(data), &reg_status);
+    if (reg_status == ME_REG_ACCESS_DEV_BUSY || reg_status == ME_REG_ACCESS_NOT_READY ||
+        reg_status == ME_REG_ACCESS_INTERNAL_ERROR)
+    {
+        MTCR_LOG_ERROR("MSEM %s failed, reg_status=0x%x", msem_method_name(method), reg_status);
+        return reg_status;
+    }
+    if (reg_status)
+    {
+        MTCR_LOG_INFO("FW refused MSEM (reg_status=0x%x), using the VSEC flash semaphore", reg_status);
+        ctx->msem_unsupported = 1;
+        return ME_NOT_IMPLEMENTED;
+    }
+    if (rc)
+    {
+        MTCR_LOG_ERROR("MSEM %s failed, rc=%d", msem_method_name(method), rc);
+        return rc;
+    }
+    if (out_sem_val)
+    {
+        *out_sem_val = mft_be32_to_cpu(data[1]);
+    }
+    if (out_counter)
+    {
+        *out_counter = mft_be32_to_cpu(data[3]);
+    }
+    return ME_OK;
+}
+
+int msem_flash_lock(mfile* mf, unsigned int max_retries)
+{
+    ul_ctx_t* ctx = mf->ul_ctx;
+    u_int32_t sem_val = 0;
+    unsigned int retries = 0;
+    int rc = ME_OK;
+
+    if (!use_msem(mf))
+    {
+        return ME_NOT_IMPLEMENTED;
+    }
+    if (!ctx->msem_id)
+    {
+        rc = msem_access(mf, MACCESS_REG_METHOD_SET, 0, MSEM_OP_ALLOC_ID, NULL, &ctx->msem_id);
+        // Nothing is held yet, so this lock can take the VSEC flash semaphore when the device has one; the next lock
+        // tries MSEM again
+        if (rc && rc != ME_NOT_IMPLEMENTED && is_gw_access(mf))
+        {
+            MTCR_LOG_INFO("MSEM failed over fwctl (rc=%d), using the VSEC flash semaphore for this lock", rc);
+            return ME_NOT_IMPLEMENTED;
+        }
+        if (rc)
+        {
+            return rc;
+        }
+        if (!ctx->msem_id) // sem_val 0 means free, so it can not be an owner id
+        {
+            ctx->msem_unsupported = 1;
+            return ME_NOT_IMPLEMENTED;
+        }
+    }
+    while (1)
+    { // FW ignores the write while another owner holds it, so write then read back (like the VSEC semaphore)
+        rc = msem_access(mf, MACCESS_REG_METHOD_SET, ctx->msem_id, 0, NULL, NULL);
+        if (!rc)
+        {
+            rc = msem_access(mf, MACCESS_REG_METHOD_GET, 0, 0, &sem_val, NULL);
+        }
+        if (rc && rc != ME_REG_ACCESS_DEV_BUSY && rc != ME_REG_ACCESS_NOT_READY)
+        {
+            return rc;
+        }
+        if (!rc && sem_val == ctx->msem_id)
+        {
+            ctx->msem_flash_held = 1;
+            return ME_OK;
+        }
+        if (retries++ >= max_retries)
+        {
+            MTCR_LOG_DEBUG("MSEM flash semaphore is held by id 0x%x (rc=%d)", sem_val, rc);
+            return rc ? rc : ME_SEM_LOCKED;
+        }
+        msleep(mft_backoff_ms(5) + 1);
+    }
+}
+
+/* FW has one flash semaphore: MSEM and the VSEC one. A forced free from a VSEC open goes through the function's fwctl
+ * device, if it has one. */
+static int msem_free_by_pci(mfile* mf)
+{
+    ul_ctx_t* ctx = mf->ul_ctx;
+    char path[DEV_NAME_SZ];
+    if (ctx->msem_unsupported || mf->tp == MST_REMOTE || !mf->dinfo || mf->dinfo->type != MDEVS_TAVOR_CR ||
+        fwctl_dev_path_by_pci(mf->dinfo->pci.domain, mf->dinfo->pci.bus, mf->dinfo->pci.dev, mf->dinfo->pci.func, path,
+                              sizeof(path)))
+    {
+        return ME_NOT_IMPLEMENTED;
+    }
+    int saved_fd = mf->fwctl_fd;
+    mf->fwctl_fd = open(path, O_RDWR | O_SYNC);
+    int rc = (mf->fwctl_fd < 0) ? ME_NOT_IMPLEMENTED : msem_access(mf, MACCESS_REG_METHOD_SET, 0, 0, NULL, NULL);
+    if (mf->fwctl_fd >= 0)
+    {
+        close(mf->fwctl_fd);
+    }
+    mf->fwctl_fd = saved_fd;
+    return rc;
+}
+
+int msem_flash_unlock(mfile* mf, int force)
+{
+    ul_ctx_t* ctx = mf->ul_ctx;
+
+    if (force && !use_msem(mf))
+    {
+        return msem_free_by_pci(mf);
+    }
+    if (!use_msem(mf) || (!ctx->msem_flash_held && !force))
+    {
+        return ME_NOT_IMPLEMENTED;
+    }
+    int rc = msem_access(mf, MACCESS_REG_METHOD_SET, 0, 0, NULL, NULL);
+    ctx->msem_flash_held = 0; // even on failure, so the next flash access takes it again
+    return rc;
+}
+
+static int is_flash_sem_reg(u_int16_t reg_id)
+{
+    return reg_id == REG_ID_MFPA || reg_id == REG_ID_MFBA || reg_id == REG_ID_MFBE;
+}
+
+/* The FW update registers that carry the update handle. */
+static int is_fw_update_handle_reg(u_int16_t reg_id)
+{
+    return reg_id == REG_ID_MCC || reg_id == REG_ID_MCDA || reg_id == REG_ID_MCDD;
+}
+
+/* Returns 1 when the register was handled over fwctl (result in *rc), 0 when the caller should use the regular
+ * transport. */
+static int fwctl_reg_access(mfile* mf,
+                            u_int16_t reg_id,
+                            maccess_reg_method_t reg_method,
+                            void* reg_data,
+                            u_int32_t reg_size,
+                            int* reg_status,
+                            int* rc)
+{
+    ul_ctx_t* ctx = mf->ul_ctx;
+
+    // The access mode chooses between fwctl and VSEC for a local PCI device only; IB and the other accesses keep theirs
+    if (!access_mode_allows_prm_vsec(ctx->access_mode) && (mf->tp == MST_PCICONF || mf->tp == MST_PCI) &&
+        mf->fwctl_fd <= 0)
+    {
+        MTCR_LOG_ERROR("Register 0x%04x not sent: access_mode=%s and no fwctl device is open", reg_id,
+                       fwctl_access_mode_name(ctx->access_mode));
+        *reg_status = 0;
+        *rc = ME_UNSUPPORTED_ACCESS_TYPE;
+        return 1;
+    }
+    if (mf->tp != MST_FWCTL_CONTROL_DRIVER && mf->fwctl_fd <= 0)
+    {
+        return 0;
+    }
+    int method = (reg_method == MACCESS_REG_METHOD_GET) ? FWCTL_METHOD_READ : FWCTL_METHOD_WRITE;
+    int fd = (mf->fwctl_fd > 0) ? mf->fwctl_fd : mf->fd; // if fwctl_fd is valid and set, use it, otherwise use fd
+    // a single flash register access (mstreg) takes the flash semaphore itself, mflash already holds it
+    int msem_taken = 0;
+    if (is_flash_sem_reg(reg_id) && !ctx->msem_flash_held)
+    {
+        int lock_rc = msem_flash_lock(mf, MSEM_FLASH_REG_RETRIES);
+        if (lock_rc != ME_OK && lock_rc != ME_NOT_IMPLEMENTED)
+        { // FW serves the flash registers whoever holds MSEM
+            *reg_status = 0;
+            *rc = lock_rc;
+            return 1;
+        }
+        msem_taken = (lock_rc == ME_OK);
+    }
+    *rc = fwctl_control_access_register(fd, reg_data, reg_size, reg_id, method, reg_status, mf);
+    if (*rc == -ENODEV && !fwctl_reopen_dev(mf))
+    {
+        fd = (mf->fwctl_fd > 0) ? mf->fwctl_fd : mf->fd;
+        *rc = fwctl_control_access_register(fd, reg_data, reg_size, reg_id, method, reg_status, mf);
+    }
+    if (msem_taken && msem_flash_unlock(mf, 0))
+    {
+        MTCR_LOG_ERROR("Failed to free the MSEM flash semaphore after register 0x%04x", reg_id);
+    }
+    // FW keeps the update handle on the path that set MCC, so for every caller the update registers stay on fwctl
+    if (!*rc && !(*reg_status) && reg_id == REG_ID_MCC && reg_method == MACCESS_REG_METHOD_SET)
+    {
+        ctx->fwctl_fw_update = 1;
+    }
+    if (mf->tp == MST_FWCTL_CONTROL_DRIVER || (!*rc && !(*reg_status)))
+    {
+        return 1;
+    }
+    if (reg_id == REG_ID_MSEM) // MSEM is the flash semaphore of fwctl users, a VSEC user takes the VSEC one
+    {
+        return 1;
+    }
+    if (!access_mode_allows_prm_vsec(ctx->access_mode))
+    {
+        MTCR_LOG_ERROR("Register 0x%04x failed over fwctl (rc=%d, reg_status=0x%x), not using VSEC since "
+                       "access_mode=%s",
+                       reg_id, *rc, *reg_status, fwctl_access_mode_name(ctx->access_mode));
+        return 1;
+    }
+    // FW keeps the update handle on fwctl and answers a VSEC retry with status 0, so a failed access would look done
+    if (ctx->fwctl_fw_update && is_fw_update_handle_reg(reg_id))
+    {
+        MTCR_LOG_ERROR("Register 0x%04x failed over fwctl (rc=%d, reg_status=0x%x), not using VSEC during a burn over "
+                       "fwctl",
+                       reg_id, *rc, *reg_status);
+        return 1;
+    }
+    // FW does not serve every register over fwctl (e.g. MLOCK); only this access moves to VSEC
+    MTCR_LOG_WARNING("Register 0x%04x failed over fwctl (rc=%d, reg_status=0x%x), using VSEC for this access", reg_id,
+                     *rc, *reg_status);
+    mf->icmd.syndrome = 0;
+    *reg_status = 0;
+    return 0;
+}
+#else
+int msem_flash_lock(mfile* mf, unsigned int max_retries)
+{
+    (void)mf;
+    (void)max_retries;
+    return ME_NOT_IMPLEMENTED; // no fwctl here, the VSEC semaphore is used
+}
+
+int msem_flash_unlock(mfile* mf, int force)
+{
+    (void)mf;
+    (void)force;
+    return ME_NOT_IMPLEMENTED;
+}
+#endif
+
 int maccess_reg_ul(mfile* mf, u_int16_t reg_id, maccess_reg_method_t reg_method, void* reg_data, u_int32_t reg_size, u_int32_t r_size_reg, u_int32_t w_size_reg, int* reg_status)
 {
     MTCR_LOG_DEBUG("Sending Access Register:");
@@ -4892,13 +5432,12 @@ int maccess_reg_ul(mfile* mf, u_int16_t reg_id, maccess_reg_method_t reg_method,
     }
 #endif
 
-    if (mf->tp == MST_FWCTL_CONTROL_DRIVER || (mf->fwctl_fd > 0))
+#if defined(__linux__) && !defined(__VMKERNEL_UW_NATIVE__)
+    if (fwctl_reg_access(mf, reg_id, reg_method, reg_data, reg_size, reg_status, &rc))
     {
-        int method = (reg_method == MACCESS_REG_METHOD_GET) ? FWCTL_METHOD_READ : FWCTL_METHOD_WRITE;
-        int fd = (mf->fwctl_fd > 0) ? mf->fwctl_fd : mf->fd;
-        rc = fwctl_control_access_register(fd, reg_data, reg_size, reg_id, method, reg_status, mf);
         return (*reg_status) ? *reg_status : rc;
     }
+#endif
 
     if (mf->tp != MST_IB)
     { /* Non-IB connection */

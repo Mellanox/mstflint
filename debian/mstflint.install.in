@@ -3,3 +3,4 @@ usr/include/*
 usr/lib/*
 usr/share/*
 @ENABLE_FWMGR_TRUE@etc/*
+@ENABLE_FWMGR_FALSE@etc/mstflint/mstflint.conf

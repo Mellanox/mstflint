@@ -62,6 +62,13 @@
 #define REG_ID_MPEGC 0x9056
 #define REG_ID_MPIR 0x9059
 #define REG_ID_MROQ 0x902F
+#define REG_ID_MFPA 0x9010
+#define REG_ID_MFBA 0x9011
+#define REG_ID_MFBE 0x9012
+#define REG_ID_MCDD 0x905C
+#define REG_ID_MCC 0x9062
+#define REG_ID_MCDA 0x9063
+#define REG_ID_MSEM 0x906f
 
 
 #endif

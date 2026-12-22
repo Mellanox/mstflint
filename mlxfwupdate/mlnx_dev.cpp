@@ -448,7 +448,7 @@ void MlnxDev::openFwctlDev()
         return;
     }
 #if !defined(__WIN__) && !defined(__FreeBSD__)
-    open_fwctl_dev(mf, info->pci.domain, info->pci.bus, info->pci.dev, info->pci.func);
+    set_fwctl_auto_fallback_all_devices(mf, info->pci.domain, info->pci.bus, info->pci.dev, info->pci.func);
 #endif
 }
 
@@ -791,6 +791,11 @@ int MlnxDev::burn(bool& imageWasCached)
         return -1;
     }
 #endif
+    // MCC burns only: FW of ConnectX-5 and older ignores direct flash writes over fwctl
+    if (_devFwOps->IsFsCtrlOperations())
+    {
+        openFwctlDev();
+    }
     //* Burn encrypted image using MCC flow or direct-access
     if (_pldmComponentType == FsPldmOperations::PLDM_COMPONENT_VMOD)
     {
@@ -899,10 +904,6 @@ bool MlnxDev::OpenDev()
         _errMsg = _errBuff;
         _log += _errMsg;
         return false;
-    }
-    if (!_noFwCtrl)
-    {
-        openFwctlDev();
     }
     return true;
 }

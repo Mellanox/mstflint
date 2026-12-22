@@ -89,5 +89,55 @@ typedef struct ul_ctx
      * the installed mtcr_mf.h layout is unchanged. Declared unconditionally so
      * the struct layout does not depend on ENABLE_MTCR_REMOTE. */
     void* remote_ctx;
+    /* PRM access over fwctl (mf->fwctl_fd), kept here so the installed mtcr_mf.h layout is unchanged */
+    int access_mode;             /* access_mode in mstflint.conf, read when a local PCI device is opened */
+    unsigned int fwctl_dbdf[4];  /* PCI function of fwctl_fd, to reopen it after a driver reload */
+    int fwctl_fw_update;         /* MCC was set over fwctl, or a burn moved here: MCC, MCDA and MCDD stay on fwctl */
+    /* MSEM, the flash semaphore over fwctl: id FW allocated to this mfile, whether this mfile holds it, and whether
+     * FW lacks it (ConnectX-5 and older, VF) so the VSEC semaphore is used */
+    u_int32_t msem_id;
+    int msem_flash_held;
+    int msem_unsupported;
 } ul_ctx_t;
+
+/* The PRM and VSEC access paths that access_mode in mstflint.conf allows, kept in access_mode: AUTO_FALLBACK,
+ * or the OR of the paths its list names. */
+typedef enum fwctl_access_mode_t
+{
+    FWCTL_ACCESS_AUTO_FALLBACK = 0x0,
+    FWCTL_ACCESS_FWCTL_ONLY = 0x1,
+    FWCTL_ACCESS_VSEC_ECAM_ONLY = 0x2,
+    FWCTL_ACCESS_VSEC_LEGACY_ONLY = 0x4,
+} fwctl_access_mode;
+
+#define FWCTL_ACCESS_VSEC_PATHS (FWCTL_ACCESS_VSEC_ECAM_ONLY | FWCTL_ACCESS_VSEC_LEGACY_ONLY)
+
+/* PRM registers may go over fwctl when the list names FWCTL_ONLY, and in AUTO_FALLBACK on a device that supports it. */
+static inline int access_mode_allows_fwctl(int mode)
+{
+    return mode == FWCTL_ACCESS_AUTO_FALLBACK || (mode & FWCTL_ACCESS_FWCTL_ONLY);
+}
+
+/* PRM registers may go over VSEC, so fwctl failing on one is not final. */
+static inline int access_mode_allows_prm_vsec(int mode)
+{
+    return mode == FWCTL_ACCESS_AUTO_FALLBACK || (mode & FWCTL_ACCESS_VSEC_PATHS);
+}
+
+/* CR space needs VSEC in every mode, so a list that names no VSEC path leaves it both. */
+static inline int access_mode_allows_ecam(int mode)
+{
+    return !(mode & FWCTL_ACCESS_VSEC_PATHS) || (mode & FWCTL_ACCESS_VSEC_ECAM_ONLY);
+}
+
+static inline int access_mode_allows_legacy_vsec(int mode)
+{
+    return !(mode & FWCTL_ACCESS_VSEC_PATHS) || (mode & FWCTL_ACCESS_VSEC_LEGACY_ONLY);
+}
+
+/* Read once by the device open, which then chooses fwctl or legacy access from it. */
+int get_fwctl_access_mode(void);
+const char* fwctl_access_mode_name(int mode);
+/* Returns -1 when the access mode allows VSEC through ECAM only and the local PCI device has no ECAM access. */
+int mtcr_attach_ecam(mfile* mf, const char* name);
 #endif

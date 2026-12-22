@@ -96,6 +96,7 @@ if CMTCR:
             self.mHcaResetFunc = CMTCR.mhca_reset
             self.open()
             self.is_remote_dev = CMTCR.is_remote_dev
+            self.isCrSpaceAccessibleFunc = CMTCR.is_cr_space_accessible
             self.is_gpu_device = CMTCR.is_gpu_device
             self.readDeviceIdFunc = CMTCR.read_device_id
             self.hot_reset = CMTCR.hot_reset
@@ -197,7 +198,10 @@ if CMTCR:
 
         def is_remote_device(self):
             return self.is_remote_dev(self.mf)
-        
+
+        def is_cr_space_accessible(self):
+            return bool(self.isCrSpaceAccessibleFunc(self.mf))
+
         def isGPUDevice(self):
             dev_id = self.read_device_id()
             return self.is_gpu_device(dev_id)

@@ -3291,3 +3291,31 @@ void open_fwctl_dev(mfile* mf, u_int32_t domain, u_int8_t bus, u_int8_t dev, u_i
     (void)dev;
     (void)func;
 }
+
+void set_fwctl_auto_fallback_all_devices(mfile* mf, u_int32_t domain, u_int8_t bus, u_int8_t dev, u_int8_t func)
+{
+    (void)mf;
+    (void)domain;
+    (void)bus;
+    (void)dev;
+    (void)func;
+}
+
+int is_cr_space_accessible(mfile* mf)
+{
+    return mf != NULL; // no fwctl here, every open has CR space
+}
+
+int msem_flash_lock(mfile* mf, unsigned int max_retries)
+{
+    (void)mf;
+    (void)max_retries;
+    return ME_NOT_IMPLEMENTED; // no fwctl here, the VSEC semaphore is used
+}
+
+int msem_flash_unlock(mfile* mf, int force)
+{
+    (void)mf;
+    (void)force;
+    return ME_NOT_IMPLEMENTED;
+}

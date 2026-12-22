@@ -417,6 +417,14 @@ bool Flash::open_com_checks(const char* device, int rc, bool force_lock)
         report("Warning: Taking flash lock even though semaphore is set.\n");
         rc = mf_open_ignore_lock(_mfl);
     }
+    else if (rc == MFE_OK && force_lock)
+    {
+        int msem_rc = msem_flash_unlock(mf_get_mfile(_mfl), 1);
+        if (msem_rc != ME_OK && msem_rc != ME_NOT_IMPLEMENTED)
+        {
+            return errmsg("Failed to free the MSEM flash semaphore: %s", m_err2str((MError)msem_rc));
+        }
+    }
 
     if (rc != MFE_OK)
     {
