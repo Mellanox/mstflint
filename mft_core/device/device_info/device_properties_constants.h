@@ -119,11 +119,6 @@
 #define PROP_IS_DYNAMIC_DEVICE_WITHOUT_IRISC_ID "is_dynamic_device_without_irisc_id"
 #define PROP_SUPPORT_NVRISC "support_nvrisc"
 
-/* Devmon properties */
-#define PROP_MARKET_NAME "market_name"
-#define PROP_PROJECT_NAME "project_name"
-#define PROP_HW_REV_ID "hw_rev_id"
-
 /* ICMD properties */
 #define PROP_CMD_PTR_ADDRESS "cmd_ptr_address"
 #define PROP_CMD_PTR_BITLEN "cmd_ptr_bitlen"

@@ -80,11 +80,6 @@
       "is_dynamic_device_without_irisc_id": true,
       "support_nvrisc": false
     },
-    "devmon_info": {
-      "market_name": "41686",
-      "project_name": "viper",
-      "hw_rev_id": -1
-    },
     "mtcr_icmd_info": {
       "cmd_ptr_address": 0,
       "cmd_ptr_bitlen": 24,

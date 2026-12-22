@@ -79,11 +79,6 @@
       "is_dynamic_device_without_irisc_id": true,
       "support_nvrisc": false
     },
-    "devmon_info": {
-      "market_name": "41692",
-      "project_name": "mustang",
-      "hw_rev_id": -1
-    },
     "mtcr_icmd_info": {
       "cmd_ptr_address": 0,
       "cmd_ptr_bitlen": 24,

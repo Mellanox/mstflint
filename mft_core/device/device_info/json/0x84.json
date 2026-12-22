@@ -10,19 +10,10 @@
             "i2c_secondary" : 118,
             "addr_width" : 2
         },
-        "devmon_info": {
-            "market_name": "",
-            "project_name": "sagitta",
-            "hw_rev_id": -1
-        },
         "revisions": {
             "1": {
                 "general_info": {
                     "device_name": "SagittaRev1"
-                },
-                "devmon_info": {
-                    "project_name": "sagitta",
-                    "hw_rev_id": 1
                 }
             }
         }

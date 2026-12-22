@@ -541,7 +541,7 @@ string _AdbInstance_impl<e, O>::fullName(size_t skipLevel)
 }
 
 template<bool e, typename O>
-void _AdbInstance_impl<e, O>::init_props(unsigned char adabe_version) // logic of this function is copied from devmon
+void _AdbInstance_impl<e, O>::init_props(unsigned char adabe_version)
 // and it's bugous
 {
     if (!fieldDesc)
@@ -718,18 +718,6 @@ template<bool e, typename O>
 bool _AdbInstance_impl<e, O>::is_op() const
 {
     return inst_props.is_op;
-}
-
-template<bool e, typename O>
-bool _AdbInstance_impl<e, O>::is_diff() const
-{
-    return inst_props.is_diff;
-}
-
-template<bool e, typename O>
-void _AdbInstance_impl<e, O>::set_is_diff(bool val)
-{
-    inst_props.is_diff = val;
 }
 
 /**

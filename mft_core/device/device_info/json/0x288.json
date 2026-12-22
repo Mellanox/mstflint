@@ -45,11 +45,6 @@
             "is_dynamic_device_without_irisc_id": true,
             "support_nvrisc": true
         },
-        "devmon_info": {
-            "market_name": "",
-            "project_name": "arcus2",
-            "hw_rev_id": -1
-        },
         "mtcr_icmd_info": {
             "cmd_ptr_address": 2097152,
             "hcr_address": 2193668,

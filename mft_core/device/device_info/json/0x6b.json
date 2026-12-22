@@ -8,11 +8,6 @@
         "linkx_info": {
             "i2c_secondary" : 94,
             "addr_width" : 2
-        },
-        "devmon_info": {
-          "market_name": "",
-          "project_name": "baritone",
-          "hw_rev_id": -1
         }
     }
 }

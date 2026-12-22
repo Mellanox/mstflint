@@ -76,11 +76,6 @@
       "is_dynamic_device_without_irisc_id": true,
       "support_nvrisc": true
     },
-    "devmon_info": {
-      "market_name": "4131",
-      "project_name": "gilboa",
-      "hw_rev_id": -1
-    },
     "mtcr_icmd_info": {
       "cmd_ptr_address": 27262976,
       "cmd_ptr_bitlen": 28,
