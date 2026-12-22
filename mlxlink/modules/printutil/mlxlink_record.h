@@ -163,10 +163,9 @@ public:
     static std::string state2Color(u_int32_t state);
     static std::string ddmFlagValue2Color(u_int32_t val, u_int32_t type);
     static std::string supported2Color(const std::string& supported);
-    static void changeColorOS(const std::string& color, bool newLine = false);
 
-    /* The transitions have to ride the stream the message rides: printErr and printWar write
-     * std::cerr, which a report capture never redirects.
+    /* The transitions have to ride the stream the message rides: the record writer passes its own
+     * target, printErr and printWar pass std::cerr.
      */
     static void changeColorOS(std::ostream& out, const std::string& color, bool newLine = false);
     static short unsigned int getWinColor(const std::string& color);
