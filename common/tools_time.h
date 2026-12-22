@@ -38,6 +38,7 @@
 #else
 #include <time.h>
 #include <stdint.h>
+#include <stdlib.h>
 #endif
 
 #if __cplusplus
@@ -112,5 +113,27 @@ static inline int mft_usleep(uint64_t usecs)
 }
 
 #define msleep(x) mft_msleep(x)
+
+/**
+ * @brief A pseudo-random wait of 0 to range - 1 milliseconds before retrying a busy semaphore.
+ * @param range The number of possible waits; must not be 0.
+ * @return The wait, in milliseconds.
+ *
+ * rand() shares one lock across the process: a child forked while another thread holds it waits forever at its
+ * first rand(). rand_r() keeps its state in a per-thread seed and takes no lock.
+ */
+static inline uint32_t mft_backoff_ms(uint32_t range)
+{
+#if defined(_WIN32) // no fork(), and the CRT's rand() keeps its state per thread
+    return (uint32_t)rand() % range;
+#else
+    static __thread unsigned int seed;
+    if (!seed)
+    {
+        seed = (unsigned int)(uintptr_t)&seed; // a different start for each thread
+    }
+    return (uint32_t)rand_r(&seed) % range;
+#endif
+}
 
 #endif // } C
