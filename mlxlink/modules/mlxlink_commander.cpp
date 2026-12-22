@@ -5438,7 +5438,10 @@ void MlxlinkCommander::showPcieLinks()
         }
         setPrintTitle(_validPcieLinks, "Valid PCIe Links", _validDpns.size() + 1);
         char header[128];
-        snprintf(header, sizeof(header), "%-5s ,%-10s ,%-4s ,%-4s ,%-10s ,%s", "depth", "pcie_index", "node", "port",
+        /* The bdf is twelve characters on a device - 0000:08:00.0 - so a ten-wide field pushed
+         * link_status two columns right of its heading on every real run.
+         */
+        snprintf(header, sizeof(header), "%-5s ,%-10s ,%-4s ,%-4s ,%-12s ,%s", "depth", "pcie_index", "node", "port",
                  "bdf", "link_status");
         setPrintVal(_validPcieLinks, "Legend", header, ANSI_COLOR_RESET, true, true, true);
         for (u_int32_t i = 0; i < _validDpns.size(); i++)
@@ -5448,7 +5451,7 @@ void MlxlinkCommander::showPcieLinks()
             sendPrmReg(ACCESS_REG_MPEIN, REG_GET, "depth=%d,pcie_index=%d,node=%d", _validDpns[i].depth,
                        _validDpns[i].pcieIndex, _validDpns[i].node);
             const char* linkStatus = (getFieldValue("link_speed_active") != 0) ? "UP" : "DOWN";
-            snprintf(dpnStr, sizeof(dpnStr), "%-5d ,%-10d ,%-4d ,%-4d ,%-10s ,%s", _validDpns[i].depth,
+            snprintf(dpnStr, sizeof(dpnStr), "%-5d ,%-10d ,%-4d ,%-4d ,%-12s ,%s", _validDpns[i].depth,
                      _validDpns[i].pcieIndex, _validDpns[i].node, localPort, _validDpns[i].bdf.c_str(), linkStatus);
             setPrintVal(_validPcieLinks, "Link " + to_string(i + 1), dpnStr, ANSI_COLOR_RESET, localPort >= 0, true,
                         true);
