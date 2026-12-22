@@ -44,11 +44,6 @@
 #include <mtcr_ib_res_mgt.h>
 #endif
 
-#ifdef __WIN__
-#include <process.h>
-#define getpid() _getpid()
-#endif
-
 #include "tools_res_mgmt.h"
 #include "tools_time.h"
 
@@ -275,7 +270,7 @@ static trm_sts unlock_hw_semaphore(mfile* mf, u_int32_t addr)
  ************************************/
 static trm_sts lock_icommand_gateway_semaphore(mfile* mf, u_int32_t addr, unsigned int max_retries)
 {
-    u_int32_t pid = (u_int32_t)getpid();
+    u_int32_t owner = tools_semaphore_owner();
     u_int32_t read_val = 0;
     unsigned cnt = 0;
 
@@ -285,8 +280,8 @@ static trm_sts lock_icommand_gateway_semaphore(mfile* mf, u_int32_t addr, unsign
         {
             return TRM_STS_RES_BUSY;
         }
-        // write pid to semaphore
-        if (MWRITE4_SEMAPHORE(mf, addr, pid))
+        // write owner to semaphore
+        if (MWRITE4_SEMAPHORE(mf, addr, owner))
         {
             return TRM_STS_CR_ACCESS_ERR;
         }
@@ -295,12 +290,12 @@ static trm_sts lock_icommand_gateway_semaphore(mfile* mf, u_int32_t addr, unsign
         {
             return TRM_STS_CR_ACCESS_ERR;
         }
-        if (read_val == pid)
+        if (read_val == owner)
         {
             break;
         }
         msleep(((rand() % 5) + 1));
-    } while (read_val != pid);
+    } while (read_val != owner);
     return TRM_STS_OK;
 }
 
