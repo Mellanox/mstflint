@@ -199,6 +199,12 @@ void updateColumnWidthPopulateTable(std::vector<std::pair<std::string, u_int32_t
                                     u_int32_t unformattedStrLen,
                                     bool isActive = true);
 void printProgressBar(int completion, const std::string& preStr, const std::string& endStr);
+
+/* main() and the golden suite have to render an uncaught exception the same way, or an error
+ * baseline pins bytes the terminal never produces. The result is always 1; it is returned rather
+ * than assigned here so both callers set the same exit code from one place.
+ */
+int reportUncaughtException(const std::exception& exc);
 struct tm getLocalTime(time_t seconds);
 std::string string_format(const char* format, ...);
 

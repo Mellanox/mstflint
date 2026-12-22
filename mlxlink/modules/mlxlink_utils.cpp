@@ -36,6 +36,7 @@
 #include <sstream>
 #include <algorithm>
 #include <iterator>
+#include <mlxreg/mlxreg_lib/mlxreg_exception.h>
 #if defined(_WIN32) || defined(_WIN64) || defined(__MINGW32__) || defined(__MINGW64__)
 #include <io.h>
 #else
@@ -2143,6 +2144,26 @@ void updateColumnWidthPopulateTable(std::vector<std::pair<std::string, u_int32_t
     {
         tableData.push_back("");
     }
+}
+
+int reportUncaughtException(const std::exception& exc)
+{
+    const mlxreg::MlxRegException* regException = dynamic_cast<const mlxreg::MlxRegException*>(&exc);
+    if (regException)
+    {
+        MlxlinkRecord::printErr("-E- " + regException->what_s());
+        return 1;
+    }
+
+    const AdbException* adbException = dynamic_cast<const AdbException*>(&exc);
+    if (adbException)
+    {
+        MlxlinkRecord::printErr("-E- " + adbException->what_s());
+        return 1;
+    }
+
+    MlxlinkRecord::printErr("-E- General Exception: " + std::string(exc.what()));
+    return 1;
 }
 
 void printProgressBar(int completion, const std::string& preStr, const std::string& endStr)
