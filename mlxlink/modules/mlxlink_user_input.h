@@ -240,6 +240,21 @@ public:
     bool _setTxPrecodingProvided;
     bool _setRxPrecodingProvided;
     bool _showModuleCap;
+
+    // HFT
+    bool _hft;
+    string _hftConfigPath;
+    u_int32_t _hftTotalSamples;
+    u_int32_t _hftFrequency;
+    u_int32_t _hftSamplesAfterTrigger;
+    u_int32_t _hftTriggerRounds;
+    string _hftOutputDir;
+    bool _hftOutputOnInterrupt;
+    bool _hftValidateConfig;
+    bool _hftTotalSamplesProvided;
+    bool _hftFrequencyProvided;
+    bool _hftSamplesAfterTriggerProvided;
+    bool _hftTriggerRoundsProvided;
 };
 
 #endif /* MLXLINK_USER_INPUT_H */

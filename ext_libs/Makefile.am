@@ -66,3 +66,7 @@ EXTRA_DIST = spdlog/include spdlog/LICENSE
 # headers name LICENSE_1_0.txt as an accompanying file, so ship them alongside.
 EXTRA_DIST += crow/include crow/LICENSE asio/include asio/LICENSE_1_0.txt
 EXTRA_DIST += fkYAML/fkYAML fkYAML/LICENSE.txt
+
+# valijson (header-only) validates High Frequency Telemetry configs in mlxlink/;
+# consumers add -isystem <dir>/include, so it only needs to be distributed.
+EXTRA_DIST += valijson/include valijson/LICENSE
