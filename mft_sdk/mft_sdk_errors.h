@@ -94,8 +94,7 @@ extern "C"
     /**
      * @brief Gets the last error string for a given MstDevice.
      * @param mstDevice The MstDevice to get the last error string for.
-     * @return The last error string: a copy owned by the calling thread, overwritten by its next call of this function.
-     * Threads that share a handle share its last error.
+     * @return The last error string.
      */
     const char* mstGetLastErrorString(MstDevice mstDevice);
 

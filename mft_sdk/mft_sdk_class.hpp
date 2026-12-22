@@ -75,7 +75,6 @@ class MftSdk
 public:
     MftSdk(const std::string& deviceIdentifier);
     ~MftSdk();
-    std::string pciSlot() const;
     static void setInitError(MstStatus status, const std::string& errorMessage);
     friend MstStatus mftSdkRecord(MstStatus status, const char* what, MftSdk* device); // mft_sdk_call.h
 

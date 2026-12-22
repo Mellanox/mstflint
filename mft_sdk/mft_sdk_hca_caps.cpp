@@ -69,7 +69,6 @@ MstStatus MftSdk::initHcaCapabilities()
     {
         if (_hcaCapabilitiesSdkInstance == nullptr)
         {
-            std::lock_guard<std::mutex> start(MftSdkCall::startMutex());
             _hcaCapabilitiesSdkInstance = std::unique_ptr<HcaCapabilities>(new HcaCapabilities(_deviceIdentifier));
             _mfiles.push_back(_hcaCapabilitiesSdkInstance->getMFile());
         }
@@ -391,11 +390,6 @@ extern "C"
         }
         if (capabilityMap->capabilities)
         {
-            MftSdkCall call; // alone: no map call uses the array while it is freed, and fork() waits for the free
-            if (call.status() != MST_SUCCESS)
-            {
-                return call.status();
-            }
             if (!MftSdkCall::removeArray(capabilityMap->capabilities, capabilityMap->capabilityType, capabilityMap->numberOfCapabilities))
             {
                 return MST_ERROR_INVALID_ARGUMENT;
