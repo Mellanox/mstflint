@@ -432,6 +432,29 @@ typedef uint8_t u_int8_t;
 #include <inttypes.h>
 #endif
 
+#if defined(__linux__) && !defined(__VMKERNEL_UW_NATIVE__)
+#include <sys/syscall.h>
+#ifndef __cplusplus
+long syscall(long number, ...); /* <unistd.h> declares it only for _GNU_SOURCE */
+#endif
+#endif
+
+/*
+ * The owner id a tool writes to a HW semaphore that it takes by writing its id and reading it back. A thread id, not
+ * the pid: two threads of one process can reach one ASIC through two handles. A single-threaded tool still writes its
+ * pid, since its only thread id equals it.
+ */
+static inline u_int32_t tools_semaphore_owner(void)
+{
+#if defined(__linux__) && !defined(__VMKERNEL_UW_NATIVE__)
+    return (u_int32_t)syscall(SYS_gettid);
+#elif defined(__WIN__)
+    return (u_int32_t)GetCurrentProcessId();
+#else
+    return (u_int32_t)getpid();
+#endif
+}
+
 #if defined(__VMKERNEL_UW_NATIVE__)
 #define ROOT_PATH "/opt/mellanox/"
 #else
