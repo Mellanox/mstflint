@@ -204,11 +204,16 @@ MftSdkCall::MftSdkCall(MstDevice handle) :
     _device(nullptr), _status(MST_ERROR_INVALID_ARGUMENT), _nested(false), _cancelState(0)
 {
     pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, &_cancelState); // a cancelled waiter would leave its ticket behind
-    std::shared_ptr<MftSdkSlot> slot = usable() == MST_SUCCESS ? find(handle) : std::shared_ptr<MftSdkSlot>();
+    const MstStatus entry = usable();
+    if (entry != MST_SUCCESS)
+    {
+        _status = entry;
+        return;
+    }
+    std::shared_ptr<MftSdkSlot> slot = find(handle);
     if (!slot)
     {
-        _status = usable() == MST_SUCCESS ? MST_ERROR_INVALID_ARGUMENT : MST_ERROR_UNKNOWN;
-        return;
+        return; // MST_ERROR_INVALID_ARGUMENT
     }
     if (slot->lost)
     {
@@ -252,9 +257,10 @@ MstDevice MftSdkCall::publish(std::unique_ptr<MftSdk> device)
 
 MstStatus MftSdkCall::release(MstDevice handle)
 {
-    if (usable() != MST_SUCCESS)
+    const MstStatus entry = usable();
+    if (entry != MST_SUCCESS)
     {
-        return MST_ERROR_UNKNOWN;
+        return entry;
     }
     if (t_slot)
     {
@@ -290,7 +296,13 @@ MstStatus MftSdkCall::release(MstDevice handle)
 
 MstStatus MftSdkCall::usable()
 {
-    return g_unusable ? MST_ERROR_UNKNOWN : MST_SUCCESS;
+    if (g_unusable)
+    {
+        return MST_ERROR_UNKNOWN;
+    }
+    // Inside this thread's fork(), between forkPrepare and forkParent or forkChild, run the fork handlers registered
+    // before the SDK's: this thread holds the SDK's locks, so any call from them would wait for itself.
+    return t_fork == FORK_NONE ? MST_SUCCESS : MST_ERROR_NOT_SUPPORTED;
 }
 
 MftSdkSetup::MftSdkSetup() : _cancelState(0)

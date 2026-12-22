@@ -59,8 +59,9 @@ public:
     MftSdk* device() const { return _device; }
     MstStatus status() const { return _status; }              // not MST_SUCCESS: return it, touch nothing
     static MstDevice publish(std::unique_ptr<MftSdk> device); // a new handle, never reused
-    // MST_ERROR_UNKNOWN in a child forked inside an SDK call, setup or fork handler: the SDK's state may be half
-    // changed there, so every call fails without touching it.
+    // Whether a public call may start on this thread; its status otherwise. MST_ERROR_UNKNOWN in a child forked inside
+    // an SDK call, setup or fork handler: the SDK's state may be half changed there, so every call fails without
+    // touching it. MST_ERROR_NOT_SUPPORTED inside this thread's fork(), where it holds the SDK's locks.
     static MstStatus usable();
     // Waits for the handle's calls in progress, then closes its device. MST_ERROR_INVALID_ARGUMENT for an unknown
     // handle.

@@ -490,6 +490,10 @@ extern "C"
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
+        if (MftSdkCall::usable() != MST_SUCCESS)
+        {
+            return MftSdkCall::usable();
+        }
 
         MstPcieSubInterfaceInfo pcieSubInterfaceTypes[MAX_PCIe_SUB_INTERFACE_TYPES];
         memset(pcieSubInterfaceTypes, 0, sizeof(pcieSubInterfaceTypes));
@@ -699,6 +703,11 @@ extern "C"
     MstStatus mstGetDeviceHandleByBDF(MstDevice* mstDevice, MstPciBDF pciBDF, MstPCIeSubInterfaceType subInterfaceType)
     try
     {
+        if (MftSdkCall::usable() != MST_SUCCESS)
+        {
+            clearDeviceHandleOutParam(mstDevice);
+            return MftSdkCall::usable();
+        }
         string bdfStr = nbu::mft::common::string_format("%04x:%02x:%02x.%x", pciBDF.domain, pciBDF.bus, pciBDF.device, pciBDF.function);
         string deviceIdentifier = "";
         MstStatus status = MST_SUCCESS;

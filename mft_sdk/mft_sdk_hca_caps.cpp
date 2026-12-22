@@ -405,6 +405,11 @@ extern "C"
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
+        const MstStatus entry = MftSdkCall::usable();
+        if (entry != MST_SUCCESS)
+        {
+            return entry; // the map stays registered: it can be freed once the SDK is usable again
+        }
         if (capabilityMap->capabilities)
         {
             if (!MftSdkCall::removeArray(capabilityMap->capabilities, capabilityMap->capabilityType, capabilityMap->numberOfCapabilities))

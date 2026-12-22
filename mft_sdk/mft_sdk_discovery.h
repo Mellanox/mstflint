@@ -53,6 +53,10 @@
  *
  * @par fork()
  * Do not use a handle opened before fork() in the child process: get new handles in the child.
+ * A fork handler (pthread_atfork) registered before the SDK was loaded runs while the SDK's own fork handlers
+ * hold its locks. SDK functions called from it return MST_ERROR_NOT_SUPPORTED, apart from the mstFree*
+ * functions; mstFreePrmRegisterMap and mstFreeHcaCapabilityMap return it too, so free those maps after fork()
+ * returns.
  *
  * @par Signals
  * SDK functions are not async-signal-safe. Do not call them from a signal handler.
