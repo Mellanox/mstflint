@@ -45,7 +45,7 @@ using namespace std;
 class MlxlinkErrInjCommander : public MlxlinkRegParser
 {
 public:
-    MlxlinkErrInjCommander(Json::Value& jsonRoot);
+    explicit MlxlinkErrInjCommander(Json::Value& jsonRoot);
     virtual ~MlxlinkErrInjCommander();
 
     void showMixersOffset();

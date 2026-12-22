@@ -236,7 +236,6 @@ string formatNvl5Ber(u_int32_t coeff, u_int32_t coeffFloat, u_int32_t magnitude,
 MlxlinkLtx::MlxlinkLtx(Json::Value& jsonRoot) : _jsonRoot(jsonRoot)
 {
     _mlxlinkMaps = NULL;
-    _silentMode = false;
 }
 
 MlxlinkLtx::~MlxlinkLtx() {}
@@ -281,11 +280,8 @@ void MlxlinkLtx::printLtxTable(const string& title,
 {
     MlxlinkCmdPrint titleCmd;
     setPrintTitle(titleCmd, title, 1);
-    if (!_silentMode)
-    {
-        std::cout << titleCmd;
-    }
-    if (!MlxlinkRecord::jsonFormat && !_silentMode)
+    MlxlinkRecord::out() << titleCmd;
+    if (!MlxlinkRecord::jsonFormat)
     {
         printMlxlinkTable(tableData, tableHeader, separatorAfterRows);
     }

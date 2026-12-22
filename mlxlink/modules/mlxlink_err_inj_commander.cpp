@@ -102,7 +102,7 @@ void MlxlinkErrInjCommander::showMixersOffset()
     sprintf(valueStr, "0x%x", getMixerOffset(1));
     setPrintVal(cmdOut, "mixer_offset1", valueStr, ANSI_COLOR_RESET, true);
     cmdOut.toJsonFormat(_jsonRoot);
-    cout << cmdOut;
+    MlxlinkRecord::out() << cmdOut;
 }
 
 string MlxlinkErrInjCommander::getPcieErrInjStatus(u_int32_t errorType)
@@ -138,7 +138,7 @@ void MlxlinkErrInjCommander::showPcieErrInjState(const DPN& dpn)
 
     cmdOut.toJsonFormat(_jsonRoot);
 
-    cout << cmdOut;
+    MlxlinkRecord::out() << cmdOut;
 }
 
 string MlxlinkErrInjCommander::getValidErrorTypes(bool perDbdf)

@@ -75,12 +75,12 @@
 #define HEADER_RX_RECOVERY_COUNTERS "Rx Recovery Counters"
 #define HEADER_PERIODIC_EQ "PEQ info"
 
-#define PRINT_UNDER_TITLE(len)    \
-    for (int i = 0; i < len; i++) \
-    {                             \
-        printf("-");              \
-    }                             \
-    printf("\n");
+#define PRINT_UNDER_TITLE(len)       \
+    for (int i = 0; i < len; i++)    \
+    {                                \
+        MlxlinkRecord::out() << "-"; \
+    }                                \
+    MlxlinkRecord::out() << "\n";
 
 #define IDENT "    "
 #define IDENT2 IDENT IDENT
@@ -164,6 +164,11 @@ public:
     static std::string ddmFlagValue2Color(u_int32_t val, u_int32_t type);
     static std::string supported2Color(const std::string& supported);
     static void changeColorOS(const std::string& color, bool newLine = false);
+
+    /* The transitions have to ride the stream the message rides: printErr and printWar write
+     * std::cerr, which a report capture never redirects.
+     */
+    static void changeColorOS(std::ostream& out, const std::string& color, bool newLine = false);
     static short unsigned int getWinColor(const std::string& color);
     static void
       printFlagLine(const char sflag_s, const std::string& flag_l, const std::string& param, const std::string& desc);
@@ -193,7 +198,12 @@ public:
     int lineLen;
     static bool jsonFormat;
     static std::ostream* cOut;
-    static FILE* stdOut;
+    static bool silent;
+
+    /* The one place a flow writes through. A redirect installed here - --json mode, or a report
+     * capture - is seen by every site that uses it, and silencing it silences all of them.
+     */
+    static std::ostream& out();
 };
 
 std::ostream& operator<<(std::ostream& out, const MlxlinkRecord& mlxlinkRecord);

@@ -37,6 +37,8 @@
 MlxlinkCmdPrint::MlxlinkCmdPrint()
 {
     visible = false;
+    repeatable = false;
+    overflowed = false;
     lastInsertedRow = 0;
     lineLen = PDDR_LINE_LEN;
 }
@@ -58,6 +60,8 @@ void MlxlinkCmdPrint::clear()
     title = "";
     mlxlinkRecords.clear();
     visible = false;
+    repeatable = false;
+    overflowed = false;
     lastInsertedRow = 0;
 }
 
@@ -123,10 +127,23 @@ void MlxlinkCmdPrint::toJsonFormat(Json::Value& jsonRoot)
             }
         }
     }
-    if (!outputGroup.isNull())
+    if (outputGroup.isNull())
     {
-        jsonRoot[JSON_RESULT_SECTION][JSON_OUTPUT_SECTION][title] = outputGroup;
+        return;
     }
+
+    Json::Value& outputSection = jsonRoot[JSON_RESULT_SECTION][JSON_OUTPUT_SECTION];
+    if (!repeatable)
+    {
+        outputSection[title] = outputGroup;
+        return;
+    }
+
+    if (!outputSection[title].isArray())
+    {
+        outputSection[title] = Json::Value(Json::arrayValue);
+    }
+    outputSection[title].append(outputGroup);
 }
 
 std::ostream& operator<<(std::ostream& out, const MlxlinkCmdPrint& cmdPrint)

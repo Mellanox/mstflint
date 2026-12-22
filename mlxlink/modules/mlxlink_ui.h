@@ -36,6 +36,7 @@
 #define MLXLINK_UI_H
 
 #include "mlxlink_commander.h"
+#include "mlxlink_cli_interaction.h"
 #include "printutil/mlxlink_record.h"
 
 class MlxlinkUi : public CommandLineRequester
@@ -81,6 +82,7 @@ protected:
     virtual void validatePlrParams();
     virtual void paramValidate();
     virtual void createMlxlinkCommander();
+    void releaseMlxlinkCommander();
     virtual void initPortInfo();
     virtual void initElsInfo();
     virtual bool isValidElsOperation(const string& op);
@@ -99,5 +101,11 @@ protected:
     UserInput _userInput;
 
     mfile* _mf;
+
+private:
+    /* The interaction the core flows answer through. MlxlinkUi owns it; the SDK installs
+     * its own implementation instead.
+     */
+    MlxlinkCliInteraction* _cliInteraction;
 };
 #endif /* MLXLINK_UI_H */

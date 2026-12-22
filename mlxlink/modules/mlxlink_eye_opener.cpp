@@ -31,6 +31,7 @@
  */
 
 #include "mlxlink_eye_opener.h"
+#include <sstream>
 #include "common/tools_time.h"
 
 MlxlinkEyeOpener::MlxlinkEyeOpener(Json::Value& jsonRoot) : _jsonRoot(jsonRoot)
@@ -224,7 +225,7 @@ void MlxlinkEyeOpener::slredStopSignalHandler()
         string fields = prepareSlred(0, 0);
         sendPrmReg(ACCESS_REG_SLRED, REG_SET, "abort=%d,%s", 1, fields.c_str());
 
-        printf("\n\n");
+        MlxlinkRecord::out() << "\n\n";
         exit(1);
     }
 }
@@ -274,7 +275,7 @@ void MlxlinkEyeOpener::gradeEyeScanner(u_int32_t iteration, u_int32_t lane, u_in
     {
         while ((status == SYSTEM_BUSY || status == PERFORMING_EYE_SCAN) && (currTime < measureTime))
         {
-            fprintf(MlxlinkRecord::stdOut, "\r");
+            MlxlinkRecord::out() << "\r";
             printField("Scanning status", "", false);
             msleep(1000);
             try
@@ -286,8 +287,8 @@ void MlxlinkEyeOpener::gradeEyeScanner(u_int32_t iteration, u_int32_t lane, u_in
                 continue;
             }
             currTime++;
-            fprintf(MlxlinkRecord::stdOut, "In progress %c", _symWaiter.at(currTime % (_symWaiter.length())));
-            fflush(MlxlinkRecord::stdOut);
+            MlxlinkRecord::out() << "In progress " + std::string(1, _symWaiter.at(currTime % (_symWaiter.length())));
+            MlxlinkRecord::out() << std::flush;
             slredStopSignalHandler();
         }
     }
@@ -320,17 +321,28 @@ void MlxlinkEyeOpener::printField(const string& key, const string& val, bool new
     {
         setPrintVal(_cmdOut, key, val, ANSI_COLOR_RESET, true, true, true);
     }
-    *MlxlinkRecord::cOut << key << std::setw(PDDR_LINE_LEN - key.length()) << ": ";
+    std::ostringstream field;
+    field << key << std::setw(PDDR_LINE_LEN - key.length()) << ": ";
     if (newLine)
     {
-        *MlxlinkRecord::cOut << val << std::endl;
+        field << val << "\n";
+    }
+    MlxlinkRecord::out() << field.str();
+    if (newLine)
+    {
+        /* The scan sleeps on the device straight after this, so the line has to leave the
+         * buffer now.
+         */
+        MlxlinkRecord::out() << std::flush;
     }
 }
 
 void MlxlinkEyeOpener::printTitle(const string& title)
 {
-    *MlxlinkRecord::cOut << std::endl << title << std::endl;
-    *MlxlinkRecord::cOut << std::string(title.length(), '-') << std::endl;
+    std::ostringstream heading;
+    heading << "\n" << title << "\n" << std::string(title.length(), '-') << "\n";
+    MlxlinkRecord::out() << heading.str();
+    MlxlinkRecord::out() << std::flush;
 }
 
 // eye scan is working for 16 nm devices only, and Gen4 pcie speeds
@@ -503,7 +515,7 @@ void MlxlinkEyeOpener::printMarginsSummary()
             }
         }
     }
-    fprintf(MlxlinkRecord::stdOut, "\n");
+    MlxlinkRecord::out() << "\n";
     string finalMarginValue =
       (finalMargin.value == 0 && finalMargin.version == 0) ? NA_FIELD_VALUE : to_string(finalMargin.value);
     printField("Final margin", finalMarginValue);
@@ -521,7 +533,6 @@ void MlxlinkEyeOpener::printFinalResults()
     if (MlxlinkRecord::jsonFormat)
     {
         _cmdOut.toJsonFormat(_jsonRoot);
-        cout << _cmdOut;
     }
 }
 
@@ -567,9 +578,9 @@ void MlxlinkEyeOpener::enableGradeScan()
             }
         }
 
-        fprintf(MlxlinkRecord::stdOut, "\r");
+        MlxlinkRecord::out() << "\r";
         printField("Scanning status", "Completed    ", true);
-        fflush(MlxlinkRecord::stdOut);
+        MlxlinkRecord::out() << std::flush;
 
         if (_pnat != PNAT_PCIE && isPam4Speed)
         {

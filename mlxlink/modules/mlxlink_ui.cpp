@@ -39,6 +39,7 @@ MlxlinkUi::MlxlinkUi() : CommandLineRequester(MLXLINK_EXEC " OPTIONS"), _cmdPars
 {
     _mlxlinkCommander = nullptr;
     _mf = nullptr;
+    _cliInteraction = nullptr;
     _cmdParser.SetRejectEmptyArgs(true);
 }
 
@@ -48,10 +49,32 @@ MlxlinkUi::~MlxlinkUi()
     {
         delete _mlxlinkCommander;
     }
+    delete _cliInteraction;
+}
+
+void MlxlinkUi::releaseMlxlinkCommander()
+{
+    /* Guards a second initMlxlinkCommander() call on the same UI, which without this leaked the
+     * commander it replaced; now that the commander holds an interaction this one deletes, the
+     * leaked object would be left pointing at freed memory. Clear the back-pointer before the
+     * delete so nothing reads it during destruction.
+     */
+    if (!_mlxlinkCommander)
+    {
+        return;
+    }
+    _mlxlinkCommander->setInteraction(NULL);
+    /* The commander closes the handle it holds when it is destroyed, but _mf is the UI's and the
+     * replacement is built from it, so let go of it first or the replacement starts on a closed handle.
+     */
+    _mlxlinkCommander->releaseDevice();
+    delete _mlxlinkCommander;
+    _mlxlinkCommander = NULL;
 }
 
 void MlxlinkUi::createMlxlinkCommander()
 {
+    releaseMlxlinkCommander();
     _mlxlinkCommander = new MlxlinkCommander(_mf, _userInput);
     _mlxlinkCommander->init();
 }
@@ -90,6 +113,14 @@ void MlxlinkUi::initMlxlinkCommander()
 {
     createMlxlinkCommander();
     _mlxlinkCommander->setRequestedCommands(_sendRegFuncMap);
+
+    /* Install first, then delete: the commander points at the old interaction until setInteraction
+     * runs, and deleting it beforehand leaves that pointer dangling for the span between.
+     */
+    MlxlinkCliInteraction* previous = _cliInteraction;
+    _cliInteraction = new MlxlinkCliInteraction(_mlxlinkCommander->_jsonRoot, _userInput.force);
+    _mlxlinkCommander->setInteraction(_cliInteraction);
+    delete previous;
 
     if (_userInput._elsModuleProvided)
     {
@@ -1970,7 +2001,6 @@ ParseStatus MlxlinkUi::HandleOption(string name, string value)
     {
         MlxlinkRecord::jsonFormat = true;
         MlxlinkRecord::cOut = &cerr;
-        MlxlinkRecord::stdOut = stderr;
         return PARSE_OK;
     }
     else if (name == PLANE_FLAG)
