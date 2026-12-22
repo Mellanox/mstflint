@@ -199,7 +199,6 @@ private:
     bool exportToCSV();
     void writeCollectedPortsAfterFailure(const std::exception& collectError);
     void validateCsvOutputPath();
-    void exportToConsole();
     std::vector<AmberReportField> _collectVisibleFields() const;
     void prepareOutput(AmberOutput output);
     void collectPorts(AmberOutput output);

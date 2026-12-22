@@ -261,7 +261,7 @@ MlxlinkCommander::MlxlinkCommander(const std::string& mstDeviceName) : MlxlinkCo
     init(false);
 }
 
-MlxlinkCommander::MlxlinkCommander() : _userInput()
+MlxlinkCommander::MlxlinkCommander() : _userInput(), _interaction(NULL)
 {
     _extAdbFile = "";
     _localPort = 0;
@@ -345,6 +345,18 @@ MlxlinkCommander::MlxlinkCommander() : _userInput()
     _allPortsCurrentLabelStr = "";
 }
 
+mfile* MlxlinkCommander::releaseDevice()
+{
+    if (_gvmiAddress && _mf)
+    {
+        writeGvmi(0);
+    }
+    _gvmiAddress = 0;
+    mfile* mf = _mf;
+    _mf = NULL;
+    return mf;
+}
+
 MlxlinkCommander::~MlxlinkCommander()
 {
     if (_cablesCommander)
@@ -385,11 +397,37 @@ MlxlinkCommander::~MlxlinkCommander()
     }
 }
 
+void MlxlinkCommander::setInteraction(MlxlinkInteraction* interaction)
+{
+    _interaction = interaction;
+}
+
+/* The one site left reaching MlxlinkRecord for a progress line: a commander a test built has no
+ * interaction, and each caller of this goes to the UI as its flow moves.
+ */
+void MlxlinkCommander::notify(const string& step)
+{
+    if (_interaction)
+    {
+        _interaction->notify(step);
+        return;
+    }
+    MlxlinkRecord::printCmdLine(step, _jsonRoot);
+}
+
+/* The report sink when one is installed, otherwise the record stream, which is where every other
+ * routed site in this class writes.
+ */
+std::ostream& MlxlinkCommander::outputStream()
+{
+    return _reportSink ? *_reportSink : MlxlinkRecord::out();
+}
+
 void MlxlinkCommander::printOutput(const string& output)
 {
     if (!_silentMode)
     {
-        getReportStream() << output;
+        outputStream() << output;
     }
 }
 
@@ -397,23 +435,24 @@ void MlxlinkCommander::printOutput(const MlxlinkCmdPrint& output)
 {
     if (!_silentMode)
     {
-        getReportStream() << output;
+        outputStream() << output;
     }
 }
 
 void MlxlinkCommander::setSilentMode(bool silent)
 {
+    /* This object only. The record stream's flag is a process global, and a commander built with
+     * silence on - the SDK does exactly that, once, outside any capture - would otherwise silence
+     * every mlxlink writer in the process for good: nothing but ~MlxlinkReportCapture clears it.
+     * The helper commanders write the record stream rather than this object, so a scope that needs
+     * them quiet sets that flag itself; MlxlinkReportCapture is the one that does.
+     */
     _silentMode = silent;
 }
 
 void MlxlinkCommander::setReportSink(std::ostream* sink)
 {
     _reportSink = sink;
-}
-
-std::ostream& MlxlinkCommander::getReportStream() const
-{
-    return _reportSink ? *_reportSink : *MlxlinkRecord::cOut;
 }
 
 bool MlxlinkCommander::errorObserved()
@@ -3655,7 +3694,7 @@ void MlxlinkCommander::setPrecoding()
         u_int32_t txAdminValue =
           (_userInput._setTxPrecoding == "EN") ? PRECODING_OPER_STATUS_ENABLED : PRECODING_OPER_STATUS_DISABLED;
 
-        MlxlinkRecord::printCmdLine("Configuring TX Precoding", _jsonRoot);
+        notify("Configuring TX Precoding");
         try
         {
             sendPrmRegWithoutReset(ACCESS_REG_PLTC, REG_SET, "lane_mask=%d,local_tx_precoding_admin=%d", 1,
@@ -3679,7 +3718,7 @@ void MlxlinkCommander::setPrecoding()
         u_int32_t rxAdminValue =
           (_userInput._setRxPrecoding == "EN") ? PRECODING_OPER_STATUS_ENABLED : PRECODING_OPER_STATUS_DISABLED;
 
-        MlxlinkRecord::printCmdLine("Configuring RX Precoding", _jsonRoot);
+        notify("Configuring RX Precoding");
         try
         {
             sendPrmRegWithoutReset(ACCESS_REG_PLTC, REG_SET, "lane_mask=%d,local_rx_precoding_admin=%d", 1,
@@ -5628,7 +5667,7 @@ void MlxlinkCommander::showPciePresets()
         return;
     }
 
-    printOuptputVector(_pciePresetsCmds);
+    printOutputVector(_pciePresetsCmds);
 }
 
 void MlxlinkCommander::showPcie()
@@ -5742,8 +5781,7 @@ void MlxlinkCommander::collectAMBER(AmberOutput output)
 
             if (output == AmberOutput::Csv)
             {
-                MlxlinkRecord::printCmdLine("Collecting amBER and producing report to " + _userInput._csvBer,
-                                            _jsonRoot);
+                notify("Collecting amBER and producing report to " + _userInput._csvBer);
             }
 
             initAmBerCollector();
@@ -5828,7 +5866,7 @@ void MlxlinkCommander::collectBER()
                                                    "this device, please use " AMBER_COLLECT_FLAG " flag instead");
         }
 
-        MlxlinkRecord::printCmdLine("Collecting BER and producing report to " + _userInput._csvBer, _jsonRoot);
+        notify("Collecting BER and producing report to " + _userInput._csvBer);
 
         const char* fileName = _userInput._csvBer.c_str();
         ifstream ifile(fileName);
@@ -6622,7 +6660,7 @@ void MlxlinkCommander::clearCounters()
 {
     try
     {
-        MlxlinkRecord::printCmdLine("Clearing Counters", _jsonRoot);
+        notify("Clearing Counters");
         if (isBonusPort())
         {
             for (auto grp : bonusPortCounterGroups)
@@ -6836,7 +6874,7 @@ void MlxlinkCommander::sendPmaos()
 
 void MlxlinkCommander::sendPmaosDown()
 {
-    MlxlinkRecord::printCmdLine("PMAOS: Configuring Module State (Down)", _jsonRoot);
+    notify("PMAOS: Configuring Module State (Down)");
     sendPmaosCmd(PMAOS_DISABLED);
     msleep(1000);
     if (!checkPmaosDown())
@@ -6847,7 +6885,7 @@ void MlxlinkCommander::sendPmaosDown()
 
 void MlxlinkCommander::sendPmaosUP()
 {
-    MlxlinkRecord::printCmdLine("PMAOS: Configuring Module State (Up)", _jsonRoot);
+    notify("PMAOS: Configuring Module State (Up)");
     sendPmaosCmd(PMAOS_ENABLED);
 }
 
@@ -6856,7 +6894,7 @@ void MlxlinkCommander::sendPmaosToggle()
     bool pmaosToggleSupported = isPmaosResetToggleSupported();
     if (pmaosToggleSupported)
     {
-        MlxlinkRecord::printCmdLine("PMAOS: Configuring Module State (Reset)", _jsonRoot);
+        notify("PMAOS: Configuring Module State (Reset)");
         sendPmaosCmd(PMAOS_TOGGLE);
     }
     else
@@ -7005,7 +7043,7 @@ void MlxlinkCommander::sendPaos()
 void MlxlinkCommander::sendPaosDown(bool toggleCommand)
 {
     string suffix = _allPortsCurrentLabelStr.empty() ? "" : " - Port " + _allPortsCurrentLabelStr;
-    MlxlinkRecord::printCmdLine("Configuring Port State (Down)" + suffix, _jsonRoot);
+    notify("Configuring Port State (Down)" + suffix);
 
     bool forceDown = isForceDownSupported();
     // try to force down the port
@@ -7045,7 +7083,7 @@ void MlxlinkCommander::sendPaosUP()
     if (isBonusPort() && !isBonusPortPplrLoopbackEnabled())
     {
         string suffix = _allPortsCurrentLabelStr.empty() ? "" : " - Port " + _allPortsCurrentLabelStr;
-        MlxlinkRecord::printCmdLine("Configuring Port State (Up)" + suffix, _jsonRoot);
+        notify("Configuring Port State (Up)" + suffix);
         string labelPortStr =
           _allPortsCurrentLabelStr.empty() ? to_string(_userInput._labelPort) : _allPortsCurrentLabelStr;
         _allUnhandledErrors += string("Port up (-a UP) on loopback port (bonus port, label port ") + labelPortStr +
@@ -7054,7 +7092,7 @@ void MlxlinkCommander::sendPaosUP()
     }
 
     string suffix = _allPortsCurrentLabelStr.empty() ? "" : " - Port " + _allPortsCurrentLabelStr;
-    MlxlinkRecord::printCmdLine("Configuring Port State (Up)" + suffix, _jsonRoot);
+    notify("Configuring Port State (Up)" + suffix);
     sendPaosCmd(PAOS_UP);
 }
 
@@ -7199,7 +7237,7 @@ void MlxlinkCommander::handlePrbs()
             sendPaosDown();
             if (checkPaosDown())
             {
-                MlxlinkRecord::printCmdLine("Configuring Port to Physical Test Mode", _jsonRoot);
+                notify("Configuring Port to Physical Test Mode");
                 resetPprtPptt(isNvl6);
                 sendPprtPptt(isNvl6);
                 sendPrbsPpaos(true, _userInput._prbsDcCoupledAllow, isNvl6);
@@ -7211,7 +7249,7 @@ void MlxlinkCommander::handlePrbs()
         }
         else if (_userInput._prbsMode == "DS")
         {
-            MlxlinkRecord::printCmdLine("Configuring Port to Regular Operation", _jsonRoot);
+            notify("Configuring Port to Regular Operation");
             if (_prbsTestMode)
             {
                 sendPrbsPpaos(false);
@@ -7223,7 +7261,7 @@ void MlxlinkCommander::handlePrbs()
         {
             if (_prbsTestMode)
             {
-                MlxlinkRecord::printCmdLine("Performing Tuning", _jsonRoot);
+                notify("Performing Tuning");
                 startTuning();
             }
             else
@@ -7625,7 +7663,7 @@ void MlxlinkCommander::sendPtys()
             throw MlxRegException("Cannot Configure Port Speeds in Physical Test Mode. Please Disable First");
         }
 
-        MlxlinkRecord::printCmdLine("Configuring Port Speeds", _jsonRoot);
+        notify("Configuring Port Speeds");
 
         validateSpeedStr();
 
@@ -7754,7 +7792,7 @@ void MlxlinkCommander::sendPplm()
         {
             throw MlxRegException("Cannot Configure FEC in Physical Test Mode. Please Disable First.");
         }
-        MlxlinkRecord::printCmdLine("Configuring Port FEC", _jsonRoot);
+        notify("Configuring Port FEC");
         if (_protoActive == IB && _ignoreIbFECCheck)
         {
             throw MlxRegException("FEC Configuration is Valid for ETHERNET only!");
@@ -8254,7 +8292,7 @@ void MlxlinkCommander::sendSltp()
     }
 
     string sltpParamsCmd = "";
-    MlxlinkRecord::printCmdLine("Configuring Port Transmitter Parameters", _jsonRoot);
+    notify("Configuring Port Transmitter Parameters");
 
     checkSltpParamsSize();
 
@@ -8399,7 +8437,7 @@ void MlxlinkCommander::sendLoopback()
     if (isBonusPort() && !_userInput._loopbackMode.empty() &&
         getLoopbackMode(_userInput._loopbackMode) == LOOPBACK_MODE_LL && isBonusPortPplrLoopbackEnabled())
     {
-        MlxlinkRecord::printCmdLine("Configuring Port Loopback", _jsonRoot);
+        notify("Configuring Port Loopback");
         _allUnhandledErrors +=
           string("Link-layer loopback (LL) is already enabled on loopback port (bonus port, label port ") +
           to_string(_userInput._labelPort) + ").\n";
@@ -8409,7 +8447,7 @@ void MlxlinkCommander::sendLoopback()
     string lbLinkModeIdx = "";
     try
     {
-        MlxlinkRecord::printCmdLine("Configuring Port Loopback", _jsonRoot);
+        notify("Configuring Port Loopback");
 
         if (!(_isNvlinkModeB && _isNvlinkModeA))
         {
@@ -8430,7 +8468,7 @@ void MlxlinkCommander::sendPmlr()
 {
     try
     {
-        MlxlinkRecord::printCmdLine("Configuring Transceiver Loopback", _jsonRoot);
+        notify("Configuring Transceiver Loopback");
 
         if (_userInput._cableSide.empty() || _userInput._pmlrState.empty())
         {
@@ -8535,7 +8573,7 @@ void MlxlinkCommander::sendPepc()
         {
             throw MlxRegException("\"--" PEPC_SET_FLAG "\" option is not supported for HCA and InfiniBand switches");
         }
-        MlxlinkRecord::printCmdLine("Configuring External PHY", _jsonRoot);
+        notify("Configuring External PHY");
         string regName = "PEPC";
 
         // Get old values of PEPC fields
@@ -8575,7 +8613,7 @@ void MlxlinkCommander::setTxGroupMapping()
             throw MlxRegException("Port group mapping supported for Spectrum-2 and Quantum switches only!");
         }
 
-        MlxlinkRecord::printCmdLine("Configuring Ports-Group Mapping", _jsonRoot);
+        notify("Configuring Ports-Group Mapping");
         handleLabelPorts(_userInput._labelPorts);
 
         u_int32_t blockSelector, bitMask;
@@ -8633,11 +8671,11 @@ bool MlxlinkCommander::isSFP51Paging()
     return readSfp51;
 }
 
-void MlxlinkCommander::printOuptputVector(vector<MlxlinkCmdPrint>& cmdOut)
+void MlxlinkCommander::printOutputVector(const vector<MlxlinkCmdPrint>& cmdOut)
 {
-    for (vector<MlxlinkCmdPrint>::iterator ptr = cmdOut.begin(); ptr < cmdOut.end(); ptr++)
+    for (vector<MlxlinkCmdPrint>::const_iterator it = cmdOut.begin(); it != cmdOut.end(); ++it)
     {
-        printOutput(*ptr);
+        printOutput(*it);
     }
 }
 
@@ -8657,7 +8695,6 @@ void MlxlinkCommander::initLtx()
     _ltx->_currentModuleIndexType = _currentModuleIndexType;
     _ltx->_originalModuleIndexType = _originalModuleIndexType;
     _ltx->_mlxlinkMaps = _mlxlinkMaps;
-    _ltx->_silentMode = _silentMode;
 }
 
 void MlxlinkCommander::initCablesCommander()
@@ -8702,7 +8739,7 @@ void MlxlinkCommander::showCableDump()
         validateCpoParams();
         initCablesCommander();
         vector<MlxlinkCmdPrint> dumpOutput = _cablesCommander->getPagesToDump();
-        printOuptputVector(dumpOutput);
+        printOutputVector(dumpOutput);
     }
     catch (MlxRegException& exc)
     {
@@ -8723,7 +8760,7 @@ void MlxlinkCommander::showCableDDM()
         if (_ddmSupported)
         {
             vector<MlxlinkCmdPrint> ddmOutput = _cablesCommander->getCableDDM();
-            printOuptputVector(ddmOutput);
+            printOutputVector(ddmOutput);
         }
         else
         {
@@ -8760,7 +8797,7 @@ void MlxlinkCommander::writeCableEEPROM()
     {
         validateCpoParams();
         initCablesCommander();
-        MlxlinkRecord::printCmdLine("Writing To Cable EEPROM", _jsonRoot);
+        notify("Writing To Cable EEPROM");
         if (_plugged && !_mngCableUnplugged)
         {
             vector<u_int8_t> bytesToWrite = validateBytes(_userInput._bytesToWrite);
@@ -8797,7 +8834,7 @@ void MlxlinkCommander::cableSaveLaserSetpoint()
         initCablesCommander();
         _cablesCommander->checkElsModuleReady();
         _cablesCommander->saveLaserSetpoint(static_cast<uint16_t>(_userInput._saveLaserSetpoint), _userInput._elsLaserIdxs);
-        MlxlinkRecord::printCmdLine("Save laser setpoint (MCIA)", _jsonRoot);
+        notify("Save laser setpoint (MCIA)");
     }
     catch (MlxRegException& exc)
     {
@@ -9524,7 +9561,7 @@ void MlxlinkCommander::setPlr()
         }
 
         sendPrmRegWithoutReset(ACCESS_REG_PPLM, REG_SET, fields.c_str());
-        MlxlinkRecord::printCmdLine("Configuring PLR parameters: " + fields + "\n", _jsonRoot);
+        notify("Configuring PLR parameters: " + fields + "\n");
     }
     catch (MlxRegException& exc)
     {
@@ -9772,9 +9809,7 @@ void MlxlinkCommander::handlePhyRecovery()
                 {
                     throw MlxRegException("Host Serdes Feq Recovery Type is not supported for the current device!");
                 }
-                MlxlinkRecord::printCmdLine("Configuring PHY Recovery Type: " +
-                                              _mlxlinkMaps->_pprmOperRecovery[PPRM_OPERATION_RECOVERY_HOST_SERDES],
-                                            _jsonRoot);
+                notify("Configuring PHY Recovery Type: " + _mlxlinkMaps->_pprmOperRecovery[PPRM_OPERATION_RECOVERY_HOST_SERDES]);
 
                 cmdArgs += _mlxlinkMaps->_pprmOperRecovery[PPRM_OPERATION_RECOVERY_HOST_SERDES] + string("=") +
                            string(to_string(PPRM_RECOVERY_STATUS_ENABLE));
@@ -9785,9 +9820,7 @@ void MlxlinkCommander::handlePhyRecovery()
                 {
                     throw MlxRegException("Host Logic Re-Lock Recovery Type is not supported for the current device!");
                 }
-                MlxlinkRecord::printCmdLine(
-                  "Configuring PHY Recovery Type: " + _mlxlinkMaps->_pprmOperRecovery[PPRM_OPERATION_RECOVERY_HOST_LOG],
-                  _jsonRoot);
+                notify("Configuring PHY Recovery Type: " + _mlxlinkMaps->_pprmOperRecovery[PPRM_OPERATION_RECOVERY_HOST_LOG]);
 
                 cmdArgs += _mlxlinkMaps->_pprmOperRecovery[PPRM_OPERATION_RECOVERY_HOST_LOG] + string("=") +
                            string(to_string(PPRM_RECOVERY_STATUS_ENABLE));
@@ -9799,10 +9832,7 @@ void MlxlinkCommander::handlePhyRecovery()
                 {
                     throw MlxRegException("PHY Recovery Steps is not supported for the current device!");
                 }
-                MlxlinkRecord::printCmdLine(
-                  "Configuring PHY Recovery Type: " +
-                    _mlxlinkMaps->_pprmOperRecovery[PPRM_OPERATION_RECOVERY_PHY_RECOVERY_STEPS],
-                  _jsonRoot);
+                notify("Configuring PHY Recovery Type: " + _mlxlinkMaps->_pprmOperRecovery[PPRM_OPERATION_RECOVERY_PHY_RECOVERY_STEPS]);
 
                 cmdArgs += _mlxlinkMaps->_pprmOperRecovery[PPRM_OPERATION_RECOVERY_PHY_RECOVERY_STEPS] + string("=") +
                            string(to_string(PPRM_RECOVERY_STATUS_ENABLE));
@@ -9817,9 +9847,7 @@ void MlxlinkCommander::handlePhyRecovery()
         {
             if (_userInput._phyRecoveryType == _mlxlinkMaps->_pprmOperRecovery[PPRM_OPERATION_RECOVERY_HOST_SERDES])
             {
-                MlxlinkRecord::printCmdLine("Disabling PHY Recovery Type: " +
-                                              _mlxlinkMaps->_pprmOperRecovery[PPRM_OPERATION_RECOVERY_HOST_SERDES],
-                                            _jsonRoot);
+                notify("Disabling PHY Recovery Type: " + _mlxlinkMaps->_pprmOperRecovery[PPRM_OPERATION_RECOVERY_HOST_SERDES]);
                 cmdArgs += _mlxlinkMaps->_pprmOperRecovery[PPRM_OPERATION_RECOVERY_HOST_LOG] + "=" +
                            to_string(hostLogicReLockStatus) + "," +
                            _mlxlinkMaps->_pprmOperRecovery[PPRM_OPERATION_RECOVERY_HOST_SERDES] + string("=") +
@@ -9827,9 +9855,7 @@ void MlxlinkCommander::handlePhyRecovery()
             }
             else if (_userInput._phyRecoveryType == _mlxlinkMaps->_pprmOperRecovery[PPRM_OPERATION_RECOVERY_HOST_LOG])
             {
-                MlxlinkRecord::printCmdLine(
-                  "Disabling PHY Recovery Type: " + _mlxlinkMaps->_pprmOperRecovery[PPRM_OPERATION_RECOVERY_HOST_LOG],
-                  _jsonRoot);
+                notify("Disabling PHY Recovery Type: " + _mlxlinkMaps->_pprmOperRecovery[PPRM_OPERATION_RECOVERY_HOST_LOG]);
                 cmdArgs += _mlxlinkMaps->_pprmOperRecovery[PPRM_OPERATION_RECOVERY_HOST_SERDES] + "=" +
                            to_string(hostSerdesFeqStatus) + "," +
                            _mlxlinkMaps->_pprmOperRecovery[PPRM_OPERATION_RECOVERY_HOST_LOG] + string("=") +
@@ -9843,10 +9869,7 @@ void MlxlinkCommander::handlePhyRecovery()
                 {
                     throw MlxRegException("PHY Recovery Steps is not supported for the current device!");
                 }
-                MlxlinkRecord::printCmdLine(
-                  "Disabling PHY Recovery Type: " +
-                    _mlxlinkMaps->_pprmOperRecovery[PPRM_OPERATION_RECOVERY_PHY_RECOVERY_STEPS],
-                  _jsonRoot);
+                notify("Disabling PHY Recovery Type: " + _mlxlinkMaps->_pprmOperRecovery[PPRM_OPERATION_RECOVERY_PHY_RECOVERY_STEPS]);
                 cmdArgs += _mlxlinkMaps->_pprmOperRecovery[PPRM_OPERATION_RECOVERY_PHY_RECOVERY_STEPS] + string("=") +
                            string(to_string(PPRM_RECOVERY_STATUS_DISABLE_SUPPORT_IN_NEGOTIATION));
             }
@@ -9888,7 +9911,7 @@ void MlxlinkCommander::handleLinkTraining()
                 cmdArgs += ",kr_ext_req=" + to_string(KR_EXT_REQ_KR_EXT_REGULAR_LT);
             }
             sendPaosDown();
-            MlxlinkRecord::printCmdLine("Enabling Link Training", _jsonRoot);
+            notify("Enabling Link Training");
             sendPrmReg(ACCESS_REG_PTASv2, REG_GET);
             sendPrmRegWithoutReset(ACCESS_REG_PTASv2, REG_SET, cmdArgs.c_str());
             sendPaosUP();
@@ -9897,7 +9920,7 @@ void MlxlinkCommander::handleLinkTraining()
         {
             cmdArgs += "xdr_lt_c2c_en=" + to_string(XDR_LT_C2C_EN_XDR_LT_C2C_DISABLED_LT) + ",kr_ext_req=" + to_string(KR_EXT_REQ_FW_DEFAULT);
             sendPaosDown();
-            MlxlinkRecord::printCmdLine("Disabling Link Training", _jsonRoot);
+            notify("Disabling Link Training");
             sendPrmReg(ACCESS_REG_PTASv2, REG_GET);
             sendPrmRegWithoutReset(ACCESS_REG_PTASv2, REG_SET, cmdArgs.c_str());
             sendPaosUP();
@@ -9989,20 +10012,20 @@ void MlxlinkCommander::setPrimary()
         {
             if (_userInput._constantRole == "EN")
             {
-                MlxlinkRecord::printCmdLine("Configuring Primary/Secondary device", _jsonRoot);
-                MlxlinkRecord::printCmdLine("Enabling persistent role configuration", _jsonRoot);
+                notify("Configuring Primary/Secondary device");
+                notify("Enabling persistent role configuration");
                 additionalParams << ",primary_secondary_constant=" << PPAOS_CONSTANT_ROLE_ENABLE;
             }
             else if (_userInput._constantRole == "DS")
             {
-                MlxlinkRecord::printCmdLine("Disabling persistent role configuration - setting port role to Auto mode", _jsonRoot);
+                notify("Disabling persistent role configuration - setting port role to Auto mode");
                 primaryPort = PPAOS_DEFAULT;
                 additionalParams << ",primary_secondary_constant=" << PPAOS_CONSTANT_ROLE_DISABLE;
             }
         }
         else
         {
-            MlxlinkRecord::printCmdLine("Configuring Primary/Secondary device", _jsonRoot);
+            notify("Configuring Primary/Secondary device");
         }
 
         sendPrmReg(ACCESS_REG_PPAOS, REG_SET, "primary_secondary=%d%s", primaryPort, additionalParams.str().c_str());
@@ -10073,7 +10096,7 @@ void MlxlinkCommander::handleElsOperation()
         throw MlxRegException("Failed to start ELS operation. Please check the ELS module index and try again.");
     }
 
-    MlxlinkRecord::printCmdLine("Starting ELS operation " + _mlxlinkMaps->_elsValToOperation[_mlxlinkMaps->_elsOperationToVal[_userInput._elsOperation]], _jsonRoot);
+    notify("Starting ELS operation " + _mlxlinkMaps->_elsValToOperation[_mlxlinkMaps->_elsOperationToVal[_userInput._elsOperation]]);
     pollElsOperationCompletion();
     showElsOperationResults();
 }
@@ -10124,7 +10147,7 @@ void MlxlinkCommander::handleSaveLaserSetpoint()
           exc.what_s().c_str());
     }
 
-    MlxlinkRecord::printCmdLine("Save laser setpoint (PMMP)", _jsonRoot);
+    notify("Save laser setpoint (PMMP)");
 }
 
 void MlxlinkCommander::pollElsOperationCompletion()
@@ -10215,7 +10238,7 @@ void MlxlinkCommander::showElsOperationResults()
         setPrintVal(_elsOperationGeneralInfoCmd, "Operation Bandwidth", to_string(bandwidth));
 
         // Print the general operation information
-        cout << _elsOperationGeneralInfoCmd;
+        printOutput(_elsOperationGeneralInfoCmd);
 
         // Fetch per-laser operation and status
         for (uint32_t laserIdx : _userInput._elsLaserIdxs)
@@ -10231,7 +10254,7 @@ void MlxlinkCommander::showElsOperationResults()
             string statusStr = _mlxlinkMaps->_pmlseOperStatusToStr[laserStatus];
             setPrintVal(laserInfoCmd, "Operation Status", statusStr);
 
-            cout << laserInfoCmd;
+            printOutput(laserInfoCmd);
             _elsOperationLaserInfoCmds.push_back(laserInfoCmd);
         }
     }

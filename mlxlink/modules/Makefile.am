@@ -58,11 +58,16 @@ noinst_LTLIBRARIES = libmodules_lib.la
 libmodules_lib_la_SOURCES = \
     amber_field.cpp \
     amber_field.h \
+    core/mlxlink_interaction.h \
     mlxlink_amBER_collector.cpp \
     mlxlink_amBER_collector.h \
     mlxlink_amBER_field_names.h \
     mlxlink_cables_commander.cpp \
     mlxlink_cables_commander.h \
+    mlxlink_cli_formatter.cpp \
+    mlxlink_cli_formatter.h \
+    mlxlink_cli_interaction.cpp \
+    mlxlink_cli_interaction.h \
     mlxlink_commander.cpp \
     mlxlink_commander.h \
     mlxlink_enums.h \

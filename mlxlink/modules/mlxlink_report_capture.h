@@ -36,6 +36,7 @@
 #define MLXLINK_REPORT_CAPTURE_H
 
 #include <ostream>
+#include <sstream>
 
 class MlxlinkCommander;
 
@@ -56,7 +57,10 @@ public:
 private:
     MlxlinkCommander& _commander;
     std::ostream* _previousSink;
+    std::ostream* _previousCOut;
     bool _previousSilent;
+    bool _previousRecordSilent;
+    std::ostringstream _discarded;
 };
 
 #endif /* MLXLINK_REPORT_CAPTURE_H */

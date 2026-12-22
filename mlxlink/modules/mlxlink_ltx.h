@@ -137,7 +137,6 @@ public:
     void toJsonFormat();
 
     MlxlinkMaps* _mlxlinkMaps;
-    bool _silentMode;
     MlxlinkCmdPrint _ltxStatusCmd;
     MlxlinkCmdPrint _ltxLoggerHistoryCmds[LTX_LANE_COUNT];
     MlxlinkCmdPrint _ltxNvl5PortCmd;

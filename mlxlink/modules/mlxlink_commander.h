@@ -44,6 +44,7 @@
 #include <cmdif/icmd_cif_open.h>
 #endif
 #include <cmdparser/cmdparser.h>
+#include "core/mlxlink_interaction.h"
 #include "mlxlink_cables_commander.h"
 #include "mlxlink_eye_opener.h"
 #include "mlxlink_err_inj_commander.h"
@@ -540,6 +541,10 @@ public:
     virtual ~MlxlinkCommander();
 
     void init(bool warnIBDeviceCompatibility = true);
+    /* Hands the device handle back to its owner: the destructor then leaves it open. Restores the GVMI
+     * first, since the destructor does that while it still holds the handle.
+     */
+    mfile* releaseDevice();
     void checkIBDeviceCompatibility();
     void initPCIDomain();
     void updatePortInfo();
@@ -762,7 +767,7 @@ public:
     string getDevicePN();
     virtual string getFwVersion();
     string getBKVVersion();
-    void printOuptputVector(vector<MlxlinkCmdPrint>& cmdOut);
+    void printOutputVector(const vector<MlxlinkCmdPrint>& cmdOut);
     virtual void prepareJsonOut();
 
     // ELS operation
@@ -797,10 +802,17 @@ public:
     void performShowModuleInfo();
     void performModulePrecoding();
     void printOutput(const string& output);
+    void setInteraction(MlxlinkInteraction* interaction);
+
+    /* The progress lines of a flow that has not moved to the UI yet. */
+    void notify(const std::string& step);
+
+    std::ostream& outputStream();
     void printOutput(const MlxlinkCmdPrint& output);
     void setSilentMode(bool silent = true);
+    /* By reference: the formatter holds the flag itself rather than a snapshot of it. */
+    const bool& silentMode() const { return _silentMode; }
     void setReportSink(std::ostream* sink);
-    std::ostream& getReportStream() const;
 
     MlxlinkCmdPrint _toolInfoCmd;
     MlxlinkCmdPrint _operatingInfoCmd;
@@ -1003,8 +1015,8 @@ public:
     MlxlinkAmBerCollector* _amberCollector;
     string _fomStr;
     string _attenuationTitle;
-    bool _silentMode;
     std::ostream* _reportSink;
+    MlxlinkInteraction* _interaction;
     bool _portMappingResolved;
     bool _elsOperationTimedOut;
     u_int8_t _elsLaserMask;
@@ -1017,6 +1029,14 @@ protected:
     void updatePortModuleInfo(vector<string>& tableData, const PortGroup& portInfo, u_int32_t& posToUpdateWidthInVector, vector<pair<string, u_int32_t>>& header);
     void updatePortInfo(vector<string>& tableData, const PortGroup& portInfo, u_int32_t& posToUpdateWidthInVector);
     void updatePortStatisticalInfo(vector<string>& tableData, u_int32_t& posToUpdateWidthInVector);
+
+private:
+    /* setSilentMode is the only writer. It silences this commander alone; the record stream's own
+     * flag is a process global and belongs to MlxlinkReportCapture, which restores it. A caller
+     * that touched this member directly got a commander whose tables and helper sections still
+     * printed while printOutput was quiet - a state no production path can produce.
+     */
+    bool _silentMode;
 };
 
 #endif /* MLXLINK_COMMANDER_H */

@@ -148,7 +148,7 @@ using namespace std;
 class MlxlinkCablesCommander : public MlxlinkRegParser
 {
 public:
-    MlxlinkCablesCommander(Json::Value& jsonRoot);
+    explicit MlxlinkCablesCommander(Json::Value& jsonRoot);
     virtual ~MlxlinkCablesCommander();
 
     vector<MlxlinkCmdPrint> getPagesToDump();
