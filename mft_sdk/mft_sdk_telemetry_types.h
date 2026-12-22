@@ -198,6 +198,8 @@ typedef struct MstTelemetryContext_t
 #define TELEMETRY_MODULE_INFO_RX_LOS_PER_LANE 51
 #define TELEMETRY_MODULE_INFO_RX_CDR_LOL_PER_LANE 52
 #define TELEMETRY_MODULE_INFO_TX_ADAPTIVE_EQ_FAULT_PER_LANE 53
+#define TELEMETRY_MODULE_INFO_RX_POWER_CURRENT 54
+#define TELEMETRY_MODULE_INFO_TX_POWER_CURRENT 55
 
 // Troubleshooting Info capability bits:
 #define TELEMETRY_TROUBLESHOOTING_INFO_STATUS_OPCODE 0  // Status opcode.
@@ -754,6 +756,22 @@ typedef struct MstBerModuleInfo_t
     uint8_t txAdaptiveEqFaultPerLane[MAX_NUM_OF_LANES];        /**< TX adaptive EQ fault indication per lane. */
 } MstBerModuleInfo;
 
+/** @brief Value reported for a module lane that carries no power reading. */
+#define MST_MODULE_POWER_NO_READING_DBM (-40.0f)
+
+/**
+ * @brief Module Rx/Tx optical power per module lane, in dBm.
+ *
+ * Both arrays are MAX_NUM_OF_LANES wide whatever the module's lane count. Every entry past that
+ * count, and every lane the module reports as unavailable, reads
+ * @ref MST_MODULE_POWER_NO_READING_DBM, so neither is ever mistaken for a 0.0 dBm reading.
+ */
+typedef struct MstModulePowerInfo_t
+{
+    float rxPowerCurrent[MAX_NUM_OF_LANES]; /**< RX optical power per module lane, dBm. */
+    float txPowerCurrent[MAX_NUM_OF_LANES]; /**< TX optical power per module lane, dBm. */
+} MstModulePowerInfo;
+
 /**
  * @brief Complete module information telemetry response.
  */
@@ -766,4 +784,5 @@ typedef struct MstModuleInfo_t
     MstPowerAndCdrInfo powerAndCdrInfo; /**< Power and CDR information. */
     MstLatencyInfo latencyInfo;         /**< Latency information. */
     MstBerModuleInfo berModuleInfo;     /**< BER-related module information. */
+    MstModulePowerInfo powerInfo;       /**< Module RX/TX optical power. */
 } MstModuleInfo;

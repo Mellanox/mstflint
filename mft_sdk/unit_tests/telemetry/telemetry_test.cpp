@@ -259,6 +259,44 @@ TEST_F(MftTelemetryNoDeviceTest, QueryHasMaskWordBoundaries)
     EXPECT_FALSE(mstQueryHasBit(&modInfo.header, 2 * MASK_SIZE - 2));
 }
 
+TEST_F(MftTelemetryNoDeviceTest, ModulePowerBitsAreAppendedAndAddressable)
+{
+    MstModuleInfo modInfo;
+    MST_QUERY_INIT(&modInfo);
+
+    EXPECT_EQ(54u, (unsigned)TELEMETRY_MODULE_INFO_RX_POWER_CURRENT);
+    EXPECT_EQ(55u, (unsigned)TELEMETRY_MODULE_INFO_TX_POWER_CURRENT);
+    EXPECT_LT((unsigned)TELEMETRY_MODULE_INFO_TX_POWER_CURRENT, (unsigned)MASK_SIZE);
+
+    modInfo.header.valid_fields_mask =
+      (1ULL << TELEMETRY_MODULE_INFO_RX_POWER_CURRENT) | (1ULL << TELEMETRY_MODULE_INFO_TX_POWER_CURRENT);
+
+    EXPECT_TRUE(mstQueryHasBit(&modInfo.header, TELEMETRY_MODULE_INFO_RX_POWER_CURRENT));
+    EXPECT_TRUE(mstQueryHasBit(&modInfo.header, TELEMETRY_MODULE_INFO_TX_POWER_CURRENT));
+    EXPECT_FALSE(mstQueryHasBit(&modInfo.header, TELEMETRY_MODULE_INFO_TX_ADAPTIVE_EQ_FAULT_PER_LANE));
+}
+
+// MST_QUERY_INIT zeroes the arrays, and 0.0 dBm is a healthy 1 mW, so the no-reading value has to
+// be something a module can never legitimately report.
+TEST_F(MftTelemetryNoDeviceTest, ModulePowerNoReadingIsDistinguishableFromZeroDbm)
+{
+    EXPECT_FLOAT_EQ(-40.0f, MST_MODULE_POWER_NO_READING_DBM);
+    EXPECT_NE(0.0f, MST_MODULE_POWER_NO_READING_DBM);
+}
+
+TEST_F(MftTelemetryNoDeviceTest, QueryInitZeroesModulePowerLanes)
+{
+    MstModuleInfo modInfo;
+    memset(&modInfo, 0xff, sizeof(modInfo));
+    MST_QUERY_INIT(&modInfo);
+
+    for (uint32_t lane = 0; lane < MAX_NUM_OF_LANES; lane++)
+    {
+        EXPECT_FLOAT_EQ(0.0f, modInfo.powerInfo.rxPowerCurrent[lane]);
+        EXPECT_FLOAT_EQ(0.0f, modInfo.powerInfo.txPowerCurrent[lane]);
+    }
+}
+
 TEST_F(MftTelemetryNoDeviceTest, QueryClearPreservesHeaderSize)
 {
     MstFecHistogram hist;

@@ -156,6 +156,10 @@ static void printModuleInfo(MstModuleInfo* moduleInfo)
                      lanesU8ToString(moduleInfo->powerAndCdrInfo.cdrRx, buf, sizeof(buf)));
     printModuleField(moduleInfo, TELEMETRY_MODULE_INFO_CDR_TX, FIELD_CDR_TX,
                      lanesU8ToString(moduleInfo->powerAndCdrInfo.cdrTx, buf, sizeof(buf)));
+    printModuleField(moduleInfo, TELEMETRY_MODULE_INFO_RX_POWER_CURRENT, FIELD_RX_POWER_CURRENT,
+                     lanesFloatToString(moduleInfo->powerInfo.rxPowerCurrent, buf, sizeof(buf)));
+    printModuleField(moduleInfo, TELEMETRY_MODULE_INFO_TX_POWER_CURRENT, FIELD_TX_POWER_CURRENT,
+                     lanesFloatToString(moduleInfo->powerInfo.txPowerCurrent, buf, sizeof(buf)));
 
     snprintf(buf, sizeof(buf), "%u", moduleInfo->latencyInfo.intraAsicLatency);
     printModuleField(moduleInfo, TELEMETRY_MODULE_INFO_INTRA_ASIC_LATENCY, FIELD_INTRA_ASIC_LATENCY, buf);

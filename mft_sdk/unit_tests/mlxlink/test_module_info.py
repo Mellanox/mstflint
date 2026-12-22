@@ -58,6 +58,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from mlxlink_fields import (
     FIELD_MODULE_INFO, FIELD_ATTENUATION,
     FIELD_SNR_MEDIA_LANES, FIELD_SNR_HOST_LANES, NA_FIELD_VALUE,
+    FIELD_RX_POWER_CURRENT, FIELD_TX_POWER_CURRENT,
 )
 from utils import (
     RED, GREEN, BLUE, RESET,
@@ -95,17 +96,22 @@ _ATTENUATION_KEY_RE = re.compile(
 # zeroed data — is far larger than this).
 _SNR_TOLERANCE_DB = 3.0
 
+# Optical power is live in the same way, and PDDR resolves it to 0.1 uW where
+# the firmware honours that encoding, so one count of drift between the two
+# reads already changes the printed string.
+_POWER_TOLERANCE_DB = 1.0
 
-def _lanes_close(a, b):
-    """Compare two comma-separated numeric lane lists within the SNR
-    tolerance.  Returns None when either side is not such a list."""
+
+def _lanes_close(a, b, tolerance):
+    """Compare two comma-separated numeric lane lists within *tolerance*.
+    Returns None when either side is not such a list."""
     try:
         a_vals = [float(x) for x in a.split(',')]
         b_vals = [float(x) for x in b.split(',')]
     except (ValueError, AttributeError):
         return None
     return (len(a_vals) == len(b_vals) and
-            all(abs(x - y) <= _SNR_TOLERANCE_DB
+            all(abs(x - y) <= tolerance
                 for x, y in zip(a_vals, b_vals)))
 
 
@@ -144,6 +150,7 @@ MLX_INCOMPATIBLE_FIELDS = frozenset([
     "Module State", "Rx Power Type", "Error Code Response",
     # per-lane arrays without the "[per lane]" label suffix
     "CDR RX", "CDR TX", FIELD_SNR_MEDIA_LANES, FIELD_SNR_HOST_LANES,
+    FIELD_RX_POWER_CURRENT, FIELD_TX_POWER_CURRENT,
     # reformatted values
     "FW Version", "Transfer Distance [m]", "Intra-ASIC Latency [ns]",
     "Module Datapath Latency [ns]", "Round Trip Latency [ns]",
@@ -263,7 +270,11 @@ class ComparisonTable(object):
             return False
         c, cpp = self.c_fields[key], self.cpp_fields[key]
         if key in (FIELD_SNR_MEDIA_LANES, FIELD_SNR_HOST_LANES):
-            close = _lanes_close(c, cpp)
+            close = _lanes_close(c, cpp, _SNR_TOLERANCE_DB)
+            if close is not None:
+                return close
+        if key in (FIELD_RX_POWER_CURRENT, FIELD_TX_POWER_CURRENT):
+            close = _lanes_close(c, cpp, _POWER_TOLERANCE_DB)
             if close is not None:
                 return close
         if c != cpp:

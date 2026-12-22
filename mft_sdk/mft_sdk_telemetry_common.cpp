@@ -213,5 +213,7 @@ void copyToCaller(MstModuleInfo* caller, MstModuleInfo& filled)
                 FIELD_END(T, berModuleInfo.txCdrLolPerLane),
                 FIELD_END(T, berModuleInfo.rxLosPerLane),
                 FIELD_END(T, berModuleInfo.rxCdrLolPerLane),
-                FIELD_END(T, berModuleInfo.txAdaptiveEqFaultPerLane)});
+                FIELD_END(T, berModuleInfo.txAdaptiveEqFaultPerLane),
+                FIELD_END(T, powerInfo.rxPowerCurrent),
+                FIELD_END(T, powerInfo.txPowerCurrent)});
 }

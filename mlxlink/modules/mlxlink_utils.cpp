@@ -1410,29 +1410,30 @@ string getTemp(u_int32_t temp, int celsParam)
     return to_string(temp / celsParam);
 }
 
-float getPower(u_int16_t power, bool isModuleExtSupported)
+float powerCountsToDbm(u_int16_t counts, double countsPerMilliWatt)
+{
+    return counts ? mw_to_dbm(counts / countsPerMilliWatt) : POWER_NO_READING_DBM;
+}
+
+float getPower(u_int16_t power, PddrModuleInfoExt moduleInfoExt)
 {
     // FW reports dbm values as integers, we read values in uw and convert manually to dbm to have more accuracy
-    // this function is used to convert the power values from UW to dBm
-    double result = -40;
-
-    if (isModuleExtSupported)
+    switch (moduleInfoExt)
     {
-        if (power != 0)
-        {
-            result = 10 * log10(float(power) / 1000.0);
-        }
+        case PDDR_MODULE_INFO_EXT_TENTH_UW:
+            return powerCountsToDbm(power, PDDR_TENTH_UW_COUNTS_PER_MW);
+        case PDDR_MODULE_INFO_EXT_UW:
+            return powerCountsToDbm(power, PDDR_POWER_COUNTS_PER_MW);
+        case PDDR_MODULE_INFO_EXT_DBM:
+            break;
+    }
 
-        return result;
-    }
-    else
+    if (power & 0x8000)
     {
-        if (power & 0x8000)
-        {
-            return -((~power & 0xFFFF) + 1);
-        }
-        return power;
+        return -((~power & 0xFFFF) + 1);
     }
+
+    return power;
 }
 
 int getHeight(u_int16_t height)
