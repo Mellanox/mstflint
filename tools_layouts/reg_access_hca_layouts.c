@@ -36,7 +36,7 @@
  
 
 /***
-         *** This file was generated at "2026-10-15 09:36:11"
+         *** This file was generated at "2026-12-20 06:41:11"
          *** by:
          ***    > [REDACTED]/adb2pack.py --input adb/prm/hca/ext/reg_access_hca.adb --file-prefix reg_access_hca --prefix reg_access_hca_ --no-adb-utils
          ***/
@@ -564,12 +564,8 @@ void reg_access_hca_MRFV_CVB_ext_pack(const struct reg_access_hca_MRFV_CVB_ext *
 
 	offset = 27;
 	adb2c_push_bits_to_buff(ptr_buff, offset, 5, (u_int32_t)ptr_struct->cvb_data_index);
-	offset = 6;
-	adb2c_push_bits_to_buff(ptr_buff, offset, 20, (u_int32_t)ptr_struct->cnt_out);
 	offset = 2;
 	adb2c_push_bits_to_buff(ptr_buff, offset, 4, (u_int32_t)ptr_struct->tav_cvb_voltage_msb);
-	offset = 1;
-	adb2c_push_bits_to_buff(ptr_buff, offset, 1, (u_int32_t)ptr_struct->selector_cause);
 	offset = 0;
 	adb2c_push_bits_to_buff(ptr_buff, offset, 1, (u_int32_t)ptr_struct->selector);
 	offset = 48;
@@ -586,12 +582,8 @@ void reg_access_hca_MRFV_CVB_ext_unpack(struct reg_access_hca_MRFV_CVB_ext *ptr_
 
 	offset = 27;
 	ptr_struct->cvb_data_index = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 5);
-	offset = 6;
-	ptr_struct->cnt_out = (u_int32_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 20);
 	offset = 2;
 	ptr_struct->tav_cvb_voltage_msb = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 4);
-	offset = 1;
-	ptr_struct->selector_cause = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 1);
 	offset = 0;
 	ptr_struct->selector = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 1);
 	offset = 48;
@@ -610,11 +602,7 @@ void reg_access_hca_MRFV_CVB_ext_print(const struct reg_access_hca_MRFV_CVB_ext 
 	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "cvb_data_index       : " UH_FMT "\n", ptr_struct->cvb_data_index);
 	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "cnt_out              : " UH_FMT "\n", ptr_struct->cnt_out);
-	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "tav_cvb_voltage_msb  : " UH_FMT "\n", ptr_struct->tav_cvb_voltage_msb);
-	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "selector_cause       : " UH_FMT "\n", ptr_struct->selector_cause);
 	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "selector             : " UH_FMT "\n", ptr_struct->selector);
 	adb2c_add_indentation(fd, indent_level);
@@ -633,6 +621,51 @@ unsigned int reg_access_hca_MRFV_CVB_ext_size(void)
 void reg_access_hca_MRFV_CVB_ext_dump(const struct reg_access_hca_MRFV_CVB_ext *ptr_struct, FILE *fd)
 {
 	reg_access_hca_MRFV_CVB_ext_print(ptr_struct, fd, 0);
+}
+
+void reg_access_hca_MRFV_ECID_ext_pack(const struct reg_access_hca_MRFV_ECID_ext *ptr_struct, u_int8_t *ptr_buff)
+{
+	u_int32_t offset;
+	int i;
+
+	for (i = 0; i < 3; ++i) {
+		offset = adb2c_calc_array_field_address(0, 32, i, 96, 1);
+		adb2c_push_integer_to_buff(ptr_buff, offset, 4, (u_int32_t)ptr_struct->ecid[i]);
+	}
+}
+
+void reg_access_hca_MRFV_ECID_ext_unpack(struct reg_access_hca_MRFV_ECID_ext *ptr_struct, const u_int8_t *ptr_buff)
+{
+	u_int32_t offset;
+	int i;
+
+	for (i = 0; i < 3; ++i) {
+		offset = adb2c_calc_array_field_address(0, 32, i, 96, 1);
+		ptr_struct->ecid[i] = (u_int32_t)adb2c_pop_integer_from_buff(ptr_buff, offset, 4);
+	}
+}
+
+void reg_access_hca_MRFV_ECID_ext_print(const struct reg_access_hca_MRFV_ECID_ext *ptr_struct, FILE *fd, int indent_level)
+{
+	int i;
+
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "======== reg_access_hca_MRFV_ECID_ext ========\n");
+
+	for (i = 0; i < 3; ++i) {
+		adb2c_add_indentation(fd, indent_level);
+		fprintf(fd, "ecid_%03d            : " U32H_FMT "\n", i, ptr_struct->ecid[i]);
+	}
+}
+
+unsigned int reg_access_hca_MRFV_ECID_ext_size(void)
+{
+	return REG_ACCESS_HCA_MRFV_ECID_EXT_SIZE;
+}
+
+void reg_access_hca_MRFV_ECID_ext_dump(const struct reg_access_hca_MRFV_ECID_ext *ptr_struct, FILE *fd)
+{
+	reg_access_hca_MRFV_ECID_ext_print(ptr_struct, fd, 0);
 }
 
 void reg_access_hca_MRFV_PVS_MAIN_ext_pack(const struct reg_access_hca_MRFV_PVS_MAIN_ext *ptr_struct, u_int8_t *ptr_buff)
@@ -1281,6 +1314,7 @@ void reg_access_hca_mcqi_dpa_apps_info_ext_dump(const struct reg_access_hca_mcqi
 void reg_access_hca_mcqi_linkx_properties_ext_pack(const struct reg_access_hca_mcqi_linkx_properties_ext *ptr_struct, u_int8_t *ptr_buff)
 {
 	u_int32_t offset;
+	int i;
 
 	offset = 24;
 	adb2c_push_bits_to_buff(ptr_buff, offset, 8, (u_int32_t)ptr_struct->fw_image_status_bitmap);
@@ -1320,11 +1354,20 @@ void reg_access_hca_mcqi_linkx_properties_ext_pack(const struct reg_access_hca_m
 	adb2c_push_bits_to_buff(ptr_buff, offset, 8, (u_int32_t)ptr_struct->load_management_compliance);
 	offset = 288;
 	adb2c_push_bits_to_buff(ptr_buff, offset, 8, (u_int32_t)ptr_struct->load_management_feature_support);
+	for (i = 0; i < 8; ++i) {
+		offset = adb2c_calc_array_field_address(320, 32, i, 992, 1);
+		adb2c_push_integer_to_buff(ptr_buff, offset, 4, (u_int32_t)ptr_struct->image_a_extra_string[i]);
+	}
+	for (i = 0; i < 8; ++i) {
+		offset = adb2c_calc_array_field_address(576, 32, i, 992, 1);
+		adb2c_push_integer_to_buff(ptr_buff, offset, 4, (u_int32_t)ptr_struct->image_b_extra_string[i]);
+	}
 }
 
 void reg_access_hca_mcqi_linkx_properties_ext_unpack(struct reg_access_hca_mcqi_linkx_properties_ext *ptr_struct, const u_int8_t *ptr_buff)
 {
 	u_int32_t offset;
+	int i;
 
 	offset = 24;
 	ptr_struct->fw_image_status_bitmap = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 8);
@@ -1364,10 +1407,20 @@ void reg_access_hca_mcqi_linkx_properties_ext_unpack(struct reg_access_hca_mcqi_
 	ptr_struct->load_management_compliance = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 8);
 	offset = 288;
 	ptr_struct->load_management_feature_support = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 8);
+	for (i = 0; i < 8; ++i) {
+		offset = adb2c_calc_array_field_address(320, 32, i, 992, 1);
+		ptr_struct->image_a_extra_string[i] = (u_int32_t)adb2c_pop_integer_from_buff(ptr_buff, offset, 4);
+	}
+	for (i = 0; i < 8; ++i) {
+		offset = adb2c_calc_array_field_address(576, 32, i, 992, 1);
+		ptr_struct->image_b_extra_string[i] = (u_int32_t)adb2c_pop_integer_from_buff(ptr_buff, offset, 4);
+	}
 }
 
 void reg_access_hca_mcqi_linkx_properties_ext_print(const struct reg_access_hca_mcqi_linkx_properties_ext *ptr_struct, FILE *fd, int indent_level)
 {
+	int i;
+
 	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "======== reg_access_hca_mcqi_linkx_properties_ext ========\n");
 
@@ -1409,6 +1462,14 @@ void reg_access_hca_mcqi_linkx_properties_ext_print(const struct reg_access_hca_
 	fprintf(fd, "load_management_compliance : " UH_FMT "\n", ptr_struct->load_management_compliance);
 	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "load_management_feature_support : " UH_FMT "\n", ptr_struct->load_management_feature_support);
+	for (i = 0; i < 8; ++i) {
+		adb2c_add_indentation(fd, indent_level);
+		fprintf(fd, "image_a_extra_string_%03d : " U32H_FMT "\n", i, ptr_struct->image_a_extra_string[i]);
+	}
+	for (i = 0; i < 8; ++i) {
+		adb2c_add_indentation(fd, indent_level);
+		fprintf(fd, "image_b_extra_string_%03d : " U32H_FMT "\n", i, ptr_struct->image_b_extra_string[i]);
+	}
 }
 
 unsigned int reg_access_hca_mcqi_linkx_properties_ext_size(void)
@@ -2922,6 +2983,10 @@ void reg_access_hca_MRFV_ext_pack(const struct reg_access_hca_MRFV_ext *ptr_stru
 		offset = 128;
 		reg_access_hca_MRFV_CVB_ext_pack(&(ptr_struct->data.MRFV_CVB_ext), ptr_buff + offset / 8);
 	}
+	else if (ptr_struct->fuse_id == 255) {
+		offset = 128;
+		reg_access_hca_MRFV_ECID_ext_pack(&(ptr_struct->data.MRFV_ECID_ext), ptr_buff + offset / 8);
+	}
 	else if (ptr_struct->fuse_id == 2) {
 		offset = 128;
 		reg_access_hca_MRFV_PVS_MAIN_ext_pack(&(ptr_struct->data.MRFV_PVS_MAIN_ext), ptr_buff + offset / 8);
@@ -2967,6 +3032,10 @@ void reg_access_hca_MRFV_ext_unpack(struct reg_access_hca_MRFV_ext *ptr_struct, 
 		offset = 128;
 		reg_access_hca_MRFV_CVB_ext_unpack(&(ptr_struct->data.MRFV_CVB_ext), ptr_buff + offset / 8);
 	}
+	else if (ptr_struct->fuse_id == 255) {
+		offset = 128;
+		reg_access_hca_MRFV_ECID_ext_unpack(&(ptr_struct->data.MRFV_ECID_ext), ptr_buff + offset / 8);
+	}
 	else if (ptr_struct->fuse_id == 2) {
 		offset = 128;
 		reg_access_hca_MRFV_PVS_MAIN_ext_unpack(&(ptr_struct->data.MRFV_PVS_MAIN_ext), ptr_buff + offset / 8);
@@ -2991,7 +3060,7 @@ void reg_access_hca_MRFV_ext_print(const struct reg_access_hca_MRFV_ext *ptr_str
 	fprintf(fd, "======== reg_access_hca_MRFV_ext ========\n");
 
 	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "fuse_id              : %s (" UH_FMT ")\n", (ptr_struct->fuse_id == 0 ? ("cvb") : ((ptr_struct->fuse_id == 1 ? ("ULT") : ((ptr_struct->fuse_id == 2 ? ("vdd_main_die") : ((ptr_struct->fuse_id == 3 ? ("vdd_tile_0") : ((ptr_struct->fuse_id == 4 ? ("vdd_tile_1") : ((ptr_struct->fuse_id == 5 ? ("vdd_tile_2") : ((ptr_struct->fuse_id == 6 ? ("vdd_tile_3") : ((ptr_struct->fuse_id == 7 ? ("vdd_tile_4") : ((ptr_struct->fuse_id == 8 ? ("vdd_tile_5") : ((ptr_struct->fuse_id == 9 ? ("vdd_tile_6") : ((ptr_struct->fuse_id == 10 ? ("vdd_tile_7") : ((ptr_struct->fuse_id == 30 ? ("raw_and_value_dvdd") : ((ptr_struct->fuse_id == 31 ? ("raw_and_value_vddp") : ("unknown")))))))))))))))))))))))))), ptr_struct->fuse_id);
+	fprintf(fd, "fuse_id              : %s (" UH_FMT ")\n", (ptr_struct->fuse_id == 0 ? ("cvb") : ((ptr_struct->fuse_id == 1 ? ("ULT") : ((ptr_struct->fuse_id == 2 ? ("vdd_main_die") : ((ptr_struct->fuse_id == 3 ? ("vdd_tile_0") : ((ptr_struct->fuse_id == 4 ? ("vdd_tile_1") : ((ptr_struct->fuse_id == 5 ? ("vdd_tile_2") : ((ptr_struct->fuse_id == 6 ? ("vdd_tile_3") : ((ptr_struct->fuse_id == 7 ? ("vdd_tile_4") : ((ptr_struct->fuse_id == 8 ? ("vdd_tile_5") : ((ptr_struct->fuse_id == 9 ? ("vdd_tile_6") : ((ptr_struct->fuse_id == 10 ? ("vdd_tile_7") : ((ptr_struct->fuse_id == 30 ? ("raw_and_value_dvdd") : ((ptr_struct->fuse_id == 31 ? ("raw_and_value_vddp") : ((ptr_struct->fuse_id == 255 ? ("ecid") : ("unknown")))))))))))))))))))))))))))), ptr_struct->fuse_id);
 	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "instance_id          : " UH_FMT "\n", ptr_struct->instance_id);
 	adb2c_add_indentation(fd, indent_level);
@@ -3012,6 +3081,11 @@ void reg_access_hca_MRFV_ext_print(const struct reg_access_hca_MRFV_ext *ptr_str
 		adb2c_add_indentation(fd, indent_level);
 		fprintf(fd, "MRFV_CVB_ext:\n");
 		reg_access_hca_MRFV_CVB_ext_print(&(ptr_struct->data.MRFV_CVB_ext), fd, indent_level + 1);
+	}
+	else if (ptr_struct->fuse_id == 255) {
+		adb2c_add_indentation(fd, indent_level);
+		fprintf(fd, "MRFV_ECID_ext:\n");
+		reg_access_hca_MRFV_ECID_ext_print(&(ptr_struct->data.MRFV_ECID_ext), fd, indent_level + 1);
 	}
 	else if (ptr_struct->fuse_id == 2) {
 		adb2c_add_indentation(fd, indent_level);
@@ -3374,7 +3448,7 @@ void reg_access_hca_mcam_reg_ext_print(const struct reg_access_hca_mcam_reg_ext 
 	fprintf(fd, "feature_group        : %s (" UH_FMT ")\n", (ptr_struct->feature_group == 0 ? ("enhanced_features") : ("unknown")), ptr_struct->feature_group);
 	for (i = 0; i < 4; ++i) {
 		adb2c_add_indentation(fd, indent_level);
-		fprintf(fd, "mng_access_reg_cap_mask_%03d : %s (" U32H_FMT ")\n", i, (ptr_struct->mng_access_reg_cap_mask[i] == 2 ? ("MFCR_0x9001") : ((ptr_struct->mng_access_reg_cap_mask[i] == 4 ? ("MFSC_0x9002") : ((ptr_struct->mng_access_reg_cap_mask[i] == 8 ? ("MFSM_0x9003") : ((ptr_struct->mng_access_reg_cap_mask[i] == 16 ? ("MFSL_0x9004") : ((ptr_struct->mng_access_reg_cap_mask[i] == 67108864 ? ("MGCR_0x903A") : ((ptr_struct->mng_access_reg_cap_mask[i] == 512 ? ("MPPF_0x9049") : ((ptr_struct->mng_access_reg_cap_mask[i] == 2147483648 ? ("MCAP_0x907F") : ("unknown")))))))))))))), ptr_struct->mng_access_reg_cap_mask[i]);
+		fprintf(fd, "mng_access_reg_cap_mask_%03d : %s (" U32H_FMT ")\n", i, (ptr_struct->mng_access_reg_cap_mask[i] == 2 ? ("MFCR_0x9001") : ((ptr_struct->mng_access_reg_cap_mask[i] == 4 ? ("MFSC_0x9002") : ((ptr_struct->mng_access_reg_cap_mask[i] == 8 ? ("MFSM_0x9003") : ((ptr_struct->mng_access_reg_cap_mask[i] == 16 ? ("MFSL_0x9004") : ((ptr_struct->mng_access_reg_cap_mask[i] == 67108864 ? ("MGCR_0x903A") : ((ptr_struct->mng_access_reg_cap_mask[i] == 512 ? ("MPPF_0x9049") : ((ptr_struct->mng_access_reg_cap_mask[i] == 2147483648 ? ("MECCC_0x905F") : ((ptr_struct->mng_access_reg_cap_mask[i] == 2147483648 ? ("MCAP_0x907F") : ("unknown")))))))))))))))), ptr_struct->mng_access_reg_cap_mask[i]);
 	}
 	for (i = 0; i < 4; ++i) {
 		adb2c_add_indentation(fd, indent_level);
@@ -3872,6 +3946,51 @@ unsigned int reg_access_hca_mcqs_reg_ext_size(void)
 void reg_access_hca_mcqs_reg_ext_dump(const struct reg_access_hca_mcqs_reg_ext *ptr_struct, FILE *fd)
 {
 	reg_access_hca_mcqs_reg_ext_print(ptr_struct, fd, 0);
+}
+
+void reg_access_hca_mdir_reg_ext_pack(const struct reg_access_hca_mdir_reg_ext *ptr_struct, u_int8_t *ptr_buff)
+{
+	u_int32_t offset;
+	int i;
+
+	for (i = 0; i < 8; ++i) {
+		offset = adb2c_calc_array_field_address(0, 32, i, 512, 1);
+		adb2c_push_integer_to_buff(ptr_buff, offset, 4, (u_int32_t)ptr_struct->device_id[i]);
+	}
+}
+
+void reg_access_hca_mdir_reg_ext_unpack(struct reg_access_hca_mdir_reg_ext *ptr_struct, const u_int8_t *ptr_buff)
+{
+	u_int32_t offset;
+	int i;
+
+	for (i = 0; i < 8; ++i) {
+		offset = adb2c_calc_array_field_address(0, 32, i, 512, 1);
+		ptr_struct->device_id[i] = (u_int32_t)adb2c_pop_integer_from_buff(ptr_buff, offset, 4);
+	}
+}
+
+void reg_access_hca_mdir_reg_ext_print(const struct reg_access_hca_mdir_reg_ext *ptr_struct, FILE *fd, int indent_level)
+{
+	int i;
+
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "======== reg_access_hca_mdir_reg_ext ========\n");
+
+	for (i = 0; i < 8; ++i) {
+		adb2c_add_indentation(fd, indent_level);
+		fprintf(fd, "device_id_%03d       : " U32H_FMT "\n", i, ptr_struct->device_id[i]);
+	}
+}
+
+unsigned int reg_access_hca_mdir_reg_ext_size(void)
+{
+	return REG_ACCESS_HCA_MDIR_REG_EXT_SIZE;
+}
+
+void reg_access_hca_mdir_reg_ext_dump(const struct reg_access_hca_mdir_reg_ext *ptr_struct, FILE *fd)
+{
+	reg_access_hca_mdir_reg_ext_print(ptr_struct, fd, 0);
 }
 
 void reg_access_hca_mfba_reg_ext_pack(const struct reg_access_hca_mfba_reg_ext *ptr_struct, u_int8_t *ptr_buff)
@@ -6871,6 +6990,8 @@ void reg_access_hca_pmaos_reg_ext_pack(const struct reg_access_hca_pmaos_reg_ext
 	adb2c_push_bits_to_buff(ptr_buff, offset, 2, (u_int32_t)ptr_struct->e);
 	offset = 51;
 	adb2c_push_bits_to_buff(ptr_buff, offset, 5, (u_int32_t)ptr_struct->error_type);
+	offset = 50;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 1, (u_int32_t)ptr_struct->error_type_msb);
 	offset = 44;
 	adb2c_push_bits_to_buff(ptr_buff, offset, 4, (u_int32_t)ptr_struct->operational_notification);
 	offset = 35;
@@ -6901,6 +7022,8 @@ void reg_access_hca_pmaos_reg_ext_unpack(struct reg_access_hca_pmaos_reg_ext *pt
 	ptr_struct->e = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 2);
 	offset = 51;
 	ptr_struct->error_type = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 5);
+	offset = 50;
+	ptr_struct->error_type_msb = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 1);
 	offset = 44;
 	ptr_struct->operational_notification = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 4);
 	offset = 35;
@@ -6932,6 +7055,8 @@ void reg_access_hca_pmaos_reg_ext_print(const struct reg_access_hca_pmaos_reg_ex
 	fprintf(fd, "e                    : %s (" UH_FMT ")\n", (ptr_struct->e == 0 ? ("Do_not_generate_event") : ((ptr_struct->e == 1 ? ("Generate_Event") : ((ptr_struct->e == 2 ? ("Generate_Single_Event") : ("unknown")))))), ptr_struct->e);
 	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "error_type           : %s (" UH_FMT ")\n", (ptr_struct->error_type == 0 ? ("Power_Budget_Exceeded") : ((ptr_struct->error_type == 1 ? ("Long_Range_for_non_MLNX_cable_or_module") : ((ptr_struct->error_type == 2 ? ("Bus_stuck") : ((ptr_struct->error_type == 3 ? ("bad_or_unsupported_EEPROM") : ((ptr_struct->error_type == 4 ? ("Enforce_part_number_list") : ((ptr_struct->error_type == 5 ? ("unsupported_cable") : ((ptr_struct->error_type == 6 ? ("High_Temperature") : ((ptr_struct->error_type == 7 ? ("bad_cable") : ((ptr_struct->error_type == 8 ? ("PMD_type_is_not_enabled") : ((ptr_struct->error_type == 12 ? ("pcie_system_power_slot_Exceeded") : ("unknown")))))))))))))))))))), ptr_struct->error_type);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "error_type_msb       : " UH_FMT "\n", ptr_struct->error_type_msb);
 	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "operational_notification : " UH_FMT "\n", ptr_struct->operational_notification);
 	adb2c_add_indentation(fd, indent_level);
@@ -7560,6 +7685,9 @@ void reg_access_hca_reg_access_hca_Nodes_print(const union reg_access_hca_reg_ac
 	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "mcqs_reg_ext:\n");
 	reg_access_hca_mcqs_reg_ext_print(&(ptr_struct->mcqs_reg_ext), fd, indent_level + 1);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "mdir_reg_ext:\n");
+	reg_access_hca_mdir_reg_ext_print(&(ptr_struct->mdir_reg_ext), fd, indent_level + 1);
 	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "mfba_reg_ext:\n");
 	reg_access_hca_mfba_reg_ext_print(&(ptr_struct->mfba_reg_ext), fd, indent_level + 1);
