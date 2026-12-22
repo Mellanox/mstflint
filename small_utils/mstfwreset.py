@@ -2045,6 +2045,24 @@ def has_hypervisor_cpu_flag():
     return False
 
 
+VM_DMI_MARKERS = ("qemu", "kvm", "vmware", "virtualbox")
+
+
+def has_vm_dmi_marker():
+    # Fallback for hosts without systemd-detect-virt: on arm64 there is no CPUID hypervisor bit, but the SMBIOS tables still name the hypervisor.
+    for field in ("sys_vendor", "product_name"):
+        path = "/sys/devices/virtual/dmi/id/{0}".format(field)
+        try:
+            with open(path, "rb") as dmi:
+                value = dmi.read().decode("utf-8", "replace").strip().lower()
+        except (IOError, OSError) as e:
+            logger.debug("Could not read {0}: {1}".format(path, e))
+            continue
+        if any(marker in value for marker in VM_DMI_MARKERS):
+            return True
+    return False
+
+
 VM_NOT_SUPPORTED_MSG = "The tool is not supported on virtual machines"
 
 
@@ -2053,6 +2071,9 @@ def is_virtual_machine(args):
     if args.skip_vm_check is not False or platform.system() != "Linux" \
             or "ppc64" in platform.machine() or is_xen_dom0():
         return False
+    # lscpu "Hypervisor vendor" and the cpuinfo flag come from CPUID, which only x86 has.
+    rc_virt, virt, _ = cmdExec('systemd-detect-virt --vm')
+    is_systemd_vm = rc_virt == 0
     rc, out, _ = cmdExec('lscpu')
     if rc == 0:
         has_hypervisor_vendor = "Hypervisor vendor" in out
@@ -2061,9 +2082,10 @@ def is_virtual_machine(args):
             "Failed to execute 'lscpu' command rc = {0}".format(rc))
         has_hypervisor_vendor = False
     has_hypervisor_flag = has_hypervisor_cpu_flag()
-    logger.debug("VM check: lscpu hypervisor vendor={0}, cpuinfo hypervisor flag={1}".format(
-        has_hypervisor_vendor, has_hypervisor_flag))
-    return has_hypervisor_vendor or has_hypervisor_flag
+    has_dmi_marker = has_vm_dmi_marker()
+    logger.debug("VM check: systemd-detect-virt rc={0} '{1}', lscpu hypervisor vendor={2}, cpuinfo hypervisor flag={3}, DMI marker={4}".format(
+        rc_virt, virt.strip(), has_hypervisor_vendor, has_hypervisor_flag, has_dmi_marker))
+    return is_systemd_vm or has_hypervisor_vendor or has_hypervisor_flag or has_dmi_marker
 
 
 def assert_not_vm(args, command):
@@ -2769,7 +2791,7 @@ def reset_flow_host(device, args, command):
     MstFlags = "" if (args.mst_flags is None) else args.mst_flags
 
     logger.info('Create FWResetStatusChecker')
-    FWResetStatusChecker = FirmwareResetStatusChecker(RegAccessObj)
+    FWResetStatusChecker = FirmwareResetStatusChecker(RegAccessObj, logger)
 
     try:
         if args.pci_bridge:
@@ -3047,7 +3069,7 @@ def reset_flow_switch(device, args, command):
             "Other tool is accessing the device! Please try again later")
 
     logger.info('Create FWResetStatusChecker')
-    FWResetStatusChecker = FirmwareResetStatusChecker(RegAccessObj)
+    FWResetStatusChecker = FirmwareResetStatusChecker(RegAccessObj, logger)
 
     if command == "query":
         raise RuntimeError("query is not supported for switch devices")

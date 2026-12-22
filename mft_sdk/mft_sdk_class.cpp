@@ -34,7 +34,6 @@
  *
  */
 
-#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <errno.h>
@@ -46,6 +45,14 @@ using namespace mft_core;
 MftSdk::MftSdk(const std::string& deviceIdentifier) : _deviceIdentifier(deviceIdentifier)
 {
     clearError();
+    // An empty identifier reaches mopen as "", which fails without setting errno; reject
+    // it here so callers get this message instead of mopen's misleading "Success".
+    if (_deviceIdentifier.empty())
+    {
+        std::string errorMessage = "Device identifier is empty";
+        setInitError(MST_ERROR_FAILED_TO_OPEN_DEVICE, errorMessage.c_str());
+        throw MftGeneralException(errorMessage);
+    }
     _mf = mopen(_deviceIdentifier.c_str());
     if (!_mf)
     {
@@ -67,29 +74,6 @@ MftSdk::~MftSdk()
     {
         mclose(_mf);
     }
-}
-
-// The card's lane: "domain:bus:device" of a local PCI function, shared by all functions of the slot. "" for any other
-// device (FWCTL, VFIO, remote, I2C...), whose calls run alone.
-std::string MftSdk::pciSlot() const
-{
-    switch (_mf->tp)
-    {
-        case MST_PCI:
-        case MST_PCICONF:
-        case MST_BAR0_GW_PCI:
-            break;
-        default:
-            return "";
-    }
-    const dev_info* info = _mf->is_remote ? nullptr : _mf->dinfo;
-    if (!info || info->type != MDEVS_TAVOR_CR) // only then is info->pci the device's PCI address
-    {
-        return "";
-    }
-    char slot[sizeof("ffffffff:ff:ff")];
-    snprintf(slot, sizeof(slot), "%04x:%02x:%02x", info->pci.domain, info->pci.bus, info->pci.dev);
-    return slot;
 }
 
 std::vector<std::string> MftSdk::split(const std::string& s, char delimiter)

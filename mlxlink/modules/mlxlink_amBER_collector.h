@@ -50,6 +50,12 @@ struct FIELDS_COUNT
     u_int32_t numOfPcieFields;
 };
 
+struct AmberFieldNameEntry
+{
+    AMBER_SHEET sheet;
+    const char* name;
+};
+
 struct AmberReportField
 {
     unsigned int sheet_id;
@@ -119,6 +125,11 @@ public:
     void collectLine(AmberOutput output);
 
     void setSheetsToDump(const vector<string>& sheetIds);
+
+    virtual const AmberFieldNameEntry* getFieldNameList(size_t& count) const;
+    virtual const char* getFieldNameListVersion() const;
+    vector<AMBER_SHEET> findFieldSheets(const string& fieldName) const;
+    static bool matchFieldName(const char* listedName, const string& fieldName);
 
     string exportToJSON() const;
     const std::vector<AmberPortReport>& exportToReport() const { return _amberReport; }

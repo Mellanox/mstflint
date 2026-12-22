@@ -290,7 +290,7 @@ int parseAndRun(int argc, char** argv)
         }
     }
 
-    if (argc == 1 || !dev_name)
+    if (argc == 1 || !dev_name || dev_name[0] == '\0')
     {
         printf("Usage : mstmget_temp -d <device> [OPTIONS]\n");
         exit(1);

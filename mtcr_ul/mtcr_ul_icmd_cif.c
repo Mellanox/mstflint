@@ -127,22 +127,6 @@
     }
 #define RESTORE_SPACE(mf) mset_addr_space(mf, AS_CR_SPACE)
 
-#if defined(__linux__) && !defined(__VMKERNEL_UW_NATIVE__)
-#include <sys/syscall.h>
-long syscall(long number, ...); // <unistd.h> declares it only for _GNU_SOURCE
-#endif
-
-// The semaphore owner. A thread id, not the pid: two threads of one process can reach one ASIC through two PCI slots
-// (Socket Direct). A single-threaded tool still writes its pid, since its only thread id equals it.
-static u_int32_t icmd_semaphore_owner(void)
-{
-#if defined(__linux__) && !defined(__VMKERNEL_UW_NATIVE__)
-    return (u_int32_t)syscall(SYS_gettid);
-#else
-    return (u_int32_t)getpid();
-#endif
-}
-
 static int MWRITE4_ICMD(mfile* mf, int offset, u_int32_t value)
 {
     SET_SPACE_FOR_ICMD_ACCESS(mf);
@@ -670,7 +654,7 @@ int icmd_take_semaphore(mfile* mf)
 
     if (mf->functional_vsec_supp)
     {
-        return icmd_take_semaphore_com(mf, icmd_semaphore_owner());
+        return icmd_take_semaphore_com(mf, tools_semaphore_owner());
     }
     else
     {
@@ -942,7 +926,7 @@ static int icmd_init_vcr_crspace_addr(mfile* mf)
 static int icmd_init_vcr(mfile* mf)
 {
     int rc = ME_OK;
-    u_int32_t owner = icmd_semaphore_owner();
+    u_int32_t owner = tools_semaphore_owner();
     u_int32_t size = 0;
 
     mf->icmd.cmd_addr = VCR_CMD_ADDR;

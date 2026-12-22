@@ -39,6 +39,32 @@
 #include <mft_sdk/mft_sdk_types.h>
 #include <mft_sdk/mft_sdk_errors.h>
 
+/**
+ * @file mft_sdk_discovery.h
+ *
+ * @par Thread safety
+ * All SDK functions can be called from multiple threads at the same time.
+ * - Calls on one device handle run one at a time, in the order they are made. Calls on different handles run
+ *   concurrently.
+ * - Two handles to one device are independent. Do not issue conflicting operations through them at the same time,
+ *   such as clearing counters through one handle while reading them through the other.
+ * - Code that the SDK runs on the calling thread while it opens, lists or closes devices (such as an
+ *   interposed libc function) gets MST_ERROR_NOT_SUPPORTED from SDK functions, with the same exceptions as a fork
+ *   handler (see fork() below). Inside a device call, a call on another handle returns it as well.
+ * - Threads that share a handle share its last error and syndrome. To read the error of each call reliably, give
+ *   each thread its own handle. The error of a failed mstGetDeviceHandle call is kept per thread.
+ *
+ * @par fork()
+ * Do not use a handle opened before fork() in the child process: get new handles in the child.
+ * A fork handler (pthread_atfork) registered before the SDK was loaded runs while the SDK's own fork handlers
+ * hold its locks. SDK functions called from it return MST_ERROR_NOT_SUPPORTED, apart from the mstFree*
+ * functions; mstFreePrmRegisterMap and mstFreeHcaCapabilityMap return it too, so free those maps after fork()
+ * returns.
+ *
+ * @par Signals
+ * SDK functions are not async-signal-safe. Do not call them from a signal handler.
+ */
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -144,7 +170,8 @@ extern "C"
     MstStatus mstGetDeviceHandleByFwctlDeviceName(MstDevice* mstDevice, const char* fwctlDeviceName);
 
     /**
-     * @brief Releases a device handle.
+     * @brief Releases a device handle. Waits for the calls already made on the handle to finish; the handle is
+     * invalid afterwards.
      * @param mstDevice mstDevice handle.
      * @return The status of the operation.
      */
