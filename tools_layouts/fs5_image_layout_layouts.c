@@ -3141,24 +3141,28 @@ void fs5_image_layout_vmod_status_pack(const struct fs5_image_layout_vmod_status
 {
 	u_int32_t offset;
 
+	offset = 28;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 4, (u_int32_t)ptr_struct->image_administrative_status);
 	offset = 24;
-	adb2c_push_bits_to_buff(ptr_buff, offset, 8, (u_int32_t)ptr_struct->image_administrative_status);
+	adb2c_push_bits_to_buff(ptr_buff, offset, 4, (u_int32_t)ptr_struct->reserved);
 	offset = 16;
 	adb2c_push_bits_to_buff(ptr_buff, offset, 8, (u_int32_t)ptr_struct->tile_administrative_status);
 	offset = 0;
-	adb2c_push_bits_to_buff(ptr_buff, offset, 16, (u_int32_t)ptr_struct->reserved);
+	adb2c_push_bits_to_buff(ptr_buff, offset, 16, (u_int32_t)ptr_struct->reserved1);
 }
 
 void fs5_image_layout_vmod_status_unpack(struct fs5_image_layout_vmod_status *ptr_struct, const u_int8_t *ptr_buff)
 {
 	u_int32_t offset;
 
+	offset = 28;
+	ptr_struct->image_administrative_status = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 4);
 	offset = 24;
-	ptr_struct->image_administrative_status = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 8);
+	ptr_struct->reserved = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 4);
 	offset = 16;
 	ptr_struct->tile_administrative_status = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 8);
 	offset = 0;
-	ptr_struct->reserved = (u_int16_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 16);
+	ptr_struct->reserved1 = (u_int16_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 16);
 }
 
 void fs5_image_layout_vmod_status_print(const struct fs5_image_layout_vmod_status *ptr_struct, FILE *fd, int indent_level)
@@ -3169,9 +3173,11 @@ void fs5_image_layout_vmod_status_print(const struct fs5_image_layout_vmod_statu
 	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "image_administrative_status : " UH_FMT "\n", ptr_struct->image_administrative_status);
 	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "reserved             : " UH_FMT "\n", ptr_struct->reserved);
+	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "tile_administrative_status : " UH_FMT "\n", ptr_struct->tile_administrative_status);
 	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "reserved             : " UH_FMT "\n", ptr_struct->reserved);
+	fprintf(fd, "reserved1            : " UH_FMT "\n", ptr_struct->reserved1);
 }
 
 unsigned int fs5_image_layout_vmod_status_size(void)
