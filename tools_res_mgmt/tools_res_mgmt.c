@@ -275,14 +275,10 @@ static trm_sts unlock_hw_semaphore(mfile* mf, u_int32_t addr)
  ************************************/
 static trm_sts lock_icommand_gateway_semaphore(mfile* mf, u_int32_t addr, unsigned int max_retries)
 {
-    static u_int32_t pid = 0;
+    u_int32_t pid = (u_int32_t)getpid();
     u_int32_t read_val = 0;
     unsigned cnt = 0;
 
-    if (!pid)
-    {
-        pid = getpid();
-    }
     do
     { // loop while the semaphore is taken by someone else
         if (cnt++ > max_retries)
