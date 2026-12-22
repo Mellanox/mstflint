@@ -567,6 +567,10 @@ vector<u_int8_t> CSH::Pack()
     vector<u_int8_t> cshData(fs5_image_layout_csh_header_size() + 2 * fs5_image_layout_csh_signature_size());
     auto cshIter = cshData.data();
     fs5_image_layout_csh_header_pack(&_header, cshIter);
+    if (_metadata->GetComponentId() == (u_int16_t)CshComponentID::VMOD_FW)
+    {
+        fs5_image_layout_vmod_status_pack(&_header.csh_header_status.vmod_status, cshIter + VMOD_ADM_OFFSET);
+    }
     cshIter += fs5_image_layout_csh_header_size();
     fs5_image_layout_csh_signature_pack(&_nv_signature, cshIter);
     cshIter += fs5_image_layout_csh_signature_size();
@@ -587,12 +591,6 @@ vector<u_int8_t> CSH::Pack()
     if (cshData.size() < GetCshSize())
     {
         cshData.resize(GetCshSize());
-    }
-
-    if (_metadata->GetComponentId() == (u_int16_t)CshComponentID::VMOD_FW)
-    {
-        //* struct pack/unpack handles vmod_adm in reversed order
-        CPUTOn(cshData.data() + VMOD_ADM_OFFSET, 1);
     }
 
     return cshData;
@@ -637,9 +635,8 @@ void CSH::UnpackHeader(const vector<u_int8_t>& cshHeader)
 
     if (_metadata->GetComponentId() == (u_int16_t)CshComponentID::VMOD_FW)
     {
-        //* struct pack/unpack handles vmod_adm in reversed order
-        u_int8_t* headerPtr = reinterpret_cast<u_int8_t*>(&_header);
-        CPUTOn(headerPtr + VMOD_ADM_OFFSET, 1);
+        fs5_image_layout_vmod_status_unpack(&_header.csh_header_status.vmod_status,
+                                            cshHeaderCopy.data() + VMOD_ADM_OFFSET);
     }
 }
 
@@ -825,7 +822,31 @@ u_int8_t CSH::GetVmodAdmStatus()
     {
         throw runtime_error("CSH component is not a VMOD FW");
     }
-    return _header.csh_header_status.vmod_status.image_administrative_status;
+    const fs5_image_layout_vmod_status& status = _header.csh_header_status.vmod_status;
+    return (u_int8_t)((status.reserved << 4) | status.image_administrative_status);
+}
+
+bool CSH::IsVmodAdmStatus(u_int8_t status, u_int8_t expected)
+{
+    return EXTRACT(status, 0, 4) == EXTRACT(expected, 0, 4);
+}
+
+fs5_image_layout_vmod_status CSH::BuildVmodStatus(u_int8_t admStatus, u_int8_t tileStatus)
+{
+    fs5_image_layout_vmod_status status;
+    status.image_administrative_status = EXTRACT(admStatus, 0, 4);
+    status.reserved = EXTRACT(admStatus, 4, 4);
+    status.tile_administrative_status = tileStatus;
+    status.reserved1 = 0xffff;
+    return status;
+}
+
+vector<u_int8_t> CSH::PackVmodStatus(const fs5_image_layout_vmod_status& status)
+{
+    vector<u_int8_t> data(fs5_image_layout_vmod_status_size());
+    fs5_image_layout_vmod_status_pack(&status, data.data());
+    CPUTOn(data.data(), data.size() / 4);
+    return data;
 }
 
 string CSH::VmodAdmStatusToString(u_int8_t status)
@@ -833,15 +854,15 @@ string CSH::VmodAdmStatusToString(u_int8_t status)
     u_int8_t maskedStatus = EXTRACT(status, 0, 4);
     switch (maskedStatus)
     {
-        case VMOD_ADM_STATUS_INVALID:
+        case EXTRACT(VMOD_ADM_STATUS_INVALID, 0, 4):
             return "INVALID";
-        case VMOD_ADM_STATUS_CANDIDATE:
+        case EXTRACT(VMOD_ADM_STATUS_CANDIDATE, 0, 4):
             return "CANDIDATE";
-        case VMOD_ADM_STATUS_ACTIVE:
+        case EXTRACT(VMOD_ADM_STATUS_ACTIVE, 0, 4):
             return "ACTIVE";
-        case VMOD_ADM_STATUS_BACKUP:
+        case EXTRACT(VMOD_ADM_STATUS_BACKUP, 0, 4):
             return "BACKUP";
-        case VMOD_ADM_STATUS_REVOKED:
+        case EXTRACT(VMOD_ADM_STATUS_REVOKED, 0, 4):
             return "REVOKED";
         default:
             return "UNKNOWN";

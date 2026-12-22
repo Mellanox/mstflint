@@ -275,6 +275,7 @@ bool Fs6Operations::Init()
     else
     {
         _l1pt.UnpackHeader(partitionTable);
+        unsigned int vmodBankCount = 0;
 
         for (size_t i = 0; i < _l1pt.GetNumberOfEntries(); i++)
         {
@@ -319,32 +320,21 @@ bool Fs6Operations::Init()
 
             if (entry.GetPartitionTypeEnum() == PartitionType::PT_VMOD_FW)
             {
-                if (_vmodAdmStatusA == CSH::VMOD_ADM_STATUS_UNKNOWN)
-                {
-                    if (entry.GetCsh() != nullptr)
-                    {
-                        _vmodAdmStatusA = entry.GetCsh()->GetVmodAdmStatus();
-                    }
-                    else
-                    {
-                        _vmodAdmStatusA = CSH::VMOD_ADM_STATUS_INVALID;
-                    }
-                }
-                else if (_vmodAdmStatusB == CSH::VMOD_ADM_STATUS_UNKNOWN)
-                {
-                    if (entry.GetCsh() != nullptr)
-                    {
-                        _vmodAdmStatusB = entry.GetCsh()->GetVmodAdmStatus();
-                    }
-                    else
-                    {
-                        _vmodAdmStatusB = CSH::VMOD_ADM_STATUS_INVALID;
-                    }
-                }
-                else
+                if (vmodBankCount >= 2)
                 {
                     return errmsg("More than two VMOD_FW sections found");
                 }
+                u_int8_t admStatus =
+                  (entry.GetCsh() != nullptr) ? entry.GetCsh()->GetVmodAdmStatus() : CSH::VMOD_ADM_STATUS_INVALID;
+                if (vmodBankCount == 0)
+                {
+                    _vmodAdmStatusA = admStatus;
+                }
+                else
+                {
+                    _vmodAdmStatusB = admStatus;
+                }
+                vmodBankCount++;
             }
 
             if (entry.GetPartitionTypeEnum() == PartitionType::PT_CHAIN_CONTAINER &&
@@ -1947,8 +1937,8 @@ bool Fs6Operations::ExecuteVmodBurn(FwOperations* imageOps, ExtBurnParams& burnP
         throw std::runtime_error("Failed to cast imageOps to FsCshOperations");
     }
 
-    if (burnParams.burnFailsafe &&
-        (_vmodAdmStatusA != CSH::VMOD_ADM_STATUS_INVALID || _vmodAdmStatusB != CSH::VMOD_ADM_STATUS_INVALID))
+    if (burnParams.burnFailsafe && (!CSH::IsVmodAdmStatus(_vmodAdmStatusA, CSH::VMOD_ADM_STATUS_INVALID) ||
+                                    !CSH::IsVmodAdmStatus(_vmodAdmStatusB, CSH::VMOD_ADM_STATUS_INVALID)))
     {
         return errmsg("Found VMOD bank in a state other than INVALID.");
     }
@@ -1968,7 +1958,7 @@ bool Fs6Operations::ExecuteVmodBurn(FwOperations* imageOps, ExtBurnParams& burnP
     }
 
     u_int32_t writtenSize = 0;
-    u_int32_t totalSize = imageSize + 2 * sizeof(fs5_image_layout_vmod_status); //* 2 for active and invalid statuses
+    u_int32_t totalSize = imageSize + 2 * fs5_image_layout_vmod_status_size(); //* 2 for active and invalid statuses
 
     if (!WriteImageExDefaultParams(burnParams, vmodAOffset, vmodData.data(), vmodData.size(), totalSize, writtenSize))
     {
@@ -1976,25 +1966,23 @@ bool Fs6Operations::ExecuteVmodBurn(FwOperations* imageOps, ExtBurnParams& burnP
     }
     writtenSize += vmodData.size();
 
-    fs5_image_layout_vmod_status vmodActiveStatus = {.image_administrative_status = CSH::VMOD_ADM_STATUS_ACTIVE,
-                                                     .tile_administrative_status = CSH::ALL_TILES_COMMITTED,
-                                                     .reserved = 0xffff};
+    vector<u_int8_t> vmodActiveStatus =
+      CSH::PackVmodStatus(CSH::BuildVmodStatus(CSH::VMOD_ADM_STATUS_ACTIVE, CSH::ALL_TILES_COMMITTED));
     size_t vmodActiveStatusOffset =
-      vmodAOffset + sizeof(fs5_image_layout_csh_header) - sizeof(fs5_image_layout_vmod_status);
-    if (!WriteImageExDefaultParams(burnParams, vmodActiveStatusOffset, &vmodActiveStatus, sizeof(vmodActiveStatus),
+      vmodAOffset + fs5_image_layout_csh_header_size() - fs5_image_layout_vmod_status_size();
+    if (!WriteImageExDefaultParams(burnParams, vmodActiveStatusOffset, vmodActiveStatus.data(), vmodActiveStatus.size(),
                                    totalSize, writtenSize))
     {
         return false;
     }
-    writtenSize += sizeof(vmodActiveStatus);
+    writtenSize += vmodActiveStatus.size();
 
-    fs5_image_layout_vmod_status vmodInvalidStatus = {.image_administrative_status = CSH::VMOD_ADM_STATUS_INVALID,
-                                                      .tile_administrative_status = CSH::ALL_TILES_NOT_COMMITTED,
-                                                      .reserved = 0xffff};
+    vector<u_int8_t> vmodInvalidStatus =
+      CSH::PackVmodStatus(CSH::BuildVmodStatus(CSH::VMOD_ADM_STATUS_INVALID, CSH::ALL_TILES_NOT_COMMITTED));
     size_t vmodInvalidStatusOffset =
-      vmodAOffset + vmodASize + sizeof(fs5_image_layout_csh_header) - sizeof(fs5_image_layout_vmod_status);
-    if (!WriteImageExDefaultParams(burnParams, vmodInvalidStatusOffset, &vmodInvalidStatus, sizeof(vmodInvalidStatus),
-                                   totalSize, writtenSize))
+      vmodAOffset + vmodASize + fs5_image_layout_csh_header_size() - fs5_image_layout_vmod_status_size();
+    if (!WriteImageExDefaultParams(burnParams, vmodInvalidStatusOffset, vmodInvalidStatus.data(),
+                                   vmodInvalidStatus.size(), totalSize, writtenSize))
     {
         return false;
     }

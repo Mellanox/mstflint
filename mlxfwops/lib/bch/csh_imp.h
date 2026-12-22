@@ -452,6 +452,9 @@ public:
     u_int8_t GetNvPubKeyIdx() { return _header.u8_nv_pub_key_idx; }
 
     u_int8_t GetVmodAdmStatus();
+    static bool IsVmodAdmStatus(u_int8_t status, u_int8_t expected);
+    static fs5_image_layout_vmod_status BuildVmodStatus(u_int8_t admStatus, u_int8_t tileStatus);
+    static vector<u_int8_t> PackVmodStatus(const fs5_image_layout_vmod_status& status);
     static string VmodAdmStatusToString(u_int8_t status);
 
     static size_t HeaderSize(CshStructType type);
@@ -471,12 +474,12 @@ public:
     static const string VMOD_FW_NAME;
     static const string CALIPTRA_FW_NAME;
 
-    static const u_int8_t VMOD_ADM_STATUS_INVALID = 0x0f;   // 1111b
-    static const u_int8_t VMOD_ADM_STATUS_CANDIDATE = 0x07; // 0111b
-    static const u_int8_t VMOD_ADM_STATUS_ACTIVE = 0x03;    // 0011b
-    static const u_int8_t VMOD_ADM_STATUS_BACKUP = 0x01;    // 0001b
-    static const u_int8_t VMOD_ADM_STATUS_REVOKED = 0x00;   // 0000b
-    static const u_int8_t VMOD_ADM_STATUS_UNKNOWN = 0xff;
+    static const u_int8_t VMOD_ADM_STATUS_INVALID = 0xff;   // 1111b
+    static const u_int8_t VMOD_ADM_STATUS_CANDIDATE = 0xf7; // 0111b
+    static const u_int8_t VMOD_ADM_STATUS_ACTIVE = 0xf3;    // 0011b
+    static const u_int8_t VMOD_ADM_STATUS_BACKUP = 0xf1;    // 0001b
+    static const u_int8_t VMOD_ADM_STATUS_REVOKED = 0xf0;   // 0000b
+    static const u_int8_t VMOD_ADM_STATUS_UNKNOWN = 0x88;
     static const u_int8_t ALL_TILES_COMMITTED = 0x00;
     static const u_int8_t ALL_TILES_NOT_COMMITTED = 0xff;
 

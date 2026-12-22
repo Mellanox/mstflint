@@ -1169,9 +1169,13 @@ struct fs5_image_layout_csh_magic_pattern {
 struct fs5_image_layout_vmod_status {
 /*---------------- DWORD[0] (Offset 0x0) ----------------*/
 	/* Description -  */
-	/* 0x0.0 - 0x0.7 */
+	/* 0x0.0 - 0x0.3 */
 	/* access: RW */
 	u_int8_t image_administrative_status;
+	/* Description -  */
+	/* 0x0.4 - 0x0.7 */
+	/* access: RW */
+	u_int8_t reserved;
 	/* Description -  */
 	/* 0x0.8 - 0x0.15 */
 	/* access: RW */
@@ -1179,7 +1183,7 @@ struct fs5_image_layout_vmod_status {
 	/* Description -  */
 	/* 0x0.16 - 0x0.31 */
 	/* access: RW */
-	u_int16_t reserved;
+	u_int16_t reserved1;
 };
 
 /* Description -   */
