@@ -158,6 +158,23 @@ int maccess_reg(mfile              * mf,
                                                  /* w_size_reg = your_register_size */
                 int* reg_status);
 
+/*
+ * maccess_reg() sent to the FW that target selects. ICMD_TARGET_DEFAULT is exactly maccess_reg(), and
+ * ICMD_TARGET_PCI reaches the PCIe FW, e.g. with a register the Core FW also implements. ICMD_TARGET_PCI
+ * needs a local pciconf handle that can select the PCI ICMD spaces through its VSC, and is not supported on
+ * ESXi; otherwise it returns ME_ICMD_NOT_SUPPORTED. It returns ME_SEM_LOCKED while the caller holds the ICMD
+ * semaphore.
+ */
+int maccess_reg_target(mfile              * mf,
+                       u_int16_t            reg_id,
+                       maccess_reg_method_t reg_method,
+                       void               * reg_data,
+                       u_int32_t            reg_size,
+                       u_int32_t            r_size_reg,
+                       u_int32_t            w_size_reg,
+                       int                * reg_status,
+                       icmd_target_t        target);
+
 int icmd_send_command(mfile* mf, int opcode, void* data, int data_size, int skip_write);
 
 int icmd_clear_semaphore(mfile* mf);

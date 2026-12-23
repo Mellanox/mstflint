@@ -115,15 +115,15 @@
 /*
  * Macros for accessing Icmd Space
  */
-#define SET_SPACE_FOR_ICMD_ACCESS(mf) \
-    if (mf->functional_vsec_supp)     \
-    {                                 \
-        mset_addr_space(mf, AS_ICMD); \
+#define SET_SPACE_FOR_ICMD_ACCESS(mf)                                            \
+    if (mf->functional_vsec_supp)                                                \
+    {                                                                            \
+        mset_addr_space(mf, ICMD_TARGET_IS_PCI(mf) ? AS_PCI_ALL_ICMD : AS_ICMD); \
     }
-#define SET_SPACE_FOR_SEMAPHORE_ACCESS(mf) \
-    if (mf->functional_vsec_supp)          \
-    {                                      \
-        mset_addr_space(mf, AS_SEMAPHORE); \
+#define SET_SPACE_FOR_SEMAPHORE_ACCESS(mf)                                                    \
+    if (mf->functional_vsec_supp)                                                             \
+    {                                                                                         \
+        mset_addr_space(mf, ICMD_TARGET_IS_PCI(mf) ? AS_PCI_GLOBAL_SEMAPHORE : AS_SEMAPHORE); \
     }
 #define RESTORE_SPACE(mf) mset_addr_space(mf, AS_CR_SPACE)
 
