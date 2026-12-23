@@ -300,6 +300,20 @@ int maccess_reg(mfile              * mf,
     return maccess_reg_ul(mf, reg_id, reg_method, reg_data, reg_size, r_size_reg, w_size_reg, reg_status);
 }
 
+int maccess_reg_target(mfile              * mf,
+                       u_int16_t            reg_id,
+                       maccess_reg_method_t reg_method,
+                       void               * reg_data,
+                       u_int32_t            reg_size,
+                       u_int32_t            r_size_reg,
+                       u_int32_t            w_size_reg,
+                       int                * reg_status,
+                       icmd_target_t        target)
+{
+    return maccess_reg_target_ul(mf, reg_id, reg_method, reg_data, reg_size, r_size_reg, w_size_reg, reg_status,
+                                 target);
+}
+
 int mget_max_reg_size(mfile* mf, maccess_reg_method_t reg_method)
 {
     return mget_max_reg_size_ul(mf, reg_method);

@@ -136,6 +136,16 @@ int maccess_reg_ul(mfile              * mf,
                                                     /* w_size_reg = your_register_size */
                    int* reg_status);
 
+int maccess_reg_target_ul(mfile* mf,
+                          u_int16_t reg_id,
+                          maccess_reg_method_t reg_method,
+                          void* reg_data,
+                          u_int32_t reg_size,
+                          u_int32_t r_size_reg,
+                          u_int32_t w_size_reg,
+                          int* reg_status,
+                          icmd_target_t target);
+
 int mget_max_reg_size_ul(mfile* mf, maccess_reg_method_t reg_method);
 int supports_reg_access_gmp_ul(mfile* mf, maccess_reg_method_t reg_method);
 int supports_reg_access_cls_a_ul(mfile* mf, maccess_reg_method_t reg_method);

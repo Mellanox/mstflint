@@ -82,6 +82,12 @@ int is_bluefield4_pci_device(u_int16_t pci_device_id)
 
 void swap_pci_address_space(mfile* mf)
 {
+    /* The caller chose the PCIe FW; retrying in Core's space would split one ICMD between two FWs. */
+    if (ICMD_TARGET_IS_PCI(mf) &&
+        ((mf->address_space == AS_PCI_ALL_ICMD) || (mf->address_space == AS_PCI_GLOBAL_SEMAPHORE))) {
+        MTCR_LOG_DEBUG("swap_pci_address_space: ICMD target is PCI, keeping address_space: %x", mf->address_space);
+        return;
+    }
     switch (mf->address_space) {
     case AS_ICMD_EXT:
         mf->address_space = AS_PCI_ICMD;

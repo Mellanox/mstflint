@@ -140,6 +140,13 @@ typedef unsigned int u_int;
 #define MST_META_DATA_MINOR 0
 #define MTCR_SUPP_MST_API_MAJOR_VERSION 1
 
+/* FW that receives a register access sent over ICMD. */
+typedef enum
+{
+    ICMD_TARGET_DEFAULT = 0, /* Core FW */
+    ICMD_TARGET_PCI          /* PCI FW */
+} icmd_target_t;
+
 /* Service name. */
 #define MST_PREFIX_64_BIT "mst64_"
 #define MST_PREFIX_32_BIT "mst32_"

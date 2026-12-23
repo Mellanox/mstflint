@@ -98,7 +98,12 @@ typedef struct ul_ctx
     u_int32_t msem_id;
     int msem_flash_held;
     int msem_unsupported;
+    /* Set by maccess_reg_target() for the duration of one register access. */
+    icmd_target_t icmd_target;
 } ul_ctx_t;
+
+/* Needs mtcr_mf.h for the mfile fields. */
+#define ICMD_TARGET_IS_PCI(mf) ((mf)->ul_ctx && (((ul_ctx_t*)(mf)->ul_ctx)->icmd_target == ICMD_TARGET_PCI))
 
 /* The PRM and VSEC access paths that access_mode in mstflint.conf allows, kept in access_mode: AUTO_FALLBACK,
  * or the OR of the paths its list names. */

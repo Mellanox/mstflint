@@ -5433,7 +5433,8 @@ int maccess_reg_ul(mfile* mf, u_int16_t reg_id, maccess_reg_method_t reg_method,
 #endif
 
 #if defined(__linux__) && !defined(__VMKERNEL_UW_NATIVE__)
-    if (fwctl_reg_access(mf, reg_id, reg_method, reg_data, reg_size, reg_status, &rc))
+    /* fwctl reaches only the Core FW, so the PCI target stays on the VSC ICMD path. */
+    if (!ICMD_TARGET_IS_PCI(mf) && fwctl_reg_access(mf, reg_id, reg_method, reg_data, reg_size, reg_status, &rc))
     {
         return (*reg_status) ? *reg_status : rc;
     }
@@ -5445,7 +5446,8 @@ int maccess_reg_ul(mfile* mf, u_int16_t reg_id, maccess_reg_method_t reg_method,
         /* support PCI space */
         if (return_by_reg_status(*reg_status) == ME_REG_ACCESS_REG_NOT_SUPP)
         {
-            if (VSEC_PXIR_SUPPORT(mf))
+            /* With ICMD_TARGET_PCI the caller chose the PCIe FW, so its REG_NOT_SUPP is final. */
+            if (VSEC_PXIR_SUPPORT(mf) && !ICMD_TARGET_IS_PCI(mf))
             { /* If supported - attempt to */
                 /* send the register on PCI VSC */
                 /* space */
@@ -5532,6 +5534,109 @@ int maccess_reg_ul(mfile* mf, u_int16_t reg_id, maccess_reg_method_t reg_method,
         return return_by_reg_status(*reg_status);
     }
     return ME_OK;
+}
+
+static int pci_icmd_spaces_selectable(mfile* mf)
+{
+    int home_space = mf->address_space;
+    int space = AS_PCI_ALL_ICMD;
+    int rc = mset_addr_space(mf, space);
+
+    if (rc == 0)
+    {
+        space = AS_PCI_GLOBAL_SEMAPHORE;
+        rc = mset_addr_space(mf, space);
+    }
+    if (rc != 0)
+    {
+        MTCR_LOG_ERROR("maccess_reg_target: address space 0x%x is not selectable (rc=%d)", space, rc);
+    }
+    if (mset_addr_space(mf, home_space) != 0)
+    {
+        /* Leave the handle as the caller had it, even when that space is not selectable. */
+        mf->address_space = home_space;
+    }
+    return rc == 0;
+}
+
+static void set_icmd_target(mfile* mf, icmd_target_t target)
+{
+    ul_ctx_t* ctx = mf->ul_ctx;
+
+    MTCR_LOG_DEBUG("ICMD target %d -> %d", (int)ctx->icmd_target, (int)target);
+    ctx->icmd_target = target;
+    /* Mailbox size and DMA support belong to the interface; the next icmd_open() reads them from the new one. */
+    mf->icmd.icmd_opened = 0;
+}
+
+int maccess_reg_target_ul(mfile* mf,
+                          u_int16_t reg_id,
+                          maccess_reg_method_t reg_method,
+                          void* reg_data,
+                          u_int32_t reg_size,
+                          u_int32_t r_size_reg,
+                          u_int32_t w_size_reg,
+                          int* reg_status,
+                          icmd_target_t target)
+{
+    int rc = 0;
+
+    if (target == ICMD_TARGET_DEFAULT)
+    {
+        return maccess_reg_ul(mf, reg_id, reg_method, reg_data, reg_size, r_size_reg, w_size_reg, reg_status);
+    }
+    if (!mf || !mf->ul_ctx || (target != ICMD_TARGET_PCI))
+    {
+        MTCR_LOG_ERROR("maccess_reg_target: bad parameters (mf=%p, target=%d, reg_id=0x%04x)", (void*)mf, (int)target,
+                       reg_id);
+        return ME_BAD_PARAMS;
+    }
+#if defined(__VMKERNEL_UW_NATIVE__)
+    /* The ESXi open marks the PCI spaces offered without probing them, and nmst retries a rejected PCI-space access in
+     * the Core space, so the target cannot be enforced. */
+    MTCR_LOG_ERROR("maccess_reg_target: target %d is not supported on ESXi (reg_id=0x%04x)", (int)target, reg_id);
+    return ME_ICMD_NOT_SUPPORTED;
+#endif
+    /* Only a local pciconf handle has its own VSC to select the PCI ICMD spaces. Other types carry the target into a
+     * transport that ignores it: a remote server's own mfile, fwctl (Core FW only), or a cable or LinkX link. A
+     * pciconf handle with fwctl_fd keeps its VSC path for this target (see maccess_reg_ul()). */
+    if (mf->tp != MST_PCICONF)
+    {
+        MTCR_LOG_ERROR("maccess_reg_target: target %d is not reachable from handle type 0x%x (reg_id=0x%04x)",
+                       (int)target, (unsigned)mf->tp, reg_id);
+        return ME_ICMD_NOT_SUPPORTED;
+    }
+#if defined(__linux__) && !defined(__VMKERNEL_UW_NATIVE__)
+    /* The PCI target is reachable only over VSC, which an access_mode that names no VSEC path forbids for PRM
+     * registers. */
+    if (!access_mode_allows_prm_vsec(((ul_ctx_t*)mf->ul_ctx)->access_mode))
+    {
+        MTCR_LOG_ERROR("maccess_reg_target: target %d needs VSEC, not sent since access_mode=%s (reg_id=0x%04x)",
+                       (int)target, fwctl_access_mode_name(((ul_ctx_t*)mf->ul_ctx)->access_mode), reg_id);
+        return ME_UNSUPPORTED_ACCESS_TYPE;
+    }
+#endif
+    /* Switching the target reopens the ICMD interface, which forgets the caller's semaphore hold and then releases
+     * it (icmd_open(), icmd_init_vcr()). */
+    if (mf->icmd.took_semaphore)
+    {
+        MTCR_LOG_ERROR("maccess_reg_target: ICMD semaphore is held, cannot send reg_id=0x%04x to target %d", reg_id,
+                       (int)target);
+        return ME_SEM_LOCKED;
+    }
+    /* The space macros ignore mset_addr_space() failures, so an unselectable space would send the register elsewhere.
+     * Without a functional VSC there is no space to select. */
+    if (!mf->functional_vsec_supp || !pci_icmd_spaces_selectable(mf))
+    {
+        MTCR_LOG_ERROR("maccess_reg_target: PCI ICMD spaces are not available (functional_vsec_supp=%d, reg_id=0x%04x)",
+                       mf->functional_vsec_supp, reg_id);
+        return ME_ICMD_NOT_SUPPORTED;
+    }
+
+    set_icmd_target(mf, target);
+    rc = maccess_reg_ul(mf, reg_id, reg_method, reg_data, reg_size, r_size_reg, w_size_reg, reg_status);
+    set_icmd_target(mf, ICMD_TARGET_DEFAULT);
+    return rc;
 }
 
 int supports_reg_access_gmp_ul(mfile* mf, maccess_reg_method_t reg_method)
