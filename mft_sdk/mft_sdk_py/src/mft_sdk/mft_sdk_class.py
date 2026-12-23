@@ -179,20 +179,22 @@ class MftSdk():
         self,
         port: str = "",
         sheets: Sequence[int] = (),
+        fields: Sequence[str] = (),
         *,
         port_type: TelemetryPortType = TelemetryPortType.NETWORK,
         depth: Optional[int] = None,
         pcie_index: Optional[int] = None,
         node: Optional[int] = None,
     ) -> dict:
-        """Collect amBER as a JSON dict keyed by port; empty port/sheets collect all ports/sheets."""
-        return mstGetAmberJson(self._device_handle, port, sheets, port_type=port_type, depth=depth,
+        """Collect amBER as a JSON dict keyed by port; empty port/sheets/fields collect all ports/sheets/fields."""
+        return mstGetAmberJson(self._device_handle, port, sheets, fields, port_type=port_type, depth=depth,
                                pcie_index=pcie_index, node=node)
 
     def get_amber_report(
         self,
         port: str = "",
         sheets: Sequence[int] = (),
+        fields: Sequence[str] = (),
         *,
         port_type: TelemetryPortType = TelemetryPortType.NETWORK,
         depth: Optional[int] = None,
@@ -200,7 +202,7 @@ class MftSdk():
         node: Optional[int] = None,
     ) -> dict:
         """Collect amBER as an amber_version envelope over per-port field dicts."""
-        return mstGetAmberReport(self._device_handle, port, sheets, port_type=port_type, depth=depth,
+        return mstGetAmberReport(self._device_handle, port, sheets, fields, port_type=port_type, depth=depth,
                                  pcie_index=pcie_index, node=node)
 
     def set_i2c_secondary_address(self, i2c_secondary_address: int) -> None:

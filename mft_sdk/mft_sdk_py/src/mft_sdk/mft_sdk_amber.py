@@ -73,9 +73,11 @@ class MstAmberContext(MstTelemetryContext):
 
     Extends MstTelemetryContext, which carries the port selection (label_port, port_type and
     the PCIe DPN) with the same meaning as for telemetry. An empty label_port collects every
-    port of a switch device, a single port on an HCA. An empty sheet_ids collects every sheet.
+    port of a switch device, a single port on an HCA. An empty sheet_ids collects every sheet, and an
+    empty field_names collects every field.
     """
     sheet_ids: List[int] = CountedArray(count="sheet_count", count_c_type=c_uint, element_c_type=c_uint)
+    field_names: List[bytes] = CountedArray(count="field_count", count_c_type=c_uint, element_c_type=c_char_p)
 
 
 class MstAmberField(MftSdkStruct):
@@ -107,17 +109,21 @@ LIB.mstFreeAmberReport.argtypes = [POINTER(MstAmberReport.c_type)]
 LIB.mstFreeAmberReport.restype = None  # void
 
 
-def _build_amber_context(port: str, sheets: Sequence[int], *, port_type: TelemetryPortType = TelemetryPortType.NETWORK,
+def _build_amber_context(port: str, sheets: Sequence[int], fields: Sequence[str] = (), *, port_type: TelemetryPortType = TelemetryPortType.NETWORK,
                          depth: Optional[int] = None, pcie_index: Optional[int] = None, node: Optional[int] = None):
+    if isinstance(fields, (str, bytes)):
+        raise TypeError("fields must be a sequence of field names, not a single string")
     return MstAmberContext(size=sizeof(MstAmberContext.c_type), label_port=port, sheet_ids=list(sheets),
+                           field_names=[field.encode('utf-8') for field in fields],
                            **_port_selection(port, port_type, depth, pcie_index, node)).to_c()
 
 
-def mstGetAmberJson(device_handle: MstDevice, port: str = "", sheets: Sequence[int] = (), *,
+def mstGetAmberJson(device_handle: MstDevice, port: str = "", sheets: Sequence[int] = (),
+                    fields: Sequence[str] = (), *,
                     port_type: TelemetryPortType = TelemetryPortType.NETWORK, depth: Optional[int] = None,
                     pcie_index: Optional[int] = None, node: Optional[int] = None) -> dict:
-    """Collect amBER as a JSON dict keyed by port; empty port/sheets collect all ports/sheets."""
-    context = _build_amber_context(port, sheets, port_type=port_type, depth=depth, pcie_index=pcie_index, node=node)
+    """Collect amBER as a JSON dict keyed by port; empty port/sheets/fields collect all ports/sheets/fields."""
+    context = _build_amber_context(port, sheets, fields, port_type=port_type, depth=depth, pcie_index=pcie_index, node=node)
     json_ptr = c_char_p()
     status = LIB.mstGetAmberJson(device_handle, byref(context), byref(json_ptr))
     check_status(MstStatus(status), device_handle)
@@ -130,15 +136,16 @@ def mstGetAmberJson(device_handle: MstDevice, port: str = "", sheets: Sequence[i
             LIB.mstFreeJsonString(json_ptr)
 
 
-def mstGetAmberReport(device_handle: MstDevice, port: str = "", sheets: Sequence[int] = (), *,
+def mstGetAmberReport(device_handle: MstDevice, port: str = "", sheets: Sequence[int] = (),
+                      fields: Sequence[str] = (), *,
                       port_type: TelemetryPortType = TelemetryPortType.NETWORK, depth: Optional[int] = None,
                       pcie_index: Optional[int] = None, node: Optional[int] = None) -> dict:
-    """Collect amBER as {"amber_version": str, "ports": [...]}; empty port/sheets collect all.
+    """Collect amBER as {"amber_version": str, "ports": [...]}; empty port/sheets/fields collect all.
 
     Each entry in "ports" is {"label_port": str, "fields": [{"sheet_id": int, "field_name": str,
     "value": str}, ...]}, mirroring one MstAmberPort.
     """
-    context = _build_amber_context(port, sheets, port_type=port_type, depth=depth, pcie_index=pcie_index, node=node)
+    context = _build_amber_context(port, sheets, fields, port_type=port_type, depth=depth, pcie_index=pcie_index, node=node)
     report = MstAmberReport.c_type()
     status = LIB.mstGetAmberReport(device_handle, byref(context), byref(report))
     check_status(MstStatus(status), device_handle)

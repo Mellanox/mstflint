@@ -81,6 +81,7 @@ public:
     // error handling functions
     const char* getLastError() const;
     uint32_t getSyndromeCode() const;
+    MstStatus rejectInvalidArgument(const std::string& errorMessage);
 
     // mlxreg SDK functions
     MstStatus sendPRMRegister(MstPrmRegisterMap* registerMap, MstPrmRegAccessMethod method);
@@ -111,11 +112,13 @@ public:
                            MstTelemetryPortType portType,
                            const PcieDpn& dpn,
                            const std::vector<unsigned int>& sheets,
+                           const std::vector<std::string>& fields,
                            char** jsonOut);
     MstStatus getAmberReport(const std::string& port,
                              MstTelemetryPortType portType,
                              const PcieDpn& dpn,
                              const std::vector<unsigned int>& sheets,
+                             const std::vector<std::string>& fields,
                              MstAmberReport* report);
 
     // HCA capabilities SDK functions
@@ -192,7 +195,19 @@ private:
                                 MstTelemetryPortType portType,
                                 const PcieDpn& dpn,
                                 Json::Value& root);
-    void applyAmberSheetSelection(const std::vector<unsigned int>& sheets);
+    void applyAmberSelection(const std::vector<unsigned int>& sheets, const std::vector<std::string>& fields);
+    void clearAmberSelection();
+
+    struct AmberSelectionGuard
+    {
+        explicit AmberSelectionGuard(MftSdk& sdk) : _sdk(sdk) {}
+        ~AmberSelectionGuard() { _sdk.clearAmberSelection(); }
+        AmberSelectionGuard(const AmberSelectionGuard&) = delete;
+        AmberSelectionGuard& operator=(const AmberSelectionGuard&) = delete;
+
+        MftSdk& _sdk;
+    };
+
     MstStatus extractOperationalInfoFromJson(MstTelemetryOperationalInfo* operationalInfo);
     MstStatus extractCountersInfoFromJson(MstCountersInfo* countersInfo);
     MstStatus extractCableDDMInfoFrom(MstCableDDMInfo* cableDDMInfo);
