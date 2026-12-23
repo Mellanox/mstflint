@@ -172,13 +172,13 @@ uint32_t PrmRegSdk::strToUint32(const std::string& strInt, int& rc)
     errno = 0;
     rc = 0;
     char* cstrInt = (char*)strInt.c_str();
-    uint32_t uint = strtoul(cstrInt, &endp, 0);
-    if (*endp || errno == ERANGE || cstrInt[0] == '-')
+    unsigned long long value = strtoull(cstrInt, &endp, 0);
+    if (*endp || errno == ERANGE || cstrInt[0] == '-' || value > 0xffffffffULL)
     {
         rc = ERR_CODE_INVALID_FIELD_ARG;
     }
 
-    return uint;
+    return (uint32_t)value;
 }
 
 std::vector<std::string> PrmRegSdk::strSplit(const std::string& str, const char delimiter, bool forcePairs, int& rc)
