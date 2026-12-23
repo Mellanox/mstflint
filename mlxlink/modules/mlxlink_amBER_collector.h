@@ -34,6 +34,7 @@
 #define MLXLINK_AMBER_COLLECTOR_H
 
 #include <array>
+#include <set>
 
 #include "mlxlink_reg_parser.h"
 #include "amber_field.h"
@@ -119,6 +120,9 @@ public:
 
     void setSheetsToDump(const vector<string>& sheetIds);
 
+    void setFieldsToDump(const vector<string>& fieldNames);
+    const vector<string>& getUnreportedFields() const { return _unreportedFields; }
+
     virtual const AmberFieldNameEntry* getFieldNameList(size_t& count) const;
     virtual const char* getFieldNameListVersion() const;
     vector<AMBER_SHEET> findFieldSheets(const string& fieldName) const;
@@ -148,6 +152,9 @@ public:
     bool _isHca;
     bool _isCpo;
     vector<AMBER_SHEET> _sheetsToDump;
+    vector<string> _fieldsToDump;
+    std::set<string> _foundFields;
+    vector<string> _unreportedFields;
     bool _amberRewrite;
     string _lastCollectError;
 
@@ -199,7 +206,10 @@ private:
     bool exportToCSV();
     void writeCollectedPortsAfterFailure(const std::exception& collectError);
     void validateCsvOutputPath();
-    std::vector<AmberReportField> _collectVisibleFields() const;
+    std::vector<AmberReportField> _collectVisibleFields();
+    bool isFieldRequested(const string& fieldName) const;
+    void resolveFieldSheets();
+    void updateUnreportedFields();
     void prepareOutput(AmberOutput output);
     void collectPorts(AmberOutput output);
     void appendPortToJson();

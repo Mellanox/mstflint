@@ -288,6 +288,9 @@ u_int32_t MlxlinkAmBerCollector::getLocalFieldValue(const string& fieldName)
 
 void MlxlinkAmBerCollector::startCollector(AmberOutput output)
 {
+    initAmberSheetsToDump();
+    resolveFieldSheets();
+
     prepareOutput(output);
 
     try
@@ -302,6 +305,8 @@ void MlxlinkAmBerCollector::startCollector(AmberOutput output)
         }
         throw;
     }
+
+    updateUnreportedFields();
 
     if (output == AmberOutput::Csv)
     {
@@ -466,7 +471,7 @@ string MlxlinkAmBerCollector::getPortKey() const
     return getLabelPortStr();
 }
 
-vector<AmberReportField> MlxlinkAmBerCollector::_collectVisibleFields() const
+vector<AmberReportField> MlxlinkAmBerCollector::_collectVisibleFields()
 {
     vector<AmberReportField> result;
     for (const auto& sheet : _sheetsList)
@@ -478,8 +483,12 @@ vector<AmberReportField> MlxlinkAmBerCollector::_collectVisibleFields() const
         }
         for (const auto& field : it->second)
         {
-            if (field.isVisible())
+            if (field.isVisible() && isFieldRequested(field.getUiField()))
             {
+                if (!_fieldsToDump.empty())
+                {
+                    _foundFields.insert(field.getUiField());
+                }
                 result.push_back({static_cast<unsigned int>(sheet.first), field.getUiField(), field.getUiValue()});
             }
         }
@@ -664,8 +673,6 @@ void MlxlinkAmBerCollector::init()
             _numOfLanes = getFieldValue("link_width_active");
             _maxLanes = MAX_PCIE_LANES;
         }
-
-        initAmberSheetsToDump();
     }
     catch (const std::exception& exc)
     {
@@ -702,6 +709,32 @@ void MlxlinkAmBerCollector::setSheetsToDump(const vector<string>& sheetIds)
     }
 
     initAmberSheetsToDump();
+}
+
+void MlxlinkAmBerCollector::setFieldsToDump(const vector<string>& fieldNames)
+{
+    vector<string> fields;
+    for (const string& fieldName : fieldNames)
+    {
+        if (fieldName.empty())
+        {
+            throw MlxRegException("Wrong input format. Empty amBER field name at position " +
+                                  std::to_string(fields.size() + 1) +
+                                  ", please provide a list of names [field_name1,field_name2,...]");
+        }
+        if (isIn(fieldName, fields))
+        {
+            throw MlxRegException("Duplicated amBER field name \"" + fieldName +
+                                  "\", please fix the duplication and run again");
+        }
+        fields.push_back(fieldName);
+    }
+    _fieldsToDump = fields;
+}
+
+bool MlxlinkAmBerCollector::isFieldRequested(const string& fieldName) const
+{
+    return _fieldsToDump.empty() || isIn(fieldName, _fieldsToDump);
 }
 
 const AmberFieldNameEntry* MlxlinkAmBerCollector::getFieldNameList(size_t& count) const
@@ -776,6 +809,91 @@ vector<AMBER_SHEET> MlxlinkAmBerCollector::findFieldSheets(const string& fieldNa
         }
     }
     return vector<AMBER_SHEET>(sheets.begin(), sheets.end());
+}
+
+void MlxlinkAmBerCollector::resolveFieldSheets()
+{
+    _foundFields.clear();
+    _unreportedFields.clear();
+    if (_fieldsToDump.empty())
+    {
+        return;
+    }
+
+    string unknown;
+    string outside;
+    std::set<AMBER_SHEET> needed;
+    for (const string& fieldName : _fieldsToDump)
+    {
+        vector<AMBER_SHEET> holding = findFieldSheets(fieldName);
+        if (holding.empty())
+        {
+            unknown += (unknown.empty() ? "" : ", ") + string("\"") + fieldName + "\"";
+            continue;
+        }
+
+        vector<AMBER_SHEET> usable;
+        for (AMBER_SHEET sheet : holding)
+        {
+            if (_sheetsToDump.empty() || isIn(sheet, _sheetsToDump))
+            {
+                usable.push_back(sheet);
+            }
+        }
+        if (usable.empty())
+        {
+            string holdingSheets;
+            for (AMBER_SHEET sheet : holding)
+            {
+                holdingSheets += (holdingSheets.empty() ? "" : ", ") + to_string(static_cast<unsigned int>(sheet));
+            }
+            string selected;
+            for (AMBER_SHEET sheet : _sheetsToDump)
+            {
+                selected += (selected.empty() ? "" : ", ") + to_string(static_cast<unsigned int>(sheet));
+            }
+            outside += (outside.empty() ? "" : "; ") + string("field \"") + fieldName + "\" is in sheet " +
+                       holdingSheets + ", not in the requested sheets [" + selected + "]";
+            continue;
+        }
+        needed.insert(usable.begin(), usable.end());
+    }
+
+    if (!unknown.empty() || !outside.empty())
+    {
+        string error;
+        if (!unknown.empty())
+        {
+            error = "Unknown amBER field(s): " + unknown;
+        }
+        if (!outside.empty())
+        {
+            error += (error.empty() ? "" : "; ") + outside;
+        }
+        throw MlxRegException(error);
+    }
+
+    vector<pair<AMBER_SHEET, FIELDS_COUNT>> narrowed;
+    for (const auto& sheet : _sheetsList)
+    {
+        if (needed.find(sheet.first) != needed.end())
+        {
+            narrowed.push_back(sheet);
+        }
+    }
+    _sheetsList = narrowed;
+}
+
+void MlxlinkAmBerCollector::updateUnreportedFields()
+{
+    _unreportedFields.clear();
+    for (const string& fieldName : _fieldsToDump)
+    {
+        if (_foundFields.find(fieldName) == _foundFields.end())
+        {
+            _unreportedFields.push_back(fieldName);
+        }
+    }
 }
 
 void MlxlinkAmBerCollector::initAmberSheetsToDump()
@@ -4058,7 +4176,7 @@ bool MlxlinkAmBerCollector::exportToCSV()
             if (existingHeader != header)
             {
                 throw MlxRegException(string("The columns of ") + fileName +
-                                      " do not match the selected amBER sheets, "
+                                      " do not match the selected amBER sheets and fields, "
                                       "use --" AMBER_REWRITE_FLAG " or provide a different file");
             }
         }
