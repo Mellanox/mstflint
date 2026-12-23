@@ -61,6 +61,13 @@ void MftSdk::setLastError(MstStatus status, const std::string& errorMessage)
     _lastError.errorMessage[sizeof(_lastError.errorMessage) - 1] = '\0';
 }
 
+MstStatus MftSdk::rejectInvalidArgument(const std::string& errorMessage)
+{
+    clearError();
+    setLastError(MST_ERROR_INVALID_ARGUMENT, errorMessage);
+    return MST_ERROR_INVALID_ARGUMENT;
+}
+
 void MftSdk::clearError()
 {
     _lastError.status = MST_SUCCESS;
