@@ -92,12 +92,21 @@ extern "C"
      * @ref sheet_ids narrows the collection itself, so it is what makes a collect cheaper rather
      * than just trimming the output. The array is borrowed for the duration of the call and is
      * never freed by the SDK.
+     *
+     * @ref field_names narrows the collection to the named fields. Each name must be unique and, when
+     * @ref sheet_ids is set, belong to one of the chosen sheets, otherwise the call fails. A field that a
+     * port does not report is left out for that port, which is not an error. The fields are returned in the
+     * order of the sheets, not of the request. The array and its strings are borrowed for the duration of
+     * the call and never freed by the SDK. A @ref field_count larger than the array reads past its end, and
+     * a non-zero @ref field_count with a NULL @ref field_names fails the call.
      */
     typedef struct MstAmberContext_t
     {
-        MstTelemetryContext base;      /**< Port selection; base.size is sizeof(MstAmberContext). */
-        unsigned int sheet_count;      /**< Number of entries in @ref sheet_ids. */
-        const unsigned int* sheet_ids; /**< MstAmberSheet values; NULL => every sheet. */
+        MstTelemetryContext base;       /**< Port selection; base.size is sizeof(MstAmberContext). */
+        unsigned int sheet_count;       /**< Number of entries in @ref sheet_ids. */
+        const unsigned int* sheet_ids;  /**< MstAmberSheet values; NULL => every sheet. */
+        unsigned int field_count;       /**< Number of entries in @ref field_names; MUST match the array. */
+        const char* const* field_names; /**< Names of the requested fields; NULL with field_count 0 => every field. */
     } MstAmberContext;
 
 #define MST_AMBER_CONTEXT_INIT(a)      \
