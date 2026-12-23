@@ -45,6 +45,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <cstring>
+#include <fstream>
 #include <iostream>
 #include <string>
 
@@ -1058,6 +1059,14 @@ TEST_F(MftTelemetryDeviceTest, OpInfoTruncatedContextUsesDefaultPort)
 TEST_F(MftTelemetryDeviceTest, ReadCRSpaceMultipleSizes)
 {
     SKIP_IF_NO_DEVICE();
+    // mtcr maps a GPU's (PCI class 03h) CR space at its NetIR offset, so address 0x0 is out of range there.
+    std::ifstream pciClass("/sys/bus/pci/devices/" + g_devicePci + "/class");
+    std::string classCode;
+    if (pciClass >> classCode && classCode.compare(0, 4, "0x03") == 0)
+    {
+        std::cout << "[  SKIPPED ] CR space address 0x0 is not readable on a GPU" << std::endl;
+        return;
+    }
     uint32_t data4[1];
     EXPECT_EQ(mstReadCRSpace(mstDevice, 0x0, data4, 4), MST_SUCCESS);
 
