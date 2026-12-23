@@ -120,6 +120,7 @@ public:
 
     void setSheetsToDump(const vector<string>& sheetIds);
 
+    static vector<string> validateFieldNames(const vector<string>& fieldNames);
     void setFieldsToDump(const vector<string>& fieldNames);
     const vector<string>& getUnreportedFields() const { return _unreportedFields; }
 
@@ -205,17 +206,23 @@ private:
     void appendPortToCsv();
     bool exportToCSV();
     void writeCollectedPortsAfterFailure(const std::exception& collectError);
+    bool nothingToWrite() const;
+    bool shouldPrependIdentity() const;
+    void removeProbeCreatedCsv() const;
     void validateCsvOutputPath();
     std::vector<AmberReportField> _collectVisibleFields();
     bool isFieldRequested(const string& fieldName) const;
     void resolveFieldSheets();
     void updateUnreportedFields();
+    std::string unreportedFieldsWarning() const;
     void prepareOutput(AmberOutput output);
     void collectPorts(AmberOutput output);
     void appendPortToJson();
     void appendPortToReport();
     string getPortKey() const;
     string getLabelPortStr() const;
+    string getPortNumberStr() const;
+    vector<AmberReportField> getPortIdentityFields() const;
     bool createPemiCacheKey(u_int32_t& keyOut,
                             uint8_t pemiPage,
                             MODULE_IND_TYPE moduleIndType = MODULE_IND_TYPE_DEFAULT_CPO);
@@ -238,6 +245,7 @@ private:
     std::vector<AmberPortReport> _amberReport;
     std::vector<std::vector<AmberReportField>> _csvRows;
     bool _csvCreatedByProbe;
+    bool _csvHasCollectedFields;
 
 protected:
     void resetLocalParser(const string& regName);

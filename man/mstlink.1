@@ -117,8 +117,14 @@ COMMANDS:
 \fB\-b\fR |\-\-ber_collect <csv_file>
 : Port Extended Information Collection [CSV File]
 .TP
+\fB\-\-amber_index\fR
+<page>                     : AmBER group selection, working with \-\-amber_collect option [1(GENERAL)/2(INDEXES)/3(Link_STATUS)/4(MODULE_STATUS)/5(SYSTEM)/6(HDR_SERDES)/7(NDR_SERDES)/8(PORT_COUNTERS)/9(TROUBLESHOOTING)/10(PHY_OP)/11(LINK_UP)/12(LINK_DOWN)/13(TEST_MODE)/14(MODULE_TEST_MODE)/16(EXT_MODULE_STATUS)/17(SERDES_5NM_GEN7)/20(RECOVERY_COUNTERS)/21(SERDES_5NM_GEN8)]
+.TP
+\fB\-\-amber_fields\fR
+<fields>                   : AmBER fields selection, working with \-\-amber_collect option [Field1,Field2,...] (with \-\-amber_index every requested field must belong to one of the chosen pages)
+.TP
 \fB\-\-amber_rewrite\fR
-: Rewrite the csv file instead of appending to it, used with \-\-amber_collect. Required when the file columns do not match the selected amBER sheets
+: Rewrite the csv file instead of appending to it, used with \-\-amber_collect. Required when the file columns do not match the selected amBER sheets and fields
 .TP
 \fB\-\-ber_limit\fR
 <limit_criteria>           : BER Limit Criteria [Nominal(Default)/Corner/Drift] (Optional \- Default Nominal)
