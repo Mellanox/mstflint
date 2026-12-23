@@ -50,6 +50,7 @@
 #include "mlxlink_err_inj_commander.h"
 #include "mlxlink_port_info.h"
 #include "mlxlink_amBER_collector.h"
+#include "mlxlink_hft_collector.h"
 #include "mlxlink_ltx.h"
 #include <deque>
 #include <memory>
@@ -400,6 +401,28 @@
 #define PPHCR_CLEAR_HISTOGRAM_FLAG_SHORT ' '
 
 //------------------------------------------------------------
+//        Mlxlink HFT flags
+
+#define HFT_FLAG "hft"
+#define HFT_FLAG_SHORT ' '
+#define HFT_CONFIG_FLAG "config"
+#define HFT_CONFIG_FLAG_SHORT ' '
+#define HFT_TOTAL_SAMPLES_FLAG "total_samples"
+#define HFT_TOTAL_SAMPLES_FLAG_SHORT ' '
+#define HFT_FREQUENCY_FLAG "frequency"
+#define HFT_FREQUENCY_FLAG_SHORT ' '
+#define HFT_SAMPLES_AFTER_TRIGGER_FLAG "samples_after_trigger"
+#define HFT_SAMPLES_AFTER_TRIGGER_FLAG_SHORT ' '
+#define HFT_TRIGGER_ROUNDS_FLAG "trigger_rounds"
+#define HFT_TRIGGER_ROUNDS_FLAG_SHORT ' '
+#define HFT_OUTPUT_DIR_FLAG "output_dir"
+#define HFT_OUTPUT_DIR_FLAG_SHORT ' '
+#define HFT_OUTPUT_ON_EXIT_FLAG "output_report_on_interrupt"
+#define HFT_OUTPUT_ON_EXIT_FLAG_SHORT ' '
+#define HFT_VALIDATE_CONFIG_FLAG "validate_config"
+#define HFT_VALIDATE_CONFIG_FLAG_SHORT ' '
+
+//------------------------------------------------------------
 //        Mlxlink HIDDEN Flags
 
 #define SLTP_SET_ADVANCED_FLAG "advanced"
@@ -483,6 +506,8 @@ enum OPTION_TYPE
     HANDLE_ELS_OPERATION,
     AMBER_REWRITE,
     SHOW_PCIE_PRESETS,
+
+    RUN_HFT,
 
     // Any new function's index should be added before FUNCTION_LAST in this enum
     FUNCTION_LAST
@@ -791,6 +816,8 @@ public:
     void setAmBerCollectorFields();
     virtual void initAmBerCollector();
     void runAmberCollection(AmberOutput output);
+    void runHft();
+    void setHftCollectorFields();
     void showCableDump();
     void showCableDDM();
     vector<u_int8_t> validateBytes(const vector<string>& strBytes);
@@ -1014,6 +1041,7 @@ public:
     MlxlinkErrInjCommander* _errInjector;
     MlxlinkPortInfo* _portInfo;
     MlxlinkAmBerCollector* _amberCollector;
+    MlxlinkHftCollector* _hftCollector;
     string _fomStr;
     string _attenuationTitle;
     std::ostream* _reportSink;
