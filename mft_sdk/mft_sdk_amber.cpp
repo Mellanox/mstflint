@@ -37,6 +37,7 @@
 #include <cstddef>
 #include <cstdlib>
 #include <cstring>
+#include <exception>
 #include <limits>
 #include <string>
 #include <vector>
@@ -82,6 +83,83 @@ std::vector<unsigned int> amberContextSheets(const MstAmberContext* context)
     return sheets;
 }
 
+// Duplicate and unknown names are rejected later, in MlxlinkAmBerCollector::setFieldsToDump().
+bool amberContextFields(const MstAmberContext* context, std::vector<std::string>& fields, std::string& error)
+{
+    fields.clear();
+    if (!amberContextHas(context, offsetof(MstAmberContext_t, field_names) + sizeof(context->field_names)))
+    {
+        return true;
+    }
+
+    if (context->field_names == nullptr)
+    {
+        if (context->field_count == 0)
+        {
+            return true;
+        }
+        error = "field_count is " + std::to_string(context->field_count) + " but field_names is NULL";
+        return false;
+    }
+
+    for (unsigned int i = 0; i < context->field_count; ++i)
+    {
+        if (context->field_names[i] == nullptr)
+        {
+            error = "field_names[" + std::to_string(i) + "] is NULL";
+            return false;
+        }
+        fields.push_back(context->field_names[i]);
+    }
+    return true;
+}
+
+// Returns why the sheet and field arguments of a context are rejected, or "" when they are valid.
+std::string amberContextError(const MstAmberContext* context, std::vector<std::string>& fields)
+{
+    std::string error;
+    if (!amberContextSheetCountValid(context))
+    {
+        error = "sheet_count exceeds the number of amBER sheets";
+    }
+    else
+    {
+        amberContextFields(context, fields, error);
+    }
+    return error;
+}
+
+// The last-error buffer keeps MAX_ERROR_MESSAGE_LENGTH - 1 characters. A longer message is cut at a line boundary, so
+// the cut never lands inside a field name, and says how many fields were left out.
+std::string amberFitErrorLines(const std::string& message)
+{
+    const size_t limit = MAX_ERROR_MESSAGE_LENGTH - 1;
+    if (message.size() <= limit)
+    {
+        return message;
+    }
+
+    const size_t suffixReserve = 40;
+    size_t keptEnd = 0;
+    size_t keptLines = 0;
+    size_t totalLines = 1;
+    for (size_t pos = message.find('\n'); pos != std::string::npos; pos = message.find('\n', pos + 1))
+    {
+        ++totalLines;
+    }
+    for (size_t lineEnd = message.find('\n'); lineEnd != std::string::npos && lineEnd + suffixReserve <= limit;
+         lineEnd = message.find('\n', lineEnd + 1))
+    {
+        keptEnd = lineEnd;
+        ++keptLines;
+    }
+    if (keptLines == 0)
+    {
+        return message;
+    }
+    return message.substr(0, keptEnd) + "\nand " + std::to_string(totalLines - keptLines) + " more field(s) rejected";
+}
+
 bool amberCountFits(size_t count, size_t elementSize)
 {
     return count <= std::numeric_limits<unsigned int>::max() &&
@@ -96,7 +174,7 @@ void amberCopyString(char* dest, const std::string& src, size_t destSize)
 
 } // namespace
 
-void MftSdk::applyAmberSheetSelection(const std::vector<unsigned int>& sheets)
+void MftSdk::applyAmberSelection(const std::vector<unsigned int>& sheets, const std::vector<std::string>& fields)
 {
     // Cleared first — the SDK instance is reused across calls, so a second call would otherwise
     // append onto the first's selection.
@@ -105,12 +183,20 @@ void MftSdk::applyAmberSheetSelection(const std::vector<unsigned int>& sheets)
     {
         _mstMlxLinkSdkInstance->_userInput._amberPagesStr.push_back(std::to_string(sheet));
     }
+    _mstMlxLinkSdkInstance->_userInput._amberFieldsStr = fields;
+}
+
+void MftSdk::clearAmberSelection()
+{
+    _mstMlxLinkSdkInstance->_userInput._amberPagesStr.clear();
+    _mstMlxLinkSdkInstance->_userInput._amberFieldsStr.clear();
 }
 
 MstStatus MftSdk::getAmberJson(const std::string& port,
                                MstTelemetryPortType portType,
                                const PcieDpn& dpn,
                                const std::vector<unsigned int>& sheets,
+                               const std::vector<std::string>& fields,
                                char** jsonOut)
 {
     if (!jsonOut)
@@ -124,7 +210,8 @@ MstStatus MftSdk::getAmberJson(const std::string& port,
     }
 
     clearError();
-    applyAmberSheetSelection(sheets);
+    applyAmberSelection(sheets, fields);
+    AmberSelectionGuard selectionGuard(*this);
 
     try
     {
@@ -140,7 +227,7 @@ MstStatus MftSdk::getAmberJson(const std::string& port,
     }
     catch (const std::exception& e)
     {
-        setLastError(MST_ERROR_FAILED_TO_COLLECT_AMBER, e.what());
+        setLastError(MST_ERROR_FAILED_TO_COLLECT_AMBER, amberFitErrorLines(e.what()));
     }
     return _lastError.status;
 }
@@ -149,6 +236,7 @@ MstStatus MftSdk::getAmberReport(const std::string& port,
                                  MstTelemetryPortType portType,
                                  const PcieDpn& dpn,
                                  const std::vector<unsigned int>& sheets,
+                                 const std::vector<std::string>& fields,
                                  MstAmberReport* report)
 {
     if (!report)
@@ -164,7 +252,8 @@ MstStatus MftSdk::getAmberReport(const std::string& port,
     }
 
     clearError();
-    applyAmberSheetSelection(sheets);
+    applyAmberSelection(sheets, fields);
+    AmberSelectionGuard selectionGuard(*this);
 
     try
     {
@@ -229,7 +318,7 @@ MstStatus MftSdk::getAmberReport(const std::string& port,
     catch (const std::exception& e)
     {
         mstFreeAmberReport(report);
-        setLastError(MST_ERROR_FAILED_TO_COLLECT_AMBER, e.what());
+        setLastError(MST_ERROR_FAILED_TO_COLLECT_AMBER, amberFitErrorLines(e.what()));
     }
     return _lastError.status;
 }
@@ -242,19 +331,28 @@ extern "C"
         {
             *jsonOut = nullptr; // first: the caller may free it after any failure
         }
-        if (!mstDevice || !jsonOut || !amberContextSheetCountValid(context))
+        if (!mstDevice || !jsonOut)
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
 
-        // getPort() and amberContextSheets() allocate: evaluate them inside the C boundary.
+        // getPort(), amberContextSheets() and the field names allocate: evaluate them inside the C boundary.
         return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_COLLECT_AMBER,
                                 [&](MftSdk& instance)
                                 {
+                                    std::vector<std::string> fields;
+                                    const std::string contextError = amberContextError(context, fields);
+                                    if (!contextError.empty())
+                                    {
+                                        return instance.rejectInvalidArgument(contextError);
+                                    }
+
                                     const TelemetryContextView selection(context ? context->base : defaultTelemetryContext());
-                                    return selection.hasConflictingPortSelection() ?
-                                             MST_ERROR_INVALID_ARGUMENT :
-                                             instance.getAmberJson(selection.getPort(), selection.getPortType(), selection.getDpn(), amberContextSheets(context), jsonOut);
+                                    if (selection.hasConflictingPortSelection())
+                                    {
+                                        return instance.rejectInvalidArgument("A PCIe port cannot be combined with a DPN");
+                                    }
+                                    return instance.getAmberJson(selection.getPort(), selection.getPortType(), selection.getDpn(), amberContextSheets(context), fields, jsonOut);
                                 });
     }
 
@@ -265,19 +363,28 @@ extern "C"
             report->ports = nullptr; // first: the caller may free it after any failure
             report->port_count = 0;
         }
-        if (!mstDevice || !report || !amberContextSheetCountValid(context))
+        if (!mstDevice || !report)
         {
             return MST_ERROR_INVALID_ARGUMENT;
         }
 
-        // getPort() and amberContextSheets() allocate: evaluate them inside the C boundary.
+        // getPort(), amberContextSheets() and the field names allocate: evaluate them inside the C boundary.
         return mftSdkDeviceCall(mstDevice, MST_ERROR_FAILED_TO_COLLECT_AMBER,
                                 [&](MftSdk& instance)
                                 {
+                                    std::vector<std::string> fields;
+                                    const std::string contextError = amberContextError(context, fields);
+                                    if (!contextError.empty())
+                                    {
+                                        return instance.rejectInvalidArgument(contextError);
+                                    }
+
                                     const TelemetryContextView selection(context ? context->base : defaultTelemetryContext());
-                                    return selection.hasConflictingPortSelection() ?
-                                             MST_ERROR_INVALID_ARGUMENT :
-                                             instance.getAmberReport(selection.getPort(), selection.getPortType(), selection.getDpn(), amberContextSheets(context), report);
+                                    if (selection.hasConflictingPortSelection())
+                                    {
+                                        return instance.rejectInvalidArgument("A PCIe port cannot be combined with a DPN");
+                                    }
+                                    return instance.getAmberReport(selection.getPort(), selection.getPortType(), selection.getDpn(), amberContextSheets(context), fields, report);
                                 });
     }
 
