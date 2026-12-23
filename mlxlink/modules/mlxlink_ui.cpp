@@ -416,13 +416,19 @@ void MlxlinkUi::printSynopsisCommands()
                                  "AmBER group selection, working with " AMBER_COLLECT_FLAG
                                  " option [1(GENERAL)/2(INDEXES)/3(Link_STATUS)/4(MODULE_STATUS)/5(SYSTEM)/"
                                  "6(HDR_SERDES)/7(NDR_SERDES)/8(PORT_COUNTERS)/9(TROUBLESHOOTING)/10(PHY_OP)/"
-                                 "11(LINK_UP)/12(LINK_DOWN)/13(TEST_MODE)/14(MODULE_TEST_MODE)/15(PHY_DEBUG)/"
+                                 "11(LINK_UP)/12(LINK_DOWN)/13(TEST_MODE)/14(MODULE_TEST_MODE)/"
                                  "16(EXT_MODULE_STATUS)/17(SERDES_5NM_GEN7)/20(RECOVERY_COUNTERS)/"
                                  "21(SERDES_5NM_GEN8)]");
     printf(IDENT);
+    MlxlinkRecord::printFlagLine(AMBER_FIELDS_FLAG_SHORT, AMBER_FIELDS_FLAG, "fields",
+                                 "AmBER fields selection, working with " AMBER_COLLECT_FLAG
+                                 " option [Field1,Field2,...] (with " AMBER_INDEX_FLAG
+                                 " every requested field must belong to one of the chosen pages)");
+    printf(IDENT);
     MlxlinkRecord::printFlagLine(AMBER_REWRITE_FLAG_SHORT, AMBER_REWRITE_FLAG, "",
                                  "Rewrite the csv file instead of appending to it, working with " AMBER_COLLECT_FLAG
-                                 " option (required when the file columns do not match the selected amBER sheets)");
+                                 " option (required when the file columns do not match the selected amBER sheets"
+                                 " and fields)");
     printf(IDENT);
     MlxlinkRecord::printFlagLine(BER_LIMIT_FLAG_SHORT, BER_LIMIT_FLAG, "limit_criteria",
                                  "BER Limit Criteria [Nominal(Default)/Corner/Drift] (Optional - Default Nominal)");
@@ -1379,6 +1385,11 @@ void MlxlinkUi::validateAmberCollectParams()
     {
         throw MlxRegException(AMBER_REWRITE_FLAG " option is used with " AMBER_COLLECT_FLAG);
     }
+    if (!_userInput._amberFieldsStr.empty() && !isIn(SEND_AMBER_COLLECT, _sendRegFuncMap))
+    {
+        throw MlxRegException(AMBER_FIELDS_FLAG " option is used with " AMBER_COLLECT_FLAG);
+    }
+    MlxlinkAmBerCollector::validateFieldNames(_userInput._amberFieldsStr);
 }
 
 void MlxlinkUi::validateMultiPortInfoParams()
@@ -1676,6 +1687,7 @@ void MlxlinkUi::initCmdParser()
     AddOptions(BER_COLLECT_FLAG, BER_COLLECT_FLAG_SHORT, "BERCollectFile", "BER Collection csv file");
     AddOptions(AMBER_COLLECT_FLAG, AMBER_COLLECT_FLAG_SHORT, "AMBERCollectFile", "AMBER Collection csv file");
     AddOptions(AMBER_INDEX_FLAG, AMBER_INDEX_FLAG_SHORT, "Page index", "Amber pages to dump");
+    AddOptions(AMBER_FIELDS_FLAG, AMBER_FIELDS_FLAG_SHORT, "Field names", "Amber fields to dump");
     AddOptions(AMBER_REWRITE_FLAG, AMBER_REWRITE_FLAG_SHORT, "", "Rewrite the amber csv instead of append to it");
     AddOptions(BER_LIMIT_FLAG, BER_LIMIT_FLAG_SHORT, "Mode", "Test Mode of Ber Collect (Nominal/Corner/Drift)");
     AddOptions(ITERATION_FLAG, ITERATION_FLAG_SHORT, "Iteration", "Iteration of BER Collect");
@@ -2549,6 +2561,11 @@ ParseStatus MlxlinkUi::HandleOption(string name, string value)
     else if (name == AMBER_INDEX_FLAG)
     {
         _userInput._amberPagesStr = parseParamsFromLine(value);
+        return PARSE_OK;
+    }
+    else if (name == AMBER_FIELDS_FLAG)
+    {
+        _userInput._amberFieldsStr = parseParamsFromLine(value);
         return PARSE_OK;
     }
     else if (name == AMBER_REWRITE_FLAG)

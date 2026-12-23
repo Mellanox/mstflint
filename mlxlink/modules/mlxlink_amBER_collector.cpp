@@ -91,6 +91,7 @@ MlxlinkAmBerCollector::MlxlinkAmBerCollector(Json::Value& jsonRoot) : _jsonRoot(
     _isCpo = false;
     _amberRewrite = false;
     _csvCreatedByProbe = false;
+    _csvHasCollectedFields = false;
 
     _mlxlinkMaps = NULL;
 
@@ -109,7 +110,6 @@ MlxlinkAmBerCollector::MlxlinkAmBerCollector(Json::Value& jsonRoot) : _jsonRoot(
     _baseSheetsList[AMBER_SHEET_LINK_DOWN_INFO] = FIELDS_COUNT{19, 18, 0};
     _baseSheetsList[AMBER_SHEET_TEST_MODE_INFO] = FIELDS_COUNT{68, 136, 0};
     _baseSheetsList[AMBER_SHEET_TEST_MODE_MODULE_INFO] = FIELDS_COUNT{70, 110, 0};
-    _baseSheetsList[AMBER_SHEET_PHY_DEBUG_INFO] = FIELDS_COUNT{4, 4, 0};
     _baseSheetsList[AMBER_SHEET_EXT_MODULE_STATUS] = FIELDS_COUNT{335, 269, 0};
     _baseSheetsList[AMBER_SHEET_RECOVERY_COUNTERS] = FIELDS_COUNT{38, 25, 0};
     _baseSheetsList[AMBER_SHEET_SERDES_5NM_GEN8] = FIELDS_COUNT{1482, 0, 0};
@@ -288,6 +288,9 @@ u_int32_t MlxlinkAmBerCollector::getLocalFieldValue(const string& fieldName)
 
 void MlxlinkAmBerCollector::startCollector(AmberOutput output)
 {
+    initAmberSheetsToDump();
+    resolveFieldSheets();
+
     prepareOutput(output);
 
     try
@@ -303,10 +306,46 @@ void MlxlinkAmBerCollector::startCollector(AmberOutput output)
         throw;
     }
 
+    updateUnreportedFields();
+
     if (output == AmberOutput::Csv)
     {
-        exportToCSV();
+        string warning = unreportedFieldsWarning();
+        try
+        {
+            exportToCSV();
+        }
+        catch (const std::exception&)
+        {
+            if (!warning.empty())
+            {
+                MlxlinkRecord::printWar(warning, _jsonRoot);
+            }
+            throw;
+        }
+        if (nothingToWrite())
+        {
+            warning += (warning.empty() ? "" : "\n") + string("Warning: nothing was written to ") + _csvFileName;
+        }
+        if (!warning.empty())
+        {
+            MlxlinkRecord::printWar(warning, _jsonRoot);
+        }
     }
+}
+
+string MlxlinkAmBerCollector::unreportedFieldsWarning() const
+{
+    if (_unreportedFields.empty())
+    {
+        return "";
+    }
+    string names;
+    for (const string& name : _unreportedFields)
+    {
+        names += (names.empty() ? "" : ", ") + string("\"") + name + "\"";
+    }
+    return "Warning: the requested amBER field(s) " + names + " were not reported by any port";
 }
 
 // Ignores read permission, so a write-only file still counts as existing. An empty file has no header to compare.
@@ -327,7 +366,11 @@ static void ensureCsvFileReadable(const char* fileName)
 static bool csvPathExists(const char* fileName)
 {
     struct stat st;
+#ifdef __WIN__
     return stat(fileName, &st) == 0;
+#else
+    return lstat(fileName, &st) == 0; // a dangling symlink exists, it must not be removed
+#endif
 }
 
 void MlxlinkAmBerCollector::validateCsvOutputPath()
@@ -345,15 +388,30 @@ void MlxlinkAmBerCollector::validateCsvOutputPath()
     }
 }
 
+bool MlxlinkAmBerCollector::shouldPrependIdentity() const
+{
+    return !_fieldsToDump.empty() || (!_sheetsToDump.empty() && !isIn(AMBER_SHEET_INDEXES, _sheetsToDump));
+}
+
+bool MlxlinkAmBerCollector::nothingToWrite() const
+{
+    return !_csvHasCollectedFields || (!_fieldsToDump.empty() && _foundFields.empty());
+}
+
+void MlxlinkAmBerCollector::removeProbeCreatedCsv() const
+{
+    if (_csvCreatedByProbe && !csvFileHasContent(_csvFileName.c_str()))
+    {
+        std::remove(_csvFileName.c_str());
+    }
+}
+
 void MlxlinkAmBerCollector::writeCollectedPortsAfterFailure(const std::exception& collectError)
 {
     size_t collectedPorts = _csvRows.size();
-    if (collectedPorts == 0)
+    if (nothingToWrite())
     {
-        if (_csvCreatedByProbe && !csvFileHasContent(_csvFileName.c_str()))
-        {
-            std::remove(_csvFileName.c_str());
-        }
+        removeProbeCreatedCsv();
         return;
     }
 
@@ -438,6 +496,7 @@ void MlxlinkAmBerCollector::prepareOutput(AmberOutput output)
             break;
         case AmberOutput::Csv:
             _csvRows.clear();
+            _csvHasCollectedFields = false;
             validateCsvOutputPath();
             break;
     }
@@ -457,6 +516,23 @@ string MlxlinkAmBerCollector::getLabelPortStr() const
     return labelPortStr;
 }
 
+string MlxlinkAmBerCollector::getPortNumberStr() const
+{
+    return getLabelPortStr() + "(" + to_string(_localPort) + ")" + (_isFnmPort ? "(FNM)" : "");
+}
+
+vector<AmberReportField> MlxlinkAmBerCollector::getPortIdentityFields() const
+{
+    const unsigned int sheet = static_cast<unsigned int>(AMBER_SHEET_INDEXES);
+    if (_isPortPCIE)
+    {
+        return {{sheet, "depth", to_string(_depth)},
+                {sheet, "pcie_index", to_string(_pcieIndex)},
+                {sheet, "node", to_string(_node)}};
+    }
+    return {{sheet, "Port_Number", getPortNumberStr()}};
+}
+
 string MlxlinkAmBerCollector::getPortKey() const
 {
     if (_pnat == PNAT_PCIE)
@@ -466,7 +542,7 @@ string MlxlinkAmBerCollector::getPortKey() const
     return getLabelPortStr();
 }
 
-vector<AmberReportField> MlxlinkAmBerCollector::_collectVisibleFields() const
+vector<AmberReportField> MlxlinkAmBerCollector::_collectVisibleFields()
 {
     vector<AmberReportField> result;
     for (const auto& sheet : _sheetsList)
@@ -478,8 +554,12 @@ vector<AmberReportField> MlxlinkAmBerCollector::_collectVisibleFields() const
         }
         for (const auto& field : it->second)
         {
-            if (field.isVisible())
+            if (field.isVisible() && isFieldRequested(field.getUiField()))
             {
+                if (!_fieldsToDump.empty())
+                {
+                    _foundFields.insert(field.getUiField());
+                }
                 result.push_back({static_cast<unsigned int>(sheet.first), field.getUiField(), field.getUiValue()});
             }
         }
@@ -504,7 +584,14 @@ void MlxlinkAmBerCollector::appendPortToReport()
 
 void MlxlinkAmBerCollector::appendPortToCsv()
 {
-    _csvRows.push_back(_collectVisibleFields());
+    vector<AmberReportField> row = _collectVisibleFields();
+    _csvHasCollectedFields = _csvHasCollectedFields || !row.empty();
+    if (shouldPrependIdentity())
+    {
+        vector<AmberReportField> identity = getPortIdentityFields();
+        row.insert(row.begin(), identity.begin(), identity.end());
+    }
+    _csvRows.push_back(std::move(row));
 }
 
 string MlxlinkAmBerCollector::exportToJSON() const
@@ -664,8 +751,6 @@ void MlxlinkAmBerCollector::init()
             _numOfLanes = getFieldValue("link_width_active");
             _maxLanes = MAX_PCIE_LANES;
         }
-
-        initAmberSheetsToDump();
     }
     catch (const std::exception& exc)
     {
@@ -702,6 +787,48 @@ void MlxlinkAmBerCollector::setSheetsToDump(const vector<string>& sheetIds)
     }
 
     initAmberSheetsToDump();
+}
+
+static string trimSpaces(const string& text)
+{
+    size_t first = text.find_first_not_of(" \t");
+    if (first == string::npos)
+    {
+        return "";
+    }
+    return text.substr(first, text.find_last_not_of(" \t") - first + 1);
+}
+
+vector<string> MlxlinkAmBerCollector::validateFieldNames(const vector<string>& fieldNames)
+{
+    vector<string> names;
+    for (const string& rawName : fieldNames)
+    {
+        string fieldName = trimSpaces(rawName);
+        if (fieldName.empty())
+        {
+            throw MlxRegException("Wrong input format. Empty amBER field name at position " +
+                                  std::to_string(names.size() + 1) +
+                                  ", please provide a list of names [field_name1,field_name2,...]");
+        }
+        if (isIn(fieldName, names))
+        {
+            throw MlxRegException("Duplicated amBER field name \"" + fieldName +
+                                  "\", please fix the duplication and run again");
+        }
+        names.push_back(fieldName);
+    }
+    return names;
+}
+
+void MlxlinkAmBerCollector::setFieldsToDump(const vector<string>& fieldNames)
+{
+    _fieldsToDump = validateFieldNames(fieldNames);
+}
+
+bool MlxlinkAmBerCollector::isFieldRequested(const string& fieldName) const
+{
+    return _fieldsToDump.empty() || isIn(fieldName, _fieldsToDump);
 }
 
 const AmberFieldNameEntry* MlxlinkAmBerCollector::getFieldNameList(size_t& count) const
@@ -776,6 +903,91 @@ vector<AMBER_SHEET> MlxlinkAmBerCollector::findFieldSheets(const string& fieldNa
         }
     }
     return vector<AMBER_SHEET>(sheets.begin(), sheets.end());
+}
+
+void MlxlinkAmBerCollector::resolveFieldSheets()
+{
+    _foundFields.clear();
+    _unreportedFields.clear();
+    if (_fieldsToDump.empty())
+    {
+        return;
+    }
+
+    string unknown;
+    string outside;
+    std::set<AMBER_SHEET> needed;
+    for (const string& fieldName : _fieldsToDump)
+    {
+        vector<AMBER_SHEET> holding = findFieldSheets(fieldName);
+        if (holding.empty())
+        {
+            unknown += (unknown.empty() ? "" : ", ") + string("\"") + fieldName + "\"";
+            continue;
+        }
+
+        vector<AMBER_SHEET> usable;
+        for (AMBER_SHEET sheet : holding)
+        {
+            if (_sheetsToDump.empty() || isIn(sheet, _sheetsToDump))
+            {
+                usable.push_back(sheet);
+            }
+        }
+        if (usable.empty())
+        {
+            string holdingSheets;
+            for (AMBER_SHEET sheet : holding)
+            {
+                holdingSheets += (holdingSheets.empty() ? "" : ", ") + to_string(static_cast<unsigned int>(sheet));
+            }
+            string selected;
+            for (AMBER_SHEET sheet : _sheetsToDump)
+            {
+                selected += (selected.empty() ? "" : ", ") + to_string(static_cast<unsigned int>(sheet));
+            }
+            outside += (outside.empty() ? "" : "\n") + string("field \"") + fieldName + "\" is in sheet " +
+                       holdingSheets + ", not in the requested sheets [" + selected + "]";
+            continue;
+        }
+        needed.insert(usable.begin(), usable.end());
+    }
+
+    if (!unknown.empty() || !outside.empty())
+    {
+        string error;
+        if (!unknown.empty())
+        {
+            error = "Unknown amBER field(s): " + unknown;
+        }
+        if (!outside.empty())
+        {
+            error += (error.empty() ? "" : "\n") + outside;
+        }
+        throw MlxRegException(error);
+    }
+
+    vector<pair<AMBER_SHEET, FIELDS_COUNT>> narrowed;
+    for (const auto& sheet : _sheetsList)
+    {
+        if (needed.find(sheet.first) != needed.end())
+        {
+            narrowed.push_back(sheet);
+        }
+    }
+    _sheetsList = narrowed;
+}
+
+void MlxlinkAmBerCollector::updateUnreportedFields()
+{
+    _unreportedFields.clear();
+    for (const string& fieldName : _fieldsToDump)
+    {
+        if (_foundFields.find(fieldName) == _foundFields.end())
+        {
+            _unreportedFields.push_back(fieldName);
+        }
+    }
 }
 
 void MlxlinkAmBerCollector::initAmberSheetsToDump()
@@ -893,9 +1105,7 @@ vector<AmberField> MlxlinkAmBerCollector::getIndexesInfo()
     string aggregatedPort = NA_FIELD_VALUE;
     string planePort = NA_FIELD_VALUE;
     AmberField::_dataValid = true;
-    string labelPortStr = getLabelPortStr();
-    fields.push_back(AmberField(
-      "Port_Number", labelPortStr + "(" + to_string(_localPort) + ")" + (_isFnmPort ? "(FNM)" : ""), !_isPortPCIE));
+    fields.push_back(AmberField("Port_Number", getPortNumberStr(), !_isPortPCIE));
     fields.push_back(AmberField("depth", to_string(_depth), _isPortPCIE));
     fields.push_back(AmberField("pcie_index", to_string(_pcieIndex), _isPortPCIE));
     fields.push_back(AmberField("node", to_string(_node), _isPortPCIE));
@@ -4008,10 +4218,28 @@ u_int32_t MlxlinkAmBerCollector::getSheetIndex(AMBER_SHEET sheet)
     return index;
 }
 
+// Moves the columns of the given fields to the beginning of the table, in the order of the fields
+static void moveColumnsToFront(CsvTable& table, const vector<AmberReportField>& fields)
+{
+    for (auto field = fields.rbegin(); field != fields.rend(); ++field)
+    {
+        for (auto column = table.order.begin(); column != table.order.end(); ++column)
+        {
+            if (table.columns[*column].first == field->sheet_id && table.columns[*column].second == field->field_name)
+            {
+                table.order.splice(table.order.begin(), table.order, column);
+                break;
+            }
+        }
+    }
+}
+
 bool MlxlinkAmBerCollector::exportToCSV()
 {
-    if (_csvRows.empty())
+    if (nothingToWrite())
     {
+        _csvRows.clear();
+        removeProbeCreatedCsv();
         return false;
     }
 
@@ -4021,6 +4249,11 @@ bool MlxlinkAmBerCollector::exportToCSV()
         sheetOrder.push_back(sheet.first);
     }
     CsvTable table = mergePortsFields(std::move(_csvRows), sheetOrder);
+    _csvRows.clear();
+    if (shouldPrependIdentity())
+    {
+        moveColumnsToFront(table, getPortIdentityFields());
+    }
 
     const char* fileName = _csvFileName.c_str();
     bool hadContent = csvFileHasContent(fileName);
@@ -4058,7 +4291,7 @@ bool MlxlinkAmBerCollector::exportToCSV()
             if (existingHeader != header)
             {
                 throw MlxRegException(string("The columns of ") + fileName +
-                                      " do not match the selected amBER sheets, "
+                                      " do not match the selected amBER sheets and fields, "
                                       "use --" AMBER_REWRITE_FLAG " or provide a different file");
             }
         }
@@ -4084,7 +4317,6 @@ bool MlxlinkAmBerCollector::exportToCSV()
 
     berFile.close();
     int writeError = errno; // read right after the close, which flushes what is still buffered
-    _csvRows.clear();
     if (!berFile)
     {
         throw MlxRegException(string("Failed to write the amBER CSV to ") + fileName +
