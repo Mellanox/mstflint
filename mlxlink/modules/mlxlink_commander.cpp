@@ -9260,6 +9260,7 @@ void MlxlinkCommander::setAmBerCollectorFields()
     _amberCollector->_originalModuleIndexType = _userInput._moduleIndType;
     _amberCollector->_amberRewrite = _userInput.amberRewrite;
     _amberCollector->setSheetsToDump(_userInput._amberPagesStr);
+    _amberCollector->setFieldsToDump(_userInput._amberFieldsStr);
 }
 
 void MlxlinkCommander::initAmBerCollector()
@@ -9287,7 +9288,7 @@ void MlxlinkCommander::runAmberCollection(AmberOutput output)
 
     if (_allUnhandledErrors.size() > errorsBefore)
     {
-        throw MlxRegException("%s", _allUnhandledErrors.substr(errorsBefore).c_str());
+        throw MlxRegException(_allUnhandledErrors.substr(errorsBefore));
     }
 }
 
