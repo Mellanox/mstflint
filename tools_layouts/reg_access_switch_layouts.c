@@ -36,7 +36,7 @@
  
 
 /***
-         *** This file was generated at "2026-10-21 06:36:25"
+         *** This file was generated at "2026-12-23 14:17:12"
          *** by:
          ***    > [REDACTED]/adb2pack.py --input reg_access_switch.adb --file-prefix reg_access_switch --prefix reg_access_switch_ --no-adb-utils -o user/tools_layouts
          ***/
@@ -1249,28 +1249,24 @@ void reg_access_switch_pddr_link_health_fec_measure_mode_a_iter_entry_ext_dump(c
 
 void reg_access_switch_pddr_operation_info_page_cable_proto_cap_auto_ext_pack(const union reg_access_switch_pddr_operation_info_page_cable_proto_cap_auto_ext *ptr_struct, u_int8_t *ptr_buff)
 {
-	reg_access_switch_pddr_cable_cap_nvlink_ext_pack(&(ptr_struct->pddr_cable_cap_nvlink_ext), ptr_buff);
+	/* conditioned union: use parent struct _pack/_unpack (inlined by adb2pack) */
+	(void)ptr_struct;
+	(void)ptr_buff;
 }
 
 void reg_access_switch_pddr_operation_info_page_cable_proto_cap_auto_ext_unpack(union reg_access_switch_pddr_operation_info_page_cable_proto_cap_auto_ext *ptr_struct, const u_int8_t *ptr_buff)
 {
-	reg_access_switch_pddr_cable_cap_nvlink_ext_unpack(&(ptr_struct->pddr_cable_cap_nvlink_ext), ptr_buff);
+	/* conditioned union: use parent struct _pack/_unpack (inlined by adb2pack) */
+	(void)ptr_struct;
+	(void)ptr_buff;
 }
 
 void reg_access_switch_pddr_operation_info_page_cable_proto_cap_auto_ext_print(const union reg_access_switch_pddr_operation_info_page_cable_proto_cap_auto_ext *ptr_struct, FILE *fd, int indent_level)
 {
-	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "======== reg_access_switch_pddr_operation_info_page_cable_proto_cap_auto_ext ========\n");
+	(void)ptr_struct;
 
 	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "pddr_cable_cap_eth_ext:\n");
-	reg_access_switch_pddr_cable_cap_eth_ext_print(&(ptr_struct->pddr_cable_cap_eth_ext), fd, indent_level + 1);
-	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "pddr_cable_cap_ib_ext:\n");
-	reg_access_switch_pddr_cable_cap_ib_ext_print(&(ptr_struct->pddr_cable_cap_ib_ext), fd, indent_level + 1);
-	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "pddr_cable_cap_nvlink_ext:\n");
-	reg_access_switch_pddr_cable_cap_nvlink_ext_print(&(ptr_struct->pddr_cable_cap_nvlink_ext), fd, indent_level + 1);
+	fprintf(fd, "======== reg_access_switch_pddr_operation_info_page_cable_proto_cap_auto_ext ========\n");
 }
 
 unsigned int reg_access_switch_pddr_operation_info_page_cable_proto_cap_auto_ext_size(void)
@@ -1285,28 +1281,24 @@ void reg_access_switch_pddr_operation_info_page_cable_proto_cap_auto_ext_dump(co
 
 void reg_access_switch_pddr_operation_info_page_core_to_phy_link_enabled_auto_ext_pack(const union reg_access_switch_pddr_operation_info_page_core_to_phy_link_enabled_auto_ext *ptr_struct, u_int8_t *ptr_buff)
 {
-	reg_access_switch_pddr_c2p_link_enabled_nvlink_ext_pack(&(ptr_struct->pddr_c2p_link_enabled_nvlink_ext), ptr_buff);
+	/* conditioned union: use parent struct _pack/_unpack (inlined by adb2pack) */
+	(void)ptr_struct;
+	(void)ptr_buff;
 }
 
 void reg_access_switch_pddr_operation_info_page_core_to_phy_link_enabled_auto_ext_unpack(union reg_access_switch_pddr_operation_info_page_core_to_phy_link_enabled_auto_ext *ptr_struct, const u_int8_t *ptr_buff)
 {
-	reg_access_switch_pddr_c2p_link_enabled_nvlink_ext_unpack(&(ptr_struct->pddr_c2p_link_enabled_nvlink_ext), ptr_buff);
+	/* conditioned union: use parent struct _pack/_unpack (inlined by adb2pack) */
+	(void)ptr_struct;
+	(void)ptr_buff;
 }
 
 void reg_access_switch_pddr_operation_info_page_core_to_phy_link_enabled_auto_ext_print(const union reg_access_switch_pddr_operation_info_page_core_to_phy_link_enabled_auto_ext *ptr_struct, FILE *fd, int indent_level)
 {
-	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "======== reg_access_switch_pddr_operation_info_page_core_to_phy_link_enabled_auto_ext ========\n");
+	(void)ptr_struct;
 
 	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "pddr_c2p_link_enabled_eth_ext:\n");
-	reg_access_switch_pddr_c2p_link_enabled_eth_ext_print(&(ptr_struct->pddr_c2p_link_enabled_eth_ext), fd, indent_level + 1);
-	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "pddr_c2p_link_enabled_ib_ext:\n");
-	reg_access_switch_pddr_c2p_link_enabled_ib_ext_print(&(ptr_struct->pddr_c2p_link_enabled_ib_ext), fd, indent_level + 1);
-	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "pddr_c2p_link_enabled_nvlink_ext:\n");
-	reg_access_switch_pddr_c2p_link_enabled_nvlink_ext_print(&(ptr_struct->pddr_c2p_link_enabled_nvlink_ext), fd, indent_level + 1);
+	fprintf(fd, "======== reg_access_switch_pddr_operation_info_page_core_to_phy_link_enabled_auto_ext ========\n");
 }
 
 unsigned int reg_access_switch_pddr_operation_info_page_core_to_phy_link_enabled_auto_ext_size(void)
@@ -1321,28 +1313,24 @@ void reg_access_switch_pddr_operation_info_page_core_to_phy_link_enabled_auto_ex
 
 void reg_access_switch_pddr_operation_info_page_link_active_auto_ext_pack(const union reg_access_switch_pddr_operation_info_page_link_active_auto_ext *ptr_struct, u_int8_t *ptr_buff)
 {
-	reg_access_switch_pddr_link_active_nvlink_ext_pack(&(ptr_struct->pddr_link_active_nvlink_ext), ptr_buff);
+	/* conditioned union: use parent struct _pack/_unpack (inlined by adb2pack) */
+	(void)ptr_struct;
+	(void)ptr_buff;
 }
 
 void reg_access_switch_pddr_operation_info_page_link_active_auto_ext_unpack(union reg_access_switch_pddr_operation_info_page_link_active_auto_ext *ptr_struct, const u_int8_t *ptr_buff)
 {
-	reg_access_switch_pddr_link_active_nvlink_ext_unpack(&(ptr_struct->pddr_link_active_nvlink_ext), ptr_buff);
+	/* conditioned union: use parent struct _pack/_unpack (inlined by adb2pack) */
+	(void)ptr_struct;
+	(void)ptr_buff;
 }
 
 void reg_access_switch_pddr_operation_info_page_link_active_auto_ext_print(const union reg_access_switch_pddr_operation_info_page_link_active_auto_ext *ptr_struct, FILE *fd, int indent_level)
 {
-	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "======== reg_access_switch_pddr_operation_info_page_link_active_auto_ext ========\n");
+	(void)ptr_struct;
 
 	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "pddr_link_active_eth_ext:\n");
-	reg_access_switch_pddr_link_active_eth_ext_print(&(ptr_struct->pddr_link_active_eth_ext), fd, indent_level + 1);
-	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "pddr_link_active_ib_ext:\n");
-	reg_access_switch_pddr_link_active_ib_ext_print(&(ptr_struct->pddr_link_active_ib_ext), fd, indent_level + 1);
-	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "pddr_link_active_nvlink_ext:\n");
-	reg_access_switch_pddr_link_active_nvlink_ext_print(&(ptr_struct->pddr_link_active_nvlink_ext), fd, indent_level + 1);
+	fprintf(fd, "======== reg_access_switch_pddr_operation_info_page_link_active_auto_ext ========\n");
 }
 
 unsigned int reg_access_switch_pddr_operation_info_page_link_active_auto_ext_size(void)
@@ -1357,25 +1345,24 @@ void reg_access_switch_pddr_operation_info_page_link_active_auto_ext_dump(const 
 
 void reg_access_switch_pddr_operation_info_page_pd_link_enabled_auto_ext_pack(const union reg_access_switch_pddr_operation_info_page_pd_link_enabled_auto_ext *ptr_struct, u_int8_t *ptr_buff)
 {
-	reg_access_switch_pd_link_ib_enabled_ext_pack(&(ptr_struct->pd_link_ib_enabled_ext), ptr_buff);
+	/* conditioned union: use parent struct _pack/_unpack (inlined by adb2pack) */
+	(void)ptr_struct;
+	(void)ptr_buff;
 }
 
 void reg_access_switch_pddr_operation_info_page_pd_link_enabled_auto_ext_unpack(union reg_access_switch_pddr_operation_info_page_pd_link_enabled_auto_ext *ptr_struct, const u_int8_t *ptr_buff)
 {
-	reg_access_switch_pd_link_ib_enabled_ext_unpack(&(ptr_struct->pd_link_ib_enabled_ext), ptr_buff);
+	/* conditioned union: use parent struct _pack/_unpack (inlined by adb2pack) */
+	(void)ptr_struct;
+	(void)ptr_buff;
 }
 
 void reg_access_switch_pddr_operation_info_page_pd_link_enabled_auto_ext_print(const union reg_access_switch_pddr_operation_info_page_pd_link_enabled_auto_ext *ptr_struct, FILE *fd, int indent_level)
 {
-	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "======== reg_access_switch_pddr_operation_info_page_pd_link_enabled_auto_ext ========\n");
+	(void)ptr_struct;
 
 	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "pd_link_eth_enabled_ext:\n");
-	reg_access_switch_pd_link_eth_enabled_ext_print(&(ptr_struct->pd_link_eth_enabled_ext), fd, indent_level + 1);
-	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "pd_link_ib_enabled_ext:\n");
-	reg_access_switch_pd_link_ib_enabled_ext_print(&(ptr_struct->pd_link_ib_enabled_ext), fd, indent_level + 1);
+	fprintf(fd, "======== reg_access_switch_pddr_operation_info_page_pd_link_enabled_auto_ext ========\n");
 }
 
 unsigned int reg_access_switch_pddr_operation_info_page_pd_link_enabled_auto_ext_size(void)
@@ -1390,28 +1377,24 @@ void reg_access_switch_pddr_operation_info_page_pd_link_enabled_auto_ext_dump(co
 
 void reg_access_switch_pddr_operation_info_page_phy_hst_link_enabled_auto_ext_pack(const union reg_access_switch_pddr_operation_info_page_phy_hst_link_enabled_auto_ext *ptr_struct, u_int8_t *ptr_buff)
 {
-	reg_access_switch_hst_link_nvlink_enabled_ext_pack(&(ptr_struct->hst_link_nvlink_enabled_ext), ptr_buff);
+	/* conditioned union: use parent struct _pack/_unpack (inlined by adb2pack) */
+	(void)ptr_struct;
+	(void)ptr_buff;
 }
 
 void reg_access_switch_pddr_operation_info_page_phy_hst_link_enabled_auto_ext_unpack(union reg_access_switch_pddr_operation_info_page_phy_hst_link_enabled_auto_ext *ptr_struct, const u_int8_t *ptr_buff)
 {
-	reg_access_switch_hst_link_nvlink_enabled_ext_unpack(&(ptr_struct->hst_link_nvlink_enabled_ext), ptr_buff);
+	/* conditioned union: use parent struct _pack/_unpack (inlined by adb2pack) */
+	(void)ptr_struct;
+	(void)ptr_buff;
 }
 
 void reg_access_switch_pddr_operation_info_page_phy_hst_link_enabled_auto_ext_print(const union reg_access_switch_pddr_operation_info_page_phy_hst_link_enabled_auto_ext *ptr_struct, FILE *fd, int indent_level)
 {
-	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "======== reg_access_switch_pddr_operation_info_page_phy_hst_link_enabled_auto_ext ========\n");
+	(void)ptr_struct;
 
 	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "hst_link_eth_enabled_ext:\n");
-	reg_access_switch_hst_link_eth_enabled_ext_print(&(ptr_struct->hst_link_eth_enabled_ext), fd, indent_level + 1);
-	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "hst_link_ib_enabled_ext:\n");
-	reg_access_switch_hst_link_ib_enabled_ext_print(&(ptr_struct->hst_link_ib_enabled_ext), fd, indent_level + 1);
-	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "hst_link_nvlink_enabled_ext:\n");
-	reg_access_switch_hst_link_nvlink_enabled_ext_print(&(ptr_struct->hst_link_nvlink_enabled_ext), fd, indent_level + 1);
+	fprintf(fd, "======== reg_access_switch_pddr_operation_info_page_phy_hst_link_enabled_auto_ext ========\n");
 }
 
 unsigned int reg_access_switch_pddr_operation_info_page_phy_hst_link_enabled_auto_ext_size(void)
@@ -1426,28 +1409,24 @@ void reg_access_switch_pddr_operation_info_page_phy_hst_link_enabled_auto_ext_du
 
 void reg_access_switch_pddr_operation_info_page_phy_manager_link_enabled_auto_ext_pack(const union reg_access_switch_pddr_operation_info_page_phy_manager_link_enabled_auto_ext *ptr_struct, u_int8_t *ptr_buff)
 {
-	reg_access_switch_pddr_phy_manager_link_enabled_nvlink_ext_pack(&(ptr_struct->pddr_phy_manager_link_enabled_nvlink_ext), ptr_buff);
+	/* conditioned union: use parent struct _pack/_unpack (inlined by adb2pack) */
+	(void)ptr_struct;
+	(void)ptr_buff;
 }
 
 void reg_access_switch_pddr_operation_info_page_phy_manager_link_enabled_auto_ext_unpack(union reg_access_switch_pddr_operation_info_page_phy_manager_link_enabled_auto_ext *ptr_struct, const u_int8_t *ptr_buff)
 {
-	reg_access_switch_pddr_phy_manager_link_enabled_nvlink_ext_unpack(&(ptr_struct->pddr_phy_manager_link_enabled_nvlink_ext), ptr_buff);
+	/* conditioned union: use parent struct _pack/_unpack (inlined by adb2pack) */
+	(void)ptr_struct;
+	(void)ptr_buff;
 }
 
 void reg_access_switch_pddr_operation_info_page_phy_manager_link_enabled_auto_ext_print(const union reg_access_switch_pddr_operation_info_page_phy_manager_link_enabled_auto_ext *ptr_struct, FILE *fd, int indent_level)
 {
-	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "======== reg_access_switch_pddr_operation_info_page_phy_manager_link_enabled_auto_ext ========\n");
+	(void)ptr_struct;
 
 	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "pddr_phy_manager_link_enabled_eth_ext:\n");
-	reg_access_switch_pddr_phy_manager_link_enabled_eth_ext_print(&(ptr_struct->pddr_phy_manager_link_enabled_eth_ext), fd, indent_level + 1);
-	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "pddr_phy_manager_link_enabled_ib_ext:\n");
-	reg_access_switch_pddr_phy_manager_link_enabled_ib_ext_print(&(ptr_struct->pddr_phy_manager_link_enabled_ib_ext), fd, indent_level + 1);
-	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "pddr_phy_manager_link_enabled_nvlink_ext:\n");
-	reg_access_switch_pddr_phy_manager_link_enabled_nvlink_ext_print(&(ptr_struct->pddr_phy_manager_link_enabled_nvlink_ext), fd, indent_level + 1);
+	fprintf(fd, "======== reg_access_switch_pddr_operation_info_page_phy_manager_link_enabled_auto_ext ========\n");
 }
 
 unsigned int reg_access_switch_pddr_operation_info_page_phy_manager_link_enabled_auto_ext_size(void)
@@ -1531,12 +1510,8 @@ void reg_access_switch_MRFV_CVB_ext_pack(const struct reg_access_switch_MRFV_CVB
 
 	offset = 27;
 	adb2c_push_bits_to_buff(ptr_buff, offset, 5, (u_int32_t)ptr_struct->cvb_data_index);
-	offset = 6;
-	adb2c_push_bits_to_buff(ptr_buff, offset, 20, (u_int32_t)ptr_struct->cnt_out);
 	offset = 2;
 	adb2c_push_bits_to_buff(ptr_buff, offset, 4, (u_int32_t)ptr_struct->tav_cvb_voltage_msb);
-	offset = 1;
-	adb2c_push_bits_to_buff(ptr_buff, offset, 1, (u_int32_t)ptr_struct->selector_cause);
 	offset = 0;
 	adb2c_push_bits_to_buff(ptr_buff, offset, 1, (u_int32_t)ptr_struct->selector);
 	offset = 48;
@@ -1553,12 +1528,8 @@ void reg_access_switch_MRFV_CVB_ext_unpack(struct reg_access_switch_MRFV_CVB_ext
 
 	offset = 27;
 	ptr_struct->cvb_data_index = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 5);
-	offset = 6;
-	ptr_struct->cnt_out = (u_int32_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 20);
 	offset = 2;
 	ptr_struct->tav_cvb_voltage_msb = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 4);
-	offset = 1;
-	ptr_struct->selector_cause = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 1);
 	offset = 0;
 	ptr_struct->selector = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 1);
 	offset = 48;
@@ -1577,11 +1548,7 @@ void reg_access_switch_MRFV_CVB_ext_print(const struct reg_access_switch_MRFV_CV
 	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "cvb_data_index       : " UH_FMT "\n", ptr_struct->cvb_data_index);
 	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "cnt_out              : " UH_FMT "\n", ptr_struct->cnt_out);
-	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "tav_cvb_voltage_msb  : " UH_FMT "\n", ptr_struct->tav_cvb_voltage_msb);
-	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "selector_cause       : " UH_FMT "\n", ptr_struct->selector_cause);
 	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "selector             : " UH_FMT "\n", ptr_struct->selector);
 	adb2c_add_indentation(fd, indent_level);
@@ -3044,7 +3011,7 @@ void reg_access_switch_pddr_link_down_info_page_ext_print(const struct reg_acces
 	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "local_reason_opcode  : " UH_FMT "\n", ptr_struct->local_reason_opcode);
 	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "recovery_entry_reason : %s (" UH_FMT ")\n", (ptr_struct->recovery_entry_reason == 0 ? ("No_link_down_indication") : ((ptr_struct->recovery_entry_reason == 1 ? ("Unknown_reason") : ((ptr_struct->recovery_entry_reason == 2 ? ("Hi_BER") : ((ptr_struct->recovery_entry_reason == 3 ? ("Block_Lock_loss") : ((ptr_struct->recovery_entry_reason == 4 ? ("Alignment_loss") : ((ptr_struct->recovery_entry_reason == 5 ? ("FEC_sync_loss") : ((ptr_struct->recovery_entry_reason == 6 ? ("PLL_lock_loss") : ((ptr_struct->recovery_entry_reason == 7 ? ("FIFO_overflow") : ((ptr_struct->recovery_entry_reason == 8 ? ("false_SKIP_condition") : ((ptr_struct->recovery_entry_reason == 9 ? ("Minor_Error_threshold_exceeded") : ((ptr_struct->recovery_entry_reason == 10 ? ("Physical_layer_retransmission_timeout") : ((ptr_struct->recovery_entry_reason == 11 ? ("Heartbeat_errors") : ((ptr_struct->recovery_entry_reason == 12 ? ("Link_Layer_credit_monitoring_watchdog") : ((ptr_struct->recovery_entry_reason == 13 ? ("Link_Layer_integrity_threshold_exceeded") : ((ptr_struct->recovery_entry_reason == 14 ? ("Link_Layer_buffer_overrun") : ((ptr_struct->recovery_entry_reason == 15 ? ("Down_by_outband_command_with_healthy_link") : ((ptr_struct->recovery_entry_reason == 16 ? ("Down_by_outband_command_for_link_with_hi_ber") : ((ptr_struct->recovery_entry_reason == 17 ? ("Down_by_inband_command_with_healthy_link") : ((ptr_struct->recovery_entry_reason == 18 ? ("Down_by_inband_command_for_link_with_hi_ber") : ((ptr_struct->recovery_entry_reason == 19 ? ("Down_by_verification_GW") : ((ptr_struct->recovery_entry_reason == 20 ? ("Received_Remote_Fault") : ((ptr_struct->recovery_entry_reason == 21 ? ("Received_TS1") : ((ptr_struct->recovery_entry_reason == 22 ? ("Down_by_management_command") : ((ptr_struct->recovery_entry_reason == 23 ? ("Cable_was_unplugged") : ((ptr_struct->recovery_entry_reason == 24 ? ("Cable_access_issue") : ((ptr_struct->recovery_entry_reason == 25 ? ("Cable_Thermal_shutdown") : ((ptr_struct->recovery_entry_reason == 26 ? ("Current_issue") : ((ptr_struct->recovery_entry_reason == 27 ? ("Power_budget") : ((ptr_struct->recovery_entry_reason == 28 ? ("Fast_recovery_raw_ber") : ((ptr_struct->recovery_entry_reason == 29 ? ("Fast_recovery_effective_ber") : ((ptr_struct->recovery_entry_reason == 30 ? ("Fast_recovery_symbol_ber") : ((ptr_struct->recovery_entry_reason == 31 ? ("Fast_recovery_credit_watchdog") : ((ptr_struct->recovery_entry_reason == 32 ? ("Peer_side_down_to_sleep_state") : ((ptr_struct->recovery_entry_reason == 33 ? ("Peer_side_down_to_disable_state") : ((ptr_struct->recovery_entry_reason == 34 ? ("Peer_side_down_to_disable_and_port_lock") : ((ptr_struct->recovery_entry_reason == 35 ? ("Peer_side_down_due_to_thermal_event") : ((ptr_struct->recovery_entry_reason == 36 ? ("Peer_side_down_due_to_force_event") : ((ptr_struct->recovery_entry_reason == 37 ? ("Peer_side_down_due_to_reset_event") : ((ptr_struct->recovery_entry_reason == 38 ? ("Reset_no_power_cycle") : ((ptr_struct->recovery_entry_reason == 39 ? ("Fast_recovery_tx_plr_trigger") : ((ptr_struct->recovery_entry_reason == 40 ? ("Down_due_to_HW_force_event") : ((ptr_struct->recovery_entry_reason == 42 ? ("L1_exit_failure") : ((ptr_struct->recovery_entry_reason == 43 ? ("too_many_link_error_recoveries") : ((ptr_struct->recovery_entry_reason == 44 ? ("Down_due_to_contain_mode") : ((ptr_struct->recovery_entry_reason == 45 ? ("BW_loss_threshold_exceeded") : ((ptr_struct->recovery_entry_reason == 46 ? ("ELS_laser_fault") : ((ptr_struct->recovery_entry_reason == 47 ? ("Hi_SER") : ((ptr_struct->recovery_entry_reason == 48 ? ("down_by_nmx_adminstate_cmd") : ((ptr_struct->recovery_entry_reason == 49 ? ("flua_ber_below_threshold_in_guard_time") : ((ptr_struct->recovery_entry_reason == 50 ? ("Received_Local_Fault") : ((ptr_struct->recovery_entry_reason == 51 ? ("Received_Link_Interruption") : ((ptr_struct->recovery_entry_reason == 52 ? ("Manual_debug_mode") : ((ptr_struct->recovery_entry_reason == 53 ? ("command_triggered_recovery") : ((ptr_struct->recovery_entry_reason == 58 ? ("Recovery_BW_loss_threshold_exceeded") : ((ptr_struct->recovery_entry_reason == 59 ? ("Peer_side_down_due_to_contain_mode") : ((ptr_struct->recovery_entry_reason == 60 ? ("module_unexpected_reset_or_low_power") : ((ptr_struct->recovery_entry_reason == 61 ? ("Down_due_to_contain_mode_rx") : ((ptr_struct->recovery_entry_reason == 62 ? ("Down_due_to_contain_mode_tx") : ((ptr_struct->recovery_entry_reason == 64 ? ("serdes_uphy_fatal_indication") : ((ptr_struct->recovery_entry_reason == 65 ? ("serdes_ophy_fatal_indication") : ((ptr_struct->recovery_entry_reason == 66 ? ("down_due_to_rs_fec_consec_bad_cw_threshold_exceeded") : ("unknown")))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))), ptr_struct->recovery_entry_reason);
+	fprintf(fd, "recovery_entry_reason : %s (" UH_FMT ")\n", (ptr_struct->recovery_entry_reason == 0 ? ("No_link_down_indication") : ((ptr_struct->recovery_entry_reason == 1 ? ("Unknown_reason") : ((ptr_struct->recovery_entry_reason == 2 ? ("Hi_BER") : ((ptr_struct->recovery_entry_reason == 3 ? ("Block_Lock_loss") : ((ptr_struct->recovery_entry_reason == 4 ? ("Alignment_loss") : ((ptr_struct->recovery_entry_reason == 5 ? ("FEC_sync_loss") : ((ptr_struct->recovery_entry_reason == 6 ? ("PLL_lock_loss") : ((ptr_struct->recovery_entry_reason == 7 ? ("FIFO_overflow") : ((ptr_struct->recovery_entry_reason == 8 ? ("false_SKIP_condition") : ((ptr_struct->recovery_entry_reason == 9 ? ("Minor_Error_threshold_exceeded") : ((ptr_struct->recovery_entry_reason == 10 ? ("Physical_layer_retransmission_timeout") : ((ptr_struct->recovery_entry_reason == 11 ? ("Heartbeat_errors") : ((ptr_struct->recovery_entry_reason == 12 ? ("Link_Layer_credit_monitoring_watchdog") : ((ptr_struct->recovery_entry_reason == 13 ? ("Link_Layer_integrity_threshold_exceeded") : ((ptr_struct->recovery_entry_reason == 14 ? ("Link_Layer_buffer_overrun") : ((ptr_struct->recovery_entry_reason == 15 ? ("Down_by_outband_command_with_healthy_link") : ((ptr_struct->recovery_entry_reason == 16 ? ("Down_by_outband_command_for_link_with_hi_ber") : ((ptr_struct->recovery_entry_reason == 17 ? ("Down_by_inband_command_with_healthy_link") : ((ptr_struct->recovery_entry_reason == 18 ? ("Down_by_inband_command_for_link_with_hi_ber") : ((ptr_struct->recovery_entry_reason == 19 ? ("Down_by_verification_GW") : ((ptr_struct->recovery_entry_reason == 20 ? ("Received_Remote_Fault") : ((ptr_struct->recovery_entry_reason == 21 ? ("Received_TS1") : ((ptr_struct->recovery_entry_reason == 22 ? ("Down_by_management_command") : ((ptr_struct->recovery_entry_reason == 23 ? ("Cable_was_unplugged") : ((ptr_struct->recovery_entry_reason == 24 ? ("Cable_access_issue") : ((ptr_struct->recovery_entry_reason == 25 ? ("Cable_Thermal_shutdown") : ((ptr_struct->recovery_entry_reason == 26 ? ("Current_issue") : ((ptr_struct->recovery_entry_reason == 27 ? ("Power_budget") : ((ptr_struct->recovery_entry_reason == 28 ? ("Fast_recovery_raw_ber") : ((ptr_struct->recovery_entry_reason == 29 ? ("Fast_recovery_effective_ber") : ((ptr_struct->recovery_entry_reason == 30 ? ("Fast_recovery_symbol_ber") : ((ptr_struct->recovery_entry_reason == 31 ? ("Fast_recovery_credit_watchdog") : ((ptr_struct->recovery_entry_reason == 32 ? ("Peer_side_down_to_sleep_state") : ((ptr_struct->recovery_entry_reason == 33 ? ("Peer_side_down_to_disable_state") : ((ptr_struct->recovery_entry_reason == 34 ? ("Peer_side_down_to_disable_and_port_lock") : ((ptr_struct->recovery_entry_reason == 35 ? ("Peer_side_down_due_to_thermal_event") : ((ptr_struct->recovery_entry_reason == 36 ? ("Peer_side_down_due_to_force_event") : ((ptr_struct->recovery_entry_reason == 37 ? ("Peer_side_down_due_to_reset_event") : ((ptr_struct->recovery_entry_reason == 38 ? ("Reset_no_power_cycle") : ((ptr_struct->recovery_entry_reason == 39 ? ("Fast_recovery_tx_plr_trigger") : ((ptr_struct->recovery_entry_reason == 40 ? ("Down_due_to_HW_force_event") : ((ptr_struct->recovery_entry_reason == 42 ? ("L1_exit_failure") : ((ptr_struct->recovery_entry_reason == 43 ? ("too_many_link_error_recoveries") : ((ptr_struct->recovery_entry_reason == 44 ? ("Down_due_to_contain_mode") : ((ptr_struct->recovery_entry_reason == 45 ? ("BW_loss_threshold_exceeded") : ((ptr_struct->recovery_entry_reason == 46 ? ("ELS_laser_fault") : ((ptr_struct->recovery_entry_reason == 47 ? ("Hi_SER") : ((ptr_struct->recovery_entry_reason == 48 ? ("down_by_nmx_adminstate_cmd") : ((ptr_struct->recovery_entry_reason == 49 ? ("flua_ber_below_threshold_in_guard_time") : ((ptr_struct->recovery_entry_reason == 50 ? ("Received_Local_Fault") : ((ptr_struct->recovery_entry_reason == 51 ? ("Received_Link_Interruption") : ((ptr_struct->recovery_entry_reason == 52 ? ("Manual_debug_mode") : ((ptr_struct->recovery_entry_reason == 53 ? ("command_triggered_recovery") : ((ptr_struct->recovery_entry_reason == 54 ? ("plr_tx_bw_loss_thr_exceeded") : ((ptr_struct->recovery_entry_reason == 55 ? ("effective_ber_thr_exceeded") : ((ptr_struct->recovery_entry_reason == 56 ? ("recovery_bw_loss_thr_exceeded") : ((ptr_struct->recovery_entry_reason == 57 ? ("symbol_ber_thr_exceeded") : ((ptr_struct->recovery_entry_reason == 58 ? ("Recovery_BW_loss_threshold_exceeded") : ((ptr_struct->recovery_entry_reason == 59 ? ("Peer_side_down_due_to_contain_mode") : ((ptr_struct->recovery_entry_reason == 60 ? ("module_unexpected_reset_or_low_power") : ((ptr_struct->recovery_entry_reason == 61 ? ("Down_due_to_contain_mode_rx") : ((ptr_struct->recovery_entry_reason == 62 ? ("Down_due_to_contain_mode_tx") : ((ptr_struct->recovery_entry_reason == 64 ? ("reserved_64") : ((ptr_struct->recovery_entry_reason == 65 ? ("reserved_65") : ((ptr_struct->recovery_entry_reason == 66 ? ("down_due_to_rs_fec_consec_bad_cw_threshold_exceeded") : ((ptr_struct->recovery_entry_reason == 67 ? ("down_due_to_unexpected_recovery") : ((ptr_struct->recovery_entry_reason == 68 ? ("raw_ber_thr_exceeded") : ((ptr_struct->recovery_entry_reason == 69 ? ("plr_rx_bw_loss_thr_exceeded") : ((ptr_struct->recovery_entry_reason == 70 ? ("port_total_bw_loss_thr_exceeded") : ((ptr_struct->recovery_entry_reason == 71 ? ("link_down_count_thr_exceeded") : ((ptr_struct->recovery_entry_reason == 72 ? ("symbol_error_count_thr_exceeded") : ("unknown")))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))), ptr_struct->recovery_entry_reason);
 	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "remote_reason_opcode : " UH_FMT "\n", ptr_struct->remote_reason_opcode);
 	adb2c_add_indentation(fd, indent_level);
@@ -4411,6 +4378,8 @@ void reg_access_switch_pddr_operation_info_page_ext_pack(const struct reg_access
 	adb2c_push_bits_to_buff(ptr_buff, offset, 4, (u_int32_t)ptr_struct->proto_active);
 	offset = 3;
 	adb2c_push_bits_to_buff(ptr_buff, offset, 1, (u_int32_t)ptr_struct->resilink_fec_ind);
+	offset = 1;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 1, (u_int32_t)ptr_struct->ib_speed_mask_override);
 	offset = 48;
 	adb2c_push_bits_to_buff(ptr_buff, offset, 8, (u_int32_t)ptr_struct->ib_phy_fsm_state);
 	offset = 40;
@@ -4418,72 +4387,56 @@ void reg_access_switch_pddr_operation_info_page_ext_pack(const struct reg_access
 	offset = 32;
 	adb2c_push_bits_to_buff(ptr_buff, offset, 8, (u_int32_t)ptr_struct->phy_mngr_fsm_state);
 	offset = 64;
-	switch (ptr_struct->proto_active) {
-	case 0x4:
+	if (ptr_struct->proto_active == 4) {
 		offset = 64;
 		reg_access_switch_pddr_phy_manager_link_enabled_eth_ext_pack(&(ptr_struct->phy_manager_link_enabled.pddr_phy_manager_link_enabled_eth_ext), ptr_buff + offset / 8);
-		break;
-	case 0x1:
+	}
+	else if (ptr_struct->proto_active == 1 || (ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 1)) {
 		offset = 64;
 		reg_access_switch_pddr_phy_manager_link_enabled_ib_ext_pack(&(ptr_struct->phy_manager_link_enabled.pddr_phy_manager_link_enabled_ib_ext), ptr_buff + offset / 8);
-		break;
-	case 0x8:
+	}
+	else if ((ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 0)) {
 		offset = 64;
 		reg_access_switch_pddr_phy_manager_link_enabled_nvlink_ext_pack(&(ptr_struct->phy_manager_link_enabled.pddr_phy_manager_link_enabled_nvlink_ext), ptr_buff + offset / 8);
-		break;
-	default:
-		break;
 	}
 	offset = 96;
-	switch (ptr_struct->proto_active) {
-	case 0x4:
+	if (ptr_struct->proto_active == 4) {
 		offset = 96;
 		reg_access_switch_pddr_c2p_link_enabled_eth_ext_pack(&(ptr_struct->core_to_phy_link_enabled.pddr_c2p_link_enabled_eth_ext), ptr_buff + offset / 8);
-		break;
-	case 0x1:
+	}
+	else if (ptr_struct->proto_active == 1 || (ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 1)) {
 		offset = 96;
 		reg_access_switch_pddr_c2p_link_enabled_ib_ext_pack(&(ptr_struct->core_to_phy_link_enabled.pddr_c2p_link_enabled_ib_ext), ptr_buff + offset / 8);
-		break;
-	case 0x8:
+	}
+	else if ((ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 0)) {
 		offset = 96;
 		reg_access_switch_pddr_c2p_link_enabled_nvlink_ext_pack(&(ptr_struct->core_to_phy_link_enabled.pddr_c2p_link_enabled_nvlink_ext), ptr_buff + offset / 8);
-		break;
-	default:
-		break;
 	}
 	offset = 128;
-	switch (ptr_struct->proto_active) {
-	case 0x4:
+	if (ptr_struct->proto_active == 4) {
 		offset = 128;
 		reg_access_switch_pddr_cable_cap_eth_ext_pack(&(ptr_struct->cable_proto_cap.pddr_cable_cap_eth_ext), ptr_buff + offset / 8);
-		break;
-	case 0x1:
+	}
+	else if (ptr_struct->proto_active == 1 || (ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 1)) {
 		offset = 128;
 		reg_access_switch_pddr_cable_cap_ib_ext_pack(&(ptr_struct->cable_proto_cap.pddr_cable_cap_ib_ext), ptr_buff + offset / 8);
-		break;
-	case 0x8:
+	}
+	else if ((ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 0)) {
 		offset = 128;
 		reg_access_switch_pddr_cable_cap_nvlink_ext_pack(&(ptr_struct->cable_proto_cap.pddr_cable_cap_nvlink_ext), ptr_buff + offset / 8);
-		break;
-	default:
-		break;
 	}
 	offset = 160;
-	switch (ptr_struct->proto_active) {
-	case 0x4:
+	if (ptr_struct->proto_active == 4) {
 		offset = 160;
 		reg_access_switch_pddr_link_active_eth_ext_pack(&(ptr_struct->link_active.pddr_link_active_eth_ext), ptr_buff + offset / 8);
-		break;
-	case 0x1:
+	}
+	else if (ptr_struct->proto_active == 1 || (ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 1)) {
 		offset = 160;
 		reg_access_switch_pddr_link_active_ib_ext_pack(&(ptr_struct->link_active.pddr_link_active_ib_ext), ptr_buff + offset / 8);
-		break;
-	case 0x8:
+	}
+	else if ((ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 0)) {
 		offset = 160;
 		reg_access_switch_pddr_link_active_nvlink_ext_pack(&(ptr_struct->link_active.pddr_link_active_nvlink_ext), ptr_buff + offset / 8);
-		break;
-	default:
-		break;
 	}
 	offset = 212;
 	adb2c_push_bits_to_buff(ptr_buff, offset, 12, (u_int32_t)ptr_struct->loopback_mode);
@@ -4500,34 +4453,26 @@ void reg_access_switch_pddr_operation_info_page_ext_pack(const struct reg_access
 	offset = 256;
 	adb2c_push_bits_to_buff(ptr_buff, offset, 16, (u_int32_t)ptr_struct->profile_fec_in_use);
 	offset = 288;
-	switch (ptr_struct->proto_active) {
-	case 0x4:
+	if (ptr_struct->proto_active == 4) {
 		offset = 288;
 		reg_access_switch_pd_link_eth_enabled_ext_pack(&(ptr_struct->pd_link_enabled.pd_link_eth_enabled_ext), ptr_buff + offset / 8);
-		break;
-	case 0x1:
+	}
+	else if (ptr_struct->proto_active == 1 || (ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 1)) {
 		offset = 288;
 		reg_access_switch_pd_link_ib_enabled_ext_pack(&(ptr_struct->pd_link_enabled.pd_link_ib_enabled_ext), ptr_buff + offset / 8);
-		break;
-	default:
-		break;
 	}
 	offset = 320;
-	switch (ptr_struct->proto_active) {
-	case 0x4:
+	if (ptr_struct->proto_active == 4) {
 		offset = 320;
 		reg_access_switch_hst_link_eth_enabled_ext_pack(&(ptr_struct->phy_hst_link_enabled.hst_link_eth_enabled_ext), ptr_buff + offset / 8);
-		break;
-	case 0x1:
+	}
+	else if (ptr_struct->proto_active == 1 || (ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 1)) {
 		offset = 320;
 		reg_access_switch_hst_link_ib_enabled_ext_pack(&(ptr_struct->phy_hst_link_enabled.hst_link_ib_enabled_ext), ptr_buff + offset / 8);
-		break;
-	case 0x8:
+	}
+	else if ((ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 0)) {
 		offset = 320;
 		reg_access_switch_hst_link_nvlink_enabled_ext_pack(&(ptr_struct->phy_hst_link_enabled.hst_link_nvlink_enabled_ext), ptr_buff + offset / 8);
-		break;
-	default:
-		break;
 	}
 	offset = 352;
 	adb2c_push_integer_to_buff(ptr_buff, offset, 4, (u_int32_t)ptr_struct->eth_an_link_enabled);
@@ -4559,6 +4504,8 @@ void reg_access_switch_pddr_operation_info_page_ext_unpack(struct reg_access_swi
 	ptr_struct->proto_active = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 4);
 	offset = 3;
 	ptr_struct->resilink_fec_ind = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 1);
+	offset = 1;
+	ptr_struct->ib_speed_mask_override = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 1);
 	offset = 48;
 	ptr_struct->ib_phy_fsm_state = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 8);
 	offset = 40;
@@ -4566,72 +4513,56 @@ void reg_access_switch_pddr_operation_info_page_ext_unpack(struct reg_access_swi
 	offset = 32;
 	ptr_struct->phy_mngr_fsm_state = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 8);
 	offset = 64;
-	switch (ptr_struct->proto_active) {
-	case 0x4:
+	if (ptr_struct->proto_active == 4) {
 		offset = 64;
 		reg_access_switch_pddr_phy_manager_link_enabled_eth_ext_unpack(&(ptr_struct->phy_manager_link_enabled.pddr_phy_manager_link_enabled_eth_ext), ptr_buff + offset / 8);
-		break;
-	case 0x1:
+	}
+	else if (ptr_struct->proto_active == 1 || (ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 1)) {
 		offset = 64;
 		reg_access_switch_pddr_phy_manager_link_enabled_ib_ext_unpack(&(ptr_struct->phy_manager_link_enabled.pddr_phy_manager_link_enabled_ib_ext), ptr_buff + offset / 8);
-		break;
-	case 0x8:
+	}
+	else if ((ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 0)) {
 		offset = 64;
 		reg_access_switch_pddr_phy_manager_link_enabled_nvlink_ext_unpack(&(ptr_struct->phy_manager_link_enabled.pddr_phy_manager_link_enabled_nvlink_ext), ptr_buff + offset / 8);
-		break;
-	default:
-		break;
 	}
 	offset = 96;
-	switch (ptr_struct->proto_active) {
-	case 0x4:
+	if (ptr_struct->proto_active == 4) {
 		offset = 96;
 		reg_access_switch_pddr_c2p_link_enabled_eth_ext_unpack(&(ptr_struct->core_to_phy_link_enabled.pddr_c2p_link_enabled_eth_ext), ptr_buff + offset / 8);
-		break;
-	case 0x1:
+	}
+	else if (ptr_struct->proto_active == 1 || (ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 1)) {
 		offset = 96;
 		reg_access_switch_pddr_c2p_link_enabled_ib_ext_unpack(&(ptr_struct->core_to_phy_link_enabled.pddr_c2p_link_enabled_ib_ext), ptr_buff + offset / 8);
-		break;
-	case 0x8:
+	}
+	else if ((ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 0)) {
 		offset = 96;
 		reg_access_switch_pddr_c2p_link_enabled_nvlink_ext_unpack(&(ptr_struct->core_to_phy_link_enabled.pddr_c2p_link_enabled_nvlink_ext), ptr_buff + offset / 8);
-		break;
-	default:
-		break;
 	}
 	offset = 128;
-	switch (ptr_struct->proto_active) {
-	case 0x4:
+	if (ptr_struct->proto_active == 4) {
 		offset = 128;
 		reg_access_switch_pddr_cable_cap_eth_ext_unpack(&(ptr_struct->cable_proto_cap.pddr_cable_cap_eth_ext), ptr_buff + offset / 8);
-		break;
-	case 0x1:
+	}
+	else if (ptr_struct->proto_active == 1 || (ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 1)) {
 		offset = 128;
 		reg_access_switch_pddr_cable_cap_ib_ext_unpack(&(ptr_struct->cable_proto_cap.pddr_cable_cap_ib_ext), ptr_buff + offset / 8);
-		break;
-	case 0x8:
+	}
+	else if ((ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 0)) {
 		offset = 128;
 		reg_access_switch_pddr_cable_cap_nvlink_ext_unpack(&(ptr_struct->cable_proto_cap.pddr_cable_cap_nvlink_ext), ptr_buff + offset / 8);
-		break;
-	default:
-		break;
 	}
 	offset = 160;
-	switch (ptr_struct->proto_active) {
-	case 0x4:
+	if (ptr_struct->proto_active == 4) {
 		offset = 160;
 		reg_access_switch_pddr_link_active_eth_ext_unpack(&(ptr_struct->link_active.pddr_link_active_eth_ext), ptr_buff + offset / 8);
-		break;
-	case 0x1:
+	}
+	else if (ptr_struct->proto_active == 1 || (ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 1)) {
 		offset = 160;
 		reg_access_switch_pddr_link_active_ib_ext_unpack(&(ptr_struct->link_active.pddr_link_active_ib_ext), ptr_buff + offset / 8);
-		break;
-	case 0x8:
+	}
+	else if ((ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 0)) {
 		offset = 160;
 		reg_access_switch_pddr_link_active_nvlink_ext_unpack(&(ptr_struct->link_active.pddr_link_active_nvlink_ext), ptr_buff + offset / 8);
-		break;
-	default:
-		break;
 	}
 	offset = 212;
 	ptr_struct->loopback_mode = (u_int16_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 12);
@@ -4648,34 +4579,26 @@ void reg_access_switch_pddr_operation_info_page_ext_unpack(struct reg_access_swi
 	offset = 256;
 	ptr_struct->profile_fec_in_use = (u_int16_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 16);
 	offset = 288;
-	switch (ptr_struct->proto_active) {
-	case 0x4:
+	if (ptr_struct->proto_active == 4) {
 		offset = 288;
 		reg_access_switch_pd_link_eth_enabled_ext_unpack(&(ptr_struct->pd_link_enabled.pd_link_eth_enabled_ext), ptr_buff + offset / 8);
-		break;
-	case 0x1:
+	}
+	else if (ptr_struct->proto_active == 1 || (ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 1)) {
 		offset = 288;
 		reg_access_switch_pd_link_ib_enabled_ext_unpack(&(ptr_struct->pd_link_enabled.pd_link_ib_enabled_ext), ptr_buff + offset / 8);
-		break;
-	default:
-		break;
 	}
 	offset = 320;
-	switch (ptr_struct->proto_active) {
-	case 0x4:
+	if (ptr_struct->proto_active == 4) {
 		offset = 320;
 		reg_access_switch_hst_link_eth_enabled_ext_unpack(&(ptr_struct->phy_hst_link_enabled.hst_link_eth_enabled_ext), ptr_buff + offset / 8);
-		break;
-	case 0x1:
+	}
+	else if (ptr_struct->proto_active == 1 || (ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 1)) {
 		offset = 320;
 		reg_access_switch_hst_link_ib_enabled_ext_unpack(&(ptr_struct->phy_hst_link_enabled.hst_link_ib_enabled_ext), ptr_buff + offset / 8);
-		break;
-	case 0x8:
+	}
+	else if ((ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 0)) {
 		offset = 320;
 		reg_access_switch_hst_link_nvlink_enabled_ext_unpack(&(ptr_struct->phy_hst_link_enabled.hst_link_nvlink_enabled_ext), ptr_buff + offset / 8);
-		break;
-	default:
-		break;
 	}
 	offset = 352;
 	ptr_struct->eth_an_link_enabled = (u_int32_t)adb2c_pop_integer_from_buff(ptr_buff, offset, 4);
@@ -4709,86 +4632,72 @@ void reg_access_switch_pddr_operation_info_page_ext_print(const struct reg_acces
 	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "resilink_fec_ind     : " UH_FMT "\n", ptr_struct->resilink_fec_ind);
 	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "ib_speed_mask_override : " UH_FMT "\n", ptr_struct->ib_speed_mask_override);
+	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "ib_phy_fsm_state     : %s (" UH_FMT ")\n", (ptr_struct->ib_phy_fsm_state == 0 ? ("IB_AN_FSM_DISABLED") : ((ptr_struct->ib_phy_fsm_state == 1 ? ("IB_AN_FSM_INITIALY") : ((ptr_struct->ib_phy_fsm_state == 2 ? ("IB_AN_FSM_RCVR_CFG") : ((ptr_struct->ib_phy_fsm_state == 3 ? ("IB_AN_FSM_CFG_TEST") : ((ptr_struct->ib_phy_fsm_state == 4 ? ("IB_AN_FSM_WAIT_RMT_TEST") : ((ptr_struct->ib_phy_fsm_state == 5 ? ("IB_AN_FSM_WAIT_CFG_ENHANCED") : ((ptr_struct->ib_phy_fsm_state == 6 ? ("IB_AN_FSM_CFG_IDLE") : ((ptr_struct->ib_phy_fsm_state == 7 ? ("IB_AN_FSM_LINK_UP") : ((ptr_struct->ib_phy_fsm_state == 8 ? ("IB_AN_FSM_POLLING") : ("unknown")))))))))))))))))), ptr_struct->ib_phy_fsm_state);
 	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "eth_an_fsm_state     : " UH_FMT "\n", ptr_struct->eth_an_fsm_state);
 	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "phy_mngr_fsm_state   : %s (" UH_FMT ")\n", (ptr_struct->phy_mngr_fsm_state == 0 ? ("Disabled") : ((ptr_struct->phy_mngr_fsm_state == 1 ? ("Open_port") : ((ptr_struct->phy_mngr_fsm_state == 2 ? ("Polling") : ((ptr_struct->phy_mngr_fsm_state == 3 ? ("Active") : ((ptr_struct->phy_mngr_fsm_state == 4 ? ("Close_port") : ((ptr_struct->phy_mngr_fsm_state == 5 ? ("Phy_up") : ((ptr_struct->phy_mngr_fsm_state == 6 ? ("Sleep") : ((ptr_struct->phy_mngr_fsm_state == 7 ? ("Rx_disable") : ((ptr_struct->phy_mngr_fsm_state == 8 ? ("Signal_detect") : ((ptr_struct->phy_mngr_fsm_state == 9 ? ("Receiver_detect") : ((ptr_struct->phy_mngr_fsm_state == 10 ? ("Sync_peer") : ((ptr_struct->phy_mngr_fsm_state == 11 ? ("Negotiation") : ((ptr_struct->phy_mngr_fsm_state == 12 ? ("Training") : ((ptr_struct->phy_mngr_fsm_state == 13 ? ("SubFSM_active") : ((ptr_struct->phy_mngr_fsm_state == 14 ? ("Protocol_Detect") : ((ptr_struct->phy_mngr_fsm_state == 15 ? ("Unkown") : ((ptr_struct->phy_mngr_fsm_state == 16 ? ("Reserved") : ((ptr_struct->phy_mngr_fsm_state == 17 ? ("Waiting_state") : ("unknown")))))))))))))))))))))))))))))))))))), ptr_struct->phy_mngr_fsm_state);
-	switch (ptr_struct->proto_active) {
-	case 0x4:
+	if (ptr_struct->proto_active == 4) {
 		adb2c_add_indentation(fd, indent_level);
 		fprintf(fd, "pddr_phy_manager_link_enabled_eth_ext:\n");
 		reg_access_switch_pddr_phy_manager_link_enabled_eth_ext_print(&(ptr_struct->phy_manager_link_enabled.pddr_phy_manager_link_enabled_eth_ext), fd, indent_level + 1);
-		break;
-	case 0x1:
+	}
+	else if (ptr_struct->proto_active == 1 || (ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 1)) {
 		adb2c_add_indentation(fd, indent_level);
 		fprintf(fd, "pddr_phy_manager_link_enabled_ib_ext:\n");
 		reg_access_switch_pddr_phy_manager_link_enabled_ib_ext_print(&(ptr_struct->phy_manager_link_enabled.pddr_phy_manager_link_enabled_ib_ext), fd, indent_level + 1);
-		break;
-	case 0x8:
+	}
+	else if ((ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 0)) {
 		adb2c_add_indentation(fd, indent_level);
 		fprintf(fd, "pddr_phy_manager_link_enabled_nvlink_ext:\n");
 		reg_access_switch_pddr_phy_manager_link_enabled_nvlink_ext_print(&(ptr_struct->phy_manager_link_enabled.pddr_phy_manager_link_enabled_nvlink_ext), fd, indent_level + 1);
-		break;
-	default:
-		break;
 	}
-	switch (ptr_struct->proto_active) {
-	case 0x4:
+	if (ptr_struct->proto_active == 4) {
 		adb2c_add_indentation(fd, indent_level);
 		fprintf(fd, "pddr_c2p_link_enabled_eth_ext:\n");
 		reg_access_switch_pddr_c2p_link_enabled_eth_ext_print(&(ptr_struct->core_to_phy_link_enabled.pddr_c2p_link_enabled_eth_ext), fd, indent_level + 1);
-		break;
-	case 0x1:
+	}
+	else if (ptr_struct->proto_active == 1 || (ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 1)) {
 		adb2c_add_indentation(fd, indent_level);
 		fprintf(fd, "pddr_c2p_link_enabled_ib_ext:\n");
 		reg_access_switch_pddr_c2p_link_enabled_ib_ext_print(&(ptr_struct->core_to_phy_link_enabled.pddr_c2p_link_enabled_ib_ext), fd, indent_level + 1);
-		break;
-	case 0x8:
+	}
+	else if ((ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 0)) {
 		adb2c_add_indentation(fd, indent_level);
 		fprintf(fd, "pddr_c2p_link_enabled_nvlink_ext:\n");
 		reg_access_switch_pddr_c2p_link_enabled_nvlink_ext_print(&(ptr_struct->core_to_phy_link_enabled.pddr_c2p_link_enabled_nvlink_ext), fd, indent_level + 1);
-		break;
-	default:
-		break;
 	}
-	switch (ptr_struct->proto_active) {
-	case 0x4:
+	if (ptr_struct->proto_active == 4) {
 		adb2c_add_indentation(fd, indent_level);
 		fprintf(fd, "pddr_cable_cap_eth_ext:\n");
 		reg_access_switch_pddr_cable_cap_eth_ext_print(&(ptr_struct->cable_proto_cap.pddr_cable_cap_eth_ext), fd, indent_level + 1);
-		break;
-	case 0x1:
+	}
+	else if (ptr_struct->proto_active == 1 || (ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 1)) {
 		adb2c_add_indentation(fd, indent_level);
 		fprintf(fd, "pddr_cable_cap_ib_ext:\n");
 		reg_access_switch_pddr_cable_cap_ib_ext_print(&(ptr_struct->cable_proto_cap.pddr_cable_cap_ib_ext), fd, indent_level + 1);
-		break;
-	case 0x8:
+	}
+	else if ((ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 0)) {
 		adb2c_add_indentation(fd, indent_level);
 		fprintf(fd, "pddr_cable_cap_nvlink_ext:\n");
 		reg_access_switch_pddr_cable_cap_nvlink_ext_print(&(ptr_struct->cable_proto_cap.pddr_cable_cap_nvlink_ext), fd, indent_level + 1);
-		break;
-	default:
-		break;
 	}
-	switch (ptr_struct->proto_active) {
-	case 0x4:
+	if (ptr_struct->proto_active == 4) {
 		adb2c_add_indentation(fd, indent_level);
 		fprintf(fd, "pddr_link_active_eth_ext:\n");
 		reg_access_switch_pddr_link_active_eth_ext_print(&(ptr_struct->link_active.pddr_link_active_eth_ext), fd, indent_level + 1);
-		break;
-	case 0x1:
+	}
+	else if (ptr_struct->proto_active == 1 || (ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 1)) {
 		adb2c_add_indentation(fd, indent_level);
 		fprintf(fd, "pddr_link_active_ib_ext:\n");
 		reg_access_switch_pddr_link_active_ib_ext_print(&(ptr_struct->link_active.pddr_link_active_ib_ext), fd, indent_level + 1);
-		break;
-	case 0x8:
+	}
+	else if ((ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 0)) {
 		adb2c_add_indentation(fd, indent_level);
 		fprintf(fd, "pddr_link_active_nvlink_ext:\n");
 		reg_access_switch_pddr_link_active_nvlink_ext_print(&(ptr_struct->link_active.pddr_link_active_nvlink_ext), fd, indent_level + 1);
-		break;
-	default:
-		break;
 	}
 	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "loopback_mode        : %s (" UH_FMT ")\n", (ptr_struct->loopback_mode == 0 ? ("No_loopback_active") : ((ptr_struct->loopback_mode == 1 ? ("Phy_remote_loopback") : ((ptr_struct->loopback_mode == 2 ? ("Phy_local_loopback") : ((ptr_struct->loopback_mode == 4 ? ("External_local_loopback") : ("unknown")))))))), ptr_struct->loopback_mode);
@@ -4804,38 +4713,30 @@ void reg_access_switch_pddr_operation_info_page_ext_print(const struct reg_acces
 	fprintf(fd, "eth_25g_50g_fec_support : " UH_FMT "\n", ptr_struct->eth_25g_50g_fec_support);
 	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "profile_fec_in_use   : " UH_FMT "\n", ptr_struct->profile_fec_in_use);
-	switch (ptr_struct->proto_active) {
-	case 0x4:
+	if (ptr_struct->proto_active == 4) {
 		adb2c_add_indentation(fd, indent_level);
 		fprintf(fd, "pd_link_eth_enabled_ext:\n");
 		reg_access_switch_pd_link_eth_enabled_ext_print(&(ptr_struct->pd_link_enabled.pd_link_eth_enabled_ext), fd, indent_level + 1);
-		break;
-	case 0x1:
+	}
+	else if (ptr_struct->proto_active == 1 || (ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 1)) {
 		adb2c_add_indentation(fd, indent_level);
 		fprintf(fd, "pd_link_ib_enabled_ext:\n");
 		reg_access_switch_pd_link_ib_enabled_ext_print(&(ptr_struct->pd_link_enabled.pd_link_ib_enabled_ext), fd, indent_level + 1);
-		break;
-	default:
-		break;
 	}
-	switch (ptr_struct->proto_active) {
-	case 0x4:
+	if (ptr_struct->proto_active == 4) {
 		adb2c_add_indentation(fd, indent_level);
 		fprintf(fd, "hst_link_eth_enabled_ext:\n");
 		reg_access_switch_hst_link_eth_enabled_ext_print(&(ptr_struct->phy_hst_link_enabled.hst_link_eth_enabled_ext), fd, indent_level + 1);
-		break;
-	case 0x1:
+	}
+	else if (ptr_struct->proto_active == 1 || (ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 1)) {
 		adb2c_add_indentation(fd, indent_level);
 		fprintf(fd, "hst_link_ib_enabled_ext:\n");
 		reg_access_switch_hst_link_ib_enabled_ext_print(&(ptr_struct->phy_hst_link_enabled.hst_link_ib_enabled_ext), fd, indent_level + 1);
-		break;
-	case 0x8:
+	}
+	else if ((ptr_struct->proto_active == 8 && ptr_struct->ib_speed_mask_override == 0)) {
 		adb2c_add_indentation(fd, indent_level);
 		fprintf(fd, "hst_link_nvlink_enabled_ext:\n");
 		reg_access_switch_hst_link_nvlink_enabled_ext_print(&(ptr_struct->phy_hst_link_enabled.hst_link_nvlink_enabled_ext), fd, indent_level + 1);
-		break;
-	default:
-		break;
 	}
 	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "eth_an_link_enabled  : " U32H_FMT "\n", ptr_struct->eth_an_link_enabled);
@@ -5086,6 +4987,8 @@ void reg_access_switch_pddr_phy_info_page_ext_pack(const struct reg_access_switc
 	adb2c_push_bits_to_buff(ptr_buff, offset, 5, (u_int32_t)ptr_struct->nv_link_generation);
 	offset = 1344;
 	adb2c_push_bits_to_buff(ptr_buff, offset, 16, (u_int32_t)ptr_struct->plr_rtt_xdr_2x_ell_threshold);
+	offset = 1512;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 8, (u_int32_t)ptr_struct->logic_tx_polarity);
 	offset = 1564;
 	adb2c_push_bits_to_buff(ptr_buff, offset, 4, (u_int32_t)ptr_struct->mode_b_fsm_state_lane_0);
 	offset = 1560;
@@ -5321,6 +5224,8 @@ void reg_access_switch_pddr_phy_info_page_ext_unpack(struct reg_access_switch_pd
 	ptr_struct->nv_link_generation = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 5);
 	offset = 1344;
 	ptr_struct->plr_rtt_xdr_2x_ell_threshold = (u_int16_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 16);
+	offset = 1512;
+	ptr_struct->logic_tx_polarity = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 8);
 	offset = 1564;
 	ptr_struct->mode_b_fsm_state_lane_0 = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 4);
 	offset = 1560;
@@ -5558,6 +5463,8 @@ void reg_access_switch_pddr_phy_info_page_ext_print(const struct reg_access_swit
 	fprintf(fd, "nv_link_generation   : %s (" UH_FMT ")\n", (ptr_struct->nv_link_generation == 0 ? ("nv_link_5") : ((ptr_struct->nv_link_generation == 1 ? ("nv_link_6") : ((ptr_struct->nv_link_generation == 2 ? ("nv_link_7") : ((ptr_struct->nv_link_generation == 3 ? ("nv_link_8") : ("unknown")))))))), ptr_struct->nv_link_generation);
 	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "plr_rtt_xdr_2x_ell_threshold : " UH_FMT "\n", ptr_struct->plr_rtt_xdr_2x_ell_threshold);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "logic_tx_polarity    : " UH_FMT "\n", ptr_struct->logic_tx_polarity);
 	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "mode_b_fsm_state_lane_0 : " UH_FMT "\n", ptr_struct->mode_b_fsm_state_lane_0);
 	adb2c_add_indentation(fd, indent_level);
@@ -7690,6 +7597,219 @@ void reg_access_switch_mkdc_reg_ext_dump(const struct reg_access_switch_mkdc_reg
 	reg_access_switch_mkdc_reg_ext_print(ptr_struct, fd, 0);
 }
 
+void reg_access_switch_mmctp_reg_ext_pack(const struct reg_access_switch_mmctp_reg_ext *ptr_struct, u_int8_t *ptr_buff)
+{
+	u_int32_t offset;
+	int i;
+
+	offset = 30;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 2, (u_int32_t)ptr_struct->op);
+	offset = 29;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 1, (u_int32_t)ptr_struct->lock);
+	offset = 28;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 1, (u_int32_t)ptr_struct->last);
+	offset = 27;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 1, (u_int32_t)ptr_struct->snd_ready);
+	offset = 26;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 1, (u_int32_t)ptr_struct->rcv_ready);
+	offset = 20;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 4, (u_int32_t)ptr_struct->mctp_port_id);
+	offset = 6;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 10, (u_int32_t)ptr_struct->byte_count);
+	offset = 0;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 4, (u_int32_t)ptr_struct->mmctp_version);
+	offset = 40;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 24, (u_int32_t)ptr_struct->session_handle);
+	offset = 93;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 3, (u_int32_t)ptr_struct->msg_tag);
+	offset = 92;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 1, (u_int32_t)ptr_struct->tag_owner);
+	offset = 90;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 2, (u_int32_t)ptr_struct->pkt_seq_num);
+	offset = 89;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 1, (u_int32_t)ptr_struct->eom);
+	offset = 88;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 1, (u_int32_t)ptr_struct->som);
+	offset = 80;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 8, (u_int32_t)ptr_struct->src_endpoint_id);
+	offset = 72;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 8, (u_int32_t)ptr_struct->dest_endpoint_id);
+	offset = 68;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 4, (u_int32_t)ptr_struct->header_version);
+	offset = 64;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 4, (u_int32_t)ptr_struct->rsvd);
+	offset = 120;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 8, (u_int32_t)ptr_struct->pldm_command_code);
+	offset = 114;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 6, (u_int32_t)ptr_struct->pldm_type);
+	offset = 112;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 2, (u_int32_t)ptr_struct->pldm_hdr_ver);
+	offset = 107;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 5, (u_int32_t)ptr_struct->instance_id);
+	offset = 105;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 1, (u_int32_t)ptr_struct->d);
+	offset = 104;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 1, (u_int32_t)ptr_struct->rq);
+	offset = 97;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 7, (u_int32_t)ptr_struct->message_type);
+	offset = 96;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 1, (u_int32_t)ptr_struct->ic);
+	offset = 136;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 24, (u_int32_t)ptr_struct->pldm_message_payload);
+	offset = 128;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 8, (u_int32_t)ptr_struct->pldm_completion_code);
+	for (i = 0; i < 198; ++i) {
+		offset = adb2c_calc_array_field_address(160, 32, i, 6496, 1);
+		adb2c_push_integer_to_buff(ptr_buff, offset, 4, (u_int32_t)ptr_struct->pldm_message_payload_cont[i]);
+	}
+}
+
+void reg_access_switch_mmctp_reg_ext_unpack(struct reg_access_switch_mmctp_reg_ext *ptr_struct, const u_int8_t *ptr_buff)
+{
+	u_int32_t offset;
+	int i;
+
+	offset = 30;
+	ptr_struct->op = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 2);
+	offset = 29;
+	ptr_struct->lock = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 1);
+	offset = 28;
+	ptr_struct->last = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 1);
+	offset = 27;
+	ptr_struct->snd_ready = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 1);
+	offset = 26;
+	ptr_struct->rcv_ready = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 1);
+	offset = 20;
+	ptr_struct->mctp_port_id = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 4);
+	offset = 6;
+	ptr_struct->byte_count = (u_int16_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 10);
+	offset = 0;
+	ptr_struct->mmctp_version = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 4);
+	offset = 40;
+	ptr_struct->session_handle = (u_int32_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 24);
+	offset = 93;
+	ptr_struct->msg_tag = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 3);
+	offset = 92;
+	ptr_struct->tag_owner = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 1);
+	offset = 90;
+	ptr_struct->pkt_seq_num = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 2);
+	offset = 89;
+	ptr_struct->eom = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 1);
+	offset = 88;
+	ptr_struct->som = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 1);
+	offset = 80;
+	ptr_struct->src_endpoint_id = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 8);
+	offset = 72;
+	ptr_struct->dest_endpoint_id = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 8);
+	offset = 68;
+	ptr_struct->header_version = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 4);
+	offset = 64;
+	ptr_struct->rsvd = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 4);
+	offset = 120;
+	ptr_struct->pldm_command_code = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 8);
+	offset = 114;
+	ptr_struct->pldm_type = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 6);
+	offset = 112;
+	ptr_struct->pldm_hdr_ver = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 2);
+	offset = 107;
+	ptr_struct->instance_id = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 5);
+	offset = 105;
+	ptr_struct->d = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 1);
+	offset = 104;
+	ptr_struct->rq = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 1);
+	offset = 97;
+	ptr_struct->message_type = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 7);
+	offset = 96;
+	ptr_struct->ic = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 1);
+	offset = 136;
+	ptr_struct->pldm_message_payload = (u_int32_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 24);
+	offset = 128;
+	ptr_struct->pldm_completion_code = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 8);
+	for (i = 0; i < 198; ++i) {
+		offset = adb2c_calc_array_field_address(160, 32, i, 6496, 1);
+		ptr_struct->pldm_message_payload_cont[i] = (u_int32_t)adb2c_pop_integer_from_buff(ptr_buff, offset, 4);
+	}
+}
+
+void reg_access_switch_mmctp_reg_ext_print(const struct reg_access_switch_mmctp_reg_ext *ptr_struct, FILE *fd, int indent_level)
+{
+	int i;
+
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "======== reg_access_switch_mmctp_reg_ext ========\n");
+
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "op                   : " UH_FMT "\n", ptr_struct->op);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "lock                 : " UH_FMT "\n", ptr_struct->lock);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "last                 : " UH_FMT "\n", ptr_struct->last);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "snd_ready            : " UH_FMT "\n", ptr_struct->snd_ready);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "rcv_ready            : " UH_FMT "\n", ptr_struct->rcv_ready);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "mctp_port_id         : " UH_FMT "\n", ptr_struct->mctp_port_id);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "byte_count           : " UH_FMT "\n", ptr_struct->byte_count);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "mmctp_version        : %s (" UH_FMT ")\n", (ptr_struct->mmctp_version == 0 ? ("layout_v0") : ("unknown")), ptr_struct->mmctp_version);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "session_handle       : " UH_FMT "\n", ptr_struct->session_handle);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "msg_tag              : " UH_FMT "\n", ptr_struct->msg_tag);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "tag_owner            : " UH_FMT "\n", ptr_struct->tag_owner);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "pkt_seq_num          : " UH_FMT "\n", ptr_struct->pkt_seq_num);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "eom                  : " UH_FMT "\n", ptr_struct->eom);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "som                  : " UH_FMT "\n", ptr_struct->som);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "src_endpoint_id      : " UH_FMT "\n", ptr_struct->src_endpoint_id);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "dest_endpoint_id     : " UH_FMT "\n", ptr_struct->dest_endpoint_id);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "header_version       : " UH_FMT "\n", ptr_struct->header_version);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "rsvd                 : " UH_FMT "\n", ptr_struct->rsvd);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "pldm_command_code    : " UH_FMT "\n", ptr_struct->pldm_command_code);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "pldm_type            : " UH_FMT "\n", ptr_struct->pldm_type);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "pldm_hdr_ver         : " UH_FMT "\n", ptr_struct->pldm_hdr_ver);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "instance_id          : " UH_FMT "\n", ptr_struct->instance_id);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "d                    : " UH_FMT "\n", ptr_struct->d);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "rq                   : " UH_FMT "\n", ptr_struct->rq);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "message_type         : " UH_FMT "\n", ptr_struct->message_type);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "ic                   : " UH_FMT "\n", ptr_struct->ic);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "pldm_message_payload : " UH_FMT "\n", ptr_struct->pldm_message_payload);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "pldm_completion_code : " UH_FMT "\n", ptr_struct->pldm_completion_code);
+	for (i = 0; i < 198; ++i) {
+		adb2c_add_indentation(fd, indent_level);
+		fprintf(fd, "pldm_message_payload_cont_%03d : " U32H_FMT "\n", i, ptr_struct->pldm_message_payload_cont[i]);
+	}
+}
+
+unsigned int reg_access_switch_mmctp_reg_ext_size(void)
+{
+	return REG_ACCESS_SWITCH_MMCTP_REG_EXT_SIZE;
+}
+
+void reg_access_switch_mmctp_reg_ext_dump(const struct reg_access_switch_mmctp_reg_ext *ptr_struct, FILE *fd)
+{
+	reg_access_switch_mmctp_reg_ext_print(ptr_struct, fd, 0);
+}
+
 void reg_access_switch_mmta_reg_ext_pack(const struct reg_access_switch_mmta_reg_ext *ptr_struct, u_int8_t *ptr_buff)
 {
 	u_int32_t offset;
@@ -8690,6 +8810,65 @@ void reg_access_switch_mtsh_reg_ext_dump(const struct reg_access_switch_mtsh_reg
 	reg_access_switch_mtsh_reg_ext_print(ptr_struct, fd, 0);
 }
 
+void reg_access_switch_mtzcr_reg_ext_pack(const struct reg_access_switch_mtzcr_reg_ext *ptr_struct, u_int8_t *ptr_buff)
+{
+	u_int32_t offset;
+
+	offset = 27;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 5, (u_int32_t)ptr_struct->zone_index);
+	offset = 19;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 5, (u_int32_t)ptr_struct->max_zone_index);
+	offset = 52;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 12, (u_int32_t)ptr_struct->zone_base_sensor_id);
+	offset = 36;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 12, (u_int32_t)ptr_struct->total_zones_sensor_count);
+	offset = 84;
+	adb2c_push_bits_to_buff(ptr_buff, offset, 12, (u_int32_t)ptr_struct->zone_sensor_count);
+}
+
+void reg_access_switch_mtzcr_reg_ext_unpack(struct reg_access_switch_mtzcr_reg_ext *ptr_struct, const u_int8_t *ptr_buff)
+{
+	u_int32_t offset;
+
+	offset = 27;
+	ptr_struct->zone_index = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 5);
+	offset = 19;
+	ptr_struct->max_zone_index = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 5);
+	offset = 52;
+	ptr_struct->zone_base_sensor_id = (u_int16_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 12);
+	offset = 36;
+	ptr_struct->total_zones_sensor_count = (u_int16_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 12);
+	offset = 84;
+	ptr_struct->zone_sensor_count = (u_int16_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 12);
+}
+
+void reg_access_switch_mtzcr_reg_ext_print(const struct reg_access_switch_mtzcr_reg_ext *ptr_struct, FILE *fd, int indent_level)
+{
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "======== reg_access_switch_mtzcr_reg_ext ========\n");
+
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "zone_index           : " UH_FMT "\n", ptr_struct->zone_index);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "max_zone_index       : " UH_FMT "\n", ptr_struct->max_zone_index);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "zone_base_sensor_id  : " UH_FMT "\n", ptr_struct->zone_base_sensor_id);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "total_zones_sensor_count : " UH_FMT "\n", ptr_struct->total_zones_sensor_count);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "zone_sensor_count    : " UH_FMT "\n", ptr_struct->zone_sensor_count);
+}
+
+unsigned int reg_access_switch_mtzcr_reg_ext_size(void)
+{
+	return REG_ACCESS_SWITCH_MTZCR_REG_EXT_SIZE;
+}
+
+void reg_access_switch_mtzcr_reg_ext_dump(const struct reg_access_switch_mtzcr_reg_ext *ptr_struct, FILE *fd)
+{
+	reg_access_switch_mtzcr_reg_ext_print(ptr_struct, fd, 0);
+}
+
 void reg_access_switch_pddr_reg_ext_pack(const struct reg_access_switch_pddr_reg_ext *ptr_struct, u_int8_t *ptr_buff)
 {
 	u_int32_t offset;
@@ -9144,8 +9323,6 @@ void reg_access_switch_pllp_reg_ext_pack(const struct reg_access_switch_pllp_reg
 	adb2c_push_bits_to_buff(ptr_buff, offset, 1, (u_int32_t)ptr_struct->module_valid);
 	offset = 108;
 	adb2c_push_bits_to_buff(ptr_buff, offset, 1, (u_int32_t)ptr_struct->els_valid);
-	offset = 105;
-	adb2c_push_bits_to_buff(ptr_buff, offset, 3, (u_int32_t)ptr_struct->cartridge_lane_index);
 	offset = 96;
 	adb2c_push_bits_to_buff(ptr_buff, offset, 8, (u_int32_t)ptr_struct->module_msb);
 	offset = 157;
@@ -9202,8 +9379,6 @@ void reg_access_switch_pllp_reg_ext_unpack(struct reg_access_switch_pllp_reg_ext
 	ptr_struct->module_valid = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 1);
 	offset = 108;
 	ptr_struct->els_valid = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 1);
-	offset = 105;
-	ptr_struct->cartridge_lane_index = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 3);
 	offset = 96;
 	ptr_struct->module_msb = (u_int8_t)adb2c_pop_bits_from_buff(ptr_buff, offset, 8);
 	offset = 157;
@@ -9261,8 +9436,6 @@ void reg_access_switch_pllp_reg_ext_print(const struct reg_access_switch_pllp_re
 	fprintf(fd, "module_valid         : " UH_FMT "\n", ptr_struct->module_valid);
 	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "els_valid            : " UH_FMT "\n", ptr_struct->els_valid);
-	adb2c_add_indentation(fd, indent_level);
-	fprintf(fd, "cartridge_lane_index : " UH_FMT "\n", ptr_struct->cartridge_lane_index);
 	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "module_msb           : " UH_FMT "\n", ptr_struct->module_msb);
 	adb2c_add_indentation(fd, indent_level);
@@ -10292,6 +10465,9 @@ void reg_access_switch_reg_access_switch_Nodes_print(const union reg_access_swit
 	fprintf(fd, "mkdc_reg_ext:\n");
 	reg_access_switch_mkdc_reg_ext_print(&(ptr_struct->mkdc_reg_ext), fd, indent_level + 1);
 	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "mmctp_reg_ext:\n");
+	reg_access_switch_mmctp_reg_ext_print(&(ptr_struct->mmctp_reg_ext), fd, indent_level + 1);
+	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "mmta_reg_ext:\n");
 	reg_access_switch_mmta_reg_ext_print(&(ptr_struct->mmta_reg_ext), fd, indent_level + 1);
 	adb2c_add_indentation(fd, indent_level);
@@ -10321,6 +10497,9 @@ void reg_access_switch_reg_access_switch_Nodes_print(const union reg_access_swit
 	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "mtsh_reg_ext:\n");
 	reg_access_switch_mtsh_reg_ext_print(&(ptr_struct->mtsh_reg_ext), fd, indent_level + 1);
+	adb2c_add_indentation(fd, indent_level);
+	fprintf(fd, "mtzcr_reg_ext:\n");
+	reg_access_switch_mtzcr_reg_ext_print(&(ptr_struct->mtzcr_reg_ext), fd, indent_level + 1);
 	adb2c_add_indentation(fd, indent_level);
 	fprintf(fd, "pddr_reg_ext:\n");
 	reg_access_switch_pddr_reg_ext_print(&(ptr_struct->pddr_reg_ext), fd, indent_level + 1);

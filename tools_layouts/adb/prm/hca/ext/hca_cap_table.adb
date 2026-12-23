@@ -62,11 +62,11 @@
 	<field name="rdma_transport_manager"          offset="0x0.31"   size="0x0.1" access="RW" descr="" />
 	<field name="prt_config_sq_retx_wqe_total_max" offset="0x4.0"   size="0x0.16" access="RW" descr="" />
 	<field name="transport_apps_backup_process_max" offset="0x4.16" size="0x0.4" access="RW" descr="" />
-	<field name="ext_field_mutex_reg_c_id"        offset="0x4.20"   size="0x0.4" access="RW" enum="REG_C_0_1=0x0,REG_C_2_3=0x1,REG_C_4_5=0x2,REG_C_6_7=0x3,REG_C_8_9=0x4,REG_C_10_11=0x5" descr="" />
+	<field name="ext_field_mutex_reg_c_id"        offset="0x4.20"   size="0x0.4" enum="REG_C_0_1=0x0,REG_C_2_3=0x1,REG_C_4_5=0x2,REG_C_6_7=0x3,REG_C_8_9=0x4,REG_C_10_11=0x5" access="RW" descr="" />
 	<field name="rcx_config_sack_entropy_source"  offset="0x4.24"   size="0x0.4" access="RW" descr="" />
 	<field name="rcx_config_max_num"              offset="0x4.28"   size="0x0.3" access="RW" descr="" />
-	<field name="rx_ooo_psn_win_size"             offset="0x8.0"    size="0x0.8" access="RW" enum="PSN_WIN_512=0x1,PSN_WIN_1K=0x2,PSN_WIN_2K=0x4,PSN_WIN_4K=0x8,PSN_WIN_8K=0x10,PSN_WIN_16K=0x20,PSN_WIN_32K=0x40,PSN_WIN_64K=0x80" descr="" />
-	<field name="message_based_qp_and_striding_wq" offset="0x8.8"   size="0x0.8" access="RW" enum="TS_RC=0x1,TS_UC=0x2,TS_DC=0x4,TS_UD=0x8,TS_XRC=0x20" descr="" />
+	<field name="rx_ooo_psn_win_size"             offset="0x8.0"    size="0x0.8" enum="PSN_WIN_512=0x1,PSN_WIN_1K=0x2,PSN_WIN_2K=0x4,PSN_WIN_4K=0x8,PSN_WIN_8K=0x10,PSN_WIN_16K=0x20,PSN_WIN_32K=0x40,PSN_WIN_64K=0x80" access="RW" descr="" />
+	<field name="message_based_qp_and_striding_wq" offset="0x8.8"   size="0x0.8" enum="TS_RC=0x1,TS_UC=0x2,TS_DC=0x4,TS_UD=0x8,TS_XRC=0x20" access="RW" descr="" />
 	<field name="ps_user_context_max_log_size"    offset="0x8.16"   size="0x0.8" access="RW" descr="" />
 	<field name="mp_max_num_queues"               offset="0x8.24"   size="0x0.8" access="RW" descr="" />
 	<field name="vhca_ctrl_rdma_transport_num_max" offset="0xc.0"   size="0x0.16" access="RW" descr="" />
@@ -85,9 +85,9 @@
 	<field name="rcx_config_connection_profile"   offset="0x20.0"   size="0x4.0" access="RW" descr="" />
 	<field name="prt_config_vhca_queue_array_size_max" offset="0x24.0" size="0x0.12" access="RW" descr="" />
 	<field name="rcx_config_cc_window_based_unit" offset="0x24.16"  size="0x0.8" access="RW" descr="" />
-	<field name="rcx_config_rx_ooo_psn_win_size"  offset="0x24.24"  size="0x0.8" access="RW" enum="PSN_WIN_512=0x1,PSN_WIN_1K=0x2,PSN_WIN_2K=0x4,PSN_WIN_4K=0x8,PSN_WIN_8K=0x10,PSN_WIN_16K=0x20,PSN_WIN_32K=0x40,PSN_WIN_64K=0x80" descr="" />
+	<field name="rcx_config_rx_ooo_psn_win_size"  offset="0x24.24"  size="0x0.8" enum="PSN_WIN_512=0x1,PSN_WIN_1K=0x2,PSN_WIN_2K=0x4,PSN_WIN_4K=0x8,PSN_WIN_8K=0x10,PSN_WIN_16K=0x20,PSN_WIN_32K=0x40,PSN_WIN_64K=0x80" access="RW" descr="" />
 	<field name="icrc_profile_start_word_offset_max" offset="0x28.0" size="0x0.16" access="RW" descr="" />
-	<field name="ext_field_mutex_reg_c_id_ext"    offset="0x28.24"  size="0x0.8" access="RW" enum="REG_C_0_1=0x0,REG_C_2_3=0x1,REG_C_4_5=0x2,REG_C_6_7=0x3,REG_C_8_9=0x4,REG_C_10_11=0x5,REG_C_12_13=0x6,REG_C_14_15=0x7,REG_C_16_17=0x8,REG_C_18_19=0x9,REG_C_20_21=0xa,REG_C_22_23=0xb,REG_C_24_25=0xc,REG_C_26_27=0xd,REG_C_28_29=0xe,REG_C_30_31=0xf,REG_C_32_33=0x10,REG_C_34_35=0x11,REG_C_36_37=0x12,REG_C_38_39=0x13,REG_C_40_41=0x14,REG_C_42_43=0x15,REG_C_44_45=0x16,REG_C_46_47=0x17" descr="" />
+	<field name="ext_field_mutex_reg_c_id_ext"    offset="0x28.24"  size="0x0.8" enum="REG_C_0_1=0x0,REG_C_2_3=0x1,REG_C_4_5=0x2,REG_C_6_7=0x3,REG_C_8_9=0x4,REG_C_10_11=0x5,REG_C_12_13=0x6,REG_C_14_15=0x7,REG_C_16_17=0x8,REG_C_18_19=0x9,REG_C_20_21=0xa,REG_C_22_23=0xb,REG_C_24_25=0xc,REG_C_26_27=0xd,REG_C_28_29=0xe,REG_C_30_31=0xf,REG_C_32_33=0x10,REG_C_34_35=0x11,REG_C_36_37=0x12,REG_C_38_39=0x13,REG_C_40_41=0x14,REG_C_42_43=0x15,REG_C_44_45=0x16,REG_C_46_47=0x17" access="RW" descr="" />
 	<field name="upb_size_max"                    offset="0x2c.0"   size="0x4.0" access="RW" descr="" />
 	<field name="rdma_transport_rx_flow_table_properties" offset="0x40.0" size="0x40.0" subnode="flow_table_prop_layout" access="RW" descr="" />
 	<field name="rdma_transport_tx_flow_table_properties" offset="0x80.0" size="0x40.0" subnode="flow_table_prop_layout" access="RW" descr="" />
@@ -117,21 +117,21 @@
 
 <node name="atomic_caps"                          size="0x100.0" descr="" >
 	<field name="supported_atomic_req_8B_endianness_mode_1" offset="0x8.25" size="0x0.1" access="RW" descr="" />
-	<field name="atomic_req_8b_endianness_mode"   offset="0x8.30"   size="0x0.2" access="RW" enum="big=0x0,according_to_host_endianness=0x1" descr="" />
-	<field name="atomic_operations"               offset="0x10.0"   size="0x0.16" access="RW" enum="Atomic_Compare_and_Swap_supported=0x1,Atomic_Fetch_and_Add_supported=0x2,Atomic_Masked_Compare_and_Swap_supported=0x4,Atomic_Masked_Fetch_and_Add_supported=0x8,remote_micro_applications_supported=0x10" descr="" />
-	<field name="atomic_size_qp"                  offset="0x14.0"   size="0x0.16" access="RW" enum="byte_1=0x1,bytes_2=0x2,bytes_4=0x4,bytes_8=0x8,bytes_16=0x10,bytes_32=0x20,bytes_64=0x40,bytes_128=0x80,bytes_256=0x100" descr="" />
-	<field name="atomic_size_dc"                  offset="0x18.0"   size="0x0.16" access="RW" enum="byte_1=0x1,bytes_2=0x2,bytes_4=0x4,bytes_8=0x8,bytes_16=0x10,bytes_32=0x20,bytes_64=0x40,bytes_128=0x80,bytes_256=0x100" descr="" />
+	<field name="atomic_req_8b_endianness_mode"   offset="0x8.30"   size="0x0.2" enum="big=0x0,according_to_host_endianness=0x1" access="RW" descr="" />
+	<field name="atomic_operations"               offset="0x10.0"   size="0x0.16" enum="Atomic_Compare_and_Swap_supported=0x1,Atomic_Fetch_and_Add_supported=0x2,Atomic_Masked_Compare_and_Swap_supported=0x4,Atomic_Masked_Fetch_and_Add_supported=0x8,remote_micro_applications_supported=0x10" access="RW" descr="" />
+	<field name="atomic_size_qp"                  offset="0x14.0"   size="0x0.16" enum="byte_1=0x1,bytes_2=0x2,bytes_4=0x4,bytes_8=0x8,bytes_16=0x10,bytes_32=0x20,bytes_64=0x40,bytes_128=0x80,bytes_256=0x100" access="RW" descr="" />
+	<field name="atomic_size_dc"                  offset="0x18.0"   size="0x0.16" enum="byte_1=0x1,bytes_2=0x2,bytes_4=0x4,bytes_8=0x8,bytes_16=0x10,bytes_32=0x20,bytes_64=0x40,bytes_128=0x80,bytes_256=0x100" access="RW" descr="" />
 	<field name="load_remote_micro_app_4byte"     offset="0x20.0"   size="0x4.0" access="RW" descr="" />
 	<field name="load_remote_micro_app_8byte"     offset="0x24.0"   size="0x4.0" access="RW" descr="" />
 	<field name="store_remote_micro_app_4byte"    offset="0x28.0"   size="0x4.0" access="RW" descr="" />
 	<field name="store_remote_micro_app_8byte"    offset="0x2c.0"   size="0x4.0" access="RW" descr="" />
-	<field name="swap_pci_atomic"                 offset="0x50.0"   size="0x0.16" access="RW" enum="Bytes_4=0x1,Bytes_8=0x2,Bytes_16=0x4" descr="" />
-	<field name="fetch_add_pci_atomic"            offset="0x50.16"  size="0x0.16" access="RW" enum="Bytes_4=0x1,Bytes_8=0x2,Bytes_16=0x4" descr="" />
-	<field name="compare_swap_pci_atomic"         offset="0x54.16"  size="0x0.16" access="RW" enum="Bytes_4=0x1,Bytes_8=0x2,Bytes_16=0x4" descr="" />
+	<field name="swap_pci_atomic"                 offset="0x50.0"   size="0x0.16" enum="Bytes_4=0x1,Bytes_8=0x2,Bytes_16=0x4" access="RW" descr="" />
+	<field name="fetch_add_pci_atomic"            offset="0x50.16"  size="0x0.16" enum="Bytes_4=0x1,Bytes_8=0x2,Bytes_16=0x4" access="RW" descr="" />
+	<field name="compare_swap_pci_atomic"         offset="0x54.16"  size="0x0.16" enum="Bytes_4=0x1,Bytes_8=0x2,Bytes_16=0x4" access="RW" descr="" />
 </node>
 
 <node name="cc_prov_capabilities"                 size="0x100.0" descr="" >
-	<field name="cc_service_cap"                  offset="0x0.0"    size="0x100.0" access="RW" high_bound="63" low_bound="0" descr="" />
+	<field name="cc_service_cap"                  offset="0x0.0"    size="0x100.0" low_bound="0" high_bound="63" access="RW" descr="" />
 </node>
 
 <node name="cmd_hca_cap"                          size="0x100.0" descr="" >
@@ -272,7 +272,7 @@
 	<field name="cc_roce_ecn_rp_dynamic_ai"       offset="0x28.29"  size="0x0.1" access="RW" descr="" />
 	<field name="cc_roce_ecn_rp_dynamic_rtt"      offset="0x28.30"  size="0x0.1" access="RW" descr="" />
 	<field name="cc_roce_ecn_rp_classify_mode"    offset="0x28.31"  size="0x0.1" access="RW" descr="" />
-	<field name="gid_table_size"                  offset="0x2c.0"   size="0x0.16" access="RW" enum="gid_entries_8=0x0,gid_entries_16=0x1,gid_entries_32=0x2,gid_entries_64=0x3,gid_entries_128=0x4" descr="" />
+	<field name="gid_table_size"                  offset="0x2c.0"   size="0x0.16" enum="gid_entries_8=0x0,gid_entries_16=0x1,gid_entries_32=0x2,gid_entries_64=0x3,gid_entries_128=0x4" access="RW" descr="" />
 	<field name="qcam_reg"                        offset="0x2c.16"  size="0x0.1" access="RW" descr="" />
 	<field name="cwcam_reg"                       offset="0x2c.17"  size="0x0.1" access="RW" descr="" />
 	<field name="sbcam_reg"                       offset="0x2c.18"  size="0x0.1" access="RW" descr="" />
@@ -289,7 +289,7 @@
 	<field name="cc_modify_allowed"               offset="0x2c.29"  size="0x0.1" access="RW" descr="" />
 	<field name="cc_query_allowed"                offset="0x2c.30"  size="0x0.1" access="RW" descr="" />
 	<field name="end_pad"                         offset="0x2c.31"  size="0x0.1" access="RW" descr="" />
-	<field name="pkey_table_size"                 offset="0x30.0"   size="0x0.16" access="RW" enum="entries_128=0x0,entries_256=0x1,entries_512=0x2,entries_1k=0x3,entries_2k=0x4,entries_4k=0x5" descr="" />
+	<field name="pkey_table_size"                 offset="0x30.0"   size="0x0.16" enum="entries_128=0x0,entries_256=0x1,entries_512=0x2,entries_1k=0x3,entries_2k=0x4,entries_4k=0x5" access="RW" descr="" />
 	<field name="max_qp_cnt"                      offset="0x30.16"  size="0x0.10" access="RW" descr="" />
 	<field name="rq_delay_drop"                   offset="0x30.26"  size="0x0.1" access="RW" descr="" />
 	<field name="modify_rq_counters_set_id"       offset="0x30.27"  size="0x0.1" access="RW" descr="" />
@@ -298,7 +298,7 @@
 	<field name="vport_counters"                  offset="0x30.30"  size="0x0.1" access="RW" descr="" />
 	<field name="out_of_seq_cnt"                  offset="0x30.31"  size="0x0.1" access="RW" descr="" />
 	<field name="num_ports"                       offset="0x34.0"   size="0x0.8" access="RW" descr="" />
-	<field name="port_type"                       offset="0x34.8"   size="0x0.2" access="RW" enum="IB=0x0,Ethernet=0x1" descr="" />
+	<field name="port_type"                       offset="0x34.8"   size="0x0.2" enum="IB=0x0,Ethernet=0x1" access="RW" descr="" />
 	<field name="beacon_led"                      offset="0x34.10"  size="0x0.1" access="RW" descr="" />
 	<field name="disable_link_up_by_init_hca"     offset="0x34.11"  size="0x0.1" access="RW" descr="" />
 	<field name="pulse_gen_control"               offset="0x34.12"  size="0x0.1" access="RW" descr="" />
@@ -364,12 +364,12 @@
 	<field name="wq_signature"                    offset="0x40.11"  size="0x0.1" access="RW" descr="" />
 	<field name="e_psv"                           offset="0x40.12"  size="0x0.1" access="RW" descr="" />
 	<field name="sigerr_cqe"                      offset="0x40.13"  size="0x0.1" access="RW" descr="" />
-	<field name="cmdif_checksum"                  offset="0x40.14"  size="0x0.2" access="RW" enum="disabled=0x0,initial_state=0x1,enabled=0x3" descr="" />
+	<field name="cmdif_checksum"                  offset="0x40.14"  size="0x0.2" enum="disabled=0x0,initial_state=0x1,enabled=0x3" access="RW" descr="" />
 	<field name="drain_sigerr"                    offset="0x40.16"  size="0x0.1" access="RW" descr="" />
 	<field name="dc_cnak_trace"                   offset="0x40.17"  size="0x0.1" access="RW" descr="" />
 	<field name="dc_connect_qp"                   offset="0x40.18"  size="0x0.1" access="RW" descr="" />
 	<field name="dc_req_sctr_data_cqe"            offset="0x40.19"  size="0x0.1" access="RW" descr="" />
-	<field name="umr_fence"                       offset="0x40.20"  size="0x0.2" access="RW" enum="STRONG=0x0,SMALL=0x1,NONE=0x2" descr="" />
+	<field name="umr_fence"                       offset="0x40.20"  size="0x0.2" enum="STRONG=0x0,SMALL=0x1,NONE=0x2" access="RW" descr="" />
 	<field name="umr_indirect_mkey_disabled"      offset="0x40.22"  size="0x0.1" access="RW" descr="" />
 	<field name="umr_modify_atomic_disabled"      offset="0x40.23"  size="0x0.1" access="RW" descr="" />
 	<field name="umr_modify_entity_size_disabled" offset="0x40.24"  size="0x0.1" access="RW" descr="" />
@@ -460,9 +460,9 @@
 	<field name="pcc_np_gns_select_full_bit_mask" offset="0x54.26"  size="0x0.1" access="RW" descr="" />
 	<field name="pcc_np_resp_ts_insert"           offset="0x54.27"  size="0x0.1" access="RW" descr="" />
 	<field name="embedded_program"                offset="0x54.28"  size="0x0.1" access="RW" descr="" />
-	<field name="driver_ver_change_event_id_mode" offset="0x54.29"  size="0x0.1" access="RW" enum="FUNCTION_INDEX=0x0,FUNCTION_VHCA_ID=0x1" descr="" />
-	<field name="vhca_state_change_event_id_mode" offset="0x54.30"  size="0x0.1" access="RW" enum="FUNCTION_INDEX=0x0,FUNCTION_VHCA_ID=0x1" descr="" />
-	<field name="icm_mng_function_id_mode"        offset="0x54.31"  size="0x0.1" access="RW" enum="FUNCTION_INDEX=0x0,FUNCTION_VHCA_ID=0x1" descr="" />
+	<field name="driver_ver_change_event_id_mode" offset="0x54.29"  size="0x0.1" enum="FUNCTION_INDEX=0x0,FUNCTION_VHCA_ID=0x1" access="RW" descr="" />
+	<field name="vhca_state_change_event_id_mode" offset="0x54.30"  size="0x0.1" enum="FUNCTION_INDEX=0x0,FUNCTION_VHCA_ID=0x1" access="RW" descr="" />
+	<field name="icm_mng_function_id_mode"        offset="0x54.31"  size="0x0.1" enum="FUNCTION_INDEX=0x0,FUNCTION_VHCA_ID=0x1" access="RW" descr="" />
 	<field name="max_wqe_sz_sq_dc"                offset="0x58.0"   size="0x0.16" access="RW" descr="" />
 	<field name="max_flow_counter_31_16"          offset="0x58.16"  size="0x0.16" access="RW" descr="" />
 	<field name="max_qp_mcg"                      offset="0x5c.0"   size="0x0.25" access="RW" descr="" />
@@ -470,7 +470,7 @@
 	<field name="mkey_pcie_tph_umr"               offset="0x5c.26"  size="0x0.1" access="RW" descr="" />
 	<field name="query_host_net_function_num_max" offset="0x5c.27"  size="0x0.5" access="RW" descr="" />
 	<field name="log_max_mcg"                     offset="0x60.0"   size="0x0.8" access="RW" descr="" />
-	<field name="flow_counter_bulk_alloc"         offset="0x60.8"   size="0x0.8" access="RW" enum="BULK_128=0x1,BULK_256=0x2,BULK_512=0x4,BULK_1K=0x8,BULK_2K=0x10,BULK_4K=0x20,BULK_8K=0x40,BULK_16K=0x80" descr="" />
+	<field name="flow_counter_bulk_alloc"         offset="0x60.8"   size="0x0.8" enum="BULK_128=0x1,BULK_256=0x2,BULK_512=0x4,BULK_1K=0x8,BULK_2K=0x10,BULK_4K=0x20,BULK_8K=0x40,BULK_16K=0x80" access="RW" descr="" />
 	<field name="mlnx_tag_ethertype"              offset="0x60.16"  size="0x0.16" access="RW" descr="" />
 	<field name="log_max_xrcd"                    offset="0x64.0"   size="0x0.5" access="RW" descr="" />
 	<field name="q_counter_other_vport"           offset="0x64.5"   size="0x0.1" access="RW" descr="" />
@@ -577,9 +577,9 @@
 	<field name="nic_vport_change_event"          offset="0x7c.31"  size="0x0.1" access="RW" descr="" />
 	<field name="general_obj_types_63_0"          offset="0x80.0"   size="0x8.0" subnode="uint64" access="RW" descr="" />
 	<field name="create_qp_start_hint"            offset="0x88.0"   size="0x0.24" access="RW" descr="" />
-	<field name="steering_format_version"         offset="0x88.24"  size="0x0.4" access="RW" enum="CONNECTX_5=0x0,CONNECTX_6DX=0x1,CONNECTX_7=0x2,CONNECTX_8=0x3" descr="" />
-	<field name="rq_ts_format"                    offset="0x88.28"  size="0x0.2" access="RW" enum="FREE_RUNNING_TS=0x0,REAL_TIME_TS=0x1,FREE_RUNNING_AND_REAL_TIME_TS=0x2" descr="" />
-	<field name="sq_ts_format"                    offset="0x88.30"  size="0x0.2" access="RW" enum="FREE_RUNNING_TS=0x0,REAL_TIME_TS=0x1,FREE_RUNNING_AND_REAL_TIME_TS=0x2" descr="" />
+	<field name="steering_format_version"         offset="0x88.24"  size="0x0.4" enum="CONNECTX_5=0x0,CONNECTX_6DX=0x1,CONNECTX_7=0x2,CONNECTX_8=0x3" access="RW" descr="" />
+	<field name="rq_ts_format"                    offset="0x88.28"  size="0x0.2" enum="FREE_RUNNING_TS=0x0,REAL_TIME_TS=0x1,FREE_RUNNING_AND_REAL_TIME_TS=0x2" access="RW" descr="" />
+	<field name="sq_ts_format"                    offset="0x88.30"  size="0x0.2" enum="FREE_RUNNING_TS=0x0,REAL_TIME_TS=0x1,FREE_RUNNING_AND_REAL_TIME_TS=0x2" access="RW" descr="" />
 	<field name="max_num_eqs"                     offset="0x8c.0"   size="0x0.16" access="RW" descr="" />
 	<field name="log_max_umem"                    offset="0x8c.16"  size="0x0.5" access="RW" descr="" />
 	<field name="ipsec_offload"                   offset="0x8c.21"  size="0x0.1" access="RW" descr="" />
@@ -604,7 +604,7 @@
 	<field name="create_pec"                      offset="0xa0.30"  size="0x0.1" access="RW" descr="" />
 	<field name="capi"                            offset="0xa0.31"  size="0x0.1" access="RW" descr="" />
 	<field name="num_of_uars_per_page"            offset="0xa4.0"   size="0x4.0" access="RW" descr="" />
-	<field name="flex_parser_protocols"           offset="0xa8.0"   size="0x4.0" access="RW" enum="flex_ipv4_over_vxlan_enabled=0x1,flex_ipv4_over_ip_enabled=0x2,flex_ipv6_over_ip_enabled=0x4,flex_geneve_enabled=0x8,flex_vxlan_gpe_enabled=0x80,flex_icmp_enabled=0x100,flex_icmpv6_enabled=0x200,flex_geneve_tlv_option_0_enabled=0x400,flex_gtp_u_enabled=0x800,flex_ipoib_ud_qp_enabled=0x1000,flex_vxlan_pad_enabled=0x2000,flex_cw_mpls_over_gre_enabled=0x4000,flex_cw_mpls_over_udp_enabled=0x8000,flex_gtpu_dw_2_enabled=0x10000,flex_gtpu_first_ext_dw_0_enabled=0x20000,flex_gtpu_dw_0_enabled=0x40000,flex_gtpu_teid_enabled=0x80000,flex_vxlan_gpe_nsh_enabled=0x100000" descr="" />
+	<field name="flex_parser_protocols"           offset="0xa8.0"   size="0x4.0" enum="flex_ipv4_over_vxlan_enabled=0x1,flex_ipv4_over_ip_enabled=0x2,flex_ipv6_over_ip_enabled=0x4,flex_geneve_enabled=0x8,flex_vxlan_gpe_enabled=0x80,flex_icmp_enabled=0x100,flex_icmpv6_enabled=0x200,flex_geneve_tlv_option_0_enabled=0x400,flex_gtp_u_enabled=0x800,flex_ipoib_ud_qp_enabled=0x1000,flex_vxlan_pad_enabled=0x2000,flex_cw_mpls_over_gre_enabled=0x4000,flex_cw_mpls_over_udp_enabled=0x8000,flex_gtpu_dw_2_enabled=0x10000,flex_gtpu_first_ext_dw_0_enabled=0x20000,flex_gtpu_dw_0_enabled=0x40000,flex_gtpu_teid_enabled=0x80000,flex_vxlan_gpe_nsh_enabled=0x100000" access="RW" descr="" />
 	<field name="log_max_dct_connections"         offset="0xac.0"   size="0x0.5" access="RW" descr="" />
 	<field name="driver_metadata_ptr"             offset="0xac.5"   size="0x0.1" access="RW" descr="" />
 	<field name="adv_virtualization"              offset="0xac.6"   size="0x0.1" access="RW" descr="" />
@@ -649,14 +649,14 @@
 	<field name="flex_parser_id_gtpu_teid"        offset="0xc0.4"   size="0x0.4" access="RW" descr="" />
 	<field name="num_vhca_ports"                  offset="0xc0.8"   size="0x0.8" access="RW" descr="" />
 	<field name="native_port_num"                 offset="0xc0.16"  size="0x0.8" access="RW" descr="" />
-	<field name="affiliate_nic_vport_criteria"    offset="0xc0.24"  size="0x0.8" access="RW" enum="RDMA_AFFILIATION=0x1" descr="" />
+	<field name="affiliate_nic_vport_criteria"    offset="0xc0.24"  size="0x0.8" enum="RDMA_AFFILIATION=0x1" access="RW" descr="" />
 	<field name="num_ppcnt_monitor_counters"      offset="0xc4.0"   size="0x0.16" access="RW" descr="" />
 	<field name="max_num_of_monitor_counters"     offset="0xc4.16"  size="0x0.16" access="RW" descr="" />
 	<field name="num_q_monitor_counters"          offset="0xc8.0"   size="0x0.16" access="RW" descr="" />
 	<field name="max_num_sf"                      offset="0xc8.16"  size="0x0.16" access="RW" descr="" />
 	<field name="max_num_sf_partitions"           offset="0xd0.0"   size="0x0.8" access="RW" descr="" />
 	<field name="log_min_sf_size"                 offset="0xd0.8"   size="0x0.8" access="RW" descr="" />
-	<field name="cq_time_stamp_real_time_mode"    offset="0xd0.16"  size="0x0.2" access="RW" enum="REAL_TIME_ONLY=0x1,REAL_TIME_AND_INTERNAL_TIMER=0x2" descr="" />
+	<field name="cq_time_stamp_real_time_mode"    offset="0xd0.16"  size="0x0.2" enum="REAL_TIME_ONLY=0x1,REAL_TIME_AND_INTERNAL_TIMER=0x2" access="RW" descr="" />
 	<field name="migration"                       offset="0xd0.18"  size="0x0.1" access="RW" descr="" />
 	<field name="wait_on_time"                    offset="0xd0.19"  size="0x0.1" access="RW" descr="" />
 	<field name="wait_on_data_big_endian"         offset="0xd0.20"  size="0x0.1" access="RW" descr="" />
@@ -702,12 +702,12 @@
 	<field name="log_header_modify_argument_granularity" offset="0xec.16" size="0x0.4" access="RW" descr="" />
 	<field name="log_header_modify_argument_granularity_offset" offset="0xec.20" size="0x0.4" access="RW" descr="" />
 	<field name="log_max_num_header_modify_argument" offset="0xec.24" size="0x0.5" access="RW" descr="" />
-	<field name="vhca_tunnel_commands"            offset="0xf0.0"   size="0x8.0" subnode="uint64" access="RW" enum="INIT_HCA=0x1,TEARDOWN_HCA=0x2,ENABLE_HCA=0x4,DISABLE_HCA=0x8,QUERY_SPECIAL_CONTEXT=0x10,FLOW_TABLE_COMMANDS=0x20,QP_COMMANDS=0x40,SET_ROCE_ADDRESS=0x200,QUERY_ROCE_ADDRESS=0x400,GEN_OBJ_CMD_NVME_SQ=0x800,GEN_OBJ_CMD_NVME_CQ=0x1000,GEN_OBJ_CMD_NVME_DEVICE_EUMULATION=0x2000,NVME_NAMESPACE=0x4000,PD=0x8000" descr="" />
+	<field name="vhca_tunnel_commands"            offset="0xf0.0"   size="0x8.0" subnode="uint64" enum="INIT_HCA=0x1,TEARDOWN_HCA=0x2,ENABLE_HCA=0x4,DISABLE_HCA=0x8,QUERY_SPECIAL_CONTEXT=0x10,FLOW_TABLE_COMMANDS=0x20,QP_COMMANDS=0x40,SET_ROCE_ADDRESS=0x200,QUERY_ROCE_ADDRESS=0x400,GEN_OBJ_CMD_NVME_SQ=0x800,GEN_OBJ_CMD_NVME_CQ=0x1000,GEN_OBJ_CMD_NVME_DEVICE_EUMULATION=0x2000,NVME_NAMESPACE=0x4000,PD=0x8000" access="RW" descr="" />
 	<field name="match_definer_format_supported"  offset="0xf8.0"   size="0x8.0" subnode="uint64" access="RW" descr="" />
 </node>
 
 <node name="crypto_caps"                          size="0x100.0" descr="" >
-	<field name="wrapped_import_method"           offset="0x0.0"    size="0x0.8" access="RW" enum="TLS=0x1,IPSEC=0x2,AES_XTS=0x4,MACSEC=0x8" descr="" />
+	<field name="wrapped_import_method"           offset="0x0.0"    size="0x0.8" enum="TLS=0x1,IPSEC=0x2,AES_XTS=0x4,MACSEC=0x8" access="RW" descr="" />
 	<field name="int_kek_auto_size"               offset="0x0.8"    size="0x0.4" access="RW" descr="" />
 	<field name="sw_wrapped_dek_key_purpose"      offset="0x0.12"   size="0x0.1" access="RW" descr="" />
 	<field name="large_mtu_tweak_64"              offset="0x0.15"   size="0x0.1" access="RW" descr="" />
@@ -724,11 +724,11 @@
 	<field name="log_dek_max_alloc"               offset="0x4.24"   size="0x0.5" access="RW" descr="" />
 	<field name="num_nv_credentials"              offset="0x8.0"    size="0x0.8" access="RW" descr="" />
 	<field name="num_nv_import_keks"              offset="0x8.8"    size="0x0.8" access="RW" descr="" />
-	<field name="failed_selftests"                offset="0x8.16"   size="0x0.16" access="RW" enum="test_aes_gcm=0x1,test_aes_ecb=0x2,test_aes_xts=0x4,test_hmac_sha=0x8,test_sha=0x10" descr="" />
-	<field name="sw_wrapped_dek"                  offset="0xc.0"    size="0x0.16" access="RW" enum="TLS=0x2,IPSEC=0x4,AES_XTS=0x8,MACSEC=0x10,GCM_mem2mem=0x20,PSP=0x40" descr="" />
+	<field name="failed_selftests"                offset="0x8.16"   size="0x0.16" enum="test_aes_gcm=0x1,test_aes_ecb=0x2,test_aes_xts=0x4,test_hmac_sha=0x8,test_sha=0x10" access="RW" descr="" />
+	<field name="sw_wrapped_dek"                  offset="0xc.0"    size="0x0.16" enum="TLS=0x2,IPSEC=0x4,AES_XTS=0x8,MACSEC=0x10,GCM_mem2mem=0x20,PSP=0x40" access="RW" descr="" />
 	<field name="log_max_num_int_kek"             offset="0xc.16"   size="0x0.5" access="RW" descr="" />
 	<field name="log_dek_granularity"             offset="0xc.24"   size="0x0.5" access="RW" descr="" />
-	<field name="fips_module_name_selector"       offset="0x10.0"   size="0x4.0" access="RW" enum="NO_FIPS=0x0,Nvidia_BlueField3_Datapath_Acceleration_Crypto=0x1" descr="" />
+	<field name="fips_module_name_selector"       offset="0x10.0"   size="0x4.0" enum="NO_FIPS=0x0,Nvidia_BlueField3_Datapath_Acceleration_Crypto=0x1" access="RW" descr="" />
 	<field name="fips_module_version_major"       offset="0x14.0"   size="0x4.0" access="RW" descr="" />
 	<field name="fips_module_version_minor"       offset="0x18.0"   size="0x4.0" access="RW" descr="" />
 	<field name="log_crypto_mmo_max_size"         offset="0x20.16"  size="0x0.6" access="RW" descr="" />
@@ -757,7 +757,7 @@
 	<field name="health_mon_rx_activity"          offset="0x4.29"   size="0x0.1" access="RW" descr="" />
 	<field name="repetitive"                      offset="0x4.30"   size="0x0.1" access="RW" descr="" />
 	<field name="single"                          offset="0x4.31"   size="0x0.1" access="RW" descr="" />
-	<field name="diagnostic_counter"              offset="0x40.0"   size="0x4.0" subnode="diagnostic_cntr_layout" access="RW" high_bound="VARIABLE" low_bound="0" descr="" />
+	<field name="diagnostic_counter"              offset="0x40.0"   size="0x4.0" subnode="diagnostic_cntr_layout" low_bound="0" high_bound="VARIABLE" access="RW" descr="" />
 </node>
 
 <node name="device_emulation_cap"                 size="0x100.0" descr="" >
@@ -796,9 +796,9 @@
 <node name="device_mem_cap"                       size="0x100.0" descr="" >
 	<field name="memic"                           offset="0x0.31"   size="0x0.1" access="RW" descr="" />
 	<field name="log_max_memic_addr_alignment"    offset="0x4.0"    size="0x0.8" access="RW" descr="" />
-	<field name="memic_atomic_test_and_set"       offset="0x4.8"    size="0x0.8" access="RW" enum="size_1Byte=0x1,size_2Byte=0x2,size_4Byte=0x4,size_8Byte=0x8,size_16Byte=0x10" descr="" />
+	<field name="memic_atomic_test_and_set"       offset="0x4.8"    size="0x0.8" enum="size_1Byte=0x1,size_2Byte=0x2,size_4Byte=0x4,size_8Byte=0x8,size_16Byte=0x10" access="RW" descr="" />
 	<field name="log_min_memic_alloc_size"        offset="0x4.16"   size="0x0.5" access="RW" descr="" />
-	<field name="memic_atomic_increment"          offset="0x4.24"   size="0x0.8" access="RW" enum="size_1Byte=0x1,size_2Byte=0x2,size_4Byte=0x4,size_8Byte=0x8,size_16Byte=0x10" descr="" />
+	<field name="memic_atomic_increment"          offset="0x4.24"   size="0x0.8" enum="size_1Byte=0x1,size_2Byte=0x2,size_4Byte=0x4,size_8Byte=0x8,size_16Byte=0x10" access="RW" descr="" />
 	<field name="memic_bar_start_addr"            offset="0x8.0"    size="0x8.0" subnode="uint64" access="RW" descr="" />
 	<field name="memic_bar_size"                  offset="0x10.0"   size="0x4.0" access="RW" descr="" />
 	<field name="max_memic_size"                  offset="0x14.0"   size="0x4.0" access="RW" descr="" />
@@ -811,7 +811,7 @@
 	<field name="log_indirect_encap_sw_icm_size"  offset="0x24.24"  size="0x0.8" access="RW" descr="" />
 	<field name="header_modify_sw_icm_start_address" offset="0x28.0" size="0x8.0" subnode="uint64" access="RW" descr="" />
 	<field name="header_modify_pattern_sw_icm_start_address" offset="0x38.0" size="0x8.0" subnode="uint64" access="RW" descr="" />
-	<field name="memic_operations"                offset="0x40.0"   size="0x4.0" access="RW" enum="MEMIC_ATOMIC_INCREMENT=0x0,MEMIC_ATOMIC_TEST_AND_SET=0x1" descr="" />
+	<field name="memic_operations"                offset="0x40.0"   size="0x4.0" enum="MEMIC_ATOMIC_INCREMENT=0x0,MEMIC_ATOMIC_TEST_AND_SET=0x1" access="RW" descr="" />
 	<field name="indirect_encap_sw_icm_start_address" offset="0x48.0" size="0x8.0" subnode="uint64" access="RW" descr="" />
 	<field name="indirect_encap_icm_base"         offset="0x50.0"   size="0x8.0" subnode="uint64" access="RW" descr="" />
 </node>
@@ -835,7 +835,7 @@
 	<field name="nic_vport_port_guid_modify"      offset="0x0.0"    size="0x0.1" access="RW" descr="" />
 	<field name="nic_vport_node_guid_modify"      offset="0x0.1"    size="0x0.1" access="RW" descr="" />
 	<field name="merged_eswitch"                  offset="0x0.2"    size="0x0.1" access="RO" descr="" />
-	<field name="counter_eswitch_affinity"        offset="0x0.3"    size="0x0.1" access="RW" enum="SOURCE_ESWITCH=0x0,FLOW_ESWITCH=0x1" descr="" />
+	<field name="counter_eswitch_affinity"        offset="0x0.3"    size="0x0.1" enum="SOURCE_ESWITCH=0x0,FLOW_ESWITCH=0x1" access="RW" descr="" />
 	<field name="ecpf_vport_exists"               offset="0x0.4"    size="0x0.1" access="RW" descr="" />
 	<field name="fdb_single_tir_destination"      offset="0x0.5"    size="0x0.1" access="RW" descr="" />
 	<field name="esw_functions_changed"           offset="0x0.6"    size="0x0.1" access="RW" descr="" />
@@ -895,7 +895,7 @@
 	<field name="dpa_coredump_type"               offset="0x10.24"  size="0x0.8" access="RW" descr="" />
 	<field name="max_dpa_processes"               offset="0x14.0"   size="0x0.12" access="RW" descr="" />
 	<field name="dpa_mem_crash_dump"              offset="0x14.12"  size="0x0.1" access="RW" descr="" />
-	<field name="dpa_platform_version"            offset="0x14.16"  size="0x0.16" access="RW" enum="DPA_RESRVED=0x0,DPA_PLATFORM_V10=0x100,DPA_PLATFORM_V11=0x101,DPA_PLATFORM_V20=0x200,DPA_PLATFORM_V30=0x300,DPA_PLATFORM_V31=0x301,DPA_PLATFORM_V40=0x400,DPA_UNSUPPORTED=0xffff" descr="" />
+	<field name="dpa_platform_version"            offset="0x14.16"  size="0x0.16" enum="DPA_RESRVED=0x0,DPA_PLATFORM_V10=0x100,DPA_PLATFORM_V11=0x101,DPA_PLATFORM_V20=0x200,DPA_PLATFORM_V30=0x300,DPA_PLATFORM_V31=0x301,DPA_PLATFORM_V40=0x400,DPA_UNSUPPORTED=0xffff" access="RW" descr="" />
 	<field name="dpa_os_api_version"              offset="0x18.0"   size="0x4.0" access="RW" descr="" />
 	<field name="dpa_os_api_version_min"          offset="0x1c.0"   size="0x4.0" access="RW" descr="" />
 	<field name="e_prog_error_message_size_min"   offset="0x20.0"   size="0x4.0" access="RW" descr="" />
@@ -916,7 +916,7 @@
 	<field name="paso_handler_error_message"      offset="0x100.29" size="0x0.1" access="RW" descr="" />
 	<field name="paso_handler_auth"               offset="0x100.30" size="0x0.1" access="RW" descr="" />
 	<field name="paso"                            offset="0x100.31" size="0x0.1" access="RW" descr="" />
-	<field name="paso_platform_version"           offset="0x104.16" size="0x0.16" access="RW" enum="PASO_RESERVED=0x0,PASO_PLATFORM_V10=0x400,PASO_UNSUPPORTED=0xffff" descr="" />
+	<field name="paso_platform_version"           offset="0x104.16" size="0x0.16" enum="PASO_RESERVED=0x0,PASO_PLATFORM_V10=0x400,PASO_UNSUPPORTED=0xffff" access="RW" descr="" />
 	<field name="paso_input_registers"            offset="0x108.0"  size="0x4.0" access="RW" descr="" />
 	<field name="paso_output_registers"           offset="0x10c.0"  size="0x4.0" access="RW" descr="" />
 	<field name="paso_handler_num_max"            offset="0x140.16" size="0x0.16" access="RW" descr="" />
@@ -928,11 +928,11 @@
 </node>
 
 <node name="event_capabilities"                   size="0x100.0" descr="" >
-	<field name="user_affiliated_events_63_0"     offset="0x0.0"    size="0x8.0" subnode="uint64" access="RW" enum="Path_Migrated_Succeeded=0x2,Communication_Established=0x4,Send_Queue_Drained=0x8,CQ_Error=0x10,Local_WQ_Catastrophic_Error=0x20,Path_Migration_Failed=0x80,Invalid_Request_Local_WQ_Error=0x10000,Local_Access_Violation_WQ_Error=0x20000,Local_SRQ_Catastrophic_Error=0x40000,Last_WQE_Reached=0x80000,SRQ_Limit=0x100000,XRQ_ERROR=0x1000000,DCT_All_Connections_Closed=0x10000000,DCT_Access_Key_Violation=0x20000000,OBJECT_CHANGE_EVENT=0x80" descr="" />
+	<field name="user_affiliated_events_63_0"     offset="0x0.0"    size="0x8.0" subnode="uint64" enum="Path_Migrated_Succeeded=0x2,Communication_Established=0x4,Send_Queue_Drained=0x8,CQ_Error=0x10,Local_WQ_Catastrophic_Error=0x20,Path_Migration_Failed=0x80,Invalid_Request_Local_WQ_Error=0x10000,Local_Access_Violation_WQ_Error=0x20000,Local_SRQ_Catastrophic_Error=0x40000,Last_WQE_Reached=0x80000,SRQ_Limit=0x100000,XRQ_ERROR=0x1000000,DCT_All_Connections_Closed=0x10000000,DCT_Access_Key_Violation=0x20000000,OBJECT_CHANGE_EVENT=0x80" access="RW" descr="" />
 	<field name="user_affiliated_events_127_64"   offset="0x8.0"    size="0x8.0" subnode="uint64" access="RW" descr="" />
 	<field name="user_affiliated_events_191_128"  offset="0x10.0"   size="0x8.0" subnode="uint64" access="RW" descr="" />
 	<field name="user_affiliated_events_255_192"  offset="0x18.0"   size="0x8.0" subnode="uint64" access="RW" descr="" />
-	<field name="user_unaffiliated_events_63_0"   offset="0x20.0"   size="0x8.0" subnode="uint64" access="RW" enum="Port_State_Change=0x200,Nic_Vport_Change=0x2000,HOST_NET_FUNCTIONS_CHANGED=0x4000,Port_Module_Event=0x400000,Temp_Warning_Event=0x800000,PPS_Event=0x20,General_Notification_Event=0x4" descr="" />
+	<field name="user_unaffiliated_events_63_0"   offset="0x20.0"   size="0x8.0" subnode="uint64" enum="Port_State_Change=0x200,Nic_Vport_Change=0x2000,HOST_NET_FUNCTIONS_CHANGED=0x4000,Port_Module_Event=0x400000,Temp_Warning_Event=0x800000,PPS_Event=0x20,General_Notification_Event=0x4" access="RW" descr="" />
 	<field name="user_unaffiliated_events_127_64" offset="0x28.0"   size="0x8.0" subnode="uint64" access="RW" descr="" />
 	<field name="user_unaffiliated_events_191_128" offset="0x30.0"  size="0x8.0" subnode="uint64" access="RW" descr="" />
 	<field name="user_unaffiliated_events_255_192" offset="0x38.0"  size="0x8.0" subnode="uint64" access="RW" descr="" />
@@ -961,7 +961,7 @@
 	<field name="fdb_multi_path_any_vport"        offset="0x0.16"   size="0x0.1" access="RW" descr="" />
 	<field name="fdb_multi_path_any_table_limit_regc" offset="0x0.17" size="0x0.1" access="RW" descr="" />
 	<field name="fdb_uplink_hairpin"              offset="0x0.18"   size="0x0.1" access="RO" descr="" />
-	<field name="fdb_to_vport_reg_c_id"           offset="0x0.24"   size="0x0.8" access="RW" enum="REG_C_0=0x1,REG_C_1=0x2,REG_C_2=0x4,REG_C_3=0x8,REG_C_4=0x10,REG_C_5=0x20,REG_C_6=0x40,REG_C_7=0x80" descr="" />
+	<field name="fdb_to_vport_reg_c_id"           offset="0x0.24"   size="0x0.8" enum="REG_C_0=0x1,REG_C_1=0x2,REG_C_2=0x4,REG_C_3=0x8,REG_C_4=0x10,REG_C_5=0x20,REG_C_6=0x40,REG_C_7=0x80" access="RW" descr="" />
 	<field name="flow_table_properties_nic_esw_fdb" offset="0x40.0" size="0x40.0" subnode="flow_table_prop_layout" access="RW" descr="" />
 	<field name="flow_table_properties_esw_acl_ingress" offset="0x80.0" size="0x40.0" subnode="flow_table_prop_layout" access="RW" descr="" />
 	<field name="flow_table_properties_esw_acl_egress" offset="0xc0.0" size="0x40.0" subnode="flow_table_prop_layout" access="RW" descr="" />
@@ -1339,7 +1339,7 @@
 	<field name="max_generic_device_types"        offset="0x4.24"   size="0x0.8" access="RW" descr="" />
 	<field name="max_bar_regions_per_bar"         offset="0x8.0"    size="0x0.16" access="RW" descr="" />
 	<field name="max_bar_regions_per_device_type" offset="0x8.16"   size="0x0.16" access="RW" descr="" />
-	<field name="vendor_specific_cap_type_support" offset="0xc.0"   size="0x0.8" access="RW" enum="VSC=0x1,VSEC=0x2" descr="" />
+	<field name="vendor_specific_cap_type_support" offset="0xc.0"   size="0x0.8" enum="VSC=0x1,VSEC=0x2" access="RW" descr="" />
 	<field name="max_vsc_total_size"              offset="0xc.8"    size="0x0.8" access="RW" descr="" />
 	<field name="max_vsec_total_size"             offset="0xc.16"   size="0x0.16" access="RW" descr="" />
 	<field name="max_num_msix_per_device"         offset="0x14.0"   size="0x0.16" access="RW" descr="" />
@@ -1425,7 +1425,7 @@
 	<field name="migration_state"                 offset="0x18.6"   size="0x0.1" access="RW" descr="" />
 	<field name="multiplane"                      offset="0x18.7"   size="0x0.1" access="RW" descr="" />
 	<field name="log_conn_track_max_alloc"        offset="0x18.8"   size="0x0.5" access="RW" descr="" />
-	<field name="sf_eq_usage"                     offset="0x18.13"  size="0x0.1" access="RW" enum="MINIMAL_USE=0x0,UNLIMITED=0x1" descr="" />
+	<field name="sf_eq_usage"                     offset="0x18.13"  size="0x0.1" enum="MINIMAL_USE=0x0,UNLIMITED=0x1" access="RW" descr="" />
 	<field name="multiplane_sq"                   offset="0x18.14"  size="0x0.1" access="RW" descr="" />
 	<field name="migration_in_chunks"             offset="0x18.15"  size="0x0.1" access="RW" descr="" />
 	<field name="log_conn_track_granularity"      offset="0x18.16"  size="0x0.5" access="RW" descr="" />
@@ -1436,8 +1436,8 @@
 	<field name="bsf_v2"                          offset="0x18.29"  size="0x0.1" access="RW" descr="" />
 	<field name="non_tunnel_reformat"             offset="0x18.30"  size="0x0.1" access="RW" descr="" />
 	<field name="multi_sl_qp"                     offset="0x18.31"  size="0x0.1" access="RW" descr="" />
-	<field name="cross_vhca_object_to_object_supported" offset="0x1c.0" size="0x4.0" access="RW" enum="local_cq_to_remote_dpa_umem=0x1,local_sq_to_remote_dpa_umem=0x2,local_rq_to_remote_dpa_umem=0x4,local_qp_to_remote_dpa_umem=0x8,local_cq_to_remote_dpa_thread=0x10,local_nvme_sq_be_remote_nvme_sq=0x20,local_dpa_window_to_remote_pd=0x40,local_dpa_outbox_to_remote_uar=0x80,local_mkey_to_remote_mkey=0x100,local_cq_to_remote_emulated_dev_eq=0x200,Local_stc_to_remote_tir=0x400,Local_stc_to_remote_flow_table=0x800,Local_rtc_to_remote_flow_table=0x1000,Local_flow_table_to_remote_rtc=0x2000,local_flow_table_rtc_vld_to_remote_flow_table_miss=0x4000,local_cq_to_remote_dpa_uar=0x8000,local_sq_to_remote_dpa_uar=0x10000,local_rq_to_remote_dpa_uar=0x20000,local_qp_to_remote_dpa_uar=0x40000,local_flow_table_to_remote_flow_table_miss=0x80000,local_flow_table_root_to_remote_flow_table=0x100000,local_decrypt_action_to_remote_prog_master_key=0x200000" descr="" />
-	<field name="allowed_object_for_other_vhca_access" offset="0x20.0" size="0x8.0" subnode="uint64" access="RW" enum="PD=0x1,UAR=0x2,MKEY=0x4,UMEM=0x8,EQ=0x10,NVME_SQ=0x80,TIR=0x100,FLOW_TABLE=0x200,RTC=0x400,EMULATED_DEV_EQ=0x800,PROG_MASTER_KEY=0x1000,DPA_THREAD=0x800,DPA_UAR=0x1000" descr="" />
+	<field name="cross_vhca_object_to_object_supported" offset="0x1c.0" size="0x4.0" enum="local_cq_to_remote_dpa_umem=0x1,local_sq_to_remote_dpa_umem=0x2,local_rq_to_remote_dpa_umem=0x4,local_qp_to_remote_dpa_umem=0x8,local_cq_to_remote_dpa_thread=0x10,local_nvme_sq_be_remote_nvme_sq=0x20,local_dpa_window_to_remote_pd=0x40,local_dpa_outbox_to_remote_uar=0x80,local_mkey_to_remote_mkey=0x100,local_cq_to_remote_emulated_dev_eq=0x200,Local_stc_to_remote_tir=0x400,Local_stc_to_remote_flow_table=0x800,Local_rtc_to_remote_flow_table=0x1000,Local_flow_table_to_remote_rtc=0x2000,local_flow_table_rtc_vld_to_remote_flow_table_miss=0x4000,local_cq_to_remote_dpa_uar=0x8000,local_sq_to_remote_dpa_uar=0x10000,local_rq_to_remote_dpa_uar=0x20000,local_qp_to_remote_dpa_uar=0x40000,local_flow_table_to_remote_flow_table_miss=0x80000,local_flow_table_root_to_remote_flow_table=0x100000,local_decrypt_action_to_remote_prog_master_key=0x200000" access="RW" descr="" />
+	<field name="allowed_object_for_other_vhca_access" offset="0x20.0" size="0x8.0" subnode="uint64" enum="PD=0x1,UAR=0x2,MKEY=0x4,UMEM=0x8,EQ=0x10,NVME_SQ=0x80,TIR=0x100,FLOW_TABLE=0x200,RTC=0x400,EMULATED_DEV_EQ=0x800,PROG_MASTER_KEY=0x1000,DPA_THREAD=0x800,DPA_UAR=0x1000" access="RW" descr="" />
 	<field name="introspection_mkey"              offset="0x28.0"   size="0x4.0" access="RW" descr="" />
 	<field name="log_ec_mmo_max_dst"              offset="0x2c.0"   size="0x0.5" access="RW" descr="" />
 	<field name="multiplane_qp_rts2rts"           offset="0x2c.6"   size="0x0.1" access="RW" descr="" />
@@ -1455,12 +1455,12 @@
 	<field name="sync_driver_version"             offset="0x2c.30"  size="0x0.1" access="RW" descr="" />
 	<field name="ec_mmo_qp"                       offset="0x2c.31"  size="0x0.1" access="RW" descr="" />
 	<field name="sync_driver_actions"             offset="0x30.0"   size="0x4.0" access="RW" descr="" />
-	<field name="execute_aso_type"                offset="0x34.0"   size="0x0.16" access="RW" enum="IPSEC=0x1,CONN_TRACK=0x2,FLOW_METER=0x4,FLOW_HIT=0x10,MACSEC=0x20,FLOW_ENTROPY=0x80,QUEUE_MNG=0x100,URISC_MEM=0x200,FLOW_CRYPTO=0x800,PASO_STATE=0x1000,FIFO_ASO=0x2000,COUNTER_ASO=0x8000" descr="" />
+	<field name="execute_aso_type"                offset="0x34.0"   size="0x0.16" enum="IPSEC=0x1,CONN_TRACK=0x2,FLOW_METER=0x4,FLOW_HIT=0x10,MACSEC=0x20,FLOW_ENTROPY=0x80,QUEUE_MNG=0x100,URISC_MEM=0x200,FLOW_CRYPTO=0x800,PASO_STATE=0x1000,FIFO_ASO=0x2000,COUNTER_ASO=0x8000" access="RW" descr="" />
 	<field name="min_mkey_log_entity_size"        offset="0x34.16"  size="0x0.5" access="RW" descr="" />
 	<field name="format_select_dw_8_6_ext"        offset="0x34.21"  size="0x0.1" access="RW" descr="" />
 	<field name="provider_id_ex_valid"            offset="0x34.22"  size="0x0.1" access="RW" descr="" />
 	<field name="memory_slow_release"             offset="0x34.23"  size="0x0.1" access="RW" descr="" />
-	<field name="flow_table_type_2_type"          offset="0x34.24"  size="0x0.8" access="RW" enum="NIC_RX_2_NIC_RX_RDMA=0x1,NIC_TX_RDNA_2_NIC_TX=0x2,NIC_TX_2_FDB=0x4" descr="" />
+	<field name="flow_table_type_2_type"          offset="0x34.24"  size="0x0.8" enum="NIC_RX_2_NIC_RX_RDMA=0x1,NIC_TX_RDNA_2_NIC_TX=0x2,NIC_TX_2_FDB=0x4" access="RW" descr="" />
 	<field name="general_obj_types_127_64"        offset="0x38.0"   size="0x8.0" subnode="uint64" access="RW" descr="" />
 	<field name="repeated_mkey_v2"                offset="0x40.0"   size="0x4.0" access="RW" descr="" />
 	<field name="reserved_gid_index"              offset="0x44.0"   size="0x0.16" access="RW" descr="" />
@@ -1479,7 +1479,7 @@
 	<field name="format_select_dw_gtpu_dw_2"      offset="0x50.8"   size="0x0.8" access="RW" descr="" />
 	<field name="format_select_dw_gtpu_dw_1"      offset="0x50.16"  size="0x0.8" access="RW" descr="" />
 	<field name="format_select_dw_gtpu_dw_0"      offset="0x50.24"  size="0x0.8" access="RW" descr="" />
-	<field name="generate_wqe_type"               offset="0x54.0"   size="0x4.0" access="RW" enum="FLOW_UPDATE=0x2" descr="" />
+	<field name="generate_wqe_type"               offset="0x54.0"   size="0x4.0" enum="FLOW_UPDATE=0x2" access="RW" descr="" />
 	<field name="log_max_rq_hairpin_data_buffer_locked_size" offset="0x58.0" size="0x0.5" access="RW" descr="" />
 	<field name="log_max_total_hairpin_data_buffer_locked_size" offset="0x58.8" size="0x0.5" access="RW" descr="" />
 	<field name="max_enh_strwq_supported_profile" offset="0x58.16"  size="0x0.16" access="RW" descr="" />
@@ -1487,11 +1487,11 @@
 	<field name="enh_strwq_max_headroom"          offset="0x5c.8"   size="0x0.8" access="RW" descr="" />
 	<field name="enh_strwq_max_log_page_size"     offset="0x5c.16"  size="0x0.5" access="RW" descr="" />
 	<field name="pcc_np_config_handover_en"       offset="0x5c.21"  size="0x0.1" access="RW" descr="" />
-	<field name="match_select_ib_l4_ver"          offset="0x5c.22"  size="0x0.2" access="RW" enum="IB_L4_V1=0x0,IB_L4_V2=0x1,IB_L4_V3=0x3" descr="" />
+	<field name="match_select_ib_l4_ver"          offset="0x5c.22"  size="0x0.2" enum="IB_L4_V1=0x0,IB_L4_V2=0x1,IB_L4_V3=0x3" access="RW" descr="" />
 	<field name="log_max_send_dbr_less_qp_sq"     offset="0x5c.24"  size="0x0.5" access="RW" descr="" />
 	<field name="send_dbr_mode_no_dbr_ext"        offset="0x5c.30"  size="0x0.1" access="RW" descr="" />
 	<field name="send_dbr_mode_no_dbr_int"        offset="0x5c.31"  size="0x0.1" access="RW" descr="" />
-	<field name="migration_tag_version_0_eq"      offset="0x60.0"   size="0x10.0" access="RW" high_bound="3" low_bound="0" descr="" />
+	<field name="migration_tag_version_0_eq"      offset="0x60.0"   size="0x10.0" low_bound="0" high_bound="3" access="RW" descr="" />
 	<field name="ec_vf_base_vport_number"         offset="0x70.0"   size="0x0.16" access="RW" descr="" />
 	<field name="min_mkey_log_entity_size_fixed_buffer" offset="0x70.16" size="0x0.5" access="RW" descr="" />
 	<field name="log_max_hairpin_wqe_num"         offset="0x70.24"  size="0x0.5" access="RW" descr="" />
@@ -1511,7 +1511,7 @@
 	<field name="log_min_emu_db_size"             offset="0x7c.20"  size="0x0.3" access="RW" descr="" />
 	<field name="log_max_emu_stride_size"         offset="0x7c.24"  size="0x0.4" access="RW" descr="" />
 	<field name="log_min_emu_stride_size"         offset="0x7c.28"  size="0x0.4" access="RW" descr="" />
-	<field name="return_reg_id"                   offset="0x80.0"   size="0x0.16" access="RW" enum="REG_C_0=0x1,REG_C_1=0x2,REG_C_2=0x4,REG_C_3=0x8,REG_C_4=0x10,REG_C_5=0x20,REG_C_6=0x40,REG_C_7=0x80,REG_C_8=0x100,REG_C_9=0x200,REG_C_10=0x400,REG_C_11=0x800,REG_C_12=0x1000,REG_C_13=0x2000,REG_C_14=0x4000,REG_C_15=0x8000" descr="" />
+	<field name="return_reg_id"                   offset="0x80.0"   size="0x0.16" enum="REG_C_0=0x1,REG_C_1=0x2,REG_C_2=0x4,REG_C_3=0x8,REG_C_4=0x10,REG_C_5=0x20,REG_C_6=0x40,REG_C_7=0x80,REG_C_8=0x100,REG_C_9=0x200,REG_C_10=0x400,REG_C_11=0x800,REG_C_12=0x1000,REG_C_13=0x2000,REG_C_14=0x4000,REG_C_15=0x8000" access="RW" descr="" />
 	<field name="max_pcc_np_queues"               offset="0x80.16"  size="0x0.8" access="RW" descr="" />
 	<field name="pcc_num_probe_slot"              offset="0x80.24"  size="0x0.3" access="RW" descr="" />
 	<field name="rdma_telemetry"                  offset="0x80.27"  size="0x0.1" access="RW" descr="" />
@@ -1520,7 +1520,7 @@
 	<field name="min_mkey_log_entity_size_fixed_buffer_valid" offset="0x80.30" size="0x0.1" access="RW" descr="" />
 	<field name="cqc_create_armed"                offset="0x80.31"  size="0x0.1" access="RW" descr="" />
 	<field name="flow_table_hash_type"            offset="0x84.0"   size="0x0.4" access="RW" descr="" />
-	<field name="encap_entropy_hash_type"         offset="0x84.4"   size="0x0.4" access="RW" enum="INNER_CRC=0x0" descr="" />
+	<field name="encap_entropy_hash_type"         offset="0x84.4"   size="0x0.4" enum="INNER_CRC=0x0" access="RW" descr="" />
 	<field name="postpone_connected_qp_timeout_max_num_address" offset="0x84.8" size="0x0.8" access="RW" descr="" />
 	<field name="gen_cqe_reg_count"               offset="0x84.16"  size="0x0.6" access="RW" descr="" />
 	<field name="gen_cqe_start_reg"               offset="0x84.24"  size="0x0.6" access="RW" descr="" />
@@ -1534,7 +1534,7 @@
 	<field name="rdma_telemetry_max_num_vport_range" offset="0x8c.24" size="0x0.4" access="RW" descr="" />
 	<field name="pcc_steering_log_update_wq_size" offset="0x8c.28"  size="0x0.3" access="RW" descr="" />
 	<field name="pcc_steering_ext"                offset="0x8c.31"  size="0x0.1" access="RW" descr="" />
-	<field name="migration_tag_version_0_geq"     offset="0x90.0"   size="0x10.0" access="RW" high_bound="3" low_bound="0" descr="" />
+	<field name="migration_tag_version_0_geq"     offset="0x90.0"   size="0x10.0" low_bound="0" high_bound="3" access="RW" descr="" />
 	<field name="rdma_telemetry_notification_type" offset="0xa0.0"  size="0x8.0" subnode="uint64" access="RW" descr="" />
 	<field name="tool_partial_cap"                offset="0xa8.0"   size="0x4.0" access="RW" descr="" />
 	<field name="aso32_take_from_reg"             offset="0xac.0"   size="0x0.16" access="RW" descr="" />
@@ -1543,7 +1543,7 @@
 	<field name="aux_task_service_log_max_rbs"    offset="0xb0.8"   size="0x0.8" access="RW" descr="" />
 	<field name="aux_task_service_profile"        offset="0xb0.16"  size="0x0.16" access="RW" descr="" />
 	<field name="flow_entropy_aso_granularity"    offset="0xb4.0"   size="0x0.5" access="RW" descr="" />
-	<field name="proxy_cmd_tunnel_profile"        offset="0xb4.8"   size="0x0.8" access="RW" enum="RETX_1=0x1,ALL_CMDS=0x2,RETX_2=0x4" descr="" />
+	<field name="proxy_cmd_tunnel_profile"        offset="0xb4.8"   size="0x0.8" enum="RETX_1=0x1,ALL_CMDS=0x2,RETX_2=0x4" access="RW" descr="" />
 	<field name="conn_track_aso_32_num_log_max"   offset="0xb4.16"  size="0x0.6" access="RW" descr="" />
 	<field name="load_balance_id"                 offset="0xb4.24"  size="0x0.4" access="RW" descr="" />
 	<field name="delegate_vhca_management_profiles" offset="0xb8.0" size="0x0.16" access="RW" descr="" />
@@ -1580,12 +1580,12 @@
 	<field name="fifo_aso_ctrl_tail_offset"       offset="0xd4.8"   size="0x0.5" access="RW" descr="" />
 	<field name="fifo_aso_ctrl_head_size"         offset="0xd4.16"  size="0x0.5" access="RW" descr="" />
 	<field name="fifo_aso_ctrl_head_offset"       offset="0xd4.24"  size="0x0.5" access="RW" descr="" />
-	<field name="return_reg_id_47_16"             offset="0xd8.0"   size="0x4.0" access="RW" enum="REG_C_16=0x1,REG_C_17=0x2,REG_C_18=0x4,REG_C_19=0x8,REG_C_20=0x10,REG_C_21=0x20,REG_C_22=0x40,REG_C_23=0x80,REG_C_24=0x100,REG_C_25=0x200,REG_C_26=0x400,REG_C_27=0x800,REG_C_28=0x1000,REG_C_29=0x2000,REG_C_30=0x4000,REG_C_31=0x8000,REG_C_32=0x10000,REG_C_33=0x20000,REG_C_34=0x40000,REG_C_35=0x80000,REG_C_36=0x100000,REG_C_37=0x200000,REG_C_38=0x400000,REG_C_39=0x800000,REG_C_40=0x1000000,REG_C_41=0x2000000,REG_C_42=0x4000000,REG_C_43=0x8000000,REG_C_44=0x10000000,REG_C_45=0x20000000,REG_C_46=0x40000000,REG_C_47=0x80000000" descr="" />
+	<field name="return_reg_id_47_16"             offset="0xd8.0"   size="0x4.0" enum="REG_C_16=0x1,REG_C_17=0x2,REG_C_18=0x4,REG_C_19=0x8,REG_C_20=0x10,REG_C_21=0x20,REG_C_22=0x40,REG_C_23=0x80,REG_C_24=0x100,REG_C_25=0x200,REG_C_26=0x400,REG_C_27=0x800,REG_C_28=0x1000,REG_C_29=0x2000,REG_C_30=0x4000,REG_C_31=0x8000,REG_C_32=0x10000,REG_C_33=0x20000,REG_C_34=0x40000,REG_C_35=0x80000,REG_C_36=0x100000,REG_C_37=0x200000,REG_C_38=0x400000,REG_C_39=0x800000,REG_C_40=0x1000000,REG_C_41=0x2000000,REG_C_42=0x4000000,REG_C_43=0x8000000,REG_C_44=0x10000000,REG_C_45=0x20000000,REG_C_46=0x40000000,REG_C_47=0x80000000" access="RW" descr="" />
 	<field name="queue_mng_aso_granularity"       offset="0xdc.0"   size="0x0.5" access="RW" descr="" />
 	<field name="queue_mng_aso_32_alloc_log_max"  offset="0xdc.8"   size="0x0.6" access="RW" descr="" />
 	<field name="queue_mng_aso_32_num_log_max"    offset="0xdc.16"  size="0x0.6" access="RW" descr="" />
 	<field name="timer_stop_value_base_shift"     offset="0xdc.24"  size="0x0.4" access="RW" descr="" />
-	<field name="rtt_timestamp_format"            offset="0xdc.28"  size="0x0.4" access="RW" enum="RP_RTT_REQUEST_TX=0x1,NP_RTT_REQUEST_RX=0x2,NP_RTT_RESPONSE_TX=0x4,RP_RTT_RESPONSE_RX=0x8" descr="" />
+	<field name="rtt_timestamp_format"            offset="0xdc.28"  size="0x0.4" enum="RP_RTT_REQUEST_TX=0x1,NP_RTT_REQUEST_RX=0x2,NP_RTT_RESPONSE_TX=0x4,RP_RTT_RESPONSE_RX=0x8" access="RW" descr="" />
 	<field name="timer_granularity"               offset="0xe0.0"   size="0x0.5" access="RW" descr="" />
 	<field name="timer_alloc_log_max"             offset="0xe0.8"   size="0x0.6" access="RW" descr="" />
 	<field name="timer_num_log_max"               offset="0xe0.16"  size="0x0.6" access="RW" descr="" />
@@ -1616,7 +1616,7 @@
 <node name="hotplug_capabilities"                 size="0x100.0" descr="" >
 	<field name="max_hotplug_devices"             offset="0x0.0"    size="0x0.8" access="RW" descr="" />
 	<field name="log_max_bar_size"                offset="0x0.8"    size="0x0.8" access="RW" descr="" />
-	<field name="hotplug_device_types_supported"  offset="0x0.16"   size="0x0.16" access="RW" enum="NVME=0x1,VIRTIO_NET=0x2,VIRTIO_BLK=0x4,VIRTIO_FS=0x10,UPT=0x20,GENERIC_PCI_DEVICE=0x40,TLP=0x80" descr="" />
+	<field name="hotplug_device_types_supported"  offset="0x0.16"   size="0x0.16" enum="NVME=0x1,VIRTIO_NET=0x2,VIRTIO_BLK=0x4,VIRTIO_FS=0x10,UPT=0x20,GENERIC_PCI_DEVICE=0x40,TLP=0x80" access="RW" descr="" />
 	<field name="max_total_vfs"                   offset="0x4.0"    size="0x0.16" access="RW" descr="" />
 	<field name="dsp_index_info"                  offset="0x4.27"   size="0x0.1" access="RW" descr="" />
 	<field name="dsp_index_ready"                 offset="0x4.28"   size="0x0.1" access="RW" descr="" />
@@ -1710,7 +1710,7 @@
 	<field name="nvmf_error_message_size"         offset="0x18.0"   size="0x0.4" access="RW" descr="" />
 	<field name="nvmf_error_reporting"            offset="0x18.4"   size="0x0.1" access="RW" descr="" />
 	<field name="lossless_error_report"           offset="0x18.5"   size="0x0.1" access="RW" descr="" />
-	<field name="nvmf_error_filters"              offset="0x18.16"  size="0x0.16" access="RW" enum="report_CC_check_originated_errors=0x1,report_disk_originated_errors_with_more_bit=0x2,report_disk_originated_errors_without_more_bit=0x4,report_good_disk_completions=0x8" descr="" />
+	<field name="nvmf_error_filters"              offset="0x18.16"  size="0x0.16" enum="report_CC_check_originated_errors=0x1,report_disk_originated_errors_with_more_bit=0x2,report_disk_originated_errors_without_more_bit=0x4,report_good_disk_completions=0x8" access="RW" descr="" />
 	<field name="log_max_metadata_size"           offset="0x1c.0"   size="0x0.5" access="RW" descr="" />
 	<field name="log_max_num_pacers_per_port"     offset="0x1c.8"   size="0x0.4" access="RW" descr="" />
 	<field name="min_iorcsz"                      offset="0x20.0"   size="0x4.0" access="RW" descr="" />
@@ -1753,10 +1753,10 @@
 </node>
 
 <node name="parse_graph_node_cap"                 size="0x100.0" descr="" >
-	<field name="parse_graph_node_in"             offset="0x0.0"    size="0x4.0" access="RW" enum="HEAD=0x2,MAC=0x4,IP=0x8,GRE=0x10,UDP=0x20,MPLS=0x40,TCP=0x80,VXLAN_GPE=0x100,GENEVE=0x200,IPSEC_ESP=0x400,IPV4=0x800,IPV6=0x1000,PSP=0x2000" descr="" />
-	<field name="parse_graph_node_out"            offset="0x4.0"    size="0x4.0" access="RW" enum="HEAD=0x2,MAC=0x4,IP=0x8,GRE=0x10,UDP=0x20,MPLS=0x40,TCP=0x80,VXLAN_GPE=0x100,GENEVE=0x200,IPSEC_ESP=0x400,IPV4=0x800,IPV6=0x1000,PSP=0x2000" descr="" />
-	<field name="parse_graph_flow_match_sample_offset_mode" offset="0x8.0" size="0x0.16" access="RW" enum="FIXED_SIZE=0x1,EXPLICIT_FIELD=0x2,FIELD_LUT=0x8" descr="" />
-	<field name="parse_graph_header_length_mode"  offset="0x8.16"   size="0x0.16" access="RW" enum="FIXED_SIZE=0x1,EXPLICIT_FIELD=0x2,FIELD_LUT=0x8" descr="" />
+	<field name="parse_graph_node_in"             offset="0x0.0"    size="0x4.0" enum="HEAD=0x2,MAC=0x4,IP=0x8,GRE=0x10,UDP=0x20,MPLS=0x40,TCP=0x80,VXLAN_GPE=0x100,GENEVE=0x200,IPSEC_ESP=0x400,IPV4=0x800,IPV6=0x1000,PSP=0x2000" access="RW" descr="" />
+	<field name="parse_graph_node_out"            offset="0x4.0"    size="0x4.0" enum="HEAD=0x2,MAC=0x4,IP=0x8,GRE=0x10,UDP=0x20,MPLS=0x40,TCP=0x80,VXLAN_GPE=0x100,GENEVE=0x200,IPSEC_ESP=0x400,IPV4=0x800,IPV6=0x1000,PSP=0x2000" access="RW" descr="" />
+	<field name="parse_graph_flow_match_sample_offset_mode" offset="0x8.0" size="0x0.16" enum="FIXED_SIZE=0x1,EXPLICIT_FIELD=0x2,FIELD_LUT=0x8" access="RW" descr="" />
+	<field name="parse_graph_header_length_mode"  offset="0x8.16"   size="0x0.16" enum="FIXED_SIZE=0x1,EXPLICIT_FIELD=0x2,FIELD_LUT=0x8" access="RW" descr="" />
 	<field name="parse_graph_flow_match_sample_id_in_out" offset="0xc.0" size="0x0.1" access="RW" descr="" />
 	<field name="zero_size_flex_parser_supported" offset="0xc.1"    size="0x0.1" access="RW" descr="" />
 	<field name="parse_graph_tlv_option_enable"   offset="0xc.3"    size="0x0.1" access="RW" descr="" />
@@ -1773,7 +1773,7 @@
 	<field name="parse_graph_header_length_field_mask_width" offset="0x14.0" size="0x0.8" access="RW" descr="" />
 	<field name="max_num_sample_group"            offset="0x14.8"   size="0x0.5" access="RW" descr="" />
 	<field name="parse_graph_max_next_header_field_offset" offset="0x14.16" size="0x0.16" access="RW" descr="" />
-	<field name="parse_graph_tlv_option_length_mode" offset="0x18.16" size="0x0.16" access="RW" enum="FIXED_SIZE=0x1,EXPLICIT_FIELD=0x2,FIELD_LUT=0x8" descr="" />
+	<field name="parse_graph_tlv_option_length_mode" offset="0x18.16" size="0x0.16" enum="FIXED_SIZE=0x1,EXPLICIT_FIELD=0x2,FIELD_LUT=0x8" access="RW" descr="" />
 	<field name="parse_graph_tlv_option_max_type_field_size" offset="0x1c.0" size="0x0.8" access="RW" descr="" />
 	<field name="parse_graph_tlv_option_length_field_mask_width" offset="0x1c.8" size="0x0.8" access="RW" descr="" />
 	<field name="parse_graph_lut_entry_size"      offset="0x1c.16"  size="0x0.5" access="RW" descr="" />
@@ -1796,14 +1796,14 @@
 	<field name="scatter_fcs"                     offset="0x0.6"    size="0x0.1" access="RW" descr="" />
 	<field name="reg_umr_sq"                      offset="0x0.7"    size="0x0.1" access="RW" descr="" />
 	<field name="rss_ind_tbl_cap"                 offset="0x0.8"    size="0x0.4" access="RW" descr="" />
-	<field name="wqe_inline_mode"                 offset="0x0.12"   size="0x0.2" access="RW" enum="L2=0x0,vport_context=0x1,not_required=0x2" descr="" />
-	<field name="multi_pkt_send_wqe"              offset="0x0.14"   size="0x0.2" access="RW" enum="not_supported=0x0,Privileged=0x1" descr="" />
+	<field name="wqe_inline_mode"                 offset="0x0.12"   size="0x0.2" enum="L2=0x0,vport_context=0x1,not_required=0x2" access="RW" descr="" />
+	<field name="multi_pkt_send_wqe"              offset="0x0.14"   size="0x0.2" enum="not_supported=0x0,Privileged=0x1" access="RW" descr="" />
 	<field name="max_lso_cap"                     offset="0x0.16"   size="0x0.5" access="RW" descr="" />
 	<field name="self_lb_uc"                      offset="0x0.21"   size="0x0.1" access="RW" descr="" />
 	<field name="self_lb_mc"                      offset="0x0.22"   size="0x0.1" access="RW" descr="" />
 	<field name="self_lb_en_modifiable"           offset="0x0.23"   size="0x0.1" access="RW" descr="" />
 	<field name="wqe_vlan_insert"                 offset="0x0.24"   size="0x0.1" access="RW" descr="" />
-	<field name="lro_max_msg_sz_mode"             offset="0x0.25"   size="0x0.2" access="RW" enum="start_from_TCP_header=0x0,start_from_L2_header=0x1" descr="" />
+	<field name="lro_max_msg_sz_mode"             offset="0x0.25"   size="0x0.2" enum="start_from_TCP_header=0x0,start_from_L2_header=0x1" access="RW" descr="" />
 	<field name="lro_time_stamp"                  offset="0x0.27"   size="0x0.1" access="RW" descr="" />
 	<field name="lro_psh_flag"                    offset="0x0.28"   size="0x0.1" access="RW" descr="" />
 	<field name="lro_cap"                         offset="0x0.29"   size="0x0.1" access="RW" descr="" />
@@ -1831,7 +1831,7 @@
 	<field name="swp_csum"                        offset="0x4.30"   size="0x0.1" access="RW" descr="" />
 	<field name="swp"                             offset="0x4.31"   size="0x0.1" access="RW" descr="" />
 	<field name="lro_min_mss_size"                offset="0x8.0"    size="0x0.16" access="RW" descr="" />
-	<field name="packet_merge_timer_supported_periods" offset="0x30.0" size="0x10.0" access="RW" high_bound="3" low_bound="0" descr="" />
+	<field name="packet_merge_timer_supported_periods" offset="0x30.0" size="0x10.0" low_bound="0" high_bound="3" access="RW" descr="" />
 </node>
 
 <node name="port_selection_capabilities"          size="0x1000.0" descr="" >
@@ -1858,7 +1858,7 @@
 </node>
 
 <node name="qos_caps"                             size="0x100.0" descr="" >
-	<field name="flow_meter_reg_id"               offset="0x0.0"    size="0x0.8" access="RW" enum="REG_C_0=0x1,REG_C_1=0x2,REG_C_2=0x4,REG_C_3=0x8,REG_C_4=0x10,REG_C_5=0x20,REG_C_6=0x40,REG_C_7=0x80" descr="" />
+	<field name="flow_meter_reg_id"               offset="0x0.0"    size="0x0.8" enum="REG_C_0=0x1,REG_C_1=0x2,REG_C_2=0x4,REG_C_3=0x8,REG_C_4=0x10,REG_C_5=0x20,REG_C_6=0x40,REG_C_7=0x80" access="RW" descr="" />
 	<field name="log_max_flow_meter"              offset="0x0.8"    size="0x0.8" access="RW" descr="" />
 	<field name="log_esw_max_sched_depth"         offset="0x0.16"   size="0x0.4" access="RW" descr="" />
 	<field name="packet_pacing_uid"               offset="0x0.20"   size="0x0.1" access="RW" descr="" />
@@ -1950,7 +1950,7 @@
 </node>
 
 <node name="roce_cap"                             size="0x100.0" descr="" >
-	<field name="qp_ts_format"                    offset="0x0.0"    size="0x0.2" access="RW" enum="FREE_RUNNING_TS=0x0,REAL_TIME_TS=0x1,FREE_RUNNING_AND_REAL_TIME_TS=0x2" descr="" />
+	<field name="qp_ts_format"                    offset="0x0.0"    size="0x0.2" enum="FREE_RUNNING_TS=0x0,REAL_TIME_TS=0x1,FREE_RUNNING_AND_REAL_TIME_TS=0x2" access="RW" descr="" />
 	<field name="query_roce_address_table"        offset="0x0.21"   size="0x0.1" access="RW" descr="" />
 	<field name="query_roce_address_other_vport"  offset="0x0.22"   size="0x0.1" access="RW" descr="" />
 	<field name="qp_ooo_rw_default"               offset="0x0.23"   size="0x0.1" access="RW" descr="" />
@@ -1962,8 +1962,8 @@
 	<field name="roce_rx_allow_untagged"          offset="0x0.29"   size="0x0.1" access="RW" descr="" />
 	<field name="rts2rts_primary_eth_prio"        offset="0x0.30"   size="0x0.1" access="RW" descr="" />
 	<field name="roce_apm"                        offset="0x0.31"   size="0x0.1" access="RW" descr="" />
-	<field name="roce_version"                    offset="0x10.0"   size="0x0.8" access="RW" enum="version_1_0=0x1,version_1_5=0x2,version_2_0=0x4" descr="" />
-	<field name="l3_type"                         offset="0x10.16"  size="0x0.4" access="RW" enum="Grh=0x1,Ipv4=0x2,Ipv6=0x4" descr="" />
+	<field name="roce_version"                    offset="0x10.0"   size="0x0.8" enum="version_1_0=0x1,version_1_5=0x2,version_2_0=0x4" access="RW" descr="" />
+	<field name="l3_type"                         offset="0x10.16"  size="0x0.4" enum="Grh=0x1,Ipv4=0x2,Ipv6=0x4" access="RW" descr="" />
 	<field name="r_roce_dest_udp_port"            offset="0x14.0"   size="0x0.16" access="RW" descr="" />
 	<field name="r_roce_min_src_udp_port"         offset="0x18.0"   size="0x0.16" access="RW" descr="" />
 	<field name="r_roce_max_src_udp_port"         offset="0x18.16"  size="0x0.16" access="RW" descr="" />
@@ -2034,7 +2034,7 @@
 	<field name="pci_caps_0_31_supported"         offset="0x2c.0"   size="0x4.0" access="RW" descr="" />
 	<field name="pcie_caps_0_63_supported"        offset="0x30.0"   size="0x8.0" subnode="uint64" access="RW" descr="" />
 	<field name="tlp_rsp_gw_pages_bar_offset"     offset="0x38.0"   size="0x8.0" subnode="uint64" access="RW" descr="" />
-	<field name="ingress_mmio_read_hdr_fields_valid" offset="0x40.0" size="0x4.0" access="RW" enum="MMIO_FMT=0x1,MMIO_TYPE=0x2,MMIO_T9=0x4,MMIO_TC=0x8,MMIO_T8=0x10,MMIO_ATTR_2=0x20,MMIO_LN=0x40,MMIO_TH=0x80,MMIO_TD=0x100,MMIO_EP=0x200,MMIO_ATTR_1_0=0x400,MMIO_AT=0x800,MMIO_LENGTH=0x1000,MMIO_REQ_ID=0x2000,MMIO_TAG=0x4000,MMIO_LAST_DW_BE=0x8000,MMIO_FIRST_DW_BE=0x10000,MMIO_ADDRESS_31_2=0x20000,MMIO_ADDRESS_63_32=0x40000,MMIO_TLP_PH=0x80000" descr="" />
+	<field name="ingress_mmio_read_hdr_fields_valid" offset="0x40.0" size="0x4.0" enum="MMIO_FMT=0x1,MMIO_TYPE=0x2,MMIO_T9=0x4,MMIO_TC=0x8,MMIO_T8=0x10,MMIO_ATTR_2=0x20,MMIO_LN=0x40,MMIO_TH=0x80,MMIO_TD=0x100,MMIO_EP=0x200,MMIO_ATTR_1_0=0x400,MMIO_AT=0x800,MMIO_LENGTH=0x1000,MMIO_REQ_ID=0x2000,MMIO_TAG=0x4000,MMIO_LAST_DW_BE=0x8000,MMIO_FIRST_DW_BE=0x10000,MMIO_ADDRESS_31_2=0x20000,MMIO_ADDRESS_63_32=0x40000,MMIO_TLP_PH=0x80000" access="RW" descr="" />
 	<field name="ingress_mmio_write_hdr_fields_valid" offset="0x44.0" size="0x4.0" access="RW" descr="" />
 	<field name="pcie_sriov_cap_supported_page_sizes" offset="0x48.0" size="0x4.0" access="RW" descr="" />
 	<field name="bar_db_region_block_size"        offset="0x4c.0"   size="0x0.16" access="RW" descr="" />
@@ -2099,9 +2099,9 @@
 	<field name="queue_period_upon_event"         offset="0x0.30"   size="0x0.1" access="RW" descr="" />
 	<field name="queue_period_upon_cqe"           offset="0x0.31"   size="0x0.1" access="RW" descr="" />
 	<field name="max_emulated_devices"            offset="0x4.0"    size="0x0.16" access="RW" descr="" />
-	<field name="supported_features"              offset="0x4.16"   size="0x0.16" access="RW" enum="VMK_NETVF_F_RXCSUM=0x1,VMK_NETVF_F_RSS=0x2,VMK_NETVF_F_RXVLAN=0x4,VMK_NETVF_F_LRO=0x8,VMK_NETVF_F_INNEROFLD=0x10" descr="" />
+	<field name="supported_features"              offset="0x4.16"   size="0x0.16" enum="VMK_NETVF_F_RXCSUM=0x1,VMK_NETVF_F_RSS=0x2,VMK_NETVF_F_RXVLAN=0x4,VMK_NETVF_F_LRO=0x8,VMK_NETVF_F_INNEROFLD=0x10" access="RW" descr="" />
 	<field name="passthru_reg_bar_offset"         offset="0x8.0"    size="0x8.0" subnode="uint64" access="RW" descr="" />
-	<field name="supported_capabilities"          offset="0x10.0"   size="0x4.0" access="RW" enum="GENEVE_CHECKSUM_OFFLOAD=0x4,GENEVE_TSO=0x8,VXLAN_CHECKSUM_OFFLOAD=0x10,VXLAN_TSO=0x20,GENEVE_OUTER_CHECKSUM_OFFLOAD=0x40,VXLAN_OUTER_CHECKSUM_OFFLOAD=0x80" descr="" />
+	<field name="supported_capabilities"          offset="0x10.0"   size="0x4.0" enum="GENEVE_CHECKSUM_OFFLOAD=0x4,GENEVE_TSO=0x8,VXLAN_CHECKSUM_OFFLOAD=0x10,VXLAN_TSO=0x20,GENEVE_OUTER_CHECKSUM_OFFLOAD=0x40,VXLAN_OUTER_CHECKSUM_OFFLOAD=0x80" access="RW" descr="" />
 	<field name="max_num_interrupts"              offset="0x14.0"   size="0x0.8" access="RW" descr="" />
 	<field name="max_managed_emulated_hosts"      offset="0x14.16"  size="0x0.4" access="RW" descr="" />
 	<field name="host_number_ready"               offset="0x14.20"  size="0x0.1" access="RW" descr="" />
@@ -2124,8 +2124,8 @@
 </node>
 
 <node name="virtio_emulation_cap"                 size="0x100.0" descr="" >
-	<field name="virtio_queue_type"               offset="0x0.0"    size="0x0.8" access="RW" enum="SPLIT=0x1,PACKED=0x2" descr="" />
-	<field name="event_mode"                      offset="0x0.8"    size="0x0.8" access="RW" enum="NO_MSIX_MODE=0x1,QP_MODE=0x2,MSIX_MODE=0x4" descr="" />
+	<field name="virtio_queue_type"               offset="0x0.0"    size="0x0.8" enum="SPLIT=0x1,PACKED=0x2" access="RW" descr="" />
+	<field name="event_mode"                      offset="0x0.8"    size="0x0.8" enum="NO_MSIX_MODE=0x1,QP_MODE=0x2,MSIX_MODE=0x4" access="RW" descr="" />
 	<field name="device_features_bits_mask"       offset="0x0.16"   size="0x0.13" access="RW" descr="" />
 	<field name="virtio_version_1_0"              offset="0x0.29"   size="0x0.1" access="RW" descr="" />
 	<field name="eth_frame_offload_type"          offset="0x0.30"   size="0x0.1" access="RW" descr="" />
@@ -2154,7 +2154,7 @@
 	<field name="db_cq_map_set_db_val"            offset="0x18.13"  size="0x0.1" access="RW" descr="" />
 	<field name="dynamic_vf_db_control"           offset="0x18.14"  size="0x0.1" access="RW" descr="" />
 	<field name="db_table_handle"                 offset="0x18.15"  size="0x0.1" access="RW" descr="" />
-	<field name="device_features_bits_mask_2"     offset="0x18.16"  size="0x0.16" access="RW" enum="VIRTIO_NET_F_RSS=0x1,VIRTIO_NET_F_SPEED_DUPLEX=0x2,VIRTIO_NET_F_HASH_REPORT=0x4" descr="" />
+	<field name="device_features_bits_mask_2"     offset="0x18.16"  size="0x0.16" enum="VIRTIO_NET_F_RSS=0x1,VIRTIO_NET_F_SPEED_DUPLEX=0x2,VIRTIO_NET_F_HASH_REPORT=0x4" access="RW" descr="" />
 	<field name="log_max_exp_bar_size"            offset="0x1c.0"   size="0x0.8" access="RW" descr="" />
 	<field name="log_min_exp_bar_size"            offset="0x1c.8"   size="0x0.8" access="RW" descr="" />
 	<field name="max_managed_emulated_hosts"      offset="0x1c.16"  size="0x0.4" access="RW" descr="" />
@@ -2187,24 +2187,24 @@
 	<field name="rtc_linear_lookup_table"         offset="0x4.30"   size="0x0.1" access="RW" descr="" />
 	<field name="rtc_hash_split_table"            offset="0x4.31"   size="0x0.1" access="RW" descr="" />
 	<field name="rtc_log_depth_max"               offset="0x8.0"    size="0x0.5" access="RW" descr="" />
-	<field name="rtc_index_mode"                  offset="0x8.8"    size="0x0.5" access="RW" enum="BY_HASH=0x1,BY_OFFSET=0x2" descr="" />
-	<field name="rtc_reparse_mode"                offset="0x8.16"   size="0x0.5" access="RW" enum="REPARSE_NEVER=0x1,REPARSE_ALWAYS=0x2,REPARSE_BY_STC=0x4" descr="" />
+	<field name="rtc_index_mode"                  offset="0x8.8"    size="0x0.5" enum="BY_HASH=0x1,BY_OFFSET=0x2" access="RW" descr="" />
+	<field name="rtc_reparse_mode"                offset="0x8.16"   size="0x0.5" enum="REPARSE_NEVER=0x1,REPARSE_ALWAYS=0x2,REPARSE_BY_STC=0x4" access="RW" descr="" />
 	<field name="jump_to_ste_log_max_hash_size"   offset="0x8.24"   size="0x0.5" access="RW" descr="" />
 	<field name="ste_format"                      offset="0xc.0"    size="0x0.16" access="RW" descr="" />
 	<field name="max_header_modify_pattern_length" offset="0xc.16"  size="0x0.8" access="RW" descr="" />
 	<field name="rtc_index_mode_gen_wqe"          offset="0xc.24"   size="0x0.5" access="RW" descr="" />
-	<field name="stc_action_type_1"               offset="0x10.0"   size="0x4.0" access="RW" enum="PSP_DECRYPT=0x1,FUNCTION=0x4,EXECUTE_ASO_32=0x8,FLOW_CRYPTO=0x10,PACKET_OP=0x80,GEN_CQE=0x100,FLOW_TIMESTAMP=0x200,FIELD_XOR_FIELD=0x400,FIELD_SUB_FIELD=0x800,FIELD_AND_FIELD=0x1000,FIELD_FFS=0x2000,FLOW_SEMAPHORE=0x8000,TIMER=0x10000,RIA=0x20000" descr="" />
-	<field name="stc_action_type_0"               offset="0x14.0"   size="0x4.0" access="RW" enum="NOP=0x1,FIELD_COPY=0x20,FIELD_SET=0x40,FIELD_ADD=0x80,REMOVE_WORDS=0x100,HEADER_REMOVE=0x200,HEADER_INSERT=0x800,FLOW_TAG=0x1000,HEADER_MODIFY_LIST=0x4000,IPSEC_ENCRYPT=0x10000,IPSEC_DECRYPT=0x20000,EXECUTE_ASO=0x40000,TRAILER=0x80000,COUNT=0x100000,EXE_CTRL=0x4000000,FIELD_ADD_FIELD=0x8000000,MACSEC_ENCRYPT=0x20000000,MACSEC_DECRYPT=0x40000000,PSP_ENCRYPT=0x80000000" descr="" />
-	<field name="stc_action_type_3"               offset="0x18.0"   size="0x4.0" access="RW" enum="IPSEC_ENCRYPT_FIELD_SET=0x1,PSP_DECRYPT_W_KEY=0x2,PREP_PASO=0x4,FLOW_WQE_POST=0x8" descr="" />
-	<field name="stc_action_type_2"               offset="0x1c.0"   size="0x4.0" access="RW" enum="JUMP_TO_STE_TABLE=0x1,JUMP_TO_TIR=0x2,JUMP_TO_FLOW_TABLE=0x4,JUMP_TO_DROP=0x8,JUMP_TO_ALLOW=0x10,JUMP_TO_VPORT=0x20,JUMP_TO_UPLINK=0x40,JUMP_TO_FLOW_TABLE_FDB_RX=0x80,JUMP_TO_QP=0x100" descr="" />
-	<field name="header_remove_type"              offset="0x20.0"   size="0x0.16" access="RW" enum="L2_TUNNEL_DECAP=0x1,L3_TUNNEL_DECAP=0x2,L3_ENCAP=0x4,REMOVE_L2=0x8,POP_VLAN=0x10,REMOVE_IB_BTH_OFFSET=0x20,REMOVE_L2_OFFSET=0x40,REMOVE_AFTER_SAMPLE=0x80,OUT_REMOVE_IP=0x100,REMOVE_OUT_UDP_TCP_START=0x200,REMOVE_ESP=0x400,REMOVE_FINALIZE=0x800,DECAP_PSP=0x1000,REMOVE_PSP_TRANSPORT=0x2000,REMOVE_OUT_L4_PAYLOAD_OFFSET=0x8000" descr="" />
-	<field name="header_insert_type"              offset="0x20.16"  size="0x0.16" access="RW" enum="ENCAPSULATE=0x1,INSERT_L2=0x2,INSERT_L2_TAG=0x4,INSERT_IPV6_EXT=0x8,INSERT_OUT_IP_START=0x10,INSERT_OUT_IPV4_END=0x20,INSERT_OUT_IPV6_END=0x40,INSERT_ESP=0x80,INSERT_IB_TH=0x100,INSERT_OUT_L4_PAYLOAD_START=0x200,INSERT_IB_BTH_OFFSET=0x400,INSERT_OUT_L4_PAYLOAD_OFFSET=0x800,INSERT_L2_OFFSET=0x1000" descr="" />
+	<field name="stc_action_type_1"               offset="0x10.0"   size="0x4.0" enum="PSP_DECRYPT=0x1,FUNCTION=0x4,EXECUTE_ASO_32=0x8,FLOW_CRYPTO=0x10,PACKET_OP=0x80,GEN_CQE=0x100,FLOW_TIMESTAMP=0x200,FIELD_XOR_FIELD=0x400,FIELD_SUB_FIELD=0x800,FIELD_AND_FIELD=0x1000,FIELD_FFS=0x2000,FLOW_SEMAPHORE=0x8000,TIMER=0x10000,RIA=0x20000" access="RW" descr="" />
+	<field name="stc_action_type_0"               offset="0x14.0"   size="0x4.0" enum="NOP=0x1,FIELD_COPY=0x20,FIELD_SET=0x40,FIELD_ADD=0x80,REMOVE_WORDS=0x100,HEADER_REMOVE=0x200,HEADER_INSERT=0x800,FLOW_TAG=0x1000,HEADER_MODIFY_LIST=0x4000,IPSEC_ENCRYPT=0x10000,IPSEC_DECRYPT=0x20000,EXECUTE_ASO=0x40000,TRAILER=0x80000,COUNT=0x100000,EXE_CTRL=0x4000000,FIELD_ADD_FIELD=0x8000000,MACSEC_ENCRYPT=0x20000000,MACSEC_DECRYPT=0x40000000,PSP_ENCRYPT=0x80000000" access="RW" descr="" />
+	<field name="stc_action_type_3"               offset="0x18.0"   size="0x4.0" enum="IPSEC_ENCRYPT_FIELD_SET=0x1,PSP_DECRYPT_W_KEY=0x2,PREP_PASO=0x4,FLOW_WQE_POST=0x8" access="RW" descr="" />
+	<field name="stc_action_type_2"               offset="0x1c.0"   size="0x4.0" enum="JUMP_TO_STE_TABLE=0x1,JUMP_TO_TIR=0x2,JUMP_TO_FLOW_TABLE=0x4,JUMP_TO_DROP=0x8,JUMP_TO_ALLOW=0x10,JUMP_TO_VPORT=0x20,JUMP_TO_UPLINK=0x40,JUMP_TO_FLOW_TABLE_FDB_RX=0x80,JUMP_TO_QP=0x100" access="RW" descr="" />
+	<field name="header_remove_type"              offset="0x20.0"   size="0x0.16" enum="L2_TUNNEL_DECAP=0x1,L3_TUNNEL_DECAP=0x2,L3_ENCAP=0x4,REMOVE_L2=0x8,POP_VLAN=0x10,REMOVE_IB_BTH_OFFSET=0x20,REMOVE_L2_OFFSET=0x40,REMOVE_AFTER_SAMPLE=0x80,OUT_REMOVE_IP=0x100,REMOVE_OUT_UDP_TCP_START=0x200,REMOVE_ESP=0x400,REMOVE_FINALIZE=0x800,DECAP_PSP=0x1000,REMOVE_PSP_TRANSPORT=0x2000,REMOVE_OUT_L4_PAYLOAD_OFFSET=0x8000" access="RW" descr="" />
+	<field name="header_insert_type"              offset="0x20.16"  size="0x0.16" enum="ENCAPSULATE=0x1,INSERT_L2=0x2,INSERT_L2_TAG=0x4,INSERT_IPV6_EXT=0x8,INSERT_OUT_IP_START=0x10,INSERT_OUT_IPV4_END=0x20,INSERT_OUT_IPV6_END=0x40,INSERT_ESP=0x80,INSERT_IB_TH=0x100,INSERT_OUT_L4_PAYLOAD_START=0x200,INSERT_IB_BTH_OFFSET=0x400,INSERT_OUT_L4_PAYLOAD_OFFSET=0x800,INSERT_L2_OFFSET=0x1000" access="RW" descr="" />
 	<field name="trivial_match_definer"           offset="0x24.0"   size="0x4.0" access="RW" descr="" />
 	<field name="rtc_max_num_hash_definer_gen_wqe" offset="0x28.0"  size="0x0.5" access="RW" descr="" />
 	<field name="rtc_max_num_hash_definer"        offset="0x28.8"   size="0x0.5" access="RW" descr="" />
 	<field name="rtc_max_num_match_ste_gen_wqe"   offset="0x28.16"  size="0x0.5" access="RW" descr="" />
 	<field name="rtc_max_num_match_ste"           offset="0x28.24"  size="0x0.5" access="RW" descr="" />
-	<field name="access_index_mode"               offset="0x2c.0"   size="0x0.8" access="RW" enum="BY_HASH=0x1,LINEAR=0x2" descr="" />
+	<field name="access_index_mode"               offset="0x2c.0"   size="0x0.8" enum="BY_HASH=0x1,LINEAR=0x2" access="RW" descr="" />
 	<field name="stc_max_trailer"                 offset="0x2c.8"   size="0x0.6" access="RW" descr="" />
 	<field name="flow_table_type_2_type"          offset="0x2c.16"  size="0x0.8" access="RW" descr="" />
 	<field name="stc_flex_param_num_max"          offset="0x2c.24"  size="0x0.4" access="RW" descr="" />
@@ -2238,8 +2238,8 @@
 	<field name="stc_flex_action_type_3"          offset="0x48.0"   size="0x4.0" access="RW" descr="" />
 	<field name="stc_flex_action_type_2"          offset="0x4c.0"   size="0x4.0" access="RW" descr="" />
 	<field name="flow_timestamp_offset_post_l4_max" offset="0x50.0" size="0x0.9" access="RW" descr="" />
-	<field name="flow_timestamp_offset"           offset="0x50.16"  size="0x0.8" access="RW" enum="FLOW_TS_POST_L4=0x1" descr="" />
-	<field name="header_remove_type_1"            offset="0x54.0"   size="0x0.16" access="RW" enum="REMOVE_MACSEC=0x1" descr="" />
+	<field name="flow_timestamp_offset"           offset="0x50.16"  size="0x0.8" enum="FLOW_TS_POST_L4=0x1" access="RW" descr="" />
+	<field name="header_remove_type_1"            offset="0x54.0"   size="0x0.16" enum="REMOVE_MACSEC=0x1" access="RW" descr="" />
 	<field name="stc_execute_aso_32_check_ordering" offset="0x54.16" size="0x0.16" access="RO" descr="" />
 	<field name="flow_crypto_reg_id_pair"         offset="0x58.0"   size="0x4.0" access="RO" descr="" />
 	<field name="stc_action_fence_en_1"           offset="0x5c.0"   size="0x4.0" access="RO" descr="" />

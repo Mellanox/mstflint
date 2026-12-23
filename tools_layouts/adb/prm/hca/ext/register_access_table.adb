@@ -120,7 +120,7 @@
 </node>
 
 <node name="MRFV_ECID_ext"                        size="0xc.0" descr="" >
-	<field name="ecid"                            offset="0x0.0"    size="0xc.0" access="RO" high_bound="2" low_bound="0" descr="" />
+	<field name="ecid"                            offset="0x0.0"    size="0xc.0" low_bound="0" high_bound="2" access="RO" descr="" />
 </node>
 
 <node name="MRFV_PVS_MAIN_ext"                    size="0x4.0" descr="" >
@@ -155,16 +155,16 @@
 </node>
 
 <node name="MRFV_data_auto_ext"                   size="0xc.0" attr_is_union="1" is_conditional="1" descr="" >
-	<field name="MRFV_CVB_ext"                    offset="0x0.0"    size="0x8.0" subnode="MRFV_CVB_ext" access="RW" condition="($(parent).fuse_id == cvb)" descr="" />
-	<field name="MRFV_ECID_ext"                   offset="0x0.0"    size="0xc.0" subnode="MRFV_ECID_ext" access="RW" condition="($(parent).fuse_id == ecid)" descr="" />
-	<field name="MRFV_PVS_MAIN_ext"               offset="0x0.0"    size="0x4.0" subnode="MRFV_PVS_MAIN_ext" access="RW" condition="($(parent).fuse_id == vdd_main_die)" descr="" />
-	<field name="MRFV_PVS_TILE_ext"               offset="0x0.0"    size="0x4.0" subnode="MRFV_PVS_TILE_ext" access="RW" condition="($(parent).fuse_id == vdd_tile_0 | $(parent).fuse_id == vdd_tile_1 | $(parent).fuse_id == vdd_tile_2 | $(parent).fuse_id == vdd_tile_3 | $(parent).fuse_id == vdd_tile_4 | $(parent).fuse_id == vdd_tile_5 | $(parent).fuse_id == vdd_tile_6 | $(parent).fuse_id == vdd_tile_7)" descr="" />
-	<field name="MRFV_RAW_AND_VALUE_ext"          offset="0x0.0"    size="0xc.0" subnode="MRFV_RAW_AND_VALUE_ext" access="RW" condition="($(parent).fuse_id == raw_and_value_dvdd | $(parent).fuse_id == raw_and_value_vddp)" descr="" />
-	<field name="MRFV_ULT_ext"                    offset="0x0.0"    size="0xc.0" subnode="MRFV_ULT_ext" access="RW" condition="($(parent).fuse_id == ULT)" descr="" />
+	<field name="MRFV_CVB_ext"                    offset="0x0.0"    size="0x8.0" subnode="MRFV_CVB_ext" condition="($(parent).fuse_id == cvb)" access="RW" descr="" />
+	<field name="MRFV_ECID_ext"                   offset="0x0.0"    size="0xc.0" subnode="MRFV_ECID_ext" condition="($(parent).fuse_id == ecid)" access="RW" descr="" />
+	<field name="MRFV_PVS_MAIN_ext"               offset="0x0.0"    size="0x4.0" subnode="MRFV_PVS_MAIN_ext" condition="($(parent).fuse_id == vdd_main_die)" access="RW" descr="" />
+	<field name="MRFV_PVS_TILE_ext"               offset="0x0.0"    size="0x4.0" subnode="MRFV_PVS_TILE_ext" condition="($(parent).fuse_id == vdd_tile_0 | $(parent).fuse_id == vdd_tile_1 | $(parent).fuse_id == vdd_tile_2 | $(parent).fuse_id == vdd_tile_3 | $(parent).fuse_id == vdd_tile_4 | $(parent).fuse_id == vdd_tile_5 | $(parent).fuse_id == vdd_tile_6 | $(parent).fuse_id == vdd_tile_7)" access="RW" descr="" />
+	<field name="MRFV_RAW_AND_VALUE_ext"          offset="0x0.0"    size="0xc.0" subnode="MRFV_RAW_AND_VALUE_ext" condition="($(parent).fuse_id == raw_and_value_dvdd | $(parent).fuse_id == raw_and_value_vddp)" access="RW" descr="" />
+	<field name="MRFV_ULT_ext"                    offset="0x0.0"    size="0xc.0" subnode="MRFV_ULT_ext" condition="($(parent).fuse_id == ULT)" access="RW" descr="" />
 </node>
 
 <node name="MRFV_ext"                             size="0x40.0" descr="" >
-	<field name="fuse_id"                         offset="0x0.0"    size="0x0.8" access="INDEX" enum="cvb=0x0,ULT=0x1,vdd_main_die=0x2,vdd_tile_0=0x3,vdd_tile_1=0x4,vdd_tile_2=0x5,vdd_tile_3=0x6,vdd_tile_4=0x7,vdd_tile_5=0x8,vdd_tile_6=0x9,vdd_tile_7=0xa,raw_and_value_dvdd=0x1e,raw_and_value_vddp=0x1f,ecid=0xff" descr="" />
+	<field name="fuse_id"                         offset="0x0.0"    size="0x0.8" enum="cvb=0x0,ULT=0x1,vdd_main_die=0x2,vdd_tile_0=0x3,vdd_tile_1=0x4,vdd_tile_2=0x5,vdd_tile_3=0x6,vdd_tile_4=0x7,vdd_tile_5=0x8,vdd_tile_6=0x9,vdd_tile_7=0xa,raw_and_value_dvdd=0x1e,raw_and_value_vddp=0x1f,ecid=0xff" access="INDEX" descr="" />
 	<field name="instance_id"                     offset="0x0.8"    size="0x0.8" access="INDEX" descr="" />
 	<field name="fm"                              offset="0x0.24"   size="0x0.2" access="RO" descr="" />
 	<field name="fm2"                             offset="0x0.26"   size="0x0.2" access="RO" descr="" />
@@ -173,7 +173,7 @@
 	<field name="v"                               offset="0x0.30"   size="0x0.2" access="RO" descr="" />
 	<field name="module_index"                    offset="0x4.0"    size="0x0.8" access="INDEX" descr="" />
 	<field name="module_index_msb"                offset="0x4.8"    size="0x0.8" access="INDEX" descr="" />
-	<field name="data"                            offset="0x10.0"   size="0xc.0" subnode="MRFV_data_auto_ext" access="RO" condition="$(parent).fuse_id" descr="" />
+	<field name="data"                            offset="0x10.0"   size="0xc.0" subnode="MRFV_data_auto_ext" condition="$(parent).fuse_id" access="RO" descr="" />
 </node>
 
 <node name="MRSV_CX_7_Value_ext"                  size="0x20.0" descr="" >
@@ -192,13 +192,13 @@
 </node>
 
 <node name="MRSV_data_auto_ext"                   size="0x20.0" attr_is_union="1" descr="" >
-	<field name="MRSV_CX_7_Value_ext"             offset="0x0.0"    size="0x20.0" subnode="MRSV_CX_7_Value_ext" access="RW" selected_by="bf3" descr="" />
+	<field name="MRSV_CX_7_Value_ext"             offset="0x0.0"    size="0x20.0" subnode="MRSV_CX_7_Value_ext" selected_by="bf3" access="RW" descr="" />
 </node>
 
 <node name="MRSV_ext"                             size="0x40.0" descr="" >
-	<field name="ssid"                            offset="0x0.0"    size="0x0.8" access="RO" enum="bf3=0x0" descr="" />
+	<field name="ssid"                            offset="0x0.0"    size="0x0.8" enum="bf3=0x0" access="RO" descr="" />
 	<field name="v"                               offset="0x0.31"   size="0x0.1" access="RO" descr="" />
-	<field name="data"                            offset="0x10.0"   size="0x20.0" subnode="MRSV_data_auto_ext" access="RO" union_selector="$(parent).ssid" descr="" />
+	<field name="data"                            offset="0x10.0"   size="0x20.0" subnode="MRSV_data_auto_ext" union_selector="$(parent).ssid" access="RO" descr="" />
 </node>
 
 <node name="MSECQ_reg_ext"                        size="0x40.0" descr="" >
@@ -254,7 +254,7 @@
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="swid"                            offset="0x0.24"   size="0x0.8" access="INDEX" descr="" />
 	<field name="bw_utilization"                  offset="0x4.0"    size="0x0.10" access="RW" descr="" />
-	<field name="max_packet_rate_unit"            offset="0x4.10"   size="0x0.2" access="RW" enum="PPUS_1=0x0,PPUS_10=0x1" descr="" />
+	<field name="max_packet_rate_unit"            offset="0x4.10"   size="0x0.2" enum="PPUS_1=0x0,PPUS_10=0x1" access="RW" descr="" />
 	<field name="plane_ind"                       offset="0x4.12"   size="0x0.4" access="INDEX" descr="" />
 	<field name="min_bw_utilization"              offset="0x4.16"   size="0x0.7" access="RO" descr="" />
 	<field name="bw_utilization_mask_n"           offset="0x4.23"   size="0x0.1" access="WO" descr="" />
@@ -265,8 +265,8 @@
 <node name="PPCR_ext"                             size="0x10.0" descr="" >
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
-	<field name="asymmetry_enable"                offset="0x4.30"   size="0x0.1" access="RO" enum="DISABLED=0x0,ENABLED=0x1" descr="" />
-	<field name="asymmetry_enable_supported"      offset="0x4.31"   size="0x0.1" access="RO" enum="NOT_SUPPORTED=0x0,SUPPORTED=0x1" descr="" />
+	<field name="asymmetry_enable"                offset="0x4.30"   size="0x0.1" enum="DISABLED=0x0,ENABLED=0x1" access="RO" descr="" />
+	<field name="asymmetry_enable_supported"      offset="0x4.31"   size="0x0.1" enum="NOT_SUPPORTED=0x0,SUPPORTED=0x1" access="RO" descr="" />
 	<field name="aggregated_port"                 offset="0x8.0"    size="0x0.8" access="RO" descr="" />
 	<field name="plane"                           offset="0x8.16"   size="0x0.3" access="RO" descr="" />
 	<field name="split"                           offset="0x8.24"   size="0x0.3" access="RW" descr="" />
@@ -285,285 +285,285 @@
 </node>
 
 <node name="access_reg_summary_ctrl_ext"          size="0x4.0" attr_is_union="1" descr="" >
-	<field name="id"                              offset="0x0.0"    size="0x4.0" subnode="enum_entry" access="RW" enum="QPTS=0x4002,QPDPM=0x4013,QETCR=0x4005,QSHR=0x4030,QEEC=0x400d,QPDP=0x4007,QPRT=0x4008,QTCT=0x400a,QSPIP=0x400e,QSPCP=0x401e,QHLL=0x4016,QCAM=0x4019,PCAM=0x507f,PCAP=0x5001,PTYS=0x5004,PAOS=0x5006,PLTC=0x5046,PPCNT=0x5008,PUDE=0x5009,PTSE=0x5047,PIPG=0x5017,PGMR=0x5039,PTER=0x5055,PREI=0x5058,PPRM=0x5059,PMLP=0x5002,PMPR=0x5013,PMTDB=0x501a,PMECR=0x501b,PMLPE=0x501c,PMSC=0x501d,PMMP=0x5044,PMCR=0x5045,PEPC=0x5056,PMPT=0x5064,PMPD=0x5065,PMLR=0x506d,PMAC=0x507e,PMCA=0x501e,PLDS=0x5076,PPSC=0x5011,PRTL=0x5014,PPLR=0x5018,PEIR=0x5019,PPLM=0x5023,SLTP=0x5027,SLTPv2=0x502f,SLRG=0x5028,PTASv2=0x502e,SLSIR=0x502c,PDDR=0x5031,PPTT=0x5036,PPRT=0x5037,PMDR=0x503c,PPHCR=0x503e,PPAOS=0x5040,PCNR=0x5050,PPBMP=0x5051,PPBMC=0x5052,PPBME=0x5053,PGLF=0x5091,PGLME=0x509a,PERC=0x509b,SLRED=0x505a,SLLM=0x505b,PPCL=0x5094,PEMI=0x5075,PMLSE=0x508f,PMFT=0x5090,SLPRR=0x507b,PLCC=0x505e,PCCT=0x5086,SLTR=0x5081,PFLDC=0x5083,SLMTRD=0x5095,PEDCC=0x5087,PMTU=0x5003,PPAD=0x5005,PFCC=0x5007,PPFCG=0x50f1,PPWCC=0x50f2,PPWPT=0x50f3,PPWE=0x50f4,PPWDC=0x50f5,PPTB=0x500b,PBMC=0x500c,PGUID=0x5066,PVLC=0x500f,PHBR=0x5034,PHRR=0x5035,PBSR=0x5038,PCMR=0x5041,PFSC=0x5043,PPCR=0x504c,PPIR=0x50eb,PVLS=0x504b,PPCC=0x506e,PRTSR=0x5402,PLIB=0x500a,PLIBDB=0x50e1,PPSLC=0x50e2,PPSLS=0x50e3,PBWS=0x5101,PGCB=0x5103,PGRRS=0x5104,MMDIO=0x9017,MLCR=0x902b,MGCR=0x903a,MJTAG=0x901f,MRSV=0x9164,MTPPS=0x9053,MTUTC=0x9055,MRTC=0x902d,MSMR=0x9058,MTLC=0x9184,MTLCQ=0x9185,MRTCQ=0x9182,MTPTM=0x9180,MTCTR=0x9181,MSECQ=0x9155,MSEES=0x9156,MCIA=0x9014,PMAOS=0x5012,PMTM=0x5067,MGPIR=0x9100,MTCAP=0x9009,MTMP=0x900a,MTMG=0x910d,MTMR=0x910e,MVCAP=0x902e,MVCR=0x900c,MPCS=0x917d,MFRL=0x9028,MROQ=0x902f,MRSI=0x912a,MCQS=0x9060,MCQI=0x9061,MCC=0x9062,MCCE=0x9108,MCDA=0x9063,MCDD=0x905c,MIAC=0x9168,MIRC=0x9162,MQIS=0x9064,MMCTP=0x906e,MPMDD=0x9194,MGIR=0x9020,MSGI=0x9021,MSCI=0x902a,MDIR=0x911a,MISOC=0x9026,MIDV=0x9027,MIDFV=0x9018,MCAM=0x907f,MECCC=0x905f,MRFV=0x906d,MTEIR=0x9190,MDTR=0x9073,MDPS=0x9074,MDSR=0x9110,MFKV=0x9114,MFSV=0x9115,MTCQ=0x9065,MQDIK=0x9116,MKDC=0x9066,MFCDR=0x9178,MSGCR=0x9179,MNVDA=0x9024,MNVDI=0x9025,MNVQC=0x9030,MNVIA=0x9033,MNVGC=0x9034,MNVGN=0x9035,MGNLE=0x9036,MGLS=0x9068,MVTS=0x902c,MTRC_CAP=0x9040,MTRC_CONF=0x9041,MTRC_STDB=0x9042,MTRC_CTRL=0x9043,MTEIM=0x9118,MTIE=0x911b,MTIM=0x911c,MTDC=0x911d,MFPA=0x9010,MFBA=0x9011,MFBE=0x9012,MPCIR=0x905a,MERR=0x903c,MRPR=0x9117,MHMPR=0x905d,MSEM=0x906f,MPFM=0x9022,MPEIN=0x9050,MPCNT=0x9051,MPEGC=0x9056,MPIR=0x9059,MPECS=0x905b,MPCAM=0x9702,MPEINJ=0x9057,MPQD=0x9700,MPLH=0x9701,MPTTC=0x9706,MPTFC=0x9703,MPTTR=0x9704,MPTOR=0x9705,SBPR=0xb001,SBCM=0xb002,SBPM=0xb003,SBHPC=0xb013,SBSR=0xb005,SBSRD=0xb015,SBCAM=0xb01f,CWGCR=0x2801,CWTP=0x2802,CWPP=0x2804,CWTPM=0x2803,CPQE=0x2806,CHLTR=0x2810,CHLTM=0x2811,CHLMM=0x2812,CEGCR=0x2820,CEPC=0x2821,CEDR=0x2822,CEER=0x2823,CWCAM=0x281f,UNIT_PERF_COUNTERS_GLOBAL_CTRL=0x100,UNIT_PERF_COUNTERS_CFG=0x101,UNIT_PERF_COUNTERS_DATA=0x102,MISC_COUNTERS=0x104,Loopback_Control_Register=0x700,DB_TRESHOLD=0x701,DCBX_PARAM=0x4020,DCBX_APPLICATION=0x4021,ROCE_ACCL=0x402c,SET_NODE=0x6001,POWER_SETTINGS=0x7001,FP_SL_MAP=0x7002,HOST_ENDIANNESS=0x7004,MMHI=0x904a,Resource_dump_registers=0xc000,NCFG=0xc001,CRYPTO_OPERATIONAL=0xc002,IMPORT_KEK_HANDLE=0xc004,CREDENTIAL_HANDLE=0xc005,ZTT=0xc006,VHCA_TRUST_LEVEL=0xc007,PORT_STATE_BEHAVIOR=0xc008,HCA_CMD_ENCAP=0xc009,NVMF_TARGET_PACER_DEFAULTS=0xc00a,NIC_CAP_REG=0xc00d,DTOR=0xc00e,VHCA_ICM_CTRL=0xc010,NIC_CAP_EXT_REG=0xc011,NIC_DPA_EUG_REG=0xc012,NIC_DPA_PERF_CTRL_REG=0xc014,NIC_DPA_EU_PARTITION_REG=0xc015,ADP_RETX_HISTOGRAM_CONFIG=0xc01d,ADP_RETX_HISTOGRAM=0xc01e,NIC_DPA_SELF_HOST_APP_MGMT=0xc01f,HOST_OS_INIT_CTRL=0xc020,VHCA_GROUP_ICM_CTRL=0xc021,MARCR=0xc025" descr="" />
+	<field name="id"                              offset="0x0.0"    size="0x4.0" subnode="enum_entry" enum="QPTS=0x4002,QPDPM=0x4013,QETCR=0x4005,QSHR=0x4030,QEEC=0x400d,QPDP=0x4007,QPRT=0x4008,QTCT=0x400a,QSPIP=0x400e,QSPCP=0x401e,QHLL=0x4016,QCAM=0x4019,PCAM=0x507f,PCAP=0x5001,PTYS=0x5004,PAOS=0x5006,PLTC=0x5046,PPCNT=0x5008,PUDE=0x5009,PTSE=0x5047,PIPG=0x5017,PGMR=0x5039,PTER=0x5055,PREI=0x5058,PPRM=0x5059,PMLP=0x5002,PMPR=0x5013,PMTDB=0x501a,PMECR=0x501b,PMLPE=0x501c,PMSC=0x501d,PMMP=0x5044,PMCR=0x5045,PEPC=0x5056,PMPT=0x5064,PMPD=0x5065,PMLR=0x506d,PMAC=0x507e,PMCA=0x501e,PLDS=0x5076,PPSC=0x5011,PRTL=0x5014,PPLR=0x5018,PEIR=0x5019,PPLM=0x5023,SLTP=0x5027,SLTPv2=0x502f,SLRG=0x5028,PTASv2=0x502e,SLSIR=0x502c,PDDR=0x5031,PPTT=0x5036,PPRT=0x5037,PMDR=0x503c,PPHCR=0x503e,PPAOS=0x5040,PCNR=0x5050,PPBMP=0x5051,PPBMC=0x5052,PPBME=0x5053,PGLF=0x5091,PGLME=0x509a,PERC=0x509b,SLRED=0x505a,SLLM=0x505b,PPCL=0x5094,PEMI=0x5075,PMLSE=0x508f,PMFT=0x5090,SLPRR=0x507b,PLCC=0x505e,PCCT=0x5086,SLTR=0x5081,PFLDC=0x5083,SLMTRD=0x5095,PEDCC=0x5087,PMTU=0x5003,PPAD=0x5005,PFCC=0x5007,PPFCG=0x50f1,PPWCC=0x50f2,PPWPT=0x50f3,PPWE=0x50f4,PPWDC=0x50f5,PPTB=0x500b,PBMC=0x500c,PGUID=0x5066,PVLC=0x500f,PHBR=0x5034,PHRR=0x5035,PBSR=0x5038,PCMR=0x5041,PFSC=0x5043,PPCR=0x504c,PPIR=0x50eb,PVLS=0x504b,PPCC=0x506e,PRTSR=0x5402,PLIB=0x500a,PLIBDB=0x50e1,PPSLC=0x50e2,PPSLS=0x50e3,PBWS=0x5101,PGCB=0x5103,PGRRS=0x5104,MMDIO=0x9017,MLCR=0x902b,MGCR=0x903a,MJTAG=0x901f,MRSV=0x9164,MTPPS=0x9053,MTUTC=0x9055,MRTC=0x902d,MSMR=0x9058,MTLC=0x9184,MTLCQ=0x9185,MRTCQ=0x9182,MTPTM=0x9180,MTCTR=0x9181,MSECQ=0x9155,MSEES=0x9156,MCIA=0x9014,PMAOS=0x5012,PMTM=0x5067,MGPIR=0x9100,MTCAP=0x9009,MTMP=0x900a,MTMG=0x910d,MTMR=0x910e,MVCAP=0x902e,MVCR=0x900c,MPCS=0x917d,MFRL=0x9028,MROQ=0x902f,MRSI=0x912a,MCQS=0x9060,MCQI=0x9061,MCC=0x9062,MCCE=0x9108,MCDA=0x9063,MCDD=0x905c,MIAC=0x9168,MIRC=0x9162,MQIS=0x9064,MMCTP=0x906e,MPMDD=0x9194,MGIR=0x9020,MSGI=0x9021,MSCI=0x902a,MDIR=0x911a,MISOC=0x9026,MIDV=0x9027,MIDFV=0x9018,MCAM=0x907f,MECCC=0x905f,MRFV=0x906d,MTEIR=0x9190,MDTR=0x9073,MDPS=0x9074,MDSR=0x9110,MFKV=0x9114,MFSV=0x9115,MTCQ=0x9065,MQDIK=0x9116,MKDC=0x9066,MFCDR=0x9178,MSGCR=0x9179,MNVDA=0x9024,MNVDI=0x9025,MNVQC=0x9030,MNVIA=0x9033,MNVGC=0x9034,MNVGN=0x9035,MGNLE=0x9036,MGLS=0x9068,MVTS=0x902c,MTRC_CAP=0x9040,MTRC_CONF=0x9041,MTRC_STDB=0x9042,MTRC_CTRL=0x9043,MTEIM=0x9118,MTIE=0x911b,MTIM=0x911c,MTDC=0x911d,MFPA=0x9010,MFBA=0x9011,MFBE=0x9012,MPCIR=0x905a,MERR=0x903c,MRPR=0x9117,MHMPR=0x905d,MSEM=0x906f,MPFM=0x9022,MPEIN=0x9050,MPCNT=0x9051,MPEGC=0x9056,MPIR=0x9059,MPECS=0x905b,MPCAM=0x9702,MPEINJ=0x9057,MPQD=0x9700,MPLH=0x9701,MPTTC=0x9706,MPTFC=0x9703,MPTTR=0x9704,MPTOR=0x9705,SBPR=0xb001,SBCM=0xb002,SBPM=0xb003,SBHPC=0xb013,SBSR=0xb005,SBSRD=0xb015,SBCAM=0xb01f,CWGCR=0x2801,CWTP=0x2802,CWPP=0x2804,CWTPM=0x2803,CPQE=0x2806,CHLTR=0x2810,CHLTM=0x2811,CHLMM=0x2812,CEGCR=0x2820,CEPC=0x2821,CEDR=0x2822,CEER=0x2823,CWCAM=0x281f,UNIT_PERF_COUNTERS_GLOBAL_CTRL=0x100,UNIT_PERF_COUNTERS_CFG=0x101,UNIT_PERF_COUNTERS_DATA=0x102,MISC_COUNTERS=0x104,Loopback_Control_Register=0x700,DB_TRESHOLD=0x701,DCBX_PARAM=0x4020,DCBX_APPLICATION=0x4021,ROCE_ACCL=0x402c,SET_NODE=0x6001,POWER_SETTINGS=0x7001,FP_SL_MAP=0x7002,HOST_ENDIANNESS=0x7004,MMHI=0x904a,Resource_dump_registers=0xc000,NCFG=0xc001,CRYPTO_OPERATIONAL=0xc002,IMPORT_KEK_HANDLE=0xc004,CREDENTIAL_HANDLE=0xc005,ZTT=0xc006,VHCA_TRUST_LEVEL=0xc007,PORT_STATE_BEHAVIOR=0xc008,HCA_CMD_ENCAP=0xc009,NVMF_TARGET_PACER_DEFAULTS=0xc00a,NIC_CAP_REG=0xc00d,DTOR=0xc00e,VHCA_ICM_CTRL=0xc010,NIC_CAP_EXT_REG=0xc011,NIC_DPA_EUG_REG=0xc012,NIC_DPA_PERF_CTRL_REG=0xc014,NIC_DPA_EU_PARTITION_REG=0xc015,ADP_RETX_HISTOGRAM_CONFIG=0xc01d,ADP_RETX_HISTOGRAM=0xc01e,NIC_DPA_SELF_HOST_APP_MGMT=0xc01f,HOST_OS_INIT_CTRL=0xc020,VHCA_GROUP_ICM_CTRL=0xc021,MARCR=0xc025" access="RW" descr="" />
 </node>
 
 <node name="access_reg_summary_ext"               size="0x450.0" attr_is_union="1" descr="" >
-	<field name="MRFV"                            offset="0x0.0"    size="0x40.0" subnode="MRFV_ext" access="RW" selected_by="MRFV" descr="" />
-	<field name="MRSV"                            offset="0x0.0"    size="0x40.0" subnode="MRSV_ext" access="RW" selected_by="MRSV" descr="" />
-	<field name="MSECQ_reg"                       offset="0x0.0"    size="0x40.0" subnode="MSECQ_reg_ext" access="RW" selected_by="MSECQ" descr="" />
-	<field name="MSEES_reg"                       offset="0x0.0"    size="0x40.0" subnode="MSEES_reg_ext" access="RW" selected_by="MSEES" descr="" />
-	<field name="MSEM"                            offset="0x0.0"    size="0x20.0" subnode="MSEM_ext" access="RW" selected_by="MSEM" descr="" />
-	<field name="MTMG"                            offset="0x0.0"    size="0x10.0" subnode="MTMG_ext" access="RW" selected_by="MTMG" descr="" />
-	<field name="MTMR"                            offset="0x0.0"    size="0xc.0" subnode="MTMR_ext" access="RW" selected_by="MTMR" descr="" />
-	<field name="PBWS_reg"                        offset="0x0.0"    size="0x8.0" subnode="PBWS_reg_ext" access="RW" selected_by="PBWS" descr="" />
-	<field name="PPCR"                            offset="0x0.0"    size="0x10.0" subnode="PPCR_ext" access="RW" selected_by="PPCR" descr="" />
-	<field name="PPIR"                            offset="0x0.0"    size="0x8.0" subnode="PPIR_ext" access="RW" selected_by="PPIR" descr="" />
-	<field name="adp_retx_histogram_config_reg"   offset="0x0.0"    size="0x80.0" subnode="adp_retx_histogram_config_reg_ext" access="RW" selected_by="ADP_RETX_HISTOGRAM_CONFIG" descr="" />
-	<field name="adp_retx_histogram_reg"          offset="0x0.0"    size="0x18.0" subnode="adp_retx_histogram_reg_ext" access="RW" selected_by="ADP_RETX_HISTOGRAM" descr="" />
-	<field name="cedr"                            offset="0x0.0"    size="0x20.0" subnode="cedr_ext" access="RW" selected_by="CEDR" descr="" />
-	<field name="ceer"                            offset="0x0.0"    size="0xa0.0" subnode="ceer_ext" access="RW" selected_by="CEER" descr="" />
-	<field name="cegcr"                           offset="0x0.0"    size="0x20.0" subnode="cegcr_ext" access="RW" selected_by="CEGCR" descr="" />
-	<field name="cepc"                            offset="0x0.0"    size="0x8.0" subnode="cepc_ext" access="RW" selected_by="CEPC" descr="" />
-	<field name="chlmm"                           offset="0x0.0"    size="0x14.0" subnode="chlmm_ext" access="RW" selected_by="CHLMM" descr="" />
-	<field name="chltm"                           offset="0x0.0"    size="0x14.0" subnode="chltm_ext" access="RW" selected_by="CHLTM" descr="" />
-	<field name="chltr"                           offset="0x0.0"    size="0xc.0" subnode="chltr_ext" access="RW" selected_by="CHLTR" descr="" />
-	<field name="cpqe"                            offset="0x0.0"    size="0x14.0" subnode="cpqe_ext" access="RW" selected_by="CPQE" descr="" />
-	<field name="credential_handle"               offset="0x0.0"    size="0x300.0" subnode="credential_handle_ext" access="RW" selected_by="CREDENTIAL_HANDLE" descr="" />
-	<field name="crypto_operational"              offset="0x0.0"    size="0x80.0" subnode="crypto_operational_ext" access="RW" selected_by="CRYPTO_OPERATIONAL" descr="" />
-	<field name="cwcam"                           offset="0x0.0"    size="0x50.0" subnode="cwcam_ext" access="RW" selected_by="CWCAM" descr="" />
-	<field name="cwgcr"                           offset="0x0.0"    size="0x14.0" subnode="cwgcr_ext" access="RW" selected_by="CWGCR" descr="" />
-	<field name="cwpp"                            offset="0x0.0"    size="0x20.0" subnode="cwpp_ext" access="RW" selected_by="CWPP" descr="" />
-	<field name="cwtp"                            offset="0x0.0"    size="0x40.0" subnode="cwtp_ext" access="RW" selected_by="CWTP" descr="" />
-	<field name="cwtpm"                           offset="0x0.0"    size="0x44.0" subnode="cwtpm_ext" access="RW" selected_by="CWTPM" descr="" />
-	<field name="db_threshold_register_layout"    offset="0x0.0"    size="0x10.0" subnode="db_threshold_register_layout_ext" access="RW" selected_by="DB_TRESHOLD" descr="" />
-	<field name="dcbx_app_reg"                    offset="0x0.0"    size="0x14.0" subnode="dcbx_app_reg_ext" access="RW" selected_by="DCBX_APPLICATION" descr="" />
-	<field name="dcbx_param_reg"                  offset="0x0.0"    size="0x40.0" subnode="dcbx_param_reg_ext" access="RW" selected_by="DCBX_PARAM" descr="" />
-	<field name="dtor_reg"                        offset="0x0.0"    size="0x40.0" subnode="dtor_reg_ext" access="RW" selected_by="DTOR" descr="" />
-	<field name="fp_sl_map_arg"                   offset="0x0.0"    size="0x4.0" subnode="fp_sl_map_arg_ext" access="RW" selected_by="FP_SL_MAP" descr="" />
-	<field name="hca_cap_encap"                   offset="0x0.0"    size="0x60.0" subnode="hca_cap_encap_ext" access="RW" selected_by="HCA_CMD_ENCAP" descr="" />
-	<field name="host_os_init_ctrl_reg"           offset="0x0.0"    size="0x40.0" subnode="host_os_init_ctrl_reg_ext" access="RW" selected_by="HOST_OS_INIT_CTRL" descr="" />
-	<field name="import_kek_handle"               offset="0x0.0"    size="0x300.0" subnode="import_kek_handle_ext" access="RW" selected_by="IMPORT_KEK_HANDLE" descr="" />
-	<field name="marcr"                           offset="0x0.0"    size="0x40.0" subnode="marcr_ext" access="RW" selected_by="MARCR" descr="" />
-	<field name="mcam_reg"                        offset="0x0.0"    size="0x48.0" subnode="mcam_reg_ext" access="RW" selected_by="MCAM" descr="" />
-	<field name="mcc_reg"                         offset="0x0.0"    size="0x20.0" subnode="mcc_reg_ext" access="RW" selected_by="MCC" descr="" />
-	<field name="mcce_reg"                        offset="0x0.0"    size="0x40.0" subnode="mcce_reg_ext" access="RW" selected_by="MCCE" descr="" />
-	<field name="mcda_reg"                        offset="0x0.0"    size="0x90.0" subnode="mcda_reg_ext" access="RW" selected_by="MCDA" descr="" />
-	<field name="mcdd_reg"                        offset="0x0.0"    size="0x20.0" subnode="mcdd_reg_ext" access="RW" selected_by="MCDD" descr="" />
-	<field name="mcia"                            offset="0x0.0"    size="0x94.0" subnode="mcia_ext" access="RW" selected_by="MCIA" descr="" />
-	<field name="mcqi_reg"                        offset="0x0.0"    size="0x94.0" subnode="mcqi_reg_ext" access="RW" selected_by="MCQI" descr="" />
-	<field name="mcqs_reg"                        offset="0x0.0"    size="0x10.0" subnode="mcqs_reg_ext" access="RW" selected_by="MCQS" descr="" />
-	<field name="mdir_reg"                        offset="0x0.0"    size="0x40.0" subnode="mdir_reg_ext" access="RW" selected_by="MDIR" descr="" />
-	<field name="mdps_reg"                        offset="0x0.0"    size="0x10.0" subnode="mdps_reg_ext" access="RW" selected_by="MDPS" descr="" />
-	<field name="mdsr_reg"                        offset="0x0.0"    size="0x30.0" subnode="mdsr_reg_ext" access="RW" selected_by="MDSR" descr="" />
-	<field name="mdtr_reg"                        offset="0x0.0"    size="0xb0.0" subnode="mdtr_reg_ext" access="RW" selected_by="MDTR" descr="" />
-	<field name="meccc"                           offset="0x0.0"    size="0x14.0" subnode="meccc_ext" access="RW" selected_by="MECCC" descr="" />
-	<field name="merr"                            offset="0x0.0"    size="0x14.0" subnode="merr_ext" access="RW" selected_by="MERR" descr="" />
-	<field name="mfba_reg"                        offset="0x0.0"    size="0x10c.0" subnode="mfba_reg_ext" access="RW" selected_by="MFBA" descr="" />
-	<field name="mfbe_reg"                        offset="0x0.0"    size="0xc.0" subnode="mfbe_reg_ext" access="RW" selected_by="MFBE" descr="" />
-	<field name="mfcdr_reg"                       offset="0x0.0"    size="0x8.0" subnode="mfcdr_reg_ext" access="RW" selected_by="MFCDR" descr="" />
-	<field name="mfkv_reg"                        offset="0x0.0"    size="0x18.0" subnode="mfkv_reg_ext" access="RW" selected_by="MFKV" descr="" />
-	<field name="mfpa_reg"                        offset="0x0.0"    size="0x20.0" subnode="mfpa_reg_ext" access="RW" selected_by="MFPA" descr="" />
-	<field name="mfrl_reg"                        offset="0x0.0"    size="0x8.0" subnode="mfrl_reg_ext" access="RW" selected_by="MFRL" descr="" />
-	<field name="mfsv_reg"                        offset="0x0.0"    size="0x30.0" subnode="mfsv_reg_ext" access="RW" selected_by="MFSV" descr="" />
-	<field name="mgcr_reg"                        offset="0x0.0"    size="0x20.0" subnode="mgcr_reg_ext" access="RW" selected_by="MGCR" descr="" />
-	<field name="mgir"                            offset="0x0.0"    size="0xa0.0" subnode="mgir_ext" access="RW" selected_by="MGIR" descr="" />
-	<field name="mgls"                            offset="0x0.0"    size="0xc.0" subnode="mgls_ext" access="RW" selected_by="MGLS" descr="" />
-	<field name="mgnle_reg"                       offset="0x0.0"    size="0x20.0" subnode="mgnle_reg_ext" access="RW" selected_by="MGNLE" descr="" />
-	<field name="mgpir"                           offset="0x0.0"    size="0xa0.0" subnode="mgpir_ext" access="RW" selected_by="MGPIR" descr="" />
-	<field name="mhmpr_reg"                       offset="0x0.0"    size="0x14.0" subnode="mhmpr_reg_ext" access="RW" selected_by="MHMPR" descr="" />
-	<field name="miac_reg"                        offset="0x0.0"    size="0x8.0" subnode="miac_reg_ext" access="RW" selected_by="MIAC" descr="" />
-	<field name="midfv_reg"                       offset="0x0.0"    size="0x80.0" subnode="midfv_reg_ext" access="RW" selected_by="MIDFV" descr="" />
-	<field name="midv_reg"                        offset="0x0.0"    size="0x28c.0" subnode="midv_reg_ext" access="RW" selected_by="MIDV" descr="" />
-	<field name="mirc_reg"                        offset="0x0.0"    size="0x8.0" subnode="mirc_reg_ext" access="RW" selected_by="MIRC" descr="" />
-	<field name="misoc_reg"                       offset="0x0.0"    size="0x120.0" subnode="misoc_reg_ext" access="RW" selected_by="MISOC" descr="" />
-	<field name="mjtag"                           offset="0x0.0"    size="0x30.0" subnode="mjtag_ext" access="RW" selected_by="MJTAG" descr="" />
-	<field name="mkdc_reg"                        offset="0x0.0"    size="0x2c.0" subnode="mkdc_reg_ext" access="RW" selected_by="MKDC" descr="" />
-	<field name="mlcr"                            offset="0x0.0"    size="0xc.0" subnode="mlcr_ext" access="RW" selected_by="MLCR" descr="" />
-	<field name="mmctp_reg"                       offset="0x0.0"    size="0x32c.0" subnode="mmctp_reg_ext" access="RW" selected_by="MMCTP" descr="" />
-	<field name="mmdio"                           offset="0x0.0"    size="0xc.0" subnode="mmdio_ext" access="RW" selected_by="MMDIO" descr="" />
-	<field name="mmhi_reg"                        offset="0x0.0"    size="0x80.0" subnode="mmhi_reg_ext" access="RW" selected_by="MMHI" descr="" />
-	<field name="mnvda_reg"                       offset="0x0.0"    size="0x10c.0" subnode="mnvda_reg_ext" access="RW" selected_by="MNVDA" descr="" />
-	<field name="mnvdi_reg"                       offset="0x0.0"    size="0xc.0" subnode="mnvdi_reg_ext" access="RW" selected_by="MNVDI" descr="" />
-	<field name="mnvgc_reg"                       offset="0x0.0"    size="0x10.0" subnode="mnvgc_reg_ext" access="RW" selected_by="MNVGC" descr="" />
-	<field name="mnvgn_reg"                       offset="0x0.0"    size="0x20.0" subnode="mnvgn_reg_ext" access="RW" selected_by="MNVGN" descr="" />
-	<field name="mnvia_reg"                       offset="0x0.0"    size="0x8.0" subnode="mnvia_reg_ext" access="RW" selected_by="MNVIA" descr="" />
-	<field name="mnvqc_reg"                       offset="0x0.0"    size="0x8.0" subnode="mnvqc_reg_ext" access="RW" selected_by="MNVQC" descr="" />
-	<field name="mpcam_reg"                       offset="0x0.0"    size="0x48.0" subnode="mpcam_reg_ext" access="RW" selected_by="MPCAM" descr="" />
-	<field name="mpcir"                           offset="0x0.0"    size="0xa0.0" subnode="mpcir_ext" access="RW" selected_by="MPCIR" descr="" />
-	<field name="mpcnt_reg"                       offset="0x0.0"    size="0x100.0" subnode="mpcnt_reg_ext" access="RW" selected_by="MPCNT" descr="" />
-	<field name="mpcs_reg"                        offset="0x0.0"    size="0x50.0" subnode="mpcs_reg_ext" access="RW" selected_by="MPCS" descr="" />
-	<field name="mpecs_reg"                       offset="0x0.0"    size="0x20.0" subnode="mpecs_reg_ext" access="RW" selected_by="MPECS" descr="" />
-	<field name="mpegc_reg"                       offset="0x0.0"    size="0x2c.0" subnode="mpegc_reg_ext" access="RW" selected_by="MPEGC" descr="" />
-	<field name="mpein_reg"                       offset="0x0.0"    size="0x30.0" subnode="mpein_reg_ext" access="RW" selected_by="MPEIN" descr="" />
-	<field name="mpeinj_reg"                      offset="0x0.0"    size="0x40.0" subnode="mpeinj_reg_ext" access="RW" selected_by="MPEINJ" descr="" />
-	<field name="mpfm"                            offset="0x0.0"    size="0x8.0" subnode="mpfm_ext" access="RW" selected_by="MPFM" descr="" />
-	<field name="mpir"                            offset="0x0.0"    size="0x10.0" subnode="mpir_ext" access="RW" selected_by="MPIR" descr="" />
-	<field name="mplh_reg"                        offset="0x0.0"    size="0xf8.0" subnode="mplh_reg_ext" access="RW" selected_by="MPLH" descr="" />
-	<field name="mpmdd_reg"                       offset="0x0.0"    size="0x20.0" subnode="mpmdd_reg_ext" access="RW" selected_by="MPMDD" descr="" />
-	<field name="mpqd_reg"                        offset="0x0.0"    size="0x10.0" subnode="mpqd_reg_ext" access="RW" selected_by="MPQD" descr="" />
-	<field name="mptfc_reg"                       offset="0x0.0"    size="0x70.0" subnode="mptfc_reg_ext" access="RW" selected_by="MPTFC" descr="" />
-	<field name="mptor_reg"                       offset="0x0.0"    size="0x8.0" subnode="mptor_reg_ext" access="RW" selected_by="MPTOR" descr="" />
-	<field name="mpttc_reg"                       offset="0x0.0"    size="0x60.0" subnode="mpttc_reg_ext" access="RW" selected_by="MPTTC" descr="" />
-	<field name="mpttr_reg"                       offset="0x0.0"    size="0x34.0" subnode="mpttr_reg_ext" access="RW" selected_by="MPTTR" descr="" />
-	<field name="mqdik_reg"                       offset="0x0.0"    size="0x208.0" subnode="mqdik_reg_ext" access="RW" selected_by="MQDIK" descr="" />
-	<field name="mqis_reg"                        offset="0x0.0"    size="0x18.0" subnode="mqis_reg_ext" access="RW" selected_by="MQIS" descr="" />
-	<field name="mroq"                            offset="0x0.0"    size="0x20.0" subnode="mroq_ext" access="RW" selected_by="MROQ" descr="" />
-	<field name="mrpr_reg"                        offset="0x0.0"    size="0x108.0" subnode="mrpr_reg_ext" access="RW" selected_by="MRPR" descr="" />
-	<field name="mrsi"                            offset="0x0.0"    size="0x40.0" subnode="mrsi_ext" access="RW" selected_by="MRSI" descr="" />
-	<field name="mrtc_reg"                        offset="0x0.0"    size="0x10.0" subnode="mrtc_reg_ext" access="RW" selected_by="MRTC" descr="" />
-	<field name="mrtcq_reg"                       offset="0x0.0"    size="0x40.0" subnode="mrtcq_reg_ext" access="RW" selected_by="MRTCQ" descr="" />
-	<field name="msci"                            offset="0x0.0"    size="0xc.0" subnode="msci_ext" access="RW" selected_by="MSCI" descr="" />
-	<field name="msgcr_reg"                       offset="0x0.0"    size="0x8.0" subnode="msgcr_reg_ext" access="RW" selected_by="MSGCR" descr="" />
-	<field name="msgi"                            offset="0x0.0"    size="0x80.0" subnode="msgi_ext" access="RW" selected_by="MSGI" descr="" />
-	<field name="msmr"                            offset="0x0.0"    size="0x10.0" subnode="msmr_ext" access="RW" selected_by="MSMR" descr="" />
-	<field name="mtcap"                           offset="0x0.0"    size="0x10.0" subnode="mtcap_ext" access="RW" selected_by="MTCAP" descr="" />
-	<field name="mtcq_reg"                        offset="0x0.0"    size="0x70.0" subnode="mtcq_reg_ext" access="RW" selected_by="MTCQ" descr="" />
-	<field name="mtctr_reg"                       offset="0x0.0"    size="0x18.0" subnode="mtctr_reg_ext" access="RW" selected_by="MTCTR" descr="" />
-	<field name="mtdc"                            offset="0x0.0"    size="0x20.0" subnode="mtdc_ext" access="RW" selected_by="MTDC" descr="" />
-	<field name="mteim_reg"                       offset="0x0.0"    size="0x30.0" subnode="mteim_reg_ext" access="RW" selected_by="MTEIM" descr="" />
-	<field name="mteir_reg"                       offset="0x0.0"    size="0xc.0" subnode="mteir_reg_ext" access="RW" selected_by="MTEIR" descr="" />
-	<field name="mtie"                            offset="0x0.0"    size="0x30.0" subnode="mtie_ext" access="RW" selected_by="MTIE" descr="" />
-	<field name="mtim"                            offset="0x0.0"    size="0x10.0" subnode="mtim_ext" access="RW" selected_by="MTIM" descr="" />
-	<field name="mtlc"                            offset="0x0.0"    size="0x1c.0" subnode="mtlc_ext" access="RW" selected_by="MTLC" descr="" />
-	<field name="mtlcq"                           offset="0x0.0"    size="0x60.0" subnode="mtlcq_ext" access="RW" selected_by="MTLCQ" descr="" />
-	<field name="mtmp"                            offset="0x0.0"    size="0x20.0" subnode="mtmp_ext" access="RW" selected_by="MTMP" descr="" />
-	<field name="mtpps_reg"                       offset="0x0.0"    size="0x38.0" subnode="mtpps_reg_ext" access="RW" selected_by="MTPPS" descr="" />
-	<field name="mtptm_reg"                       offset="0x0.0"    size="0x10.0" subnode="mtptm_reg_ext" access="RW" selected_by="MTPTM" descr="" />
-	<field name="mtrc_cap_reg"                    offset="0x0.0"    size="0x84.0" subnode="mtrc_cap_reg_ext" access="RW" selected_by="MTRC_CAP" descr="" />
-	<field name="mtrc_conf_reg"                   offset="0x0.0"    size="0x80.0" subnode="mtrc_conf_reg_ext" access="RW" selected_by="MTRC_CONF" descr="" />
-	<field name="mtrc_ctrl_reg"                   offset="0x0.0"    size="0x40.0" subnode="mtrc_ctrl_reg_ext" access="RW" selected_by="MTRC_CTRL" descr="" />
-	<field name="mtrc_stdb_reg"                   offset="0x0.0"    size="0xc.0" subnode="mtrc_stdb_reg_ext" access="RW" selected_by="MTRC_STDB" descr="" />
-	<field name="mtutc_reg"                       offset="0x0.0"    size="0x1c.0" subnode="mtutc_reg_ext" access="RW" selected_by="MTUTC" descr="" />
-	<field name="mvcap_reg"                       offset="0x0.0"    size="0x10.0" subnode="mvcap_reg_ext" access="RW" selected_by="MVCAP" descr="" />
-	<field name="mvcr"                            offset="0x0.0"    size="0x18.0" subnode="mvcr_ext" access="RW" selected_by="MVCR" descr="" />
-	<field name="mvts_reg"                        offset="0x0.0"    size="0x14.0" subnode="mvts_reg_ext" access="RW" selected_by="MVTS" descr="" />
-	<field name="ncfg_reg"                        offset="0x0.0"    size="0x40.0" subnode="ncfg_reg_ext" access="RW" selected_by="NCFG" descr="" />
-	<field name="nic_cap_ext_reg"                 offset="0x0.0"    size="0x80.0" subnode="nic_cap_ext_reg_ext" access="RW" selected_by="NIC_CAP_EXT_REG" descr="" />
-	<field name="nic_cap_reg"                     offset="0x0.0"    size="0x80.0" subnode="nic_cap_reg_ext" access="RW" selected_by="NIC_CAP_REG" descr="" />
-	<field name="nic_dpa_eu_partition_reg"        offset="0x0.0"    size="0x300.0" subnode="nic_dpa_eu_partition_reg_ext" access="RW" selected_by="NIC_DPA_EU_PARTITION_REG" descr="" />
-	<field name="nic_dpa_eug_reg"                 offset="0x0.0"    size="0x100.0" subnode="nic_dpa_eug_reg_ext" access="RW" selected_by="NIC_DPA_EUG_REG" descr="" />
-	<field name="nic_dpa_perf_ctrl_reg"           offset="0x0.0"    size="0x40.0" subnode="nic_dpa_perf_ctrl_reg_ext" access="RW" selected_by="NIC_DPA_PERF_CTRL_REG" descr="" />
-	<field name="nic_dpa_self_host_app_mgmt_reg"  offset="0x0.0"    size="0x80.0" subnode="nic_dpa_self_host_app_mgmt_reg_ext" access="RW" selected_by="NIC_DPA_SELF_HOST_APP_MGMT" descr="" />
-	<field name="nvmf_target_pacer_defaults"      offset="0x0.0"    size="0x40.0" subnode="nvmf_target_pacer_defaults_ext" access="RW" selected_by="NVMF_TARGET_PACER_DEFAULTS" descr="" />
-	<field name="paos_reg"                        offset="0x0.0"    size="0x10.0" subnode="paos_reg_ext" access="RW" selected_by="PAOS" descr="" />
-	<field name="pbmc_reg"                        offset="0x0.0"    size="0x6c.0" subnode="pbmc_reg_ext" access="RW" selected_by="PBMC" descr="" />
-	<field name="pbsr_reg"                        offset="0x0.0"    size="0x64.0" subnode="pbsr_reg_ext" access="RW" selected_by="PBSR" descr="" />
-	<field name="pcam_reg"                        offset="0x0.0"    size="0x50.0" subnode="pcam_reg_ext" access="RW" selected_by="PCAM" descr="" />
-	<field name="pcap_reg"                        offset="0x0.0"    size="0x14.0" subnode="pcap_reg_ext" access="RW" selected_by="PCAP" descr="" />
-	<field name="pcct_reg"                        offset="0x0.0"    size="0x20.0" subnode="pcct_reg_ext" access="RW" selected_by="PCCT" descr="" />
-	<field name="pcmr_reg"                        offset="0x0.0"    size="0xc.0" subnode="pcmr_reg_ext" access="RW" selected_by="PCMR" descr="" />
-	<field name="pcnr_reg"                        offset="0x0.0"    size="0xc.0" subnode="pcnr_reg_ext" access="RW" selected_by="PCNR" descr="" />
-	<field name="pddr_reg"                        offset="0x0.0"    size="0x100.0" subnode="pddr_reg_ext" access="RW" selected_by="PDDR" descr="" />
-	<field name="pedcc_reg"                       offset="0x0.0"    size="0x64.0" subnode="pedcc_reg_ext" access="RW" selected_by="PEDCC" descr="" />
-	<field name="peir_reg"                        offset="0x0.0"    size="0xc.0" subnode="peir_reg_ext" access="RW" selected_by="PEIR" descr="" />
-	<field name="pemi"                            offset="0x0.0"    size="0x100.0" subnode="pemi_ext" access="RW" selected_by="PEMI" descr="" />
-	<field name="pepc_reg"                        offset="0x0.0"    size="0x10.0" subnode="pepc_reg_ext" access="RW" selected_by="PEPC" descr="" />
-	<field name="perc"                            offset="0x0.0"    size="0x24.0" subnode="perc_ext" access="RW" selected_by="PERC" descr="" />
-	<field name="pfcc_reg"                        offset="0x0.0"    size="0x20.0" subnode="pfcc_reg_ext" access="RW" selected_by="PFCC" descr="" />
-	<field name="pfldc"                           offset="0x0.0"    size="0x24.0" subnode="pfldc_ext" access="RW" selected_by="PFLDC" descr="" />
-	<field name="pfsc_reg"                        offset="0x0.0"    size="0x10.0" subnode="pfsc_reg_ext" access="RW" selected_by="PFSC" descr="" />
-	<field name="pgcb"                            offset="0x0.0"    size="0x2a0.0" subnode="pgcb_ext" access="RW" selected_by="PGCB" descr="" />
-	<field name="pglf_reg"                        offset="0x0.0"    size="0x2c.0" subnode="pglf_reg_ext" access="RW" selected_by="PGLF" descr="" />
-	<field name="pglme"                           offset="0x0.0"    size="0x18.0" subnode="pglme_ext" access="RW" selected_by="PGLME" descr="" />
-	<field name="pgmr"                            offset="0x0.0"    size="0x2c.0" subnode="pgmr_ext" access="RW" selected_by="PGMR" descr="" />
-	<field name="pgrrs"                           offset="0x0.0"    size="0x90.0" subnode="pgrrs_ext" access="RW" selected_by="PGRRS" descr="" />
-	<field name="pguid_reg"                       offset="0x0.0"    size="0x60.0" subnode="pguid_reg_ext" access="RW" selected_by="PGUID" descr="" />
-	<field name="phbr"                            offset="0x0.0"    size="0x1c.0" subnode="phbr_ext" access="RW" selected_by="PHBR" descr="" />
-	<field name="phrr_reg"                        offset="0x0.0"    size="0x68.0" subnode="phrr_reg_ext" access="RW" selected_by="PHRR" descr="" />
-	<field name="pipg_reg"                        offset="0x0.0"    size="0x8.0" subnode="pipg_reg_ext" access="RW" selected_by="PIPG" descr="" />
-	<field name="plcc_reg"                        offset="0x0.0"    size="0x18.0" subnode="plcc_reg_ext" access="RW" selected_by="PLCC" descr="" />
-	<field name="plds"                            offset="0x0.0"    size="0x18.0" subnode="plds_ext" access="RW" selected_by="PLDS" descr="" />
-	<field name="plib_reg"                        offset="0x0.0"    size="0x10.0" subnode="plib_reg_ext" access="RW" selected_by="PLIB" descr="" />
-	<field name="plibdb"                          offset="0x0.0"    size="0x10.0" subnode="plibdb_ext" access="RW" selected_by="PLIBDB" descr="" />
-	<field name="pltc_reg"                        offset="0x0.0"    size="0x10.0" subnode="pltc_reg_ext" access="RW" selected_by="PLTC" descr="" />
-	<field name="pmac_reg"                        offset="0x0.0"    size="0xa8.0" subnode="pmac_reg_ext" access="RW" selected_by="PMAC" descr="" />
-	<field name="pmaos_reg"                       offset="0x0.0"    size="0x10.0" subnode="pmaos_reg_ext" access="RW" selected_by="PMAOS" descr="" />
-	<field name="pmca_reg"                        offset="0x0.0"    size="0x2c.0" subnode="pmca_reg_ext" access="RW" selected_by="PMCA" descr="" />
-	<field name="pmcr_reg"                        offset="0x0.0"    size="0x2c.0" subnode="pmcr_reg_ext" access="RW" selected_by="PMCR" descr="" />
-	<field name="pmdr_reg"                        offset="0x0.0"    size="0x48.0" subnode="pmdr_reg_ext" access="RW" selected_by="PMDR" descr="" />
-	<field name="pmecr_reg"                       offset="0x0.0"    size="0x20.0" subnode="pmecr_reg_ext" access="RW" selected_by="PMECR" descr="" />
-	<field name="pmft"                            offset="0x0.0"    size="0x14.0" subnode="pmft_ext" access="RW" selected_by="PMFT" descr="" />
-	<field name="pmlp_reg"                        offset="0x0.0"    size="0x40.0" subnode="pmlp_reg_ext" access="RW" selected_by="PMLP" descr="" />
-	<field name="pmlpe_reg"                       offset="0x0.0"    size="0x40.0" subnode="pmlpe_reg_ext" access="RW" selected_by="PMLPE" descr="" />
-	<field name="pmlr_reg"                        offset="0x0.0"    size="0x28.0" subnode="pmlr_reg_ext" access="RW" selected_by="PMLR" descr="" />
-	<field name="pmlse_reg"                       offset="0x0.0"    size="0x20.0" subnode="pmlse_reg_ext" access="RW" selected_by="PMLSE" descr="" />
-	<field name="pmmp_reg"                        offset="0x0.0"    size="0x40.0" subnode="pmmp_reg_ext" access="RW" selected_by="PMMP" descr="" />
-	<field name="pmpd_reg"                        offset="0x0.0"    size="0x30.0" subnode="pmpd_reg_ext" access="RW" selected_by="PMPD" descr="" />
-	<field name="pmpr_reg"                        offset="0x0.0"    size="0x10.0" subnode="pmpr_reg_ext" access="RW" selected_by="PMPR" descr="" />
-	<field name="pmpt_reg"                        offset="0x0.0"    size="0x1c.0" subnode="pmpt_reg_ext" access="RW" selected_by="PMPT" descr="" />
-	<field name="pmsc_reg"                        offset="0x0.0"    size="0x40.0" subnode="pmsc_reg_ext" access="RW" selected_by="PMSC" descr="" />
-	<field name="pmtdb_reg"                       offset="0x0.0"    size="0x40.0" subnode="pmtdb_reg_ext" access="RW" selected_by="PMTDB" descr="" />
-	<field name="pmtm_reg"                        offset="0x0.0"    size="0x10.0" subnode="pmtm_reg_ext" access="RW" selected_by="PMTM" descr="" />
-	<field name="pmtu_reg"                        offset="0x0.0"    size="0x10.0" subnode="pmtu_reg_ext" access="RW" selected_by="PMTU" descr="" />
-	<field name="port_state_behavior"             offset="0x0.0"    size="0x10.0" subnode="port_state_behavior_ext" access="RW" selected_by="PORT_STATE_BEHAVIOR" descr="" />
-	<field name="ppad_reg"                        offset="0x0.0"    size="0x10.0" subnode="ppad_reg_ext" access="RW" selected_by="PPAD" descr="" />
-	<field name="ppaos_reg"                       offset="0x0.0"    size="0x10.0" subnode="ppaos_reg_ext" access="RW" selected_by="PPAOS" descr="" />
-	<field name="ppbmc_reg"                       offset="0x0.0"    size="0x10.0" subnode="ppbmc_reg_ext" access="RW" selected_by="PPBMC" descr="" />
-	<field name="ppbme_reg"                       offset="0x0.0"    size="0x10.0" subnode="ppbme_reg_ext" access="RW" selected_by="PPBME" descr="" />
-	<field name="ppbmp_reg"                       offset="0x0.0"    size="0x30.0" subnode="ppbmp_reg_ext" access="RW" selected_by="PPBMP" descr="" />
-	<field name="ppcc_reg"                        offset="0x0.0"    size="0xfc.0" subnode="ppcc_reg_ext" access="RW" selected_by="PPCC" descr="" />
-	<field name="ppcl_reg"                        offset="0x0.0"    size="0x1c.0" subnode="ppcl_reg_ext" access="RW" selected_by="PPCL" descr="" />
-	<field name="ppcnt_reg"                       offset="0x0.0"    size="0x100.0" subnode="ppcnt_reg_ext" access="RW" selected_by="PPCNT" descr="" />
-	<field name="ppfcg"                           offset="0x0.0"    size="0x8.0" subnode="ppfcg_ext" access="RW" selected_by="PPFCG" descr="" />
-	<field name="pphcr"                           offset="0x0.0"    size="0x5c.0" subnode="pphcr_ext" access="RW" selected_by="PPHCR" descr="" />
-	<field name="pplm_reg"                        offset="0x0.0"    size="0x80.0" subnode="pplm_reg_ext" access="RW" selected_by="PPLM" descr="" />
-	<field name="pplr_reg"                        offset="0x0.0"    size="0x8.0" subnode="pplr_reg_ext" access="RW" selected_by="PPLR" descr="" />
-	<field name="pprm_reg"                        offset="0x0.0"    size="0x94.0" subnode="pprm_reg_ext" access="RW" selected_by="PPRM" descr="" />
-	<field name="pprt_reg"                        offset="0x0.0"    size="0x24.0" subnode="pprt_reg_ext" access="RW" selected_by="PPRT" descr="" />
-	<field name="ppsc_reg"                        offset="0x0.0"    size="0x30.0" subnode="ppsc_reg_ext" access="RW" selected_by="PPSC" descr="" />
-	<field name="ppslc"                           offset="0x0.0"    size="0x34.0" subnode="ppslc_ext" access="RW" selected_by="PPSLC" descr="" />
-	<field name="ppsls"                           offset="0x0.0"    size="0x8.0" subnode="ppsls_ext" access="RW" selected_by="PPSLS" descr="" />
-	<field name="pptb_reg"                        offset="0x0.0"    size="0xc.0" subnode="pptb_reg_ext" access="RW" selected_by="PPTB" descr="" />
-	<field name="pptt_reg"                        offset="0x0.0"    size="0x1c.0" subnode="pptt_reg_ext" access="RW" selected_by="PPTT" descr="" />
-	<field name="ppwcc"                           offset="0x0.0"    size="0x20.0" subnode="ppwcc_ext" access="RW" selected_by="PPWCC" descr="" />
-	<field name="ppwdc"                           offset="0x0.0"    size="0xc.0" subnode="ppwdc_ext" access="RW" selected_by="PPWDC" descr="" />
-	<field name="ppwe"                            offset="0x0.0"    size="0xc.0" subnode="ppwe_ext" access="RW" selected_by="PPWE" descr="" />
-	<field name="ppwpt"                           offset="0x0.0"    size="0x410.0" subnode="ppwpt_ext" access="RW" selected_by="PPWPT" descr="" />
-	<field name="prei_reg"                        offset="0x0.0"    size="0x18.0" subnode="prei_reg_ext" access="RW" selected_by="PREI" descr="" />
-	<field name="prtl_reg"                        offset="0x0.0"    size="0x20.0" subnode="prtl_reg_ext" access="RW" selected_by="PRTL" descr="" />
-	<field name="prtsr"                           offset="0x0.0"    size="0x10.0" subnode="prtsr_ext" access="RW" selected_by="PRTSR" descr="" />
-	<field name="ptasv2_reg"                      offset="0x0.0"    size="0x4c.0" subnode="ptasv2_reg_ext" access="RW" selected_by="PTASv2" descr="" />
-	<field name="pter_reg"                        offset="0x0.0"    size="0x20.0" subnode="pter_reg_ext" access="RW" selected_by="PTER" descr="" />
-	<field name="ptse_reg"                        offset="0x0.0"    size="0x8.0" subnode="ptse_reg_ext" access="RW" selected_by="PTSE" descr="" />
-	<field name="ptys_reg"                        offset="0x0.0"    size="0x44.0" subnode="ptys_reg_ext" access="RW" selected_by="PTYS" descr="" />
-	<field name="pude_reg"                        offset="0x0.0"    size="0x10.0" subnode="pude_reg_ext" access="RW" selected_by="PUDE" descr="" />
-	<field name="pvlc_reg"                        offset="0x0.0"    size="0x10.0" subnode="pvlc_reg_ext" access="RW" selected_by="PVLC" descr="" />
-	<field name="pvls"                            offset="0x0.0"    size="0x20.0" subnode="pvls_ext" access="RW" selected_by="PVLS" descr="" />
-	<field name="qcam"                            offset="0x0.0"    size="0x48.0" subnode="qcam_ext" access="RW" selected_by="QCAM" descr="" />
-	<field name="qeec"                            offset="0x0.0"    size="0x20.0" subnode="qeec_ext" access="RW" selected_by="QEEC" descr="" />
-	<field name="qetcr"                           offset="0x0.0"    size="0x50.0" subnode="qetcr_ext" access="RW" selected_by="QETCR" descr="" />
-	<field name="qhll"                            offset="0x0.0"    size="0xc.0" subnode="qhll_ext" access="RW" selected_by="QHLL" descr="" />
-	<field name="qpdp"                            offset="0x0.0"    size="0x8.0" subnode="qpdp_ext" access="RW" selected_by="QPDP" descr="" />
-	<field name="qpdpm"                           offset="0x0.0"    size="0x84.0" subnode="qpdpm_ext" access="RW" selected_by="QPDPM" descr="" />
-	<field name="qprt"                            offset="0x0.0"    size="0x8.0" subnode="qprt_ext" access="RW" selected_by="QPRT" descr="" />
-	<field name="qpts"                            offset="0x0.0"    size="0x8.0" subnode="qpts_ext" access="RW" selected_by="QPTS" descr="" />
-	<field name="qshr"                            offset="0x0.0"    size="0x50.0" subnode="qshr_ext" access="RW" selected_by="QSHR" descr="" />
-	<field name="qspcp"                           offset="0x0.0"    size="0xc.0" subnode="qspcp_ext" access="RW" selected_by="QSPCP" descr="" />
-	<field name="qspip"                           offset="0x0.0"    size="0x8.0" subnode="qspip_ext" access="RW" selected_by="QSPIP" descr="" />
-	<field name="qtct"                            offset="0x0.0"    size="0x8.0" subnode="qtct_ext" access="RW" selected_by="QTCT" descr="" />
-	<field name="register_host_endianness"        offset="0x0.0"    size="0x10.0" subnode="register_host_endianness_ext" access="RW" selected_by="HOST_ENDIANNESS" descr="" />
-	<field name="register_loopback_control"       offset="0x0.0"    size="0x10.0" subnode="register_loopback_control_ext" access="RW" selected_by="Loopback_Control_Register" descr="" />
-	<field name="register_misc_counters"          offset="0x0.0"    size="0x20.0" subnode="register_misc_counters_ext" access="RW" selected_by="MISC_COUNTERS" descr="" />
-	<field name="register_power_settings"         offset="0x0.0"    size="0x10.0" subnode="register_power_settings_ext" access="RW" selected_by="POWER_SETTINGS" descr="" />
-	<field name="register_unit_perf_counters_cfg" offset="0x0.0"    size="0x20.0" subnode="register_unit_perf_counters_cfg_ext" access="RW" selected_by="UNIT_PERF_COUNTERS_CFG" descr="" />
-	<field name="register_unit_perf_counters_data" offset="0x0.0"   size="0x20.0" subnode="register_unit_perf_counters_data_ext" access="RW" selected_by="UNIT_PERF_COUNTERS_DATA" descr="" />
-	<field name="register_unti_perf_global_ctrl"  offset="0x0.0"    size="0x10.0" subnode="register_unti_perf_global_ctrl_ext" access="RW" selected_by="UNIT_PERF_COUNTERS_GLOBAL_CTRL" descr="" />
-	<field name="resource_dump"                   offset="0x0.0"    size="0x100.0" subnode="resource_dump_ext" access="RW" selected_by="Resource_dump_registers" descr="" />
-	<field name="roce_accl_reg"                   offset="0x0.0"    size="0x80.0" subnode="roce_accl_reg_ext" access="RW" selected_by="ROCE_ACCL" descr="" />
-	<field name="sbcam"                           offset="0x0.0"    size="0x4c.0" subnode="sbcam_ext" access="RW" selected_by="SBCAM" descr="" />
-	<field name="sbcm"                            offset="0x0.0"    size="0x28.0" subnode="sbcm_ext" access="RW" selected_by="SBCM" descr="" />
-	<field name="sbhpc"                           offset="0x0.0"    size="0x24.0" subnode="sbhpc_ext" access="RW" selected_by="SBHPC" descr="" />
-	<field name="sbpm"                            offset="0x0.0"    size="0x20.0" subnode="sbpm_ext" access="RW" selected_by="SBPM" descr="" />
-	<field name="sbpr"                            offset="0x0.0"    size="0x18.0" subnode="sbpr_ext" access="RW" selected_by="SBPR" descr="" />
-	<field name="sbsr"                            offset="0x0.0"    size="0xfc.0" subnode="sbsr_ext" access="RW" selected_by="SBSR" descr="" />
-	<field name="sbsrd"                           offset="0x0.0"    size="0x450.0" subnode="sbsrd_ext" access="RW" selected_by="SBSRD" descr="" />
-	<field name="set_node_in"                     offset="0x0.0"    size="0x40.0" subnode="set_node_in_ext" access="RW" selected_by="SET_NODE" descr="" />
-	<field name="sllm_reg"                        offset="0x0.0"    size="0x30.0" subnode="sllm_reg_ext" access="RW" selected_by="SLLM" descr="" />
-	<field name="slmtrd_reg"                      offset="0x0.0"    size="0x10.0" subnode="slmtrd_reg_ext" access="RW" selected_by="SLMTRD" descr="" />
-	<field name="slprr_reg"                       offset="0x0.0"    size="0x150.0" subnode="slprr_reg_ext" access="RW" selected_by="SLPRR" descr="" />
-	<field name="slred_reg"                       offset="0x0.0"    size="0xa8.0" subnode="slred_reg_ext" access="RW" selected_by="SLRED" descr="" />
-	<field name="slrg_reg"                        offset="0x0.0"    size="0x28.0" subnode="slrg_reg_ext" access="RW" selected_by="SLRG" descr="" />
-	<field name="slsir_reg"                       offset="0x0.0"    size="0x94.0" subnode="slsir_reg_ext" access="RW" selected_by="SLSIR" descr="" />
-	<field name="sltp_reg"                        offset="0x0.0"    size="0x4c.0" subnode="sltp_reg_ext" access="RW" selected_by="SLTP" descr="" />
-	<field name="sltpv2_reg"                      offset="0x0.0"    size="0x10c.0" subnode="sltpv2_reg_ext" access="RW" selected_by="SLTPv2" descr="" />
-	<field name="sltr_reg"                        offset="0x0.0"    size="0x138.0" subnode="sltr_reg_ext" access="RW" selected_by="SLTR" descr="" />
-	<field name="vhca_group_icm_ctrl"             offset="0x0.0"    size="0x40.0" subnode="vhca_group_icm_ctrl_ext" access="RW" selected_by="VHCA_GROUP_ICM_CTRL" descr="" />
-	<field name="vhca_icm_ctrl"                   offset="0x0.0"    size="0x40.0" subnode="vhca_icm_ctrl_ext" access="RW" selected_by="VHCA_ICM_CTRL" descr="" />
-	<field name="vhca_trust_level"                offset="0x0.0"    size="0x10.0" subnode="vhca_trust_level_ext" access="RW" selected_by="VHCA_TRUST_LEVEL" descr="" />
-	<field name="ztt"                             offset="0x0.0"    size="0x10.0" subnode="ztt_ext" access="RW" selected_by="ZTT" descr="" />
+	<field name="MRFV"                            offset="0x0.0"    size="0x40.0" subnode="MRFV_ext" selected_by="MRFV" access="RW" descr="" />
+	<field name="MRSV"                            offset="0x0.0"    size="0x40.0" subnode="MRSV_ext" selected_by="MRSV" access="RW" descr="" />
+	<field name="MSECQ_reg"                       offset="0x0.0"    size="0x40.0" subnode="MSECQ_reg_ext" selected_by="MSECQ" access="RW" descr="" />
+	<field name="MSEES_reg"                       offset="0x0.0"    size="0x40.0" subnode="MSEES_reg_ext" selected_by="MSEES" access="RW" descr="" />
+	<field name="MSEM"                            offset="0x0.0"    size="0x20.0" subnode="MSEM_ext" selected_by="MSEM" access="RW" descr="" />
+	<field name="MTMG"                            offset="0x0.0"    size="0x10.0" subnode="MTMG_ext" selected_by="MTMG" access="RW" descr="" />
+	<field name="MTMR"                            offset="0x0.0"    size="0xc.0" subnode="MTMR_ext" selected_by="MTMR" access="RW" descr="" />
+	<field name="PBWS_reg"                        offset="0x0.0"    size="0x8.0" subnode="PBWS_reg_ext" selected_by="PBWS" access="RW" descr="" />
+	<field name="PPCR"                            offset="0x0.0"    size="0x10.0" subnode="PPCR_ext" selected_by="PPCR" access="RW" descr="" />
+	<field name="PPIR"                            offset="0x0.0"    size="0x8.0" subnode="PPIR_ext" selected_by="PPIR" access="RW" descr="" />
+	<field name="adp_retx_histogram_config_reg"   offset="0x0.0"    size="0x80.0" subnode="adp_retx_histogram_config_reg_ext" selected_by="ADP_RETX_HISTOGRAM_CONFIG" access="RW" descr="" />
+	<field name="adp_retx_histogram_reg"          offset="0x0.0"    size="0x18.0" subnode="adp_retx_histogram_reg_ext" selected_by="ADP_RETX_HISTOGRAM" access="RW" descr="" />
+	<field name="cedr"                            offset="0x0.0"    size="0x20.0" subnode="cedr_ext" selected_by="CEDR" access="RW" descr="" />
+	<field name="ceer"                            offset="0x0.0"    size="0xa0.0" subnode="ceer_ext" selected_by="CEER" access="RW" descr="" />
+	<field name="cegcr"                           offset="0x0.0"    size="0x20.0" subnode="cegcr_ext" selected_by="CEGCR" access="RW" descr="" />
+	<field name="cepc"                            offset="0x0.0"    size="0x8.0" subnode="cepc_ext" selected_by="CEPC" access="RW" descr="" />
+	<field name="chlmm"                           offset="0x0.0"    size="0x14.0" subnode="chlmm_ext" selected_by="CHLMM" access="RW" descr="" />
+	<field name="chltm"                           offset="0x0.0"    size="0x14.0" subnode="chltm_ext" selected_by="CHLTM" access="RW" descr="" />
+	<field name="chltr"                           offset="0x0.0"    size="0xc.0" subnode="chltr_ext" selected_by="CHLTR" access="RW" descr="" />
+	<field name="cpqe"                            offset="0x0.0"    size="0x14.0" subnode="cpqe_ext" selected_by="CPQE" access="RW" descr="" />
+	<field name="credential_handle"               offset="0x0.0"    size="0x300.0" subnode="credential_handle_ext" selected_by="CREDENTIAL_HANDLE" access="RW" descr="" />
+	<field name="crypto_operational"              offset="0x0.0"    size="0x80.0" subnode="crypto_operational_ext" selected_by="CRYPTO_OPERATIONAL" access="RW" descr="" />
+	<field name="cwcam"                           offset="0x0.0"    size="0x50.0" subnode="cwcam_ext" selected_by="CWCAM" access="RW" descr="" />
+	<field name="cwgcr"                           offset="0x0.0"    size="0x14.0" subnode="cwgcr_ext" selected_by="CWGCR" access="RW" descr="" />
+	<field name="cwpp"                            offset="0x0.0"    size="0x20.0" subnode="cwpp_ext" selected_by="CWPP" access="RW" descr="" />
+	<field name="cwtp"                            offset="0x0.0"    size="0x40.0" subnode="cwtp_ext" selected_by="CWTP" access="RW" descr="" />
+	<field name="cwtpm"                           offset="0x0.0"    size="0x44.0" subnode="cwtpm_ext" selected_by="CWTPM" access="RW" descr="" />
+	<field name="db_threshold_register_layout"    offset="0x0.0"    size="0x10.0" subnode="db_threshold_register_layout_ext" selected_by="DB_TRESHOLD" access="RW" descr="" />
+	<field name="dcbx_app_reg"                    offset="0x0.0"    size="0x14.0" subnode="dcbx_app_reg_ext" selected_by="DCBX_APPLICATION" access="RW" descr="" />
+	<field name="dcbx_param_reg"                  offset="0x0.0"    size="0x40.0" subnode="dcbx_param_reg_ext" selected_by="DCBX_PARAM" access="RW" descr="" />
+	<field name="dtor_reg"                        offset="0x0.0"    size="0x40.0" subnode="dtor_reg_ext" selected_by="DTOR" access="RW" descr="" />
+	<field name="fp_sl_map_arg"                   offset="0x0.0"    size="0x4.0" subnode="fp_sl_map_arg_ext" selected_by="FP_SL_MAP" access="RW" descr="" />
+	<field name="hca_cap_encap"                   offset="0x0.0"    size="0x60.0" subnode="hca_cap_encap_ext" selected_by="HCA_CMD_ENCAP" access="RW" descr="" />
+	<field name="host_os_init_ctrl_reg"           offset="0x0.0"    size="0x40.0" subnode="host_os_init_ctrl_reg_ext" selected_by="HOST_OS_INIT_CTRL" access="RW" descr="" />
+	<field name="import_kek_handle"               offset="0x0.0"    size="0x300.0" subnode="import_kek_handle_ext" selected_by="IMPORT_KEK_HANDLE" access="RW" descr="" />
+	<field name="marcr"                           offset="0x0.0"    size="0x40.0" subnode="marcr_ext" selected_by="MARCR" access="RW" descr="" />
+	<field name="mcam_reg"                        offset="0x0.0"    size="0x48.0" subnode="mcam_reg_ext" selected_by="MCAM" access="RW" descr="" />
+	<field name="mcc_reg"                         offset="0x0.0"    size="0x20.0" subnode="mcc_reg_ext" selected_by="MCC" access="RW" descr="" />
+	<field name="mcce_reg"                        offset="0x0.0"    size="0x40.0" subnode="mcce_reg_ext" selected_by="MCCE" access="RW" descr="" />
+	<field name="mcda_reg"                        offset="0x0.0"    size="0x90.0" subnode="mcda_reg_ext" selected_by="MCDA" access="RW" descr="" />
+	<field name="mcdd_reg"                        offset="0x0.0"    size="0x20.0" subnode="mcdd_reg_ext" selected_by="MCDD" access="RW" descr="" />
+	<field name="mcia"                            offset="0x0.0"    size="0x94.0" subnode="mcia_ext" selected_by="MCIA" access="RW" descr="" />
+	<field name="mcqi_reg"                        offset="0x0.0"    size="0x94.0" subnode="mcqi_reg_ext" selected_by="MCQI" access="RW" descr="" />
+	<field name="mcqs_reg"                        offset="0x0.0"    size="0x10.0" subnode="mcqs_reg_ext" selected_by="MCQS" access="RW" descr="" />
+	<field name="mdir_reg"                        offset="0x0.0"    size="0x40.0" subnode="mdir_reg_ext" selected_by="MDIR" access="RW" descr="" />
+	<field name="mdps_reg"                        offset="0x0.0"    size="0x10.0" subnode="mdps_reg_ext" selected_by="MDPS" access="RW" descr="" />
+	<field name="mdsr_reg"                        offset="0x0.0"    size="0x30.0" subnode="mdsr_reg_ext" selected_by="MDSR" access="RW" descr="" />
+	<field name="mdtr_reg"                        offset="0x0.0"    size="0xb0.0" subnode="mdtr_reg_ext" selected_by="MDTR" access="RW" descr="" />
+	<field name="meccc"                           offset="0x0.0"    size="0x14.0" subnode="meccc_ext" selected_by="MECCC" access="RW" descr="" />
+	<field name="merr"                            offset="0x0.0"    size="0x14.0" subnode="merr_ext" selected_by="MERR" access="RW" descr="" />
+	<field name="mfba_reg"                        offset="0x0.0"    size="0x10c.0" subnode="mfba_reg_ext" selected_by="MFBA" access="RW" descr="" />
+	<field name="mfbe_reg"                        offset="0x0.0"    size="0xc.0" subnode="mfbe_reg_ext" selected_by="MFBE" access="RW" descr="" />
+	<field name="mfcdr_reg"                       offset="0x0.0"    size="0x8.0" subnode="mfcdr_reg_ext" selected_by="MFCDR" access="RW" descr="" />
+	<field name="mfkv_reg"                        offset="0x0.0"    size="0x18.0" subnode="mfkv_reg_ext" selected_by="MFKV" access="RW" descr="" />
+	<field name="mfpa_reg"                        offset="0x0.0"    size="0x20.0" subnode="mfpa_reg_ext" selected_by="MFPA" access="RW" descr="" />
+	<field name="mfrl_reg"                        offset="0x0.0"    size="0x8.0" subnode="mfrl_reg_ext" selected_by="MFRL" access="RW" descr="" />
+	<field name="mfsv_reg"                        offset="0x0.0"    size="0x30.0" subnode="mfsv_reg_ext" selected_by="MFSV" access="RW" descr="" />
+	<field name="mgcr_reg"                        offset="0x0.0"    size="0x20.0" subnode="mgcr_reg_ext" selected_by="MGCR" access="RW" descr="" />
+	<field name="mgir"                            offset="0x0.0"    size="0xa0.0" subnode="mgir_ext" selected_by="MGIR" access="RW" descr="" />
+	<field name="mgls"                            offset="0x0.0"    size="0xc.0" subnode="mgls_ext" selected_by="MGLS" access="RW" descr="" />
+	<field name="mgnle_reg"                       offset="0x0.0"    size="0x20.0" subnode="mgnle_reg_ext" selected_by="MGNLE" access="RW" descr="" />
+	<field name="mgpir"                           offset="0x0.0"    size="0xa0.0" subnode="mgpir_ext" selected_by="MGPIR" access="RW" descr="" />
+	<field name="mhmpr_reg"                       offset="0x0.0"    size="0x14.0" subnode="mhmpr_reg_ext" selected_by="MHMPR" access="RW" descr="" />
+	<field name="miac_reg"                        offset="0x0.0"    size="0x8.0" subnode="miac_reg_ext" selected_by="MIAC" access="RW" descr="" />
+	<field name="midfv_reg"                       offset="0x0.0"    size="0x80.0" subnode="midfv_reg_ext" selected_by="MIDFV" access="RW" descr="" />
+	<field name="midv_reg"                        offset="0x0.0"    size="0x28c.0" subnode="midv_reg_ext" selected_by="MIDV" access="RW" descr="" />
+	<field name="mirc_reg"                        offset="0x0.0"    size="0x8.0" subnode="mirc_reg_ext" selected_by="MIRC" access="RW" descr="" />
+	<field name="misoc_reg"                       offset="0x0.0"    size="0x120.0" subnode="misoc_reg_ext" selected_by="MISOC" access="RW" descr="" />
+	<field name="mjtag"                           offset="0x0.0"    size="0x30.0" subnode="mjtag_ext" selected_by="MJTAG" access="RW" descr="" />
+	<field name="mkdc_reg"                        offset="0x0.0"    size="0x2c.0" subnode="mkdc_reg_ext" selected_by="MKDC" access="RW" descr="" />
+	<field name="mlcr"                            offset="0x0.0"    size="0xc.0" subnode="mlcr_ext" selected_by="MLCR" access="RW" descr="" />
+	<field name="mmctp_reg"                       offset="0x0.0"    size="0x32c.0" subnode="mmctp_reg_ext" selected_by="MMCTP" access="RW" descr="" />
+	<field name="mmdio"                           offset="0x0.0"    size="0xc.0" subnode="mmdio_ext" selected_by="MMDIO" access="RW" descr="" />
+	<field name="mmhi_reg"                        offset="0x0.0"    size="0x80.0" subnode="mmhi_reg_ext" selected_by="MMHI" access="RW" descr="" />
+	<field name="mnvda_reg"                       offset="0x0.0"    size="0x10c.0" subnode="mnvda_reg_ext" selected_by="MNVDA" access="RW" descr="" />
+	<field name="mnvdi_reg"                       offset="0x0.0"    size="0xc.0" subnode="mnvdi_reg_ext" selected_by="MNVDI" access="RW" descr="" />
+	<field name="mnvgc_reg"                       offset="0x0.0"    size="0x10.0" subnode="mnvgc_reg_ext" selected_by="MNVGC" access="RW" descr="" />
+	<field name="mnvgn_reg"                       offset="0x0.0"    size="0x20.0" subnode="mnvgn_reg_ext" selected_by="MNVGN" access="RW" descr="" />
+	<field name="mnvia_reg"                       offset="0x0.0"    size="0x8.0" subnode="mnvia_reg_ext" selected_by="MNVIA" access="RW" descr="" />
+	<field name="mnvqc_reg"                       offset="0x0.0"    size="0x8.0" subnode="mnvqc_reg_ext" selected_by="MNVQC" access="RW" descr="" />
+	<field name="mpcam_reg"                       offset="0x0.0"    size="0x48.0" subnode="mpcam_reg_ext" selected_by="MPCAM" access="RW" descr="" />
+	<field name="mpcir"                           offset="0x0.0"    size="0xa0.0" subnode="mpcir_ext" selected_by="MPCIR" access="RW" descr="" />
+	<field name="mpcnt_reg"                       offset="0x0.0"    size="0x100.0" subnode="mpcnt_reg_ext" selected_by="MPCNT" access="RW" descr="" />
+	<field name="mpcs_reg"                        offset="0x0.0"    size="0x50.0" subnode="mpcs_reg_ext" selected_by="MPCS" access="RW" descr="" />
+	<field name="mpecs_reg"                       offset="0x0.0"    size="0x20.0" subnode="mpecs_reg_ext" selected_by="MPECS" access="RW" descr="" />
+	<field name="mpegc_reg"                       offset="0x0.0"    size="0x2c.0" subnode="mpegc_reg_ext" selected_by="MPEGC" access="RW" descr="" />
+	<field name="mpein_reg"                       offset="0x0.0"    size="0x30.0" subnode="mpein_reg_ext" selected_by="MPEIN" access="RW" descr="" />
+	<field name="mpeinj_reg"                      offset="0x0.0"    size="0x40.0" subnode="mpeinj_reg_ext" selected_by="MPEINJ" access="RW" descr="" />
+	<field name="mpfm"                            offset="0x0.0"    size="0x8.0" subnode="mpfm_ext" selected_by="MPFM" access="RW" descr="" />
+	<field name="mpir"                            offset="0x0.0"    size="0x10.0" subnode="mpir_ext" selected_by="MPIR" access="RW" descr="" />
+	<field name="mplh_reg"                        offset="0x0.0"    size="0xf8.0" subnode="mplh_reg_ext" selected_by="MPLH" access="RW" descr="" />
+	<field name="mpmdd_reg"                       offset="0x0.0"    size="0x20.0" subnode="mpmdd_reg_ext" selected_by="MPMDD" access="RW" descr="" />
+	<field name="mpqd_reg"                        offset="0x0.0"    size="0x10.0" subnode="mpqd_reg_ext" selected_by="MPQD" access="RW" descr="" />
+	<field name="mptfc_reg"                       offset="0x0.0"    size="0x70.0" subnode="mptfc_reg_ext" selected_by="MPTFC" access="RW" descr="" />
+	<field name="mptor_reg"                       offset="0x0.0"    size="0x8.0" subnode="mptor_reg_ext" selected_by="MPTOR" access="RW" descr="" />
+	<field name="mpttc_reg"                       offset="0x0.0"    size="0x60.0" subnode="mpttc_reg_ext" selected_by="MPTTC" access="RW" descr="" />
+	<field name="mpttr_reg"                       offset="0x0.0"    size="0x34.0" subnode="mpttr_reg_ext" selected_by="MPTTR" access="RW" descr="" />
+	<field name="mqdik_reg"                       offset="0x0.0"    size="0x208.0" subnode="mqdik_reg_ext" selected_by="MQDIK" access="RW" descr="" />
+	<field name="mqis_reg"                        offset="0x0.0"    size="0x18.0" subnode="mqis_reg_ext" selected_by="MQIS" access="RW" descr="" />
+	<field name="mroq"                            offset="0x0.0"    size="0x20.0" subnode="mroq_ext" selected_by="MROQ" access="RW" descr="" />
+	<field name="mrpr_reg"                        offset="0x0.0"    size="0x108.0" subnode="mrpr_reg_ext" selected_by="MRPR" access="RW" descr="" />
+	<field name="mrsi"                            offset="0x0.0"    size="0x40.0" subnode="mrsi_ext" selected_by="MRSI" access="RW" descr="" />
+	<field name="mrtc_reg"                        offset="0x0.0"    size="0x10.0" subnode="mrtc_reg_ext" selected_by="MRTC" access="RW" descr="" />
+	<field name="mrtcq_reg"                       offset="0x0.0"    size="0x40.0" subnode="mrtcq_reg_ext" selected_by="MRTCQ" access="RW" descr="" />
+	<field name="msci"                            offset="0x0.0"    size="0xc.0" subnode="msci_ext" selected_by="MSCI" access="RW" descr="" />
+	<field name="msgcr_reg"                       offset="0x0.0"    size="0x8.0" subnode="msgcr_reg_ext" selected_by="MSGCR" access="RW" descr="" />
+	<field name="msgi"                            offset="0x0.0"    size="0x80.0" subnode="msgi_ext" selected_by="MSGI" access="RW" descr="" />
+	<field name="msmr"                            offset="0x0.0"    size="0x10.0" subnode="msmr_ext" selected_by="MSMR" access="RW" descr="" />
+	<field name="mtcap"                           offset="0x0.0"    size="0x10.0" subnode="mtcap_ext" selected_by="MTCAP" access="RW" descr="" />
+	<field name="mtcq_reg"                        offset="0x0.0"    size="0x70.0" subnode="mtcq_reg_ext" selected_by="MTCQ" access="RW" descr="" />
+	<field name="mtctr_reg"                       offset="0x0.0"    size="0x18.0" subnode="mtctr_reg_ext" selected_by="MTCTR" access="RW" descr="" />
+	<field name="mtdc"                            offset="0x0.0"    size="0x20.0" subnode="mtdc_ext" selected_by="MTDC" access="RW" descr="" />
+	<field name="mteim_reg"                       offset="0x0.0"    size="0x30.0" subnode="mteim_reg_ext" selected_by="MTEIM" access="RW" descr="" />
+	<field name="mteir_reg"                       offset="0x0.0"    size="0xc.0" subnode="mteir_reg_ext" selected_by="MTEIR" access="RW" descr="" />
+	<field name="mtie"                            offset="0x0.0"    size="0x30.0" subnode="mtie_ext" selected_by="MTIE" access="RW" descr="" />
+	<field name="mtim"                            offset="0x0.0"    size="0x10.0" subnode="mtim_ext" selected_by="MTIM" access="RW" descr="" />
+	<field name="mtlc"                            offset="0x0.0"    size="0x1c.0" subnode="mtlc_ext" selected_by="MTLC" access="RW" descr="" />
+	<field name="mtlcq"                           offset="0x0.0"    size="0x60.0" subnode="mtlcq_ext" selected_by="MTLCQ" access="RW" descr="" />
+	<field name="mtmp"                            offset="0x0.0"    size="0x20.0" subnode="mtmp_ext" selected_by="MTMP" access="RW" descr="" />
+	<field name="mtpps_reg"                       offset="0x0.0"    size="0x38.0" subnode="mtpps_reg_ext" selected_by="MTPPS" access="RW" descr="" />
+	<field name="mtptm_reg"                       offset="0x0.0"    size="0x10.0" subnode="mtptm_reg_ext" selected_by="MTPTM" access="RW" descr="" />
+	<field name="mtrc_cap_reg"                    offset="0x0.0"    size="0x84.0" subnode="mtrc_cap_reg_ext" selected_by="MTRC_CAP" access="RW" descr="" />
+	<field name="mtrc_conf_reg"                   offset="0x0.0"    size="0x80.0" subnode="mtrc_conf_reg_ext" selected_by="MTRC_CONF" access="RW" descr="" />
+	<field name="mtrc_ctrl_reg"                   offset="0x0.0"    size="0x40.0" subnode="mtrc_ctrl_reg_ext" selected_by="MTRC_CTRL" access="RW" descr="" />
+	<field name="mtrc_stdb_reg"                   offset="0x0.0"    size="0xc.0" subnode="mtrc_stdb_reg_ext" selected_by="MTRC_STDB" access="RW" descr="" />
+	<field name="mtutc_reg"                       offset="0x0.0"    size="0x1c.0" subnode="mtutc_reg_ext" selected_by="MTUTC" access="RW" descr="" />
+	<field name="mvcap_reg"                       offset="0x0.0"    size="0x10.0" subnode="mvcap_reg_ext" selected_by="MVCAP" access="RW" descr="" />
+	<field name="mvcr"                            offset="0x0.0"    size="0x18.0" subnode="mvcr_ext" selected_by="MVCR" access="RW" descr="" />
+	<field name="mvts_reg"                        offset="0x0.0"    size="0x14.0" subnode="mvts_reg_ext" selected_by="MVTS" access="RW" descr="" />
+	<field name="ncfg_reg"                        offset="0x0.0"    size="0x40.0" subnode="ncfg_reg_ext" selected_by="NCFG" access="RW" descr="" />
+	<field name="nic_cap_ext_reg"                 offset="0x0.0"    size="0x80.0" subnode="nic_cap_ext_reg_ext" selected_by="NIC_CAP_EXT_REG" access="RW" descr="" />
+	<field name="nic_cap_reg"                     offset="0x0.0"    size="0x80.0" subnode="nic_cap_reg_ext" selected_by="NIC_CAP_REG" access="RW" descr="" />
+	<field name="nic_dpa_eu_partition_reg"        offset="0x0.0"    size="0x300.0" subnode="nic_dpa_eu_partition_reg_ext" selected_by="NIC_DPA_EU_PARTITION_REG" access="RW" descr="" />
+	<field name="nic_dpa_eug_reg"                 offset="0x0.0"    size="0x100.0" subnode="nic_dpa_eug_reg_ext" selected_by="NIC_DPA_EUG_REG" access="RW" descr="" />
+	<field name="nic_dpa_perf_ctrl_reg"           offset="0x0.0"    size="0x40.0" subnode="nic_dpa_perf_ctrl_reg_ext" selected_by="NIC_DPA_PERF_CTRL_REG" access="RW" descr="" />
+	<field name="nic_dpa_self_host_app_mgmt_reg"  offset="0x0.0"    size="0x80.0" subnode="nic_dpa_self_host_app_mgmt_reg_ext" selected_by="NIC_DPA_SELF_HOST_APP_MGMT" access="RW" descr="" />
+	<field name="nvmf_target_pacer_defaults"      offset="0x0.0"    size="0x40.0" subnode="nvmf_target_pacer_defaults_ext" selected_by="NVMF_TARGET_PACER_DEFAULTS" access="RW" descr="" />
+	<field name="paos_reg"                        offset="0x0.0"    size="0x10.0" subnode="paos_reg_ext" selected_by="PAOS" access="RW" descr="" />
+	<field name="pbmc_reg"                        offset="0x0.0"    size="0x6c.0" subnode="pbmc_reg_ext" selected_by="PBMC" access="RW" descr="" />
+	<field name="pbsr_reg"                        offset="0x0.0"    size="0x64.0" subnode="pbsr_reg_ext" selected_by="PBSR" access="RW" descr="" />
+	<field name="pcam_reg"                        offset="0x0.0"    size="0x50.0" subnode="pcam_reg_ext" selected_by="PCAM" access="RW" descr="" />
+	<field name="pcap_reg"                        offset="0x0.0"    size="0x14.0" subnode="pcap_reg_ext" selected_by="PCAP" access="RW" descr="" />
+	<field name="pcct_reg"                        offset="0x0.0"    size="0x20.0" subnode="pcct_reg_ext" selected_by="PCCT" access="RW" descr="" />
+	<field name="pcmr_reg"                        offset="0x0.0"    size="0xc.0" subnode="pcmr_reg_ext" selected_by="PCMR" access="RW" descr="" />
+	<field name="pcnr_reg"                        offset="0x0.0"    size="0xc.0" subnode="pcnr_reg_ext" selected_by="PCNR" access="RW" descr="" />
+	<field name="pddr_reg"                        offset="0x0.0"    size="0x100.0" subnode="pddr_reg_ext" selected_by="PDDR" access="RW" descr="" />
+	<field name="pedcc_reg"                       offset="0x0.0"    size="0x64.0" subnode="pedcc_reg_ext" selected_by="PEDCC" access="RW" descr="" />
+	<field name="peir_reg"                        offset="0x0.0"    size="0xc.0" subnode="peir_reg_ext" selected_by="PEIR" access="RW" descr="" />
+	<field name="pemi"                            offset="0x0.0"    size="0x100.0" subnode="pemi_ext" selected_by="PEMI" access="RW" descr="" />
+	<field name="pepc_reg"                        offset="0x0.0"    size="0x10.0" subnode="pepc_reg_ext" selected_by="PEPC" access="RW" descr="" />
+	<field name="perc"                            offset="0x0.0"    size="0x24.0" subnode="perc_ext" selected_by="PERC" access="RW" descr="" />
+	<field name="pfcc_reg"                        offset="0x0.0"    size="0x20.0" subnode="pfcc_reg_ext" selected_by="PFCC" access="RW" descr="" />
+	<field name="pfldc"                           offset="0x0.0"    size="0x24.0" subnode="pfldc_ext" selected_by="PFLDC" access="RW" descr="" />
+	<field name="pfsc_reg"                        offset="0x0.0"    size="0x10.0" subnode="pfsc_reg_ext" selected_by="PFSC" access="RW" descr="" />
+	<field name="pgcb"                            offset="0x0.0"    size="0x2a0.0" subnode="pgcb_ext" selected_by="PGCB" access="RW" descr="" />
+	<field name="pglf_reg"                        offset="0x0.0"    size="0x2c.0" subnode="pglf_reg_ext" selected_by="PGLF" access="RW" descr="" />
+	<field name="pglme"                           offset="0x0.0"    size="0x18.0" subnode="pglme_ext" selected_by="PGLME" access="RW" descr="" />
+	<field name="pgmr"                            offset="0x0.0"    size="0x2c.0" subnode="pgmr_ext" selected_by="PGMR" access="RW" descr="" />
+	<field name="pgrrs"                           offset="0x0.0"    size="0x90.0" subnode="pgrrs_ext" selected_by="PGRRS" access="RW" descr="" />
+	<field name="pguid_reg"                       offset="0x0.0"    size="0x60.0" subnode="pguid_reg_ext" selected_by="PGUID" access="RW" descr="" />
+	<field name="phbr"                            offset="0x0.0"    size="0x1c.0" subnode="phbr_ext" selected_by="PHBR" access="RW" descr="" />
+	<field name="phrr_reg"                        offset="0x0.0"    size="0x68.0" subnode="phrr_reg_ext" selected_by="PHRR" access="RW" descr="" />
+	<field name="pipg_reg"                        offset="0x0.0"    size="0x8.0" subnode="pipg_reg_ext" selected_by="PIPG" access="RW" descr="" />
+	<field name="plcc_reg"                        offset="0x0.0"    size="0x18.0" subnode="plcc_reg_ext" selected_by="PLCC" access="RW" descr="" />
+	<field name="plds"                            offset="0x0.0"    size="0x18.0" subnode="plds_ext" selected_by="PLDS" access="RW" descr="" />
+	<field name="plib_reg"                        offset="0x0.0"    size="0x10.0" subnode="plib_reg_ext" selected_by="PLIB" access="RW" descr="" />
+	<field name="plibdb"                          offset="0x0.0"    size="0x10.0" subnode="plibdb_ext" selected_by="PLIBDB" access="RW" descr="" />
+	<field name="pltc_reg"                        offset="0x0.0"    size="0x10.0" subnode="pltc_reg_ext" selected_by="PLTC" access="RW" descr="" />
+	<field name="pmac_reg"                        offset="0x0.0"    size="0xa8.0" subnode="pmac_reg_ext" selected_by="PMAC" access="RW" descr="" />
+	<field name="pmaos_reg"                       offset="0x0.0"    size="0x10.0" subnode="pmaos_reg_ext" selected_by="PMAOS" access="RW" descr="" />
+	<field name="pmca_reg"                        offset="0x0.0"    size="0x2c.0" subnode="pmca_reg_ext" selected_by="PMCA" access="RW" descr="" />
+	<field name="pmcr_reg"                        offset="0x0.0"    size="0x2c.0" subnode="pmcr_reg_ext" selected_by="PMCR" access="RW" descr="" />
+	<field name="pmdr_reg"                        offset="0x0.0"    size="0x48.0" subnode="pmdr_reg_ext" selected_by="PMDR" access="RW" descr="" />
+	<field name="pmecr_reg"                       offset="0x0.0"    size="0x20.0" subnode="pmecr_reg_ext" selected_by="PMECR" access="RW" descr="" />
+	<field name="pmft"                            offset="0x0.0"    size="0x14.0" subnode="pmft_ext" selected_by="PMFT" access="RW" descr="" />
+	<field name="pmlp_reg"                        offset="0x0.0"    size="0x40.0" subnode="pmlp_reg_ext" selected_by="PMLP" access="RW" descr="" />
+	<field name="pmlpe_reg"                       offset="0x0.0"    size="0x40.0" subnode="pmlpe_reg_ext" selected_by="PMLPE" access="RW" descr="" />
+	<field name="pmlr_reg"                        offset="0x0.0"    size="0x28.0" subnode="pmlr_reg_ext" selected_by="PMLR" access="RW" descr="" />
+	<field name="pmlse_reg"                       offset="0x0.0"    size="0x20.0" subnode="pmlse_reg_ext" selected_by="PMLSE" access="RW" descr="" />
+	<field name="pmmp_reg"                        offset="0x0.0"    size="0x40.0" subnode="pmmp_reg_ext" selected_by="PMMP" access="RW" descr="" />
+	<field name="pmpd_reg"                        offset="0x0.0"    size="0x30.0" subnode="pmpd_reg_ext" selected_by="PMPD" access="RW" descr="" />
+	<field name="pmpr_reg"                        offset="0x0.0"    size="0x10.0" subnode="pmpr_reg_ext" selected_by="PMPR" access="RW" descr="" />
+	<field name="pmpt_reg"                        offset="0x0.0"    size="0x1c.0" subnode="pmpt_reg_ext" selected_by="PMPT" access="RW" descr="" />
+	<field name="pmsc_reg"                        offset="0x0.0"    size="0x40.0" subnode="pmsc_reg_ext" selected_by="PMSC" access="RW" descr="" />
+	<field name="pmtdb_reg"                       offset="0x0.0"    size="0x40.0" subnode="pmtdb_reg_ext" selected_by="PMTDB" access="RW" descr="" />
+	<field name="pmtm_reg"                        offset="0x0.0"    size="0x10.0" subnode="pmtm_reg_ext" selected_by="PMTM" access="RW" descr="" />
+	<field name="pmtu_reg"                        offset="0x0.0"    size="0x10.0" subnode="pmtu_reg_ext" selected_by="PMTU" access="RW" descr="" />
+	<field name="port_state_behavior"             offset="0x0.0"    size="0x10.0" subnode="port_state_behavior_ext" selected_by="PORT_STATE_BEHAVIOR" access="RW" descr="" />
+	<field name="ppad_reg"                        offset="0x0.0"    size="0x10.0" subnode="ppad_reg_ext" selected_by="PPAD" access="RW" descr="" />
+	<field name="ppaos_reg"                       offset="0x0.0"    size="0x10.0" subnode="ppaos_reg_ext" selected_by="PPAOS" access="RW" descr="" />
+	<field name="ppbmc_reg"                       offset="0x0.0"    size="0x10.0" subnode="ppbmc_reg_ext" selected_by="PPBMC" access="RW" descr="" />
+	<field name="ppbme_reg"                       offset="0x0.0"    size="0x10.0" subnode="ppbme_reg_ext" selected_by="PPBME" access="RW" descr="" />
+	<field name="ppbmp_reg"                       offset="0x0.0"    size="0x30.0" subnode="ppbmp_reg_ext" selected_by="PPBMP" access="RW" descr="" />
+	<field name="ppcc_reg"                        offset="0x0.0"    size="0xfc.0" subnode="ppcc_reg_ext" selected_by="PPCC" access="RW" descr="" />
+	<field name="ppcl_reg"                        offset="0x0.0"    size="0x1c.0" subnode="ppcl_reg_ext" selected_by="PPCL" access="RW" descr="" />
+	<field name="ppcnt_reg"                       offset="0x0.0"    size="0x100.0" subnode="ppcnt_reg_ext" selected_by="PPCNT" access="RW" descr="" />
+	<field name="ppfcg"                           offset="0x0.0"    size="0x8.0" subnode="ppfcg_ext" selected_by="PPFCG" access="RW" descr="" />
+	<field name="pphcr"                           offset="0x0.0"    size="0x5c.0" subnode="pphcr_ext" selected_by="PPHCR" access="RW" descr="" />
+	<field name="pplm_reg"                        offset="0x0.0"    size="0x80.0" subnode="pplm_reg_ext" selected_by="PPLM" access="RW" descr="" />
+	<field name="pplr_reg"                        offset="0x0.0"    size="0x8.0" subnode="pplr_reg_ext" selected_by="PPLR" access="RW" descr="" />
+	<field name="pprm_reg"                        offset="0x0.0"    size="0x94.0" subnode="pprm_reg_ext" selected_by="PPRM" access="RW" descr="" />
+	<field name="pprt_reg"                        offset="0x0.0"    size="0x24.0" subnode="pprt_reg_ext" selected_by="PPRT" access="RW" descr="" />
+	<field name="ppsc_reg"                        offset="0x0.0"    size="0x30.0" subnode="ppsc_reg_ext" selected_by="PPSC" access="RW" descr="" />
+	<field name="ppslc"                           offset="0x0.0"    size="0x34.0" subnode="ppslc_ext" selected_by="PPSLC" access="RW" descr="" />
+	<field name="ppsls"                           offset="0x0.0"    size="0x8.0" subnode="ppsls_ext" selected_by="PPSLS" access="RW" descr="" />
+	<field name="pptb_reg"                        offset="0x0.0"    size="0xc.0" subnode="pptb_reg_ext" selected_by="PPTB" access="RW" descr="" />
+	<field name="pptt_reg"                        offset="0x0.0"    size="0x1c.0" subnode="pptt_reg_ext" selected_by="PPTT" access="RW" descr="" />
+	<field name="ppwcc"                           offset="0x0.0"    size="0x20.0" subnode="ppwcc_ext" selected_by="PPWCC" access="RW" descr="" />
+	<field name="ppwdc"                           offset="0x0.0"    size="0xc.0" subnode="ppwdc_ext" selected_by="PPWDC" access="RW" descr="" />
+	<field name="ppwe"                            offset="0x0.0"    size="0xc.0" subnode="ppwe_ext" selected_by="PPWE" access="RW" descr="" />
+	<field name="ppwpt"                           offset="0x0.0"    size="0x410.0" subnode="ppwpt_ext" selected_by="PPWPT" access="RW" descr="" />
+	<field name="prei_reg"                        offset="0x0.0"    size="0x18.0" subnode="prei_reg_ext" selected_by="PREI" access="RW" descr="" />
+	<field name="prtl_reg"                        offset="0x0.0"    size="0x20.0" subnode="prtl_reg_ext" selected_by="PRTL" access="RW" descr="" />
+	<field name="prtsr"                           offset="0x0.0"    size="0x10.0" subnode="prtsr_ext" selected_by="PRTSR" access="RW" descr="" />
+	<field name="ptasv2_reg"                      offset="0x0.0"    size="0x4c.0" subnode="ptasv2_reg_ext" selected_by="PTASv2" access="RW" descr="" />
+	<field name="pter_reg"                        offset="0x0.0"    size="0x20.0" subnode="pter_reg_ext" selected_by="PTER" access="RW" descr="" />
+	<field name="ptse_reg"                        offset="0x0.0"    size="0x8.0" subnode="ptse_reg_ext" selected_by="PTSE" access="RW" descr="" />
+	<field name="ptys_reg"                        offset="0x0.0"    size="0x44.0" subnode="ptys_reg_ext" selected_by="PTYS" access="RW" descr="" />
+	<field name="pude_reg"                        offset="0x0.0"    size="0x10.0" subnode="pude_reg_ext" selected_by="PUDE" access="RW" descr="" />
+	<field name="pvlc_reg"                        offset="0x0.0"    size="0x10.0" subnode="pvlc_reg_ext" selected_by="PVLC" access="RW" descr="" />
+	<field name="pvls"                            offset="0x0.0"    size="0x20.0" subnode="pvls_ext" selected_by="PVLS" access="RW" descr="" />
+	<field name="qcam"                            offset="0x0.0"    size="0x48.0" subnode="qcam_ext" selected_by="QCAM" access="RW" descr="" />
+	<field name="qeec"                            offset="0x0.0"    size="0x20.0" subnode="qeec_ext" selected_by="QEEC" access="RW" descr="" />
+	<field name="qetcr"                           offset="0x0.0"    size="0x50.0" subnode="qetcr_ext" selected_by="QETCR" access="RW" descr="" />
+	<field name="qhll"                            offset="0x0.0"    size="0xc.0" subnode="qhll_ext" selected_by="QHLL" access="RW" descr="" />
+	<field name="qpdp"                            offset="0x0.0"    size="0x8.0" subnode="qpdp_ext" selected_by="QPDP" access="RW" descr="" />
+	<field name="qpdpm"                           offset="0x0.0"    size="0x84.0" subnode="qpdpm_ext" selected_by="QPDPM" access="RW" descr="" />
+	<field name="qprt"                            offset="0x0.0"    size="0x8.0" subnode="qprt_ext" selected_by="QPRT" access="RW" descr="" />
+	<field name="qpts"                            offset="0x0.0"    size="0x8.0" subnode="qpts_ext" selected_by="QPTS" access="RW" descr="" />
+	<field name="qshr"                            offset="0x0.0"    size="0x50.0" subnode="qshr_ext" selected_by="QSHR" access="RW" descr="" />
+	<field name="qspcp"                           offset="0x0.0"    size="0xc.0" subnode="qspcp_ext" selected_by="QSPCP" access="RW" descr="" />
+	<field name="qspip"                           offset="0x0.0"    size="0x8.0" subnode="qspip_ext" selected_by="QSPIP" access="RW" descr="" />
+	<field name="qtct"                            offset="0x0.0"    size="0x8.0" subnode="qtct_ext" selected_by="QTCT" access="RW" descr="" />
+	<field name="register_host_endianness"        offset="0x0.0"    size="0x10.0" subnode="register_host_endianness_ext" selected_by="HOST_ENDIANNESS" access="RW" descr="" />
+	<field name="register_loopback_control"       offset="0x0.0"    size="0x10.0" subnode="register_loopback_control_ext" selected_by="Loopback_Control_Register" access="RW" descr="" />
+	<field name="register_misc_counters"          offset="0x0.0"    size="0x20.0" subnode="register_misc_counters_ext" selected_by="MISC_COUNTERS" access="RW" descr="" />
+	<field name="register_power_settings"         offset="0x0.0"    size="0x10.0" subnode="register_power_settings_ext" selected_by="POWER_SETTINGS" access="RW" descr="" />
+	<field name="register_unit_perf_counters_cfg" offset="0x0.0"    size="0x20.0" subnode="register_unit_perf_counters_cfg_ext" selected_by="UNIT_PERF_COUNTERS_CFG" access="RW" descr="" />
+	<field name="register_unit_perf_counters_data" offset="0x0.0"   size="0x20.0" subnode="register_unit_perf_counters_data_ext" selected_by="UNIT_PERF_COUNTERS_DATA" access="RW" descr="" />
+	<field name="register_unti_perf_global_ctrl"  offset="0x0.0"    size="0x10.0" subnode="register_unti_perf_global_ctrl_ext" selected_by="UNIT_PERF_COUNTERS_GLOBAL_CTRL" access="RW" descr="" />
+	<field name="resource_dump"                   offset="0x0.0"    size="0x100.0" subnode="resource_dump_ext" selected_by="Resource_dump_registers" access="RW" descr="" />
+	<field name="roce_accl_reg"                   offset="0x0.0"    size="0x80.0" subnode="roce_accl_reg_ext" selected_by="ROCE_ACCL" access="RW" descr="" />
+	<field name="sbcam"                           offset="0x0.0"    size="0x4c.0" subnode="sbcam_ext" selected_by="SBCAM" access="RW" descr="" />
+	<field name="sbcm"                            offset="0x0.0"    size="0x28.0" subnode="sbcm_ext" selected_by="SBCM" access="RW" descr="" />
+	<field name="sbhpc"                           offset="0x0.0"    size="0x24.0" subnode="sbhpc_ext" selected_by="SBHPC" access="RW" descr="" />
+	<field name="sbpm"                            offset="0x0.0"    size="0x20.0" subnode="sbpm_ext" selected_by="SBPM" access="RW" descr="" />
+	<field name="sbpr"                            offset="0x0.0"    size="0x18.0" subnode="sbpr_ext" selected_by="SBPR" access="RW" descr="" />
+	<field name="sbsr"                            offset="0x0.0"    size="0xfc.0" subnode="sbsr_ext" selected_by="SBSR" access="RW" descr="" />
+	<field name="sbsrd"                           offset="0x0.0"    size="0x450.0" subnode="sbsrd_ext" selected_by="SBSRD" access="RW" descr="" />
+	<field name="set_node_in"                     offset="0x0.0"    size="0x40.0" subnode="set_node_in_ext" selected_by="SET_NODE" access="RW" descr="" />
+	<field name="sllm_reg"                        offset="0x0.0"    size="0x30.0" subnode="sllm_reg_ext" selected_by="SLLM" access="RW" descr="" />
+	<field name="slmtrd_reg"                      offset="0x0.0"    size="0x10.0" subnode="slmtrd_reg_ext" selected_by="SLMTRD" access="RW" descr="" />
+	<field name="slprr_reg"                       offset="0x0.0"    size="0x150.0" subnode="slprr_reg_ext" selected_by="SLPRR" access="RW" descr="" />
+	<field name="slred_reg"                       offset="0x0.0"    size="0xa8.0" subnode="slred_reg_ext" selected_by="SLRED" access="RW" descr="" />
+	<field name="slrg_reg"                        offset="0x0.0"    size="0x28.0" subnode="slrg_reg_ext" selected_by="SLRG" access="RW" descr="" />
+	<field name="slsir_reg"                       offset="0x0.0"    size="0x94.0" subnode="slsir_reg_ext" selected_by="SLSIR" access="RW" descr="" />
+	<field name="sltp_reg"                        offset="0x0.0"    size="0x4c.0" subnode="sltp_reg_ext" selected_by="SLTP" access="RW" descr="" />
+	<field name="sltpv2_reg"                      offset="0x0.0"    size="0x10c.0" subnode="sltpv2_reg_ext" selected_by="SLTPv2" access="RW" descr="" />
+	<field name="sltr_reg"                        offset="0x0.0"    size="0x138.0" subnode="sltr_reg_ext" selected_by="SLTR" access="RW" descr="" />
+	<field name="vhca_group_icm_ctrl"             offset="0x0.0"    size="0x40.0" subnode="vhca_group_icm_ctrl_ext" selected_by="VHCA_GROUP_ICM_CTRL" access="RW" descr="" />
+	<field name="vhca_icm_ctrl"                   offset="0x0.0"    size="0x40.0" subnode="vhca_icm_ctrl_ext" selected_by="VHCA_ICM_CTRL" access="RW" descr="" />
+	<field name="vhca_trust_level"                offset="0x0.0"    size="0x10.0" subnode="vhca_trust_level_ext" selected_by="VHCA_TRUST_LEVEL" access="RW" descr="" />
+	<field name="ztt"                             offset="0x0.0"    size="0x10.0" subnode="ztt_ext" selected_by="ZTT" access="RW" descr="" />
 </node>
 
 <node name="access_reg_summary_selector_ext"      size="0x450.0" attr_is_union="1" descr="" >
-	<field name="access_reg_summary"              offset="0x0.0"    size="0x450.0" subnode="access_reg_summary_ext" access="RW" union_selector="$(parent).ctrl.id" descr="" />
+	<field name="access_reg_summary"              offset="0x0.0"    size="0x450.0" subnode="access_reg_summary_ext" union_selector="$(parent).ctrl.id" access="RW" descr="" />
 	<field name="ctrl"                            offset="0x0.0"    size="0x4.0" subnode="access_reg_summary_ctrl_ext" access="RW" descr="" />
 </node>
 
 <node name="adp_retx_histogram_config_reg_ext"    size="0x80.0" descr="" >
 	<field name="profile_id"                      offset="0x0.16"   size="0x0.3" access="INDEX" descr="" />
 	<field name="time_unit_cap"                   offset="0x0.20"   size="0x0.4" access="RO" descr="" />
-	<field name="bin_width_mode"                  offset="0x0.24"   size="0x0.2" access="RW" enum="BIN_FIXED=0x0,BIN_DOUBLE=0x1" descr="" />
-	<field name="time_unit"                       offset="0x0.26"   size="0x0.2" access="RW" enum="TIME_NSEC=0x0,TIME_USEC=0x1,TIME_USEC_100=0x2,TIME_MSEC=0x3" descr="" />
+	<field name="bin_width_mode"                  offset="0x0.24"   size="0x0.2" enum="BIN_FIXED=0x0,BIN_DOUBLE=0x1" access="RW" descr="" />
+	<field name="time_unit"                       offset="0x0.26"   size="0x0.2" enum="TIME_NSEC=0x0,TIME_USEC=0x1,TIME_USEC_100=0x2,TIME_MSEC=0x3" access="RW" descr="" />
 	<field name="vhca_id_valid"                   offset="0x0.29"   size="0x0.1" access="RW" descr="" />
 	<field name="clear_on_read"                   offset="0x0.30"   size="0x0.1" access="RW" descr="" />
 	<field name="count_enable"                    offset="0x0.31"   size="0x0.1" access="RW" descr="" />
@@ -577,27 +577,27 @@
 <node name="adp_retx_histogram_reg_ext"           size="0x18.0" descr="" >
 	<field name="profile_id"                      offset="0x0.16"   size="0x0.3" access="INDEX" descr="" />
 	<field name="bin_num"                         offset="0x0.24"   size="0x0.8" access="RO" descr="" />
-	<field name="histogram_bin"                   offset="0x10.0"   size="0x8.0" subnode="uint64" access="RW" high_bound="VARIABLE" low_bound="0" descr="" />
+	<field name="histogram_bin"                   offset="0x10.0"   size="0x8.0" subnode="uint64" low_bound="0" high_bound="VARIABLE" access="RW" descr="" />
 </node>
 
 <node name="adp_retx_profile_ext"                 size="0x30.0" descr="" >
 	<field name="time_base"                       offset="0x0.0"    size="0x0.16" access="RW" descr="" />
 	<field name="total_timeout_accelerate_en"     offset="0x0.20"   size="0x0.1" access="RW" descr="" />
-	<field name="time_unit"                       offset="0x0.22"   size="0x0.2" access="RW" enum="TIME_USEC=0x1" descr="" />
+	<field name="time_unit"                       offset="0x0.22"   size="0x0.2" enum="TIME_USEC=0x1" access="RW" descr="" />
 	<field name="start_range_index"               offset="0x0.24"   size="0x0.3" access="RW" descr="" />
 	<field name="range_num"                       offset="0x0.28"   size="0x0.3" access="RW" descr="" />
 	<field name="qp_total_timeout"                offset="0x0.31"   size="0x0.1" access="RW" descr="" />
 	<field name="timeout_init_range_size"         offset="0x4.0"    size="0x0.8" access="RW" descr="" />
 	<field name="timeout_init_low_bound"          offset="0x4.8"    size="0x0.8" access="RW" descr="" />
 	<field name="retx_total_timeout"              offset="0x4.24"   size="0x0.8" access="RW" descr="" />
-	<field name="timeout_range"                   offset="0x8.0"    size="0x10.0" subnode="adp_retx_to_range_ext" access="RW" high_bound="3" low_bound="0" descr="" />
+	<field name="timeout_range"                   offset="0x8.0"    size="0x10.0" subnode="adp_retx_to_range_ext" low_bound="0" high_bound="3" access="RW" descr="" />
 </node>
 
 <node name="adp_retx_to_range_ext"                size="0x4.0" descr="" >
 	<field name="range_size"                      offset="0x0.0"    size="0x0.8" access="RW" descr="" />
 	<field name="range_low_bound"                 offset="0x0.8"    size="0x0.8" access="RW" descr="" />
 	<field name="timeout_retry_num"               offset="0x0.16"   size="0x0.10" access="RW" descr="" />
-	<field name="dec_mode"                        offset="0x0.26"   size="0x0.2" access="RW" enum="TO_DIV_4=0x0,TO_DIV_2=0x1,TO_LOW_BOUND=0x2" descr="" />
+	<field name="dec_mode"                        offset="0x0.26"   size="0x0.2" enum="TO_DIV_4=0x0,TO_DIV_2=0x1,TO_LOW_BOUND=0x2" access="RW" descr="" />
 	<field name="prev_range_index"                offset="0x0.28"   size="0x0.3" access="RW" descr="" />
 </node>
 
@@ -615,21 +615,21 @@
 <node name="bufferx_reg_ext"                      size="0x8.0" descr="" >
 	<field name="size"                            offset="0x0.0"    size="0x0.16" access="RW" descr="" />
 	<field name="epsb"                            offset="0x0.24"   size="0x0.1" access="RW" descr="" />
-	<field name="lossy"                           offset="0x0.25"   size="0x0.1" access="RW" enum="Lossless=0x0,Lossy=0x1" descr="" />
+	<field name="lossy"                           offset="0x0.25"   size="0x0.1" enum="Lossless=0x0,Lossy=0x1" access="RW" descr="" />
 	<field name="drop_over_max_mask"              offset="0x0.26"   size="0x0.1" access="OP" descr="" />
 	<field name="xon_xoff_threshold_mask_n"       offset="0x0.31"   size="0x0.1" access="WO" descr="" />
-	<field name="thresholds"                      offset="0x4.0"    size="0x4.0" subnode="bufferx_reg_thresholds_auto_ext" access="RW" union_selector="$(parent).lossy" descr="" />
+	<field name="thresholds"                      offset="0x4.0"    size="0x4.0" subnode="bufferx_reg_thresholds_auto_ext" union_selector="$(parent).lossy" access="RW" descr="" />
 </node>
 
 <node name="bufferx_reg_thresholds_auto_ext"      size="0x4.0" attr_is_union="1" descr="" >
-	<field name="bufferx_lossless_thresholds_ext" offset="0x0.0"    size="0x4.0" subnode="bufferx_lossless_thresholds_ext" access="RW" selected_by="Lossless" descr="" />
+	<field name="bufferx_lossless_thresholds_ext" offset="0x0.0"    size="0x4.0" subnode="bufferx_lossless_thresholds_ext" selected_by="Lossless" access="RW" descr="" />
 </node>
 
 <node name="cedr_ext"                             size="0x20.0" descr="" >
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="clear"                           offset="0x0.31"   size="0x0.1" access="OP" descr="" />
-	<field name="detection_table"                 offset="0x10.0"   size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
+	<field name="detection_table"                 offset="0x10.0"   size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
 </node>
 
 <node name="ceer_ext"                             size="0xa0.0" descr="" >
@@ -638,12 +638,12 @@
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="clear"                           offset="0x0.31"   size="0x0.1" access="OP" descr="" />
 	<field name="det"                             offset="0x4.31"   size="0x0.1" access="RO" descr="" />
-	<field name="l2_type"                         offset="0xc.0"    size="0x0.4" access="RO" enum="NO_ETH=0x0,ETH=0x1" descr="" />
-	<field name="vlan_type"                       offset="0x10.0"   size="0x0.4" access="RO" enum="NO_TAG=0x0,PRIO_TAG=0x1,VLAN_TAG=0x2,QINQ=0x3" descr="" />
-	<field name="l3_type"                         offset="0x10.8"   size="0x0.4" access="RO" enum="IPv4=0x0,IPv6=0x1,GRH=0x2,FiberChannel=0x3,Unknown=0xf" descr="" />
-	<field name="l4_type"                         offset="0x10.16"  size="0x0.4" access="RO" enum="TCP=0x0,UDP=0x1,ICMP=0x2,IGMP=0x3,BTH=0x4,BTH_over_UDP=0x5,AH=0x6,ESP=0x7,Unknown=0xf" descr="" />
-	<field name="tunnel_type"                     offset="0x10.24"  size="0x0.4" access="RO" enum="NO_TUNNEL=0x0,VXLAN=0x1,NVGRE=0x2,IP_IN_IP=0x3,IP_IN_GRE_IN_IP=0x4,MPLS=0x5" descr="" />
-	<field name="extra_data_type"                 offset="0x10.28"  size="0x0.4" access="RO" enum="NONE=0x0,TUNNEL=0x1,MPLS=0x2" descr="" />
+	<field name="l2_type"                         offset="0xc.0"    size="0x0.4" enum="NO_ETH=0x0,ETH=0x1" access="RO" descr="" />
+	<field name="vlan_type"                       offset="0x10.0"   size="0x0.4" enum="NO_TAG=0x0,PRIO_TAG=0x1,VLAN_TAG=0x2,QINQ=0x3" access="RO" descr="" />
+	<field name="l3_type"                         offset="0x10.8"   size="0x0.4" enum="IPv4=0x0,IPv6=0x1,GRH=0x2,FiberChannel=0x3,Unknown=0xf" access="RO" descr="" />
+	<field name="l4_type"                         offset="0x10.16"  size="0x0.4" enum="TCP=0x0,UDP=0x1,ICMP=0x2,IGMP=0x3,BTH=0x4,BTH_over_UDP=0x5,AH=0x6,ESP=0x7,Unknown=0xf" access="RO" descr="" />
+	<field name="tunnel_type"                     offset="0x10.24"  size="0x0.4" enum="NO_TUNNEL=0x0,VXLAN=0x1,NVGRE=0x2,IP_IN_IP=0x3,IP_IN_GRE_IN_IP=0x4,MPLS=0x5" access="RO" descr="" />
+	<field name="extra_data_type"                 offset="0x10.28"  size="0x0.4" enum="NONE=0x0,TUNNEL=0x1,MPLS=0x2" access="RO" descr="" />
 	<field name="lag_hash"                        offset="0x18.0"   size="0x0.12" access="RO" descr="" />
 	<field name="hash_valid"                      offset="0x18.31"  size="0x0.1" access="RO" descr="" />
 	<field name="router_hash"                     offset="0x1c.0"   size="0x0.12" access="RO" descr="" />
@@ -663,15 +663,15 @@
 	<field name="dscp"                            offset="0x38.18"  size="0x0.6" access="RO" descr="" />
 	<field name="dport"                           offset="0x3c.0"   size="0x0.16" access="RO" descr="" />
 	<field name="sport"                           offset="0x3c.16"  size="0x0.16" access="RO" descr="" />
-	<field name="sip"                             offset="0x40.0"   size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
-	<field name="dip"                             offset="0x50.0"   size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
-	<field name="extra_data"                      offset="0x60.0"   size="0x40.0" subnode="ceer_extra_data_auto_ext" access="RW" union_selector="$(parent).extra_data_type" descr="" />
+	<field name="sip"                             offset="0x40.0"   size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
+	<field name="dip"                             offset="0x50.0"   size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
+	<field name="extra_data"                      offset="0x60.0"   size="0x40.0" subnode="ceer_extra_data_auto_ext" union_selector="$(parent).extra_data_type" access="RW" descr="" />
 </node>
 
 <node name="ceer_extra_data_auto_ext"             size="0x40.0" attr_is_union="1" descr="" >
-	<field name="ceer_extra_fields_MPLS_ext"      offset="0x0.0"    size="0x18.0" subnode="ceer_extra_fields_MPLS_ext" access="RW" selected_by="MPLS" descr="" />
-	<field name="ceer_extra_fields_NONE_ext"      offset="0x0.0"    size="0x4.0" subnode="ceer_extra_fields_NONE_ext" access="RW" selected_by="NONE" descr="" />
-	<field name="ceer_extra_fields_ext"           offset="0x0.0"    size="0x40.0" subnode="ceer_extra_fields_ext" access="RW" selected_by="TUNNEL" descr="" />
+	<field name="ceer_extra_fields_MPLS_ext"      offset="0x0.0"    size="0x18.0" subnode="ceer_extra_fields_MPLS_ext" selected_by="MPLS" access="RW" descr="" />
+	<field name="ceer_extra_fields_NONE_ext"      offset="0x0.0"    size="0x4.0" subnode="ceer_extra_fields_NONE_ext" selected_by="NONE" access="RW" descr="" />
+	<field name="ceer_extra_fields_ext"           offset="0x0.0"    size="0x40.0" subnode="ceer_extra_fields_ext" selected_by="TUNNEL" access="RW" descr="" />
 </node>
 
 <node name="ceer_extra_fields_MPLS_ext"           size="0x18.0" descr="" >
@@ -707,9 +707,9 @@
 	<field name="inner_ttl"                       offset="0x1c.8"   size="0x0.8" access="RO" descr="" />
 	<field name="inner_ecn"                       offset="0x1c.16"  size="0x0.2" access="RO" descr="" />
 	<field name="inner_dscp"                      offset="0x1c.18"  size="0x0.6" access="RO" descr="" />
-	<field name="inner_l3_type"                   offset="0x1c.24"  size="0x0.4" access="RO" enum="IPV4=0x0,other=0x1" descr="" />
-	<field name="inner_sip"                       offset="0x20.0"   size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
-	<field name="inner_dip"                       offset="0x30.0"   size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
+	<field name="inner_l3_type"                   offset="0x1c.24"  size="0x0.4" enum="IPV4=0x0,other=0x1" access="RO" descr="" />
+	<field name="inner_sip"                       offset="0x20.0"   size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
+	<field name="inner_dip"                       offset="0x30.0"   size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
 </node>
 
 <node name="cegcr_ext"                            size="0x20.0" descr="" >
@@ -750,8 +750,8 @@
 	<field name="length"                          offset="0x0.0"    size="0x0.9" access="RW" descr="" />
 	<field name="host_id_valid"                   offset="0x0.9"    size="0x0.1" access="INDEX" descr="" />
 	<field name="version"                         offset="0x0.12"   size="0x0.4" access="RW" descr="" />
-	<field name="writer_id"                       offset="0x0.16"   size="0x0.5" access="RO" enum="UNSPECIFIED=0x0,CHASSIS_BMC=0x1,MAD=0x2,BMC=0x3,COMMAND_INTERFACE=0x4,ICMD=0x5,ICMD_UEFI_HII=0x6,ICMD_UEFI_CLP=0x7,ICMD_Flexboot=0x8,ICMD_mlxconfig=0x9,ICMD_USER1=0xa,ICMD_USER2=0xb,ICMD_MLXCONFIG_SET_RAW=0xc,ICMD_FLEXBOOT_CLP=0xd,CMIS_CDB=0xe,BMC_APP1=0x10,BMC_APP2=0x11,BMP_APP3=0x12,OTHER=0x1f" descr="" />
-	<field name="access_mode"                     offset="0x0.22"   size="0x0.2" access="INDEX" enum="NEXT=0x0,CURRENT=0x1,FACTORY=0x2" descr="" />
+	<field name="writer_id"                       offset="0x0.16"   size="0x0.5" enum="UNSPECIFIED=0x0,CHASSIS_BMC=0x1,MAD=0x2,BMC=0x3,COMMAND_INTERFACE=0x4,ICMD=0x5,ICMD_UEFI_HII=0x6,ICMD_UEFI_CLP=0x7,ICMD_Flexboot=0x8,ICMD_mlxconfig=0x9,ICMD_USER1=0xa,ICMD_USER2=0xb,ICMD_MLXCONFIG_SET_RAW=0xc,ICMD_FLEXBOOT_CLP=0xd,CMIS_CDB=0xe,BMC_APP1=0x10,BMC_APP2=0x11,BMP_APP3=0x12,OTHER=0x1f" access="RO" descr="" />
+	<field name="access_mode"                     offset="0x0.22"   size="0x0.2" enum="NEXT=0x0,CURRENT=0x1,FACTORY=0x2" access="INDEX" descr="" />
 	<field name="rd_en"                           offset="0x0.24"   size="0x0.1" access="RW" descr="" />
 	<field name="ovr_en"                          offset="0x0.25"   size="0x0.1" access="RW" descr="" />
 	<field name="priority"                        offset="0x0.28"   size="0x0.2" access="RO" descr="" />
@@ -826,30 +826,30 @@
 	<field name="crypto_login_object"             offset="0x0.0"    size="0x100.0" subnode="crypto_login_obj_ext" access="RW" descr="" />
 	<field name="credential_object"               offset="0x100.0"  size="0x100.0" subnode="credential_obj_ext" access="RW" descr="" />
 	<field name="credential_id"                   offset="0x200.0"  size="0x0.24" access="INDEX" descr="" />
-	<field name="write_operation"                 offset="0x200.24" size="0x0.4" access="WO" enum="ADD_OPERATION=0x1,DELETE_OPERATION=0x2" descr="" />
+	<field name="write_operation"                 offset="0x200.24" size="0x0.4" enum="ADD_OPERATION=0x1,DELETE_OPERATION=0x2" access="WO" descr="" />
 </node>
 
 <node name="credential_obj_ext"                   size="0x100.0" descr="" >
 	<field name="modify_field_select"             offset="0x0.0"    size="0x8.0" subnode="uint64" access="RW" descr="" />
-	<field name="credential_role"                 offset="0x8.0"    size="0x0.8" access="RW" enum="role_officer=0x0,role_user=0x1" descr="" />
-	<field name="state"                           offset="0x8.24"   size="0x0.8" access="RW" enum="READY=0x0,ERROR=0x1" descr="" />
-	<field name="credential"                      offset="0x40.0"   size="0x30.0" access="RW" high_bound="11" low_bound="0" descr="" />
+	<field name="credential_role"                 offset="0x8.0"    size="0x0.8" enum="role_officer=0x0,role_user=0x1" access="RW" descr="" />
+	<field name="state"                           offset="0x8.24"   size="0x0.8" enum="READY=0x0,ERROR=0x1" access="RW" descr="" />
+	<field name="credential"                      offset="0x40.0"   size="0x30.0" low_bound="0" high_bound="11" access="RW" descr="" />
 </node>
 
 <node name="crypto_login_obj_ext"                 size="0x100.0" descr="" >
 	<field name="modify_field_select"             offset="0x0.0"    size="0x8.0" subnode="uint64" access="RW" descr="" />
 	<field name="credential_pointer"              offset="0x10.0"   size="0x0.24" access="RW" descr="" />
-	<field name="state"                           offset="0x10.24"  size="0x0.4" access="RW" enum="VALID=0x0,INVALID=0x1" descr="" />
+	<field name="state"                           offset="0x10.24"  size="0x0.4" enum="VALID=0x0,INVALID=0x1" access="RW" descr="" />
 	<field name="session_import_kek_ptr"          offset="0x14.0"   size="0x0.24" access="RW" descr="" />
-	<field name="credential"                      offset="0x40.0"   size="0x30.0" access="RW" high_bound="11" low_bound="0" descr="" />
+	<field name="credential"                      offset="0x40.0"   size="0x30.0" low_bound="0" high_bound="11" access="RW" descr="" />
 </node>
 
 <node name="crypto_operational_ext"               size="0x80.0" descr="" >
-	<field name="kek_size"                        offset="0x0.0"    size="0x0.4" access="WO" enum="SIZE_128=0x0,SIZE_256=0x1" descr="" />
+	<field name="kek_size"                        offset="0x0.0"    size="0x0.4" enum="SIZE_128=0x0,SIZE_256=0x1" access="WO" descr="" />
 	<field name="wrapped_crypto_going_to_commissioning" offset="0x0.30" size="0x0.1" access="RW" descr="" />
 	<field name="wrapped_crypto_operational"      offset="0x0.31"   size="0x0.1" access="RO" descr="" />
-	<field name="credential"                      offset="0x8.0"    size="0x28.0" access="WO" high_bound="9" low_bound="0" descr="" />
-	<field name="kek"                             offset="0x30.0"   size="0x20.0" access="WO" high_bound="7" low_bound="0" descr="" />
+	<field name="credential"                      offset="0x8.0"    size="0x28.0" low_bound="0" high_bound="9" access="WO" descr="" />
+	<field name="kek"                             offset="0x30.0"   size="0x20.0" low_bound="0" high_bound="7" access="WO" descr="" />
 </node>
 
 <node name="cvb_config_error_ext"                 size="0xa0.0" descr="" >
@@ -860,9 +860,9 @@
 
 <node name="cwcam_ext"                            size="0x50.0" descr="" >
 	<field name="access_reg_group"                offset="0x0.0"    size="0x0.8" access="INDEX" descr="" />
-	<field name="feature_group"                   offset="0x0.16"   size="0x0.8" access="INDEX" enum="enhanced_features=0x0" descr="" />
-	<field name="cw_access_reg_cap_mask"          offset="0x8.0"    size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
-	<field name="feature_cap_mask"                offset="0x28.0"   size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
+	<field name="feature_group"                   offset="0x0.16"   size="0x0.8" enum="enhanced_features=0x0" access="INDEX" descr="" />
+	<field name="cw_access_reg_cap_mask"          offset="0x8.0"    size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
+	<field name="feature_cap_mask"                offset="0x28.0"   size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
 </node>
 
 <node name="cwgcr_ext"                            size="0x14.0" descr="" >
@@ -873,12 +873,12 @@
 	<field name="cece"                            offset="0x4.0"    size="0x0.1" access="RW" descr="" />
 	<field name="mece"                            offset="0x4.1"    size="0x0.1" access="RW" descr="" />
 	<field name="ece_inner_en"                    offset="0x4.4"    size="0x0.1" access="RW" descr="" />
-	<field name="selector"                        offset="0x8.4"    size="0x0.4" access="RW" enum="TCP=0x0,ECT=0x1" descr="" />
+	<field name="selector"                        offset="0x8.4"    size="0x0.4" enum="TCP=0x0,ECT=0x1" access="RW" descr="" />
 </node>
 
 <node name="cwpp_ext"                             size="0x20.0" descr="" >
 	<field name="pool"                            offset="0x0.0"    size="0x0.4" access="INDEX" descr="" />
-	<field name="profile"                         offset="0x8.0"    size="0x18.0" subnode="cwpp_profile_ext" access="RW" high_bound="2" low_bound="0" descr="" />
+	<field name="profile"                         offset="0x8.0"    size="0x18.0" subnode="cwpp_profile_ext" low_bound="0" high_bound="2" access="RW" descr="" />
 </node>
 
 <node name="cwpp_profile_ext"                     size="0x8.0" descr="" >
@@ -889,10 +889,10 @@
 
 <node name="cwtp_ext"                             size="0x40.0" descr="" >
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
-	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" enum="host_port_number=0x2" descr="" />
+	<field name="pnat"                            offset="0x0.14"   size="0x0.2" enum="host_port_number=0x2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="traffic_class"                   offset="0x20.0"   size="0x0.8" access="INDEX" descr="" />
-	<field name="mode"                            offset="0x24.24"  size="0x0.1" access="RW" enum="Fixed=0x0,Percentage=0x1" descr="" />
+	<field name="mode"                            offset="0x24.24"  size="0x0.1" enum="Fixed=0x0,Percentage=0x1" access="RW" descr="" />
 	<field name="profile1_min"                    offset="0x28.0"   size="0x0.24" access="RW" descr="" />
 	<field name="profile1_max"                    offset="0x2c.0"   size="0x0.24" access="RW" descr="" />
 	<field name="profile1_percent"                offset="0x2c.24"  size="0x0.7" access="RW" descr="" />
@@ -906,12 +906,12 @@
 
 <node name="cwtpm_ext"                            size="0x44.0" descr="" >
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
-	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" enum="host_port_number=0x2" descr="" />
+	<field name="pnat"                            offset="0x0.14"   size="0x0.2" enum="host_port_number=0x2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="traffic_class"                   offset="0x20.0"   size="0x0.8" access="INDEX" descr="" />
-	<field name="ee"                              offset="0x24.0"   size="0x0.1" access="RW" enum="Disable=0x0,Enable=0x1" descr="" />
-	<field name="ew"                              offset="0x24.1"   size="0x0.1" access="RW" enum="Disable=0x0,Enable=0x1" descr="" />
-	<field name="ece"                             offset="0x24.2"   size="0x0.1" access="RW" enum="Disable=0x0,Enable=0x1" descr="" />
+	<field name="ee"                              offset="0x24.0"   size="0x0.1" enum="Disable=0x0,Enable=0x1" access="RW" descr="" />
+	<field name="ew"                              offset="0x24.1"   size="0x0.1" enum="Disable=0x0,Enable=0x1" access="RW" descr="" />
+	<field name="ece"                             offset="0x24.2"   size="0x0.1" enum="Disable=0x0,Enable=0x1" access="RW" descr="" />
 </node>
 
 <node name="date_time_layout_ext"                 size="0x8.0" descr="" >
@@ -931,7 +931,7 @@
 <node name="dcbx_app_reg_ext"                     size="0x14.0" descr="" >
 	<field name="port_number"                     offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="num_app_prio"                    offset="0x4.0"    size="0x0.6" access="RO" descr="" />
-	<field name="app_prio"                        offset="0x10.0"   size="0x4.0" subnode="application_prio_entry_ext" access="RO" high_bound="VARIABLE" low_bound="0" descr="" />
+	<field name="app_prio"                        offset="0x10.0"   size="0x4.0" subnode="application_prio_entry_ext" low_bound="0" high_bound="VARIABLE" access="RO" descr="" />
 </node>
 
 <node name="dcbx_param_reg_ext"                   size="0x40.0" descr="" >
@@ -940,13 +940,13 @@
 	<field name="dcbx_standby_cap"                offset="0x0.29"   size="0x0.1" access="RO" descr="" />
 	<field name="dcbx_ieee_cap"                   offset="0x0.30"   size="0x0.1" access="RO" descr="" />
 	<field name="dcbx_cee_cap"                    offset="0x0.31"   size="0x0.1" access="RO" descr="" />
-	<field name="version_admin"                   offset="0x4.0"    size="0x0.3" access="RW" enum="disabled=0x0,CEE=0x1,IEEE=0x2,CEE_and_IEEE=0x3" descr="" />
-	<field name="version_oper"                    offset="0x4.8"    size="0x0.3" access="RO" enum="disabled=0x0,CEE_enabled=0x1,IEEE_enabled=0x2" descr="" />
+	<field name="version_admin"                   offset="0x4.0"    size="0x0.3" enum="disabled=0x0,CEE=0x1,IEEE=0x2,CEE_and_IEEE=0x3" access="RW" descr="" />
+	<field name="version_oper"                    offset="0x4.8"    size="0x0.3" enum="disabled=0x0,CEE_enabled=0x1,IEEE_enabled=0x2" access="RO" descr="" />
 	<field name="num_of_tc_admin"                 offset="0x8.0"    size="0x0.4" access="RW" descr="" />
 	<field name="num_of_tc_oper"                  offset="0x8.8"    size="0x0.4" access="RO" descr="" />
 	<field name="pfc_cap_admin"                   offset="0x8.16"   size="0x0.4" access="RW" descr="" />
 	<field name="pfc_cap_oper"                    offset="0x8.24"   size="0x0.4" access="RO" descr="" />
-	<field name="willing_admin"                   offset="0x8.31"   size="0x0.1" access="RW" enum="non_willing=0x0,willing=0x1" descr="" />
+	<field name="willing_admin"                   offset="0x8.31"   size="0x0.1" enum="non_willing=0x0,willing=0x1" access="RW" descr="" />
 	<field name="remote_num_of_tc"                offset="0xc.0"    size="0x0.4" access="RO" descr="" />
 	<field name="remote_pfc_cap"                  offset="0xc.24"   size="0x0.4" access="RO" descr="" />
 	<field name="remote_willing"                  offset="0xc.31"   size="0x0.1" access="RO" descr="" />
@@ -1003,24 +1003,24 @@
 
 <node name="ef_ptasv2_3nm_apsu_ctrl_v1_ext"       size="0x18.0" descr="" >
 	<field name="apsu_cap"                        offset="0x0.0"    size="0x0.1" access="RO" descr="" />
-	<field name="apsu_ctl"                        offset="0x0.1"    size="0x0.2" access="RW" enum="default=0x0,enable=0x1,disable=0x2" descr="" />
-	<field name="apsu_oper"                       offset="0x0.3"    size="0x0.2" access="RO" enum="reserved=0x0,apsu_enabled=0x1,apsu_disabled=0x2" descr="" />
+	<field name="apsu_ctl"                        offset="0x0.1"    size="0x0.2" enum="default=0x0,enable=0x1,disable=0x2" access="RW" descr="" />
+	<field name="apsu_oper"                       offset="0x0.3"    size="0x0.2" enum="reserved=0x0,apsu_enabled=0x1,apsu_disabled=0x2" access="RO" descr="" />
 	<field name="hop_count_cap"                   offset="0x0.5"    size="0x0.1" access="RO" descr="" />
-	<field name="hop_count_ctl"                   offset="0x0.6"    size="0x0.2" access="RW" enum="default=0x0,enable=0x1,disable=0x2" descr="" />
-	<field name="hop_count_oper"                  offset="0x0.8"    size="0x0.2" access="RO" enum="reserved=0x0,hop_count_enabled=0x1,hop_count_disabled=0x2" descr="" />
+	<field name="hop_count_ctl"                   offset="0x0.6"    size="0x0.2" enum="default=0x0,enable=0x1,disable=0x2" access="RW" descr="" />
+	<field name="hop_count_oper"                  offset="0x0.8"    size="0x0.2" enum="reserved=0x0,hop_count_enabled=0x1,hop_count_disabled=0x2" access="RO" descr="" />
 	<field name="peer_det_cap"                    offset="0x0.10"   size="0x0.1" access="RO" descr="" />
-	<field name="lt_peer_det_ctl"                 offset="0x0.11"   size="0x0.2" access="RW" enum="default=0x0,enable=0x1,disable=0x2" descr="" />
-	<field name="lt_peer_det_oper"                offset="0x0.13"   size="0x0.2" access="RO" enum="reserved=0x0,peer_detection_enabled=0x1,peer_detection_disabled=0x2" descr="" />
+	<field name="lt_peer_det_ctl"                 offset="0x0.11"   size="0x0.2" enum="default=0x0,enable=0x1,disable=0x2" access="RW" descr="" />
+	<field name="lt_peer_det_oper"                offset="0x0.13"   size="0x0.2" enum="reserved=0x0,peer_detection_enabled=0x1,peer_detection_disabled=0x2" access="RO" descr="" />
 	<field name="nlut_cap"                        offset="0x0.15"   size="0x0.1" access="RO" descr="" />
-	<field name="nlut_ctl"                        offset="0x0.16"   size="0x0.2" access="RW" enum="default=0x0,enable=0x1,disable=0x2" descr="" />
-	<field name="nlut_oper"                       offset="0x0.18"   size="0x0.2" access="RO" enum="reserved=0x0,nlut_enabled=0x1,nlut_disabled=0x2" descr="" />
+	<field name="nlut_ctl"                        offset="0x0.16"   size="0x0.2" enum="default=0x0,enable=0x1,disable=0x2" access="RW" descr="" />
+	<field name="nlut_oper"                       offset="0x0.18"   size="0x0.2" enum="reserved=0x0,nlut_enabled=0x1,nlut_disabled=0x2" access="RO" descr="" />
 	<field name="mr_training_enable_cap"          offset="0x0.20"   size="0x0.1" access="RO" descr="" />
-	<field name="training_en_ctl"                 offset="0x0.21"   size="0x0.2" access="RW" enum="default=0x0,enable_training=0x1,disable_training=0x2" descr="" />
-	<field name="training_en_oper"                offset="0x0.23"   size="0x0.2" access="RO" enum="reserved=0x0,training_enabled=0x1,training_disabled=0x2" descr="" />
+	<field name="training_en_ctl"                 offset="0x0.21"   size="0x0.2" enum="default=0x0,enable_training=0x1,disable_training=0x2" access="RW" descr="" />
+	<field name="training_en_oper"                offset="0x0.23"   size="0x0.2" enum="reserved=0x0,training_enabled=0x1,training_disabled=0x2" access="RO" descr="" />
 	<field name="restart_training"                offset="0x0.31"   size="0x0.1" access="WO" descr="" />
 	<field name="apsu_recovery_timer"             offset="0x4.0"    size="0x0.8" access="RW" descr="" />
 	<field name="apsu_max_recovery_events"        offset="0x4.16"   size="0x0.8" access="RW" descr="" />
-	<field name="link_fail_squelch_dis"           offset="0x4.31"   size="0x0.1" access="RW" enum="squelch_enabled=0x0,squelch_disabled=0x1" descr="" />
+	<field name="link_fail_squelch_dis"           offset="0x4.31"   size="0x0.1" enum="squelch_enabled=0x0,squelch_disabled=0x1" access="RW" descr="" />
 	<field name="max_wait_timer"                  offset="0x8.0"    size="0x0.16" access="RW" descr="" />
 	<field name="propagation_timer"               offset="0x8.22"   size="0x0.5" access="RW" descr="" />
 	<field name="quiet_timer"                     offset="0x8.27"   size="0x0.5" access="RW" descr="" />
@@ -1029,11 +1029,11 @@
 	<field name="peer_det_timer"                  offset="0xc.11"   size="0x0.4" access="RW" descr="" />
 	<field name="fail_timer"                      offset="0xc.16"   size="0x0.8" access="RW" descr="" />
 	<field name="validation_timer"                offset="0xc.26"   size="0x0.4" access="RW" descr="" />
-	<field name="local_pattern_tx"                offset="0xc.31"   size="0x0.1" access="RW" enum="prbs31=0x0,pcs_data=0x1" descr="" />
-	<field name="validation_en"                   offset="0x10.9"   size="0x0.1" access="RW" enum="validation_disabled=0x0,validation_enabled=0x1" descr="" />
+	<field name="local_pattern_tx"                offset="0xc.31"   size="0x0.1" enum="prbs31=0x0,pcs_data=0x1" access="RW" descr="" />
+	<field name="validation_en"                   offset="0x10.9"   size="0x0.1" enum="validation_disabled=0x0,validation_enabled=0x1" access="RW" descr="" />
 	<field name="rx_los_recovery_cap"             offset="0x10.11"  size="0x0.1" access="RO" descr="" />
-	<field name="rx_los_recovery_ctl"             offset="0x10.12"  size="0x0.2" access="RW" enum="default=0x0,restart_on_link_failure=0x1,no_restart_on_link_failure=0x2,restart_on_long_link_failure=0x3" descr="" />
-	<field name="restart_on_los_oper"             offset="0x10.14"  size="0x0.2" access="RO" enum="reserved=0x0,restart_on_link_failure=0x1,no_restart_on_link_failure=0x2,restart_on_long_link_failure=0x3" descr="" />
+	<field name="rx_los_recovery_ctl"             offset="0x10.12"  size="0x0.2" enum="default=0x0,restart_on_link_failure=0x1,no_restart_on_link_failure=0x2,restart_on_long_link_failure=0x3" access="RW" descr="" />
+	<field name="restart_on_los_oper"             offset="0x10.14"  size="0x0.2" enum="reserved=0x0,restart_on_link_failure=0x1,no_restart_on_link_failure=0x2,restart_on_long_link_failure=0x3" access="RO" descr="" />
 	<field name="max_hop_count"                   offset="0x10.26"  size="0x0.2" access="RW" descr="" />
 	<field name="hop_decrement"                   offset="0x10.28"  size="0x0.2" access="RW" descr="" />
 	<field name="hop_count"                       offset="0x10.30"  size="0x0.2" access="RW" descr="" />
@@ -1348,21 +1348,21 @@
 <node name="ets_ext"                              size="0x8.0" descr="" >
 	<field name="bw_allocation"                   offset="0x0.0"    size="0x0.7" access="RW" descr="" />
 	<field name="group"                           offset="0x0.16"   size="0x0.4" access="RW" descr="" />
-	<field name="traffic_profile"                 offset="0x0.20"   size="0x0.3" access="RW" enum="PROFILE_DEFAULT=0x0,PROFILE_CONTROL=0x1,PROFILE_DATA=0x2,PROFILE_DATA_LOW_LATENCY=0x3" descr="" />
+	<field name="traffic_profile"                 offset="0x0.20"   size="0x0.3" enum="PROFILE_DEFAULT=0x0,PROFILE_CONTROL=0x1,PROFILE_DATA=0x2,PROFILE_DATA_LOW_LATENCY=0x3" access="RW" descr="" />
 	<field name="traffic_profile_mask"            offset="0x0.28"   size="0x0.1" access="WO" descr="" />
 	<field name="r"                               offset="0x0.29"   size="0x0.1" access="WO" descr="" />
 	<field name="b"                               offset="0x0.30"   size="0x0.1" access="WO" descr="" />
 	<field name="g"                               offset="0x0.31"   size="0x0.1" access="WO" descr="" />
 	<field name="max_bw_value"                    offset="0x4.0"    size="0x0.8" access="RW" descr="" />
 	<field name="max_bw_value_msb"                offset="0x4.8"    size="0x0.8" access="RW" descr="" />
-	<field name="max_bw_units"                    offset="0x4.16"   size="0x0.4" access="RW" enum="DISABLED=0x0,HUNDREDS_MBPS=0x3,GBPS=0x4" descr="" />
+	<field name="max_bw_units"                    offset="0x4.16"   size="0x0.4" enum="DISABLED=0x0,HUNDREDS_MBPS=0x3,GBPS=0x4" access="RW" descr="" />
 </node>
 
 <node name="ets_global_ext"                       size="0x8.0" descr="" >
 	<field name="r"                               offset="0x0.29"   size="0x0.1" access="WO" descr="" />
 	<field name="max_bw_value"                    offset="0x4.0"    size="0x0.8" access="RW" descr="" />
 	<field name="max_bw_value_msb"                offset="0x4.8"    size="0x0.8" access="RW" descr="" />
-	<field name="max_bw_units"                    offset="0x4.16"   size="0x0.4" access="RW" enum="DISABLED=0x0,HUNDREDS_MBPS=0x3,GBPS=0x4" descr="" />
+	<field name="max_bw_units"                    offset="0x4.16"   size="0x0.4" enum="DISABLED=0x0,HUNDREDS_MBPS=0x3,GBPS=0x4" access="RW" descr="" />
 </node>
 
 <node name="ext_occu_stat_ext"                    size="0x4.0" descr="" >
@@ -1375,15 +1375,15 @@
 
 <node name="hca_cap_encap_ext"                    size="0x60.0" descr="" >
 	<field name="cmd_data_offset"                 offset="0x0.16"   size="0x0.16" access="INDEX" descr="" />
-	<field name="cmd_data_mask"                   offset="0x10.0"   size="0x10.0" access="INDEX" high_bound="3" low_bound="0" descr="" />
-	<field name="cmd_data_value"                  offset="0x20.0"   size="0x10.0" access="RW" high_bound="3" low_bound="0" descr="" />
-	<field name="cmd_header"                      offset="0x40.0"   size="0x10.0" access="RW" high_bound="3" low_bound="0" descr="" />
+	<field name="cmd_data_mask"                   offset="0x10.0"   size="0x10.0" low_bound="0" high_bound="3" access="INDEX" descr="" />
+	<field name="cmd_data_value"                  offset="0x20.0"   size="0x10.0" low_bound="0" high_bound="3" access="RW" descr="" />
+	<field name="cmd_header"                      offset="0x40.0"   size="0x10.0" low_bound="0" high_bound="3" access="RW" descr="" />
 </node>
 
 <node name="host_os_init_ctrl_reg_ext"            size="0x40.0" descr="" >
 	<field name="delay_host_os_init_clr"          offset="0x0.30"   size="0x0.1" access="WO" descr="" />
 	<field name="delay_host_os_init"              offset="0x0.31"   size="0x0.1" access="RO" descr="" />
-	<field name="host_os_init_mode"               offset="0x4.28"   size="0x0.4" access="RO" enum="PRE_BOOT_DELAY=0x1,NO_DELAY=0x2,USER_DELAY=0x3" descr="" />
+	<field name="host_os_init_mode"               offset="0x4.28"   size="0x0.4" enum="PRE_BOOT_DELAY=0x1,NO_DELAY=0x2,USER_DELAY=0x3" access="RO" descr="" />
 </node>
 
 <node name="hst_link_eth_enabled_ext"             size="0x4.0" descr="" >
@@ -1391,7 +1391,7 @@
 </node>
 
 <node name="hst_link_ib_enabled_ext"              size="0x4.0" descr="" >
-	<field name="link_speed_active"               offset="0x0.0"    size="0x0.16" access="RO" enum="SDR=0x1,DDR=0x2,QDR=0x4,FDR10=0x8,FDR=0x10,EDR=0x20,HDR=0x40,NDR=0x80,XDR=0x100" descr="" />
+	<field name="link_speed_active"               offset="0x0.0"    size="0x0.16" enum="SDR=0x1,DDR=0x2,QDR=0x4,FDR10=0x8,FDR=0x10,EDR=0x20,HDR=0x40,NDR=0x80,XDR=0x100" access="RO" descr="" />
 	<field name="link_width_active"               offset="0x0.16"   size="0x0.16" access="RO" descr="" />
 </node>
 
@@ -1403,14 +1403,14 @@
 	<field name="crypto_login_object"             offset="0x0.0"    size="0x100.0" subnode="crypto_login_obj_ext" access="RW" descr="" />
 	<field name="import_kek_object"               offset="0x100.0"  size="0x100.0" subnode="import_kek_object_ext" access="RW" descr="" />
 	<field name="import_kek_id"                   offset="0x200.0"  size="0x0.24" access="INDEX" descr="" />
-	<field name="write_operation"                 offset="0x200.24" size="0x0.4" access="WO" enum="ADD_OPERATION=0x1,DELETE_OPERATION=0x2" descr="" />
+	<field name="write_operation"                 offset="0x200.24" size="0x0.4" enum="ADD_OPERATION=0x1,DELETE_OPERATION=0x2" access="WO" descr="" />
 </node>
 
 <node name="import_kek_object_ext"                size="0x100.0" descr="" >
 	<field name="modify_field_select"             offset="0x0.0"    size="0x8.0" subnode="uint64" access="RW" descr="" />
-	<field name="key_size"                        offset="0x8.8"    size="0x0.4" access="RW" enum="SIZE_128=0x0,SIZE_256=0x1" descr="" />
-	<field name="state"                           offset="0x8.24"   size="0x0.8" access="RW" enum="READY=0x0,ERROR=0x1" descr="" />
-	<field name="key"                             offset="0x40.0"   size="0x80.0" access="RW" high_bound="31" low_bound="0" descr="" />
+	<field name="key_size"                        offset="0x8.8"    size="0x0.4" enum="SIZE_128=0x0,SIZE_256=0x1" access="RW" descr="" />
+	<field name="state"                           offset="0x8.24"   size="0x0.8" enum="READY=0x0,ERROR=0x1" access="RW" descr="" />
+	<field name="key"                             offset="0x40.0"   size="0x80.0" low_bound="0" high_bound="31" access="RW" descr="" />
 </node>
 
 <node name="lane_2_module_mapping_ext"            size="0x4.0" descr="" >
@@ -1442,35 +1442,35 @@
 </node>
 
 <node name="marcr_ext"                            size="0x40.0" descr="" >
-	<field name="report_state"                    offset="0x0.28"   size="0x0.4" access="RW" enum="EDITING=0x0,SEALED=0x1" descr="" />
+	<field name="report_state"                    offset="0x0.28"   size="0x0.4" enum="EDITING=0x0,SEALED=0x1" access="RW" descr="" />
 	<field name="evidence_num_curr"               offset="0x4.0"    size="0x0.8" access="RO" descr="" />
 	<field name="evidence_num_max"                offset="0x4.8"    size="0x0.8" access="RO" descr="" />
 </node>
 
 <node name="mcam_reg_ext"                         size="0x48.0" descr="" >
-	<field name="access_reg_group"                offset="0x0.0"    size="0x0.8" access="INDEX" enum="First_128_REG_ID=0x0,Register_IDs_0x9080=0x1,Register_IDs_0x9100=0x2,Register_IDs_0x9180=0x3" descr="" />
-	<field name="feature_group"                   offset="0x0.16"   size="0x0.8" access="INDEX" enum="enhanced_features=0x0" descr="" />
-	<field name="mng_access_reg_cap_mask"         offset="0x8.0"    size="0x10.0" access="RO" enum="MFCR_0x9001=0x2,MFSC_0x9002=0x4,MFSM_0x9003=0x8,MFSL_0x9004=0x10,MGCR_0x903A=0x4000000,MPPF_0x9049=0x200,MECCC_0x905F=0x80000000,MCAP_0x907F=0x80000000" high_bound="3" low_bound="0" descr="" />
-	<field name="mng_feature_cap_mask"            offset="0x28.0"   size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
+	<field name="access_reg_group"                offset="0x0.0"    size="0x0.8" enum="First_128_REG_ID=0x0,Register_IDs_0x9080=0x1,Register_IDs_0x9100=0x2,Register_IDs_0x9180=0x3" access="INDEX" descr="" />
+	<field name="feature_group"                   offset="0x0.16"   size="0x0.8" enum="enhanced_features=0x0" access="INDEX" descr="" />
+	<field name="mng_access_reg_cap_mask"         offset="0x8.0"    size="0x10.0" enum="MFCR_0x9001=0x2,MFSC_0x9002=0x4,MFSM_0x9003=0x8,MFSL_0x9004=0x10,MGCR_0x903A=0x4000000,MPPF_0x9049=0x200,MECCC_0x905F=0x80000000,MCAP_0x907F=0x80000000" low_bound="0" high_bound="3" access="RO" descr="" />
+	<field name="mng_feature_cap_mask"            offset="0x28.0"   size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
 </node>
 
 <node name="mcc_reg_ext"                          size="0x20.0" descr="" >
-	<field name="instruction"                     offset="0x0.0"    size="0x0.8" access="RW" enum="LOCK_UPDATE_HANDLE=0x1,RELEASE_UPDATE_HANDLE=0x2,UPDATE_COMPONENT=0x3,VERIFY_COMPONENT=0x4,ACTIVATE=0x6,READ_COMPONENT=0x7,CANCEL=0x8,CHECK_UPDATE_HANDLE=0x9,FORCE_HANDLE_RELEASE=0xa,READ_PENDING_COMPONENT=0xb,DOWNSRTEAM_DEVICE_TRANSFER=0xc" descr="" />
+	<field name="instruction"                     offset="0x0.0"    size="0x0.8" enum="LOCK_UPDATE_HANDLE=0x1,RELEASE_UPDATE_HANDLE=0x2,UPDATE_COMPONENT=0x3,VERIFY_COMPONENT=0x4,ACTIVATE=0x6,READ_COMPONENT=0x7,CANCEL=0x8,CHECK_UPDATE_HANDLE=0x9,FORCE_HANDLE_RELEASE=0xa,READ_PENDING_COMPONENT=0xb,DOWNSRTEAM_DEVICE_TRANSFER=0xc" access="RW" descr="" />
 	<field name="activation_delay_sec"            offset="0x0.8"    size="0x0.8" access="RW" descr="" />
 	<field name="time_elapsed_since_last_cmd"     offset="0x0.16"   size="0x0.12" access="RO" descr="" />
 	<field name="component_index"                 offset="0x4.0"    size="0x0.16" access="INDEX" descr="" />
 	<field name="update_handle"                   offset="0x8.0"    size="0x0.24" access="RW" descr="" />
-	<field name="retry_on_error"                  offset="0x8.29"   size="0x0.1" access="RW" enum="reserved=0x0" descr="" />
-	<field name="no_stop_on_error"                offset="0x8.30"   size="0x0.1" access="RW" enum="stop_on_error=0x0,do_not_stop_on_error=0x1" descr="" />
+	<field name="retry_on_error"                  offset="0x8.29"   size="0x0.1" enum="reserved=0x0" access="RW" descr="" />
+	<field name="no_stop_on_error"                offset="0x8.30"   size="0x0.1" enum="stop_on_error=0x0,do_not_stop_on_error=0x1" access="RW" descr="" />
 	<field name="auto_update"                     offset="0x8.31"   size="0x0.1" access="WO" descr="" />
-	<field name="control_state"                   offset="0xc.0"    size="0x0.4" access="RO" enum="IDLE=0x0,LOCKED=0x1,INITIALIZE=0x2,DOWNLOAD=0x3,VERIFY=0x4,APPLY=0x5,ACTIVATE=0x6,UPLOAD=0x7,UPLOAD_PENDING=0x8,DOWNSRTEAM_DEVICE_TRANSFER=0x9" descr="" />
+	<field name="control_state"                   offset="0xc.0"    size="0x0.4" enum="IDLE=0x0,LOCKED=0x1,INITIALIZE=0x2,DOWNLOAD=0x3,VERIFY=0x4,APPLY=0x5,ACTIVATE=0x6,UPLOAD=0x7,UPLOAD_PENDING=0x8,DOWNSRTEAM_DEVICE_TRANSFER=0x9" access="RO" descr="" />
 	<field name="error_count"                     offset="0xc.4"    size="0x0.4" access="RO" descr="" />
 	<field name="error_code"                      offset="0xc.8"    size="0x0.8" access="RO" descr="" />
 	<field name="control_progress"                offset="0xc.16"   size="0x0.7" access="RO" descr="" />
 	<field name="handle_owner_host_id"            offset="0xc.24"   size="0x0.4" access="RO" descr="" />
 	<field name="handle_owner_type"               offset="0xc.28"   size="0x0.4" access="RO" descr="" />
 	<field name="component_size"                  offset="0x10.0"   size="0x4.0" access="WO" descr="" />
-	<field name="device_type"                     offset="0x14.0"   size="0x0.8" access="INDEX" enum="Switch_or_NIC=0x0,Gearbox=0x1" descr="" />
+	<field name="device_type"                     offset="0x14.0"   size="0x0.8" enum="Switch_or_NIC=0x0,Gearbox=0x1" access="INDEX" descr="" />
 	<field name="warning_code"                    offset="0x14.8"   size="0x0.8" access="RO" descr="" />
 	<field name="device_index"                    offset="0x14.16"  size="0x0.12" access="INDEX" descr="" />
 	<field name="device_index_size"               offset="0x18.0"   size="0x0.12" access="RW" descr="" />
@@ -1480,15 +1480,15 @@
 
 <node name="mcce_reg_ext"                         size="0x40.0" descr="" >
 	<field name="error_count"                     offset="0x0.0"    size="0x0.4" access="RO" descr="" />
-	<field name="opcode"                          offset="0x0.7"    size="0x0.1" access="OP" enum="no_op=0x0,clear=0x1" descr="" />
-	<field name="entries"                         offset="0x4.0"    size="0x3c.0" subnode="ef_mcce_entry_v1_ext" access="RO" high_bound="14" low_bound="0" descr="" />
+	<field name="opcode"                          offset="0x0.7"    size="0x0.1" enum="no_op=0x0,clear=0x1" access="OP" descr="" />
+	<field name="entries"                         offset="0x4.0"    size="0x3c.0" subnode="ef_mcce_entry_v1_ext" low_bound="0" high_bound="14" access="RO" descr="" />
 </node>
 
 <node name="mcda_reg_ext"                         size="0x90.0" descr="" >
 	<field name="update_handle"                   offset="0x0.0"    size="0x0.24" access="RW" descr="" />
 	<field name="offset"                          offset="0x4.0"    size="0x4.0" access="RW" descr="" />
 	<field name="size"                            offset="0x8.0"    size="0x0.16" access="RW" descr="" />
-	<field name="data"                            offset="0x10.0"   size="0x80.0" access="RW" high_bound="31" low_bound="0" descr="" />
+	<field name="data"                            offset="0x10.0"   size="0x80.0" low_bound="0" high_bound="31" access="RW" descr="" />
 </node>
 
 <node name="mcdd_reg_ext"                         size="0x20.0" descr="" >
@@ -1518,7 +1518,7 @@
 	<field name="bg_mode"                         offset="0x8.27"   size="0x0.1" access="OP" descr="" />
 	<field name="passwd_length"                   offset="0x8.28"   size="0x0.1" access="OP" descr="" />
 	<field name="password"                        offset="0xc.0"    size="0x4.0" access="OP" descr="" />
-	<field name="dword"                           offset="0x10.0"   size="0x80.0" access="RW" high_bound="31" low_bound="0" descr="" />
+	<field name="dword"                           offset="0x10.0"   size="0x80.0" low_bound="0" high_bound="31" access="RW" descr="" />
 	<field name="password_msb"                    offset="0x90.0"   size="0x4.0" access="RW" descr="" />
 </node>
 
@@ -1566,8 +1566,8 @@
 	<field name="dpa_app_version"                 offset="0x10.0"   size="0x4.0" access="RO" descr="" />
 	<field name="dpa_os_api_version"              offset="0x14.0"   size="0x4.0" access="RO" descr="" />
 	<field name="dpa_fw_api_version"              offset="0x1c.0"   size="0x4.0" access="RO" descr="" />
-	<field name="dpa_app_uuid"                    offset="0x28.0"   size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
-	<field name="dpa_app_description_string"      offset="0x40.0"   size="0x20.0" access="RO" high_bound="7" low_bound="0" descr="" />
+	<field name="dpa_app_uuid"                    offset="0x28.0"   size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
+	<field name="dpa_app_description_string"      offset="0x40.0"   size="0x20.0" low_bound="0" high_bound="7" access="RO" descr="" />
 </node>
 
 <node name="mcqi_linkx_properties_ext"            size="0x7c.0" descr="" >
@@ -1590,17 +1590,17 @@
 	<field name="fw_support_details"              offset="0x24.8"   size="0x0.8" access="RO" descr="" />
 	<field name="load_management_compliance"      offset="0x24.16"  size="0x0.8" access="RO" descr="" />
 	<field name="load_management_feature_support" offset="0x24.24"  size="0x0.8" access="RO" descr="" />
-	<field name="image_a_extra_string"            offset="0x28.0"   size="0x20.0" access="RO" high_bound="7" low_bound="0" descr="" />
-	<field name="image_b_extra_string"            offset="0x48.0"   size="0x20.0" access="RO" high_bound="7" low_bound="0" descr="" />
+	<field name="image_a_extra_string"            offset="0x28.0"   size="0x20.0" low_bound="0" high_bound="7" access="RO" descr="" />
+	<field name="image_b_extra_string"            offset="0x48.0"   size="0x20.0" low_bound="0" high_bound="7" access="RO" descr="" />
 </node>
 
 <node name="mcqi_reg_data_auto_ext"               size="0x7c.0" attr_is_union="1" descr="" >
-	<field name="mcqi_activation_method_ext"      offset="0x0.0"    size="0x7c.0" subnode="mcqi_activation_method_ext" access="RW" selected_by="ACTIVATION_METHOD" descr="" />
-	<field name="mcqi_cap_ext"                    offset="0x0.0"    size="0x7c.0" subnode="mcqi_cap_ext" access="RW" selected_by="CAPABILITIES" descr="" />
-	<field name="mcqi_clock_source_properties_ext" offset="0x0.0"   size="0x4.0" subnode="mcqi_clock_source_properties_ext" access="RW" selected_by="CLOCK_SOURCE_PROPERTIES" descr="" />
-	<field name="mcqi_dpa_apps_info_ext"          offset="0x0.0"    size="0x70.0" subnode="mcqi_dpa_apps_info_ext" access="RW" selected_by="DPA_APPS_INFO" descr="" />
-	<field name="mcqi_linkx_properties_ext"       offset="0x0.0"    size="0x7c.0" subnode="mcqi_linkx_properties_ext" access="RW" selected_by="LINKX_PROPERTIES" descr="" />
-	<field name="mcqi_version_ext"                offset="0x0.0"    size="0x7c.0" subnode="mcqi_version_ext" access="RW" selected_by="VERSION" descr="" />
+	<field name="mcqi_activation_method_ext"      offset="0x0.0"    size="0x7c.0" subnode="mcqi_activation_method_ext" selected_by="ACTIVATION_METHOD" access="RW" descr="" />
+	<field name="mcqi_cap_ext"                    offset="0x0.0"    size="0x7c.0" subnode="mcqi_cap_ext" selected_by="CAPABILITIES" access="RW" descr="" />
+	<field name="mcqi_clock_source_properties_ext" offset="0x0.0"   size="0x4.0" subnode="mcqi_clock_source_properties_ext" selected_by="CLOCK_SOURCE_PROPERTIES" access="RW" descr="" />
+	<field name="mcqi_dpa_apps_info_ext"          offset="0x0.0"    size="0x70.0" subnode="mcqi_dpa_apps_info_ext" selected_by="DPA_APPS_INFO" access="RW" descr="" />
+	<field name="mcqi_linkx_properties_ext"       offset="0x0.0"    size="0x7c.0" subnode="mcqi_linkx_properties_ext" selected_by="LINKX_PROPERTIES" access="RW" descr="" />
+	<field name="mcqi_version_ext"                offset="0x0.0"    size="0x7c.0" subnode="mcqi_version_ext" selected_by="VERSION" access="RW" descr="" />
 </node>
 
 <node name="mcqi_reg_ext"                         size="0x94.0" descr="" >
@@ -1608,11 +1608,11 @@
 	<field name="device_index"                    offset="0x0.16"   size="0x0.12" access="INDEX" descr="" />
 	<field name="read_pending_component"          offset="0x0.31"   size="0x0.1" access="INDEX" descr="" />
 	<field name="device_type"                     offset="0x4.0"    size="0x0.8" access="INDEX" descr="" />
-	<field name="info_type"                       offset="0x8.0"    size="0x0.5" access="INDEX" enum="CAPABILITIES=0x0,VERSION=0x1,ACTIVATION_METHOD=0x5,LINKX_PROPERTIES=0x6,CLOCK_SOURCE_PROPERTIES=0x7,DPA_APPS_INFO=0x9" descr="" />
+	<field name="info_type"                       offset="0x8.0"    size="0x0.5" enum="CAPABILITIES=0x0,VERSION=0x1,ACTIVATION_METHOD=0x5,LINKX_PROPERTIES=0x6,CLOCK_SOURCE_PROPERTIES=0x7,DPA_APPS_INFO=0x9" access="INDEX" descr="" />
 	<field name="info_size"                       offset="0xc.0"    size="0x4.0" access="RO" descr="" />
 	<field name="offset"                          offset="0x10.0"   size="0x4.0" access="INDEX" descr="" />
 	<field name="data_size"                       offset="0x14.0"   size="0x0.16" access="INDEX" descr="" />
-	<field name="data"                            offset="0x18.0"   size="0x7c.0" subnode="mcqi_reg_data_auto_ext" access="RO" union_selector="$(parent).info_type" descr="" />
+	<field name="data"                            offset="0x18.0"   size="0x7c.0" subnode="mcqi_reg_data_auto_ext" union_selector="$(parent).info_type" access="RO" descr="" />
 </node>
 
 <node name="mcqi_version_ext"                     size="0x7c.0" descr="" >
@@ -1623,7 +1623,7 @@
 	<field name="build_time"                      offset="0x8.0"    size="0x8.0" subnode="date_time_layout_ext" access="RW" descr="" />
 	<field name="user_defined_time"               offset="0x10.0"   size="0x8.0" subnode="date_time_layout_ext" access="RW" descr="" />
 	<field name="build_tool_version"              offset="0x18.0"   size="0x4.0" access="RW" descr="" />
-	<field name="version_string"                  offset="0x20.24"  size="0x5c.0" access="RW" high_bound="91" low_bound="0" descr="" />
+	<field name="version_string"                  offset="0x20.24"  size="0x5c.0" low_bound="0" high_bound="91" access="RW" descr="" />
 </node>
 
 <node name="mcqs_reg_ext"                         size="0x10.0" descr="" >
@@ -1631,17 +1631,17 @@
 	<field name="device_index"                    offset="0x0.16"   size="0x0.12" access="INDEX" descr="" />
 	<field name="component_not_supported"         offset="0x0.30"   size="0x0.1" access="RO" descr="" />
 	<field name="last_index_flag"                 offset="0x0.31"   size="0x0.1" access="RO" descr="" />
-	<field name="identifier"                      offset="0x4.0"    size="0x0.16" access="RO" enum="BOOT_IMG=0x1,OEM_NVCONFIG=0x4,MLNX_NVCONFIG=0x5,CS_TOKEN=0x6,DBG_TOKEN=0x7,Gearbox=0xa,CC_ALGO=0xb,LINKX_IMG=0xc,CRYPTO_TO_COMMISSIONING=0xd,RMCS_TOKEN=0xe,RMDT_TOKEN=0xf,CRCS_TOKEN=0x10,CRDT_TOKEN=0x11,CLOCK_SYNC_EEPROM=0x12,DIGITAL_CACERT=0x15,DIGITAL_CACERT_REMOVAL=0x17,LINKX_FW_ELS=0x1a,DPA_COMPONENT=0x1c,DPA_COMPONENT_REMOVAL=0x1d,MTDT_TOKEN=0x1e,PSC_TOKEN=0x20" descr="" />
-	<field name="component_update_state"          offset="0x8.0"    size="0x0.4" access="RO" enum="IDLE=0x0,IN_PROGRESS=0x1,APPLIED=0x2,ACTIVE=0x3,ACTIVE_PENDING_RESET=0x4,FAILED=0x5,CANCELED=0x6,BUSY=0x7" descr="" />
-	<field name="component_status"                offset="0x8.4"    size="0x0.5" access="RO" enum="NOT_PRESENT=0x0,PRESENT=0x1,IN_USE=0x2" descr="" />
+	<field name="identifier"                      offset="0x4.0"    size="0x0.16" enum="BOOT_IMG=0x1,OEM_NVCONFIG=0x4,MLNX_NVCONFIG=0x5,CS_TOKEN=0x6,DBG_TOKEN=0x7,Gearbox=0xa,CC_ALGO=0xb,LINKX_IMG=0xc,CRYPTO_TO_COMMISSIONING=0xd,RMCS_TOKEN=0xe,RMDT_TOKEN=0xf,CRCS_TOKEN=0x10,CRDT_TOKEN=0x11,CLOCK_SYNC_EEPROM=0x12,DIGITAL_CACERT=0x15,DIGITAL_CACERT_REMOVAL=0x17,LINKX_FW_ELS=0x1a,DPA_COMPONENT=0x1c,DPA_COMPONENT_REMOVAL=0x1d,MTDT_TOKEN=0x1e,PSC_TOKEN=0x20" access="RO" descr="" />
+	<field name="component_update_state"          offset="0x8.0"    size="0x0.4" enum="IDLE=0x0,IN_PROGRESS=0x1,APPLIED=0x2,ACTIVE=0x3,ACTIVE_PENDING_RESET=0x4,FAILED=0x5,CANCELED=0x6,BUSY=0x7" access="RO" descr="" />
+	<field name="component_status"                offset="0x8.4"    size="0x0.5" enum="NOT_PRESENT=0x0,PRESENT=0x1,IN_USE=0x2" access="RO" descr="" />
 	<field name="progress"                        offset="0x8.9"    size="0x0.7" access="RO" descr="" />
 	<field name="device_type"                     offset="0xc.0"    size="0x0.8" access="INDEX" descr="" />
 	<field name="last_update_state_changer_host_id" offset="0xc.24" size="0x0.4" access="RO" descr="" />
-	<field name="last_update_state_changer_type"  offset="0xc.28"   size="0x0.4" access="RO" enum="unspecified=0x0,Chassis_BMC=0x1,MAD=0x2,BMC=0x3,command_interface=0x4,ICMD=0x5" descr="" />
+	<field name="last_update_state_changer_type"  offset="0xc.28"   size="0x0.4" enum="unspecified=0x0,Chassis_BMC=0x1,MAD=0x2,BMC=0x3,command_interface=0x4,ICMD=0x5" access="RO" descr="" />
 </node>
 
 <node name="mdir_reg_ext"                         size="0x40.0" descr="" >
-	<field name="device_id"                       offset="0x0.0"    size="0x20.0" access="RO" high_bound="7" low_bound="0" descr="" />
+	<field name="device_id"                       offset="0x0.0"    size="0x20.0" low_bound="0" high_bound="7" access="RO" descr="" />
 </node>
 
 <node name="mdps_reg_ext"                         size="0x10.0" descr="" >
@@ -1667,16 +1667,16 @@
 </node>
 
 <node name="mdtr_reg_event_params_auto_ext"       size="0xa0.0" attr_is_union="1" descr="" >
-	<field name="cvb_config_error_ext"            offset="0x0.0"    size="0xa0.0" subnode="cvb_config_error_ext" access="RW" selected_by="cvb_config_error" descr="" />
+	<field name="cvb_config_error_ext"            offset="0x0.0"    size="0xa0.0" subnode="cvb_config_error_ext" selected_by="cvb_config_error" access="RW" descr="" />
 </node>
 
 <node name="mdtr_reg_ext"                         size="0xb0.0" descr="" >
-	<field name="event_id"                        offset="0x0.0"    size="0x0.16" access="RO" enum="cvb_config_error=0x1" descr="" />
-	<field name="severity"                        offset="0x0.16"   size="0x0.8" access="RO" enum="FATL=0x2,NRML=0x3,INTR=0x5" descr="" />
+	<field name="event_id"                        offset="0x0.0"    size="0x0.16" enum="cvb_config_error=0x1" access="RO" descr="" />
+	<field name="severity"                        offset="0x0.16"   size="0x0.8" enum="FATL=0x2,NRML=0x3,INTR=0x5" access="RO" descr="" />
 	<field name="irisc_id"                        offset="0x0.24"   size="0x0.8" access="RO" descr="" />
 	<field name="tile_v"                          offset="0x4.31"   size="0x0.1" access="RO" descr="" />
 	<field name="tile_index"                      offset="0x8.0"    size="0x0.4" access="RO" descr="" />
-	<field name="event_params"                    offset="0x10.0"   size="0xa0.0" subnode="mdtr_reg_event_params_auto_ext" access="RW" union_selector="$(parent).event_id" descr="" />
+	<field name="event_params"                    offset="0x10.0"   size="0xa0.0" subnode="mdtr_reg_event_params_auto_ext" union_selector="$(parent).event_id" access="RW" descr="" />
 </node>
 
 <node name="meccc_ext"                            size="0x14.0" descr="" >
@@ -1698,7 +1698,7 @@
 	<field name="add_cap_32b"                     offset="0x0.31"   size="0x0.1" access="RO" descr="" />
 	<field name="size"                            offset="0x4.0"    size="0x0.9" access="OP" descr="" />
 	<field name="address"                         offset="0x8.0"    size="0x4.0" access="INDEX" descr="" />
-	<field name="data"                            offset="0xc.0"    size="0x100.0" access="RW" high_bound="63" low_bound="0" descr="" />
+	<field name="data"                            offset="0xc.0"    size="0x100.0" low_bound="0" high_bound="63" access="RW" descr="" />
 </node>
 
 <node name="mfbe_reg_ext"                         size="0xc.0" descr="" >
@@ -1719,11 +1719,11 @@
 
 <node name="mfkv_reg_ext"                         size="0x18.0" descr="" >
 	<field name="efuses_prog_en"                  offset="0x0.0"    size="0x0.1" access="RW" descr="" />
-	<field name="fw_key_ver_stat"                 offset="0x0.1"    size="0x0.2" access="RO" enum="equal=0x0,update_required=0x1,pending_image=0x2,preparing=0x3" descr="" />
-	<field name="revoke_efuse_prog"               offset="0x0.3"    size="0x0.1" access="RW" enum="do_not_revoke=0x0,revoke=0x1" descr="" />
-	<field name="pending_efuse_prog"              offset="0x0.4"    size="0x0.1" access="RO" enum="no_pending_prog=0x0,pending_prog=0x1" descr="" />
+	<field name="fw_key_ver_stat"                 offset="0x0.1"    size="0x0.2" enum="equal=0x0,update_required=0x1,pending_image=0x2,preparing=0x3" access="RO" descr="" />
+	<field name="revoke_efuse_prog"               offset="0x0.3"    size="0x0.1" enum="do_not_revoke=0x0,revoke=0x1" access="RW" descr="" />
+	<field name="pending_efuse_prog"              offset="0x0.4"    size="0x0.1" enum="no_pending_prog=0x0,pending_prog=0x1" access="RO" descr="" />
 	<field name="fuse_failure"                    offset="0x0.8"    size="0x0.2" access="RO" descr="" />
-	<field name="index"                           offset="0x0.16"   size="0x0.4" access="INDEX" enum="NCORE_FW=0x0,PSC_BL1=0x1,PSC_FW=0x2,OEM=0x3" descr="" />
+	<field name="index"                           offset="0x0.16"   size="0x0.4" enum="NCORE_FW=0x0,PSC_BL1=0x1,PSC_FW=0x2,OEM=0x3" access="INDEX" descr="" />
 	<field name="efuses_key_ver"                  offset="0x0.24"   size="0x0.4" access="RO" descr="" />
 	<field name="img_key_ver"                     offset="0x0.28"   size="0x0.4" access="RO" descr="" />
 </node>
@@ -1746,13 +1746,13 @@
 </node>
 
 <node name="mfrl_reg_ext"                         size="0x8.0" descr="" >
-	<field name="reset_trigger"                   offset="0x4.0"    size="0x0.8" access="RW" enum="TRIGGER0=0x1,TRIGGER1=0x2,TRIGGER3=0x8,TRIGGER6=0x40" descr="" />
-	<field name="reset_type"                      offset="0x4.8"    size="0x0.8" access="RO" enum="Full_Chip_Reset=0x1,Keep_Network_Port_Active_During_Reset=0x2,ARM_Only_Reset=0x8,ARM_OS_Shutdown=0x10,Network_Reset=0x20" descr="" />
-	<field name="reset_state"                     offset="0x4.16"   size="0x0.4" access="RO" enum="IDLE=0x0,Negotiation_In_Progress=0x1,Reset_In_Progress=0x2,Error_Negotiation_Timeout=0x3,Error_Negotiation_Dis_Acknowledgment=0x4,Error_Driver_Unload_Timeout=0x5,Error=0x6,ARM_OS_Shut_Down_In_Progress=0x7,Waiting_For_Reset_Trigger=0x8" descr="" />
-	<field name="pci_reset_req_method"            offset="0x4.21"   size="0x0.3" access="RW" enum="Link_Disable=0x0,Hot_Reset=0x1" descr="" />
+	<field name="reset_trigger"                   offset="0x4.0"    size="0x0.8" enum="TRIGGER0=0x1,TRIGGER1=0x2,TRIGGER3=0x8,TRIGGER6=0x40" access="RW" descr="" />
+	<field name="reset_type"                      offset="0x4.8"    size="0x0.8" enum="Full_Chip_Reset=0x1,Keep_Network_Port_Active_During_Reset=0x2,ARM_Only_Reset=0x8,ARM_OS_Shutdown=0x10,Network_Reset=0x20" access="RO" descr="" />
+	<field name="reset_state"                     offset="0x4.16"   size="0x0.4" enum="IDLE=0x0,Negotiation_In_Progress=0x1,Reset_In_Progress=0x2,Error_Negotiation_Timeout=0x3,Error_Negotiation_Dis_Acknowledgment=0x4,Error_Driver_Unload_Timeout=0x5,Error=0x6,ARM_OS_Shut_Down_In_Progress=0x7,Waiting_For_Reset_Trigger=0x8" access="RO" descr="" />
+	<field name="pci_reset_req_method"            offset="0x4.21"   size="0x0.3" enum="Link_Disable=0x0,Hot_Reset=0x1" access="RW" descr="" />
 	<field name="rst_type_sel"                    offset="0x4.24"   size="0x0.3" access="RW" descr="" />
-	<field name="pci_sync_for_fw_update_resp"     offset="0x4.27"   size="0x0.2" access="WO" enum="Acknowledgment=0x1,Dis_acknowledgment=0x2,Reserved=0x3" descr="" />
-	<field name="pci_sync_for_fw_update_start"    offset="0x4.29"   size="0x0.2" access="RW" enum="Legacy_Flow=0x0,Synced_Driver_Flow=0x1,Synced_Tool_Flow=0x2" descr="" />
+	<field name="pci_sync_for_fw_update_resp"     offset="0x4.27"   size="0x0.2" enum="Acknowledgment=0x1,Dis_acknowledgment=0x2,Reserved=0x3" access="WO" descr="" />
+	<field name="pci_sync_for_fw_update_start"    offset="0x4.29"   size="0x0.2" enum="Legacy_Flow=0x0,Synced_Driver_Flow=0x1,Synced_Tool_Flow=0x2" access="RW" descr="" />
 	<field name="pci_rescan_required"             offset="0x4.31"   size="0x0.1" access="RO" descr="" />
 </node>
 
@@ -1781,7 +1781,7 @@
 </node>
 
 <node name="mgir_dev_info_ext"                    size="0x1c.0" descr="" >
-	<field name="dev_branch_tag"                  offset="0x0.24"   size="0x1c.0" access="RO" high_bound="27" low_bound="0" descr="" />
+	<field name="dev_branch_tag"                  offset="0x0.24"   size="0x1c.0" low_bound="0" high_bound="27" access="RO" descr="" />
 </node>
 
 <node name="mgir_ext"                             size="0xa0.0" descr="" >
@@ -1810,7 +1810,7 @@
 	<field name="BKV_sub_minor"                   offset="0xc.16"   size="0x0.4" access="RO" descr="" />
 	<field name="BKV_minor"                       offset="0xc.20"   size="0x0.4" access="RO" descr="" />
 	<field name="BKV_major"                       offset="0xc.24"   size="0x0.4" access="RO" descr="" />
-	<field name="psid"                            offset="0x10.24"  size="0x10.0" access="RO" high_bound="15" low_bound="0" descr="" />
+	<field name="psid"                            offset="0x10.24"  size="0x10.0" low_bound="0" high_bound="15" access="RO" descr="" />
 	<field name="ini_file_version"                offset="0x20.0"   size="0x4.0" access="RO" descr="" />
 	<field name="extended_major"                  offset="0x24.0"   size="0x4.0" access="RO" descr="" />
 	<field name="extended_minor"                  offset="0x28.0"   size="0x4.0" access="RO" descr="" />
@@ -1882,12 +1882,12 @@
 	<field name="le_pointer"                      offset="0x0.0"    size="0x4.0" access="INDEX" descr="" />
 	<field name="clr"                             offset="0x4.0"    size="0x0.1" access="OP" descr="" />
 	<field name="lost_events"                     offset="0x4.24"   size="0x0.4" access="RO" descr="" />
-	<field name="log_id"                          offset="0x4.28"   size="0x0.2" access="INDEX" enum="non_volatile=0x0,operational=0x1" descr="" />
+	<field name="log_id"                          offset="0x4.28"   size="0x0.2" enum="non_volatile=0x0,operational=0x1" access="INDEX" descr="" />
 	<field name="synced_time"                     offset="0x4.31"   size="0x0.1" access="RO" descr="" />
 	<field name="time_h"                          offset="0x8.0"    size="0x4.0" access="RO" descr="" />
 	<field name="time_l"                          offset="0xc.0"    size="0x4.0" access="RO" descr="" />
 	<field name="configuration_item_header"       offset="0x10.0"   size="0xc.0" subnode="config_item_ext" access="RO" descr="" />
-	<field name="log_data"                        offset="0x1c.0"   size="0x4.0" access="RO" arr_is_dynamic="1" high_bound="VARIABLE" low_bound="0" size_condition="$(parent).configuration_item_header.length" descr="" />
+	<field name="log_data"                        offset="0x1c.0"   size="0x4.0" low_bound="0" high_bound="VARIABLE" access="RO" arr_is_dynamic="1" size_condition="$(parent).configuration_item_header.length" descr="" />
 </node>
 
 <node name="mgpir_ext"                            size="0xa0.0" descr="" >
@@ -1904,11 +1904,11 @@
 </node>
 
 <node name="miac_reg_ext"                         size="0x8.0" descr="" >
-	<field name="status_code"                     offset="0x0.0"    size="0x0.8" access="RO" enum="OK=0x0,BUSY=0x1,VERIFY_FAILED=0x2,CANDIDATE_FW_ACTIVATION_FAILED=0x3,RUNNING_FW_DEACTIVATION_FAILED=0x4,ERROR_DEVICE_RESET_REQUIRED=0x5,ERROR_FW_PROGRAMMING_NEEDED=0x6" descr="" />
+	<field name="status_code"                     offset="0x0.0"    size="0x0.8" enum="OK=0x0,BUSY=0x1,VERIFY_FAILED=0x2,CANDIDATE_FW_ACTIVATION_FAILED=0x3,RUNNING_FW_DEACTIVATION_FAILED=0x4,ERROR_DEVICE_RESET_REQUIRED=0x5,ERROR_FW_PROGRAMMING_NEEDED=0x6" access="RO" descr="" />
 </node>
 
 <node name="midfv_reg_ext"                        size="0x80.0" descr="" >
-	<field name="dev_branch_tag"                  offset="0x4.24"   size="0x40.0" access="RO" high_bound="63" low_bound="0" descr="" />
+	<field name="dev_branch_tag"                  offset="0x4.24"   size="0x40.0" low_bound="0" high_bound="63" access="RO" descr="" />
 </node>
 
 <node name="midv_reg_ext"                         size="0x28c.0" descr="" >
@@ -1916,7 +1916,7 @@
 	<field name="number_of_parts"                 offset="0x0.16"   size="0x0.16" access="RO" descr="" />
 	<field name="length"                          offset="0x4.0"    size="0x0.16" access="RO" descr="" />
 	<field name="info_not_available"              offset="0x4.31"   size="0x0.1" access="RO" descr="" />
-	<field name="version"                         offset="0xc.24"   size="0x280.0" access="RO" high_bound="639" low_bound="0" descr="" />
+	<field name="version"                         offset="0xc.24"   size="0x280.0" low_bound="0" high_bound="639" access="RO" descr="" />
 </node>
 
 <node name="mirc_reg_ext"                         size="0x8.0" descr="" >
@@ -1924,28 +1924,28 @@
 </node>
 
 <node name="misoc_reg_ext"                        size="0x120.0" descr="" >
-	<field name="type"                            offset="0x0.0"    size="0x0.4" access="INDEX" enum="ARM_ATF=0x0,ARM_UEFI=0x1,DPU_BMC=0x2,CEC=0x3,BF_BUNDLE=0x5,BSP=0x7,NIC_GOLDEN=0x8,ARM_GOLDEN=0x9" descr="" />
+	<field name="type"                            offset="0x0.0"    size="0x0.4" enum="ARM_ATF=0x0,ARM_UEFI=0x1,DPU_BMC=0x2,CEC=0x3,BF_BUNDLE=0x5,BSP=0x7,NIC_GOLDEN=0x8,ARM_GOLDEN=0x9" access="INDEX" descr="" />
 	<field name="query_pending"                   offset="0x0.30"   size="0x0.1" access="INDEX" descr="" />
 	<field name="query_not_available"             offset="0x0.31"   size="0x0.1" access="RO" descr="" />
-	<field name="version"                         offset="0x10.24"  size="0x100.0" access="RO" high_bound="255" low_bound="0" descr="" />
+	<field name="version"                         offset="0x10.24"  size="0x100.0" low_bound="0" high_bound="255" access="RO" descr="" />
 </node>
 
 <node name="mjtag_ext"                            size="0x30.0" descr="" >
 	<field name="size"                            offset="0x0.0"    size="0x0.8" access="WO" descr="" />
 	<field name="sequence_number"                 offset="0x0.24"   size="0x0.4" access="WO" descr="" />
 	<field name="cmd"                             offset="0x0.30"   size="0x0.2" access="RW" descr="" />
-	<field name="jtag_transaction_set"            offset="0x4.24"   size="0x2c.0" access="RW" high_bound="43" low_bound="0" descr="" />
+	<field name="jtag_transaction_set"            offset="0x4.24"   size="0x2c.0" low_bound="0" high_bound="43" access="RW" descr="" />
 </node>
 
 <node name="mkdc_reg_ext"                         size="0x2c.0" descr="" >
-	<field name="error_code"                      offset="0x0.0"    size="0x0.4" access="RO" enum="OK=0x0,BAD_SESSION_ID=0x1,BAD_KEEP_ALIVE_COUNTER=0x2,BAD_SOURCE_ADDRESS=0x3,SESSION_TIMEOUT=0x4" descr="" />
+	<field name="error_code"                      offset="0x0.0"    size="0x0.4" enum="OK=0x0,BAD_SESSION_ID=0x1,BAD_KEEP_ALIVE_COUNTER=0x2,BAD_SOURCE_ADDRESS=0x3,SESSION_TIMEOUT=0x4" access="RO" descr="" />
 	<field name="session_id"                      offset="0x0.16"   size="0x0.16" access="INDEX" descr="" />
 	<field name="current_keep_alive_counter"      offset="0x4.0"    size="0x4.0" access="INDEX" descr="" />
 	<field name="next_keep_alive_counter"         offset="0x8.0"    size="0x4.0" access="RO" descr="" />
 </node>
 
 <node name="mlcr_ext"                             size="0xc.0" descr="" >
-	<field name="led_type"                        offset="0x0.0"    size="0x0.4" access="INDEX" enum="LOCALP_AND_UID=0x0,UID=0x1,LOCALP=0x2" descr="" />
+	<field name="led_type"                        offset="0x0.0"    size="0x0.4" enum="LOCALP_AND_UID=0x0,UID=0x1,LOCALP=0x2" access="INDEX" descr="" />
 	<field name="cap_local_or_uid_only"           offset="0x0.4"    size="0x0.1" access="RO" descr="" />
 	<field name="operation_cap"                   offset="0x0.5"    size="0x0.1" access="RO" descr="" />
 	<field name="operation"                       offset="0x0.12"   size="0x0.4" access="RW" descr="" />
@@ -1963,7 +1963,7 @@
 	<field name="rcv_ready"                       offset="0x0.5"    size="0x0.1" access="RO" descr="" />
 	<field name="mctp_port_id"                    offset="0x0.8"    size="0x0.4" access="RW" descr="" />
 	<field name="byte_count"                      offset="0x0.16"   size="0x0.10" access="RW" descr="" />
-	<field name="mmctp_version"                   offset="0x0.28"   size="0x0.4" access="RW" enum="layout_v0=0x0" descr="" />
+	<field name="mmctp_version"                   offset="0x0.28"   size="0x0.4" enum="layout_v0=0x0" access="RW" descr="" />
 	<field name="session_handle"                  offset="0x4.0"    size="0x0.24" access="RW" descr="" />
 	<field name="msg_tag"                         offset="0x8.0"    size="0x0.3" access="RW" descr="" />
 	<field name="tag_owner"                       offset="0x8.3"    size="0x0.1" access="RW" descr="" />
@@ -1984,7 +1984,7 @@
 	<field name="ic"                              offset="0xc.31"   size="0x0.1" access="RW" descr="" />
 	<field name="pldm_message_payload"            offset="0x10.0"   size="0x0.24" access="RW" descr="" />
 	<field name="pldm_completion_code"            offset="0x10.24"  size="0x0.8" access="RW" descr="" />
-	<field name="pldm_message_payload_cont"       offset="0x14.0"   size="0x318.0" access="RW" high_bound="197" low_bound="0" descr="" />
+	<field name="pldm_message_payload_cont"       offset="0x14.0"   size="0x318.0" low_bound="0" high_bound="197" access="RW" descr="" />
 </node>
 
 <node name="mmdio_ext"                            size="0xc.0" descr="" >
@@ -2004,7 +2004,7 @@
 
 <node name="mnvda_reg_ext"                        size="0x10c.0" descr="" >
 	<field name="configuration_item_header"       offset="0x0.0"    size="0xc.0" subnode="config_item_ext" access="RW" descr="" />
-	<field name="configuration_item_data"         offset="0xc.0"    size="0x100.0" access="RW" high_bound="63" low_bound="0" descr="" />
+	<field name="configuration_item_data"         offset="0xc.0"    size="0x100.0" low_bound="0" high_bound="63" access="RW" descr="" />
 </node>
 
 <node name="mnvdi_reg_ext"                        size="0xc.0" descr="" >
@@ -2020,7 +2020,7 @@
 <node name="mnvgn_reg_ext"                        size="0x20.0" descr="" >
 	<field name="nv_pointer"                      offset="0x0.0"    size="0x4.0" access="INDEX" descr="" />
 	<field name="configuration_item_header"       offset="0x10.0"   size="0xc.0" subnode="config_item_ext" access="RW" descr="" />
-	<field name="configuration_item_data"         offset="0x1c.0"   size="0x4.0" access="RW" arr_is_dynamic="1" high_bound="VARIABLE" low_bound="0" size_condition="$(parent).configuration_item_header.length" descr="" />
+	<field name="configuration_item_data"         offset="0x1c.0"   size="0x4.0" low_bound="0" high_bound="VARIABLE" access="RW" arr_is_dynamic="1" size_condition="$(parent).configuration_item_header.length" descr="" />
 </node>
 
 <node name="mnvia_reg_ext"                        size="0x8.0" descr="" >
@@ -2040,8 +2040,8 @@
 	<field name="rx_los_cap"                      offset="0x0.0"    size="0x0.1" access="RO" descr="" />
 	<field name="dp_fw_fault"                     offset="0x0.22"   size="0x0.1" access="RO" descr="" />
 	<field name="mod_fw_fault"                    offset="0x0.23"   size="0x0.1" access="RO" descr="" />
-	<field name="vcc_flags"                       offset="0x0.24"   size="0x0.4" access="RO" enum="high_vcc_alarm=0x1,low_vcc_alarm=0x2,high_vcc_warning=0x4,low_vcc_warning=0x8" descr="" />
-	<field name="temp_flags"                      offset="0x0.28"   size="0x0.4" access="RO" enum="high_temp_alarm=0x1,low_temp_alarm=0x2,high_temp_warning=0x4,low_temp_warning=0x8" descr="" />
+	<field name="vcc_flags"                       offset="0x0.24"   size="0x0.4" enum="high_vcc_alarm=0x1,low_vcc_alarm=0x2,high_vcc_warning=0x4,low_vcc_warning=0x8" access="RO" descr="" />
+	<field name="temp_flags"                      offset="0x0.28"   size="0x0.4" enum="high_temp_alarm=0x1,low_temp_alarm=0x2,high_temp_warning=0x4,low_temp_warning=0x8" access="RO" descr="" />
 	<field name="tx_ad_eq_fault"                  offset="0x4.0"    size="0x0.8" access="RO" descr="" />
 	<field name="tx_cdr_lol"                      offset="0x4.8"    size="0x0.8" access="RO" descr="" />
 	<field name="tx_los"                          offset="0x4.16"   size="0x0.8" access="RO" descr="" />
@@ -2074,8 +2074,8 @@
 	<field name="laser_bias_lo_al"                offset="0x20.5"   size="0x0.1" access="RO" descr="" />
 	<field name="laser2_bias_hi_al"               offset="0x20.6"   size="0x0.1" access="RO" descr="" />
 	<field name="laser_bias_hi_al"                offset="0x20.7"   size="0x0.1" access="RO" descr="" />
-	<field name="laser_source_flag_in_use"        offset="0x20.8"   size="0x0.24" access="RO" enum="global_alarm_for_laser=0x1,global_warning_for_laser=0x2,laser_bias_hi_al_cap=0x4,laser_bias_lo_al_cap=0x8,laser_bias_hi_war_cap=0x10,laser_bias_lo_war_cap=0x20,laser_opt_pwr_hi_al_cap=0x40,laser_opt_pwr_lo_al_cap=0x80,laser_opt_pwr_hi_war_cap=0x100,laser_opt_pwr_lo_war_cap=0x200,laser_temp_hi_al=0x400,laser_temp_lo_al=0x800,laser_temp_hi_war=0x1000,laser_temp_lo_war=0x2000,global_alarm_for_laser2=0x4000,global_warning_for_laser2=0x8000,laser2_bias_hi_al_cap=0x10000,laser2_bias_lo_al_cap=0x20000,laser2_bias_hi_war_cap=0x40000,laser2_bias_lo_war_cap=0x80000,laser2_opt_pwr_hi_al_cap=0x100000,laser2_opt_pwr_lo_al_cap=0x200000,laser2_opt_pwr_hi_war_cap=0x400000,laser2_opt_pwr_lo_war_cap=0x800000" descr="" />
-	<field name="optical_engine_flag_in_use"      offset="0x24.0"   size="0x0.16" access="RO" enum="els_input_power_hi_al=0x1,els_input_power_lo_al=0x2,els_input_power_hi_war=0x4,els_input_power_lo_war=0x8,lane_temp_hi_al=0x10,lane_temp_lo_al=0x20,lane_temp_hi_war=0x40,lane_temp_lo_war=0x80" descr="" />
+	<field name="laser_source_flag_in_use"        offset="0x20.8"   size="0x0.24" enum="global_alarm_for_laser=0x1,global_warning_for_laser=0x2,laser_bias_hi_al_cap=0x4,laser_bias_lo_al_cap=0x8,laser_bias_hi_war_cap=0x10,laser_bias_lo_war_cap=0x20,laser_opt_pwr_hi_al_cap=0x40,laser_opt_pwr_lo_al_cap=0x80,laser_opt_pwr_hi_war_cap=0x100,laser_opt_pwr_lo_war_cap=0x200,laser_temp_hi_al=0x400,laser_temp_lo_al=0x800,laser_temp_hi_war=0x1000,laser_temp_lo_war=0x2000,global_alarm_for_laser2=0x4000,global_warning_for_laser2=0x8000,laser2_bias_hi_al_cap=0x10000,laser2_bias_lo_al_cap=0x20000,laser2_bias_hi_war_cap=0x40000,laser2_bias_lo_war_cap=0x80000,laser2_opt_pwr_hi_al_cap=0x100000,laser2_opt_pwr_lo_al_cap=0x200000,laser2_opt_pwr_hi_war_cap=0x400000,laser2_opt_pwr_lo_war_cap=0x800000" access="RO" descr="" />
+	<field name="optical_engine_flag_in_use"      offset="0x24.0"   size="0x0.16" enum="els_input_power_hi_al=0x1,els_input_power_lo_al=0x2,els_input_power_hi_war=0x4,els_input_power_lo_war=0x8,lane_temp_hi_al=0x10,lane_temp_lo_al=0x20,lane_temp_hi_war=0x40,lane_temp_lo_war=0x80" access="RO" descr="" />
 	<field name="laser2_temp_lo_war"              offset="0x24.16"  size="0x0.1" access="RO" descr="" />
 	<field name="laser_temp_lo_war"               offset="0x24.17"  size="0x0.1" access="RO" descr="" />
 	<field name="laser2_temp_hi_war"              offset="0x24.18"  size="0x0.1" access="RO" descr="" />
@@ -2103,10 +2103,10 @@
 </node>
 
 <node name="mpcam_reg_ext"                        size="0x48.0" descr="" >
-	<field name="access_reg_group"                offset="0x0.0"    size="0x0.8" access="INDEX" enum="First_128_REG_ID=0x0,Register_IDs_0x9080=0x1,Register_IDs_0x9100=0x2,Register_IDs_0x9180=0x3,Register_IDs_0x9200=0x4,Register_IDs_0x9280=0x5,Register_IDs_0x9300=0x6,Register_IDs_0x9380=0x7,Register_IDs_0x9400=0x8,Register_IDs_0x9480=0x9,Register_IDs_0x9500=0xa,Register_IDs_0x9580=0xb,Register_IDs_0x9600=0xc,Register_IDs_0x9680=0xd,Register_IDs_0x9700=0xe,Register_IDs_0x9780=0xf" descr="" />
-	<field name="feature_group"                   offset="0x0.16"   size="0x0.8" access="INDEX" enum="enhanced_features=0x0" descr="" />
-	<field name="mng_access_reg_cap_mask"         offset="0x8.0"    size="0x10.0" access="RO" enum="MFCR_0x9001=0x2,MFSC_0x9002=0x4,MFSM_0x9003=0x8,MFSL_0x9004=0x10,MGCR_0x903A=0x4000000,MPPF_0x9049=0x200,MCAP_0x907F=0x80000000" high_bound="3" low_bound="0" descr="" />
-	<field name="mng_feature_cap_mask"            offset="0x28.0"   size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
+	<field name="access_reg_group"                offset="0x0.0"    size="0x0.8" enum="First_128_REG_ID=0x0,Register_IDs_0x9080=0x1,Register_IDs_0x9100=0x2,Register_IDs_0x9180=0x3,Register_IDs_0x9200=0x4,Register_IDs_0x9280=0x5,Register_IDs_0x9300=0x6,Register_IDs_0x9380=0x7,Register_IDs_0x9400=0x8,Register_IDs_0x9480=0x9,Register_IDs_0x9500=0xa,Register_IDs_0x9580=0xb,Register_IDs_0x9600=0xc,Register_IDs_0x9680=0xd,Register_IDs_0x9700=0xe,Register_IDs_0x9780=0xf" access="INDEX" descr="" />
+	<field name="feature_group"                   offset="0x0.16"   size="0x0.8" enum="enhanced_features=0x0" access="INDEX" descr="" />
+	<field name="mng_access_reg_cap_mask"         offset="0x8.0"    size="0x10.0" enum="MFCR_0x9001=0x2,MFSC_0x9002=0x4,MFSM_0x9003=0x8,MFSL_0x9004=0x10,MGCR_0x903A=0x4000000,MPPF_0x9049=0x200,MCAP_0x907F=0x80000000" low_bound="0" high_bound="3" access="RO" descr="" />
+	<field name="mng_feature_cap_mask"            offset="0x28.0"   size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
 </node>
 
 <node name="mpcir_ext"                            size="0xa0.0" descr="" >
@@ -2116,21 +2116,21 @@
 </node>
 
 <node name="mpcnt_reg_counter_set_auto_ext"       size="0xf8.0" attr_is_union="1" descr="" >
-	<field name="pcie_lanes_counters_ext"         offset="0x0.0"    size="0xf8.0" subnode="pcie_lanes_counters_ext" access="RW" selected_by="PCIE_lane_counters" descr="" />
-	<field name="pcie_perf_counters2_ext"         offset="0x0.0"    size="0xf8.0" subnode="pcie_perf_counters2_ext" access="RW" selected_by="PCIE_performance_counters_2" descr="" />
-	<field name="pcie_perf_counters_ext"          offset="0x0.0"    size="0xf8.0" subnode="pcie_perf_counters_ext" access="RW" selected_by="PCIE_performance_counters" descr="" />
-	<field name="pcie_physical_layer_ext"         offset="0x0.0"    size="0x4.0" subnode="pcie_physical_layer_ext" access="RW" selected_by="PCIE_physical_layer_indications" descr="" />
-	<field name="pcie_timers_states_ext"          offset="0x0.0"    size="0x5c.0" subnode="pcie_timers_states_ext" access="RW" selected_by="PCIE_timers_and_states" descr="" />
+	<field name="pcie_lanes_counters_ext"         offset="0x0.0"    size="0xf8.0" subnode="pcie_lanes_counters_ext" selected_by="PCIE_lane_counters" access="RW" descr="" />
+	<field name="pcie_perf_counters2_ext"         offset="0x0.0"    size="0xf8.0" subnode="pcie_perf_counters2_ext" selected_by="PCIE_performance_counters_2" access="RW" descr="" />
+	<field name="pcie_perf_counters_ext"          offset="0x0.0"    size="0xf8.0" subnode="pcie_perf_counters_ext" selected_by="PCIE_performance_counters" access="RW" descr="" />
+	<field name="pcie_physical_layer_ext"         offset="0x0.0"    size="0x4.0" subnode="pcie_physical_layer_ext" selected_by="PCIE_physical_layer_indications" access="RW" descr="" />
+	<field name="pcie_timers_states_ext"          offset="0x0.0"    size="0x5c.0" subnode="pcie_timers_states_ext" selected_by="PCIE_timers_and_states" access="RW" descr="" />
 </node>
 
 <node name="mpcnt_reg_ext"                        size="0x100.0" descr="" >
-	<field name="grp"                             offset="0x0.0"    size="0x0.6" access="INDEX" enum="PCIE_performance_counters=0x0,PCIE_lane_counters=0x1,PCIE_timers_and_states=0x2,PCIE_physical_layer_indications=0x3,PCIE_performance_counters_2=0x4" descr="" />
+	<field name="grp"                             offset="0x0.0"    size="0x0.6" enum="PCIE_performance_counters=0x0,PCIE_lane_counters=0x1,PCIE_timers_and_states=0x2,PCIE_physical_layer_indications=0x3,PCIE_performance_counters_2=0x4" access="INDEX" descr="" />
 	<field name="node"                            offset="0x0.8"    size="0x0.8" access="INDEX" descr="" />
 	<field name="pcie_index"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="depth"                           offset="0x0.24"   size="0x0.6" access="INDEX" descr="" />
-	<field name="DPNv"                            offset="0x0.30"   size="0x0.1" access="INDEX" enum="multi_topology_unaware_sw=0x0,multi_topology_aware_sw=0x1" descr="" />
+	<field name="DPNv"                            offset="0x0.30"   size="0x0.1" enum="multi_topology_unaware_sw=0x0,multi_topology_aware_sw=0x1" access="INDEX" descr="" />
 	<field name="clr"                             offset="0x4.31"   size="0x0.1" access="WO" descr="" />
-	<field name="counter_set"                     offset="0x8.0"    size="0xf8.0" subnode="mpcnt_reg_counter_set_auto_ext" access="RO" union_selector="$(parent).grp" descr="" />
+	<field name="counter_set"                     offset="0x8.0"    size="0xf8.0" subnode="mpcnt_reg_counter_set_auto_ext" union_selector="$(parent).grp" access="RO" descr="" />
 </node>
 
 <node name="mpcs_reg_ext"                         size="0x50.0" descr="" >
@@ -2140,18 +2140,18 @@
 	<field name="power_capping_counter"           offset="0x4.0"    size="0x4.0" access="RO" descr="" />
 	<field name="max_power"                       offset="0x8.0"    size="0x0.8" access="RO" descr="" />
 	<field name="small_window_average"            offset="0x8.16"   size="0x0.8" access="RO" descr="" />
-	<field name="power_meas"                      offset="0x10.24"  size="0x40.0" access="RO" high_bound="63" low_bound="0" descr="" />
+	<field name="power_meas"                      offset="0x10.24"  size="0x40.0" low_bound="0" high_bound="63" access="RO" descr="" />
 </node>
 
 <node name="mpecs_reg_ext"                        size="0x20.0" descr="" >
 	<field name="node"                            offset="0x0.8"    size="0x0.8" access="INDEX" descr="" />
 	<field name="pcie_index"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="depth"                           offset="0x0.24"   size="0x0.6" access="INDEX" descr="" />
-	<field name="DPNv"                            offset="0x0.30"   size="0x0.1" access="INDEX" enum="multi_topology_unaware_sw=0x0,multi_topology_aware_sw=0x1" descr="" />
+	<field name="DPNv"                            offset="0x0.30"   size="0x0.1" enum="multi_topology_unaware_sw=0x0,multi_topology_aware_sw=0x1" access="INDEX" descr="" />
 	<field name="capability_id"                   offset="0x4.0"    size="0x0.16" access="INDEX" descr="" />
 	<field name="reg_num"                         offset="0x8.0"    size="0x0.16" access="INDEX" descr="" />
 	<field name="byte_enable"                     offset="0xc.0"    size="0x0.4" access="WO" descr="" />
-	<field name="status"                          offset="0xc.8"    size="0x0.8" access="RO" enum="SUCCESS=0x0,FUNC_NUM_FAILURE=0x1,CAP_ID_FAILURE=0x2,REG_NUM_FAILURE=0x3,WRITE_FAILURE=0x4,PROTECTED_FAILURE=0x5" descr="" />
+	<field name="status"                          offset="0xc.8"    size="0x0.8" enum="SUCCESS=0x0,FUNC_NUM_FAILURE=0x1,CAP_ID_FAILURE=0x2,REG_NUM_FAILURE=0x3,WRITE_FAILURE=0x4,PROTECTED_FAILURE=0x5" access="RO" descr="" />
 	<field name="func_num"                        offset="0xc.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="ext"                             offset="0x10.0"   size="0x0.2" access="INDEX" descr="" />
 	<field name="data"                            offset="0x14.0"   size="0x4.0" access="RW" descr="" />
@@ -2161,7 +2161,7 @@
 	<field name="node"                            offset="0x0.8"    size="0x0.8" access="INDEX" descr="" />
 	<field name="pcie_index"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="depth"                           offset="0x0.24"   size="0x0.6" access="INDEX" descr="" />
-	<field name="DPNv"                            offset="0x0.30"   size="0x0.1" access="INDEX" enum="multi_topology_unaware_sw=0x0,multi_topology_aware_sw=0x1" descr="" />
+	<field name="DPNv"                            offset="0x0.30"   size="0x0.1" enum="multi_topology_unaware_sw=0x0,multi_topology_aware_sw=0x1" access="INDEX" descr="" />
 	<field name="field_select"                    offset="0x4.0"    size="0x0.16" access="WO" descr="" />
 	<field name="tx_lossy_overflow_oper"          offset="0x8.0"    size="0x0.2" access="RW" descr="" />
 	<field name="segment_base"                    offset="0x8.16"   size="0x0.8" access="RW" descr="" />
@@ -2179,7 +2179,7 @@
 	<field name="node"                            offset="0x0.8"    size="0x0.8" access="INDEX" descr="" />
 	<field name="pcie_index"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="depth"                           offset="0x0.24"   size="0x0.6" access="INDEX" descr="" />
-	<field name="DPNv"                            offset="0x0.30"   size="0x0.1" access="INDEX" enum="multi_topology_unaware_sw=0x0,multi_topology_aware_sw=0x1" descr="" />
+	<field name="DPNv"                            offset="0x0.30"   size="0x0.1" enum="multi_topology_unaware_sw=0x0,multi_topology_aware_sw=0x1" access="INDEX" descr="" />
 	<field name="link_speed_enabled"              offset="0x8.0"    size="0x0.16" access="RO" descr="" />
 	<field name="link_width_enabled"              offset="0x8.16"   size="0x0.8" access="RO" descr="" />
 	<field name="link_speed_active"               offset="0xc.0"    size="0x0.16" access="RO" descr="" />
@@ -2200,7 +2200,7 @@
 	<field name="precode_sup"                     offset="0x20.1"   size="0x0.1" access="RO" descr="" />
 	<field name="flit_active"                     offset="0x20.8"   size="0x0.1" access="RO" descr="" />
 	<field name="precode_active"                  offset="0x20.9"   size="0x0.1" access="RO" descr="" />
-	<field name="device_status"                   offset="0x24.16"  size="0x0.16" access="RO" enum="Correctable_error=0x1,Non_Fatal_Error_detection=0x2,Fatal_Error_detected=0x4,Unsupported_request_detected=0x8,AUX_power=0x10,Transaction_Pending=0x20" descr="" />
+	<field name="device_status"                   offset="0x24.16"  size="0x0.16" enum="Correctable_error=0x1,Non_Fatal_Error_detection=0x2,Fatal_Error_detected=0x4,Unsupported_request_detected=0x8,AUX_power=0x10,Transaction_Pending=0x20" access="RO" descr="" />
 </node>
 
 <node name="mpeinj_reg_ext"                       size="0x40.0" descr="" >
@@ -2208,7 +2208,7 @@
 	<field name="node"                            offset="0x0.8"    size="0x0.8" access="INDEX" descr="" />
 	<field name="pcie_index"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="depth"                           offset="0x0.24"   size="0x0.6" access="INDEX" descr="" />
-	<field name="DPNv"                            offset="0x0.30"   size="0x0.1" access="INDEX" enum="multi_topology_unaware_sw=0x0,multi_topology_aware_sw=0x1" descr="" />
+	<field name="DPNv"                            offset="0x0.30"   size="0x0.1" enum="multi_topology_unaware_sw=0x0,multi_topology_aware_sw=0x1" access="INDEX" descr="" />
 	<field name="error_duration"                  offset="0x4.0"    size="0x0.24" access="RW" descr="" />
 	<field name="start_delay"                     offset="0x8.0"    size="0x0.24" access="RW" descr="" />
 	<field name="dest_bdf"                        offset="0xc.0"    size="0x0.16" access="RW" descr="" />
@@ -2239,7 +2239,7 @@
 	<field name="node"                            offset="0x0.8"    size="0x0.8" access="INDEX" descr="" />
 	<field name="pcie_index"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="depth"                           offset="0x0.24"   size="0x0.6" access="INDEX" descr="" />
-	<field name="DPNv"                            offset="0x0.30"   size="0x0.1" access="INDEX" enum="multi_topology_unaware_sw=0x0,multi_topology_aware_sw=0x1" descr="" />
+	<field name="DPNv"                            offset="0x0.30"   size="0x0.1" enum="multi_topology_unaware_sw=0x0,multi_topology_aware_sw=0x1" access="INDEX" descr="" />
 	<field name="sdm"                             offset="0x0.31"   size="0x0.1" access="RO" descr="" />
 	<field name="subordinate_bus"                 offset="0x4.0"    size="0x0.8" access="RO" descr="" />
 	<field name="secondary_bus"                   offset="0x4.8"    size="0x0.8" access="RO" descr="" />
@@ -2261,7 +2261,7 @@
 	<field name="node"                            offset="0x0.8"    size="0x0.8" access="INDEX" descr="" />
 	<field name="pcie_index"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="depth"                           offset="0x0.24"   size="0x0.6" access="INDEX" descr="" />
-	<field name="DPNv"                            offset="0x0.30"   size="0x0.1" access="INDEX" enum="multi_topology_unaware_sw=0x0,multi_topology_aware_sw=0x1" descr="" />
+	<field name="DPNv"                            offset="0x0.30"   size="0x0.1" enum="multi_topology_unaware_sw=0x0,multi_topology_aware_sw=0x1" access="INDEX" descr="" />
 	<field name="bin_count"                       offset="0x4.24"   size="0x0.8" access="RO" descr="" />
 	<field name="bin0_hi"                         offset="0xc.0"    size="0x4.0" access="RO" descr="" />
 	<field name="bin0_lo"                         offset="0x10.0"   size="0x4.0" access="RO" descr="" />
@@ -2300,7 +2300,7 @@
 	<field name="node"                            offset="0x0.8"    size="0x0.8" access="INDEX" descr="" />
 	<field name="pcie_index"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="depth"                           offset="0x0.24"   size="0x0.6" access="INDEX" descr="" />
-	<field name="DPNv"                            offset="0x0.30"   size="0x0.1" access="INDEX" enum="multi_topology_unaware_sw=0x0,multi_topology_aware_sw=0x1" descr="" />
+	<field name="DPNv"                            offset="0x0.30"   size="0x0.1" enum="multi_topology_unaware_sw=0x0,multi_topology_aware_sw=0x1" access="INDEX" descr="" />
 	<field name="requester_pcie_index"            offset="0x4.0"    size="0x0.8" access="RO" descr="" />
 	<field name="max_valid_pcie_index"            offset="0x4.8"    size="0x0.8" access="RO" descr="" />
 	<field name="max_exist_depth"                 offset="0x4.16"   size="0x0.8" access="RO" descr="" />
@@ -2394,7 +2394,7 @@
 	<field name="node"                            offset="0x0.8"    size="0x0.8" access="INDEX" descr="" />
 	<field name="pcie_index"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="depth"                           offset="0x0.24"   size="0x0.6" access="INDEX" descr="" />
-	<field name="DPNv"                            offset="0x0.30"   size="0x0.1" access="INDEX" enum="multi_topology_unaware_sw=0x0,multi_topology_aware_sw=0x1" descr="" />
+	<field name="DPNv"                            offset="0x0.30"   size="0x0.1" enum="multi_topology_unaware_sw=0x0,multi_topology_aware_sw=0x1" access="INDEX" descr="" />
 	<field name="ownership_cmd"                   offset="0x4.0"    size="0x0.8" access="RW" descr="" />
 	<field name="ownership_state"                 offset="0x4.16"   size="0x0.8" access="RO" descr="" />
 </node>
@@ -2406,7 +2406,7 @@
 	<field name="node"                            offset="0x0.8"    size="0x0.8" access="INDEX" descr="" />
 	<field name="pcie_index"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="depth"                           offset="0x0.24"   size="0x0.6" access="INDEX" descr="" />
-	<field name="DPNv"                            offset="0x0.30"   size="0x0.1" access="INDEX" enum="multi_topology_unaware_sw=0x0,multi_topology_aware_sw=0x1" descr="" />
+	<field name="DPNv"                            offset="0x0.30"   size="0x0.1" enum="multi_topology_unaware_sw=0x0,multi_topology_aware_sw=0x1" access="INDEX" descr="" />
 	<field name="mask_header_dw0"                 offset="0x4.0"    size="0x4.0" access="RW" descr="" />
 	<field name="data_header_dw0"                 offset="0x8.0"    size="0x4.0" access="RW" descr="" />
 	<field name="mask_header_dw1"                 offset="0xc.0"    size="0x4.0" access="RW" descr="" />
@@ -2477,7 +2477,7 @@
 	<field name="node"                            offset="0x0.8"    size="0x0.8" access="INDEX" descr="" />
 	<field name="pcie_index"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="depth"                           offset="0x0.24"   size="0x0.6" access="INDEX" descr="" />
-	<field name="DPNv"                            offset="0x0.30"   size="0x0.1" access="INDEX" enum="multi_topology_unaware_sw=0x0,multi_topology_aware_sw=0x1" descr="" />
+	<field name="DPNv"                            offset="0x0.30"   size="0x0.1" enum="multi_topology_unaware_sw=0x0,multi_topology_aware_sw=0x1" access="INDEX" descr="" />
 	<field name="index"                           offset="0x4.0"    size="0x0.16" access="INDEX" descr="" />
 	<field name="base_header_dw0"                 offset="0x8.0"    size="0x4.0" access="RO" descr="" />
 	<field name="base_header_dw1"                 offset="0xc.0"    size="0x4.0" access="RO" descr="" />
@@ -2497,30 +2497,30 @@
 	<field name="key_size"                        offset="0x0.8"    size="0x0.8" access="RO" descr="" />
 	<field name="status"                          offset="0x0.16"   size="0x0.8" access="RO" descr="" />
 	<field name="key_index"                       offset="0x0.24"   size="0x0.8" access="INDEX" descr="" />
-	<field name="public_key"                      offset="0x8.0"    size="0x200.0" access="RO" high_bound="127" low_bound="0" descr="" />
+	<field name="public_key"                      offset="0x8.0"    size="0x200.0" low_bound="0" high_bound="127" access="RO" descr="" />
 </node>
 
 <node name="mqis_reg_ext"                         size="0x18.0" descr="" >
-	<field name="info_type"                       offset="0x0.0"    size="0x0.8" access="INDEX" enum="MODEL_NAME=0x1,MODEL_DESCRIPTION=0x2,IMAGE_VSD=0x3,DEVICE_VSD=0x4,ROM_INFO=0x5,VMOD_VSD=0x6" descr="" />
+	<field name="info_type"                       offset="0x0.0"    size="0x0.8" enum="MODEL_NAME=0x1,MODEL_DESCRIPTION=0x2,IMAGE_VSD=0x3,DEVICE_VSD=0x4,ROM_INFO=0x5,VMOD_VSD=0x6" access="INDEX" descr="" />
 	<field name="info_length"                     offset="0x4.0"    size="0x0.16" access="RO" descr="" />
 	<field name="read_length"                     offset="0x8.0"    size="0x0.16" access="RW" descr="" />
 	<field name="read_offset"                     offset="0x8.16"   size="0x0.16" access="INDEX" descr="" />
-	<field name="info_string"                     offset="0x10.24"  size="0x8.0" access="RO" high_bound="7" low_bound="0" descr="" />
+	<field name="info_string"                     offset="0x10.24"  size="0x8.0" low_bound="0" high_bound="7" access="RO" descr="" />
 </node>
 
 <node name="mroq_ext"                             size="0x20.0" descr="" >
-	<field name="reset_trigger"                   offset="0x0.0"    size="0x0.8" access="RO" enum="TRIGGER0=0x1,Immediate_Action=0x2,TRIGGER3=0x8,TRIGGER6=0x40" descr="" />
-	<field name="reset_type"                      offset="0x0.8"    size="0x0.8" access="INDEX" enum="Full_Chip_Reset=0x0,Keep_Network_Port_Active_During_Reset=0x1,NIC_Only_Rset=0x2,ARM_Only_Reset=0x3,ARM_OS_Shutdown=0x4,Network_Reset=0x5,InService_SW_Update=0xff" descr="" />
+	<field name="reset_trigger"                   offset="0x0.0"    size="0x0.8" enum="TRIGGER0=0x1,Immediate_Action=0x2,TRIGGER3=0x8,TRIGGER6=0x40" access="RO" descr="" />
+	<field name="reset_type"                      offset="0x0.8"    size="0x0.8" enum="Full_Chip_Reset=0x0,Keep_Network_Port_Active_During_Reset=0x1,NIC_Only_Rset=0x2,ARM_Only_Reset=0x3,ARM_OS_Shutdown=0x4,Network_Reset=0x5,InService_SW_Update=0xff" access="INDEX" descr="" />
 	<field name="query_is_valid"                  offset="0x0.16"   size="0x0.1" access="RO" descr="" />
-	<field name="pci_sync_for_fw_update_start"    offset="0x0.17"   size="0x0.4" access="RO" enum="Legacy_Flow=0x1,Synced_Driver_Flow=0x2,Synced_Tool_Flow=0x4,Reserved=0x8" descr="" />
-	<field name="pci_reset_req_method"            offset="0x0.24"   size="0x0.8" access="RO" enum="Link_Disable=0x1,Hot_Reset=0x2" descr="" />
+	<field name="pci_sync_for_fw_update_start"    offset="0x0.17"   size="0x0.4" enum="Legacy_Flow=0x1,Synced_Driver_Flow=0x2,Synced_Tool_Flow=0x4,Reserved=0x8" access="RO" descr="" />
+	<field name="pci_reset_req_method"            offset="0x0.24"   size="0x0.8" enum="Link_Disable=0x1,Hot_Reset=0x2" access="RO" descr="" />
 </node>
 
 <node name="mrpr_reg_ext"                         size="0x108.0" descr="" >
 	<field name="type"                            offset="0x0.0"    size="0x0.16" access="INDEX" descr="" />
 	<field name="status"                          offset="0x0.16"   size="0x0.8" access="RO" descr="" />
 	<field name="length"                          offset="0x0.24"   size="0x0.8" access="RW" descr="" />
-	<field name="data"                            offset="0x8.0"    size="0x100.0" access="RW" high_bound="63" low_bound="0" descr="" />
+	<field name="data"                            offset="0x8.0"    size="0x100.0" low_bound="0" high_bound="63" access="RW" descr="" />
 </node>
 
 <node name="mrsi_ext"                             size="0x40.0" descr="" >
@@ -2552,10 +2552,10 @@
 </node>
 
 <node name="msgi_ext"                             size="0x80.0" descr="" >
-	<field name="serial_number"                   offset="0x0.0"    size="0x18.0" access="RO" high_bound="5" low_bound="0" descr="" />
-	<field name="part_number"                     offset="0x20.0"   size="0x14.0" access="RO" high_bound="4" low_bound="0" descr="" />
+	<field name="serial_number"                   offset="0x0.0"    size="0x18.0" low_bound="0" high_bound="5" access="RO" descr="" />
+	<field name="part_number"                     offset="0x20.0"   size="0x14.0" low_bound="0" high_bound="4" access="RO" descr="" />
 	<field name="revision"                        offset="0x38.0"   size="0x4.0" access="RO" descr="" />
-	<field name="product_name"                    offset="0x40.0"   size="0x40.0" access="RO" high_bound="15" low_bound="0" descr="" />
+	<field name="product_name"                    offset="0x40.0"   size="0x40.0" low_bound="0" high_bound="15" access="RO" descr="" />
 </node>
 
 <node name="msmr_ext"                             size="0x10.0" descr="" >
@@ -2577,15 +2577,15 @@
 	<field name="device_index"                    offset="0x0.0"    size="0x0.12" access="INDEX" descr="" />
 	<field name="status"                          offset="0x0.16"   size="0x0.8" access="RO" descr="" />
 	<field name="token_opcode"                    offset="0x0.24"   size="0x0.8" access="INDEX" descr="" />
-	<field name="keypair_uuid"                    offset="0x4.0"    size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
+	<field name="keypair_uuid"                    offset="0x4.0"    size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
 	<field name="base_mac"                        offset="0x14.0"   size="0x8.0" subnode="uint64" access="RO" descr="" />
-	<field name="psid"                            offset="0x1c.0"   size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
+	<field name="psid"                            offset="0x1c.0"   size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
 	<field name="fw_version_39_32"                offset="0x2c.0"   size="0x0.8" access="RO" descr="" />
 	<field name="fw_version_31_0"                 offset="0x30.0"   size="0x4.0" access="RO" descr="" />
-	<field name="source_address"                  offset="0x34.0"   size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
+	<field name="source_address"                  offset="0x34.0"   size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
 	<field name="session_id"                      offset="0x44.0"   size="0x0.16" access="RO" descr="" />
 	<field name="challenge_version"               offset="0x44.24"  size="0x0.8" access="RO" descr="" />
-	<field name="challenge"                       offset="0x48.0"   size="0x20.0" access="RO" high_bound="7" low_bound="0" descr="" />
+	<field name="challenge"                       offset="0x48.0"   size="0x20.0" low_bound="0" high_bound="7" access="RO" descr="" />
 	<field name="token_ratchet"                   offset="0x68.0"   size="0x8.0" subnode="uint64" access="RO" descr="" />
 </node>
 
@@ -2619,7 +2619,7 @@
 	<field name="is_dwsn_msb_supported"           offset="0x4.31"   size="0x0.1" access="RO" descr="" />
 	<field name="first_dpa_core_event_id"         offset="0x8.16"   size="0x0.8" access="RO" descr="" />
 	<field name="first_main_core_event_id"        offset="0x8.24"   size="0x0.8" access="RO" descr="" />
-	<field name="first_tile_core_event_id"        offset="0xc.24"   size="0x8.0" access="RO" high_bound="7" low_bound="0" descr="" />
+	<field name="first_tile_core_event_id"        offset="0xc.24"   size="0x8.0" low_bound="0" high_bound="7" access="RO" descr="" />
 </node>
 
 <node name="mteir_reg_ext"                        size="0xc.0" descr="" >
@@ -2629,7 +2629,7 @@
 <node name="mtie_ext"                             size="0x30.0" descr="" >
 	<field name="enable_all"                      offset="0x0.0"    size="0x0.2" access="OP" descr="" />
 	<field name="log_delay"                       offset="0x4.0"    size="0x0.16" access="RW" descr="" />
-	<field name="source_id_bitmask"               offset="0x10.0"   size="0x20.0" access="RW" high_bound="7" low_bound="0" descr="" />
+	<field name="source_id_bitmask"               offset="0x10.0"   size="0x20.0" low_bound="0" high_bound="7" access="RW" descr="" />
 </node>
 
 <node name="mtim_ext"                             size="0x10.0" descr="" >
@@ -2638,8 +2638,8 @@
 </node>
 
 <node name="mtlc_ext"                             size="0x1c.0" descr="" >
-	<field name="ingress_latency_oper_source"     offset="0x0.6"    size="0x0.3" access="RW" enum="ADMIN_MODULE=0x0,ADMIN=0x1" descr="" />
-	<field name="egress_latency_oper_source"      offset="0x0.9"    size="0x0.3" access="RW" enum="ADMIN_MODULE=0x0,ADMIN=0x1" descr="" />
+	<field name="ingress_latency_oper_source"     offset="0x0.6"    size="0x0.3" enum="ADMIN_MODULE=0x0,ADMIN=0x1" access="RW" descr="" />
+	<field name="egress_latency_oper_source"      offset="0x0.9"    size="0x0.3" enum="ADMIN_MODULE=0x0,ADMIN=0x1" access="RW" descr="" />
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="ingress_latency_module"          offset="0x4.0"    size="0x4.0" access="RO" descr="" />
@@ -2670,8 +2670,8 @@
 	<field name="mtr"                             offset="0x8.30"   size="0x0.1" access="OP" descr="" />
 	<field name="mte"                             offset="0x8.31"   size="0x0.1" access="RW" descr="" />
 	<field name="temperature_threshold_hi"        offset="0xc.0"    size="0x0.16" access="RW" descr="" />
-	<field name="sdee"                            offset="0xc.28"   size="0x0.2" access="RW" enum="do_not_generate_event=0x0,generate_event=0x1,generate_single_event=0x2" descr="" />
-	<field name="tee"                             offset="0xc.30"   size="0x0.2" access="RW" enum="do_not_generate_event=0x0,generate_event=0x1,generate_single_event=0x2" descr="" />
+	<field name="sdee"                            offset="0xc.28"   size="0x0.2" enum="do_not_generate_event=0x0,generate_event=0x1,generate_single_event=0x2" access="RW" descr="" />
+	<field name="tee"                             offset="0xc.30"   size="0x0.2" enum="do_not_generate_event=0x0,generate_event=0x1,generate_single_event=0x2" access="RW" descr="" />
 	<field name="temperature_threshold_lo"        offset="0x10.0"   size="0x0.16" access="RW" descr="" />
 	<field name="sensor_name_hi"                  offset="0x18.0"   size="0x4.0" access="RO" descr="" />
 	<field name="sensor_name_lo"                  offset="0x1c.0"   size="0x4.0" access="RO" descr="" />
@@ -2683,21 +2683,21 @@
 	<field name="cap_number_of_pps_pins"          offset="0x0.16"   size="0x0.4" access="RO" descr="" />
 	<field name="cap_log_min_out_pulse_duration_ns" offset="0x4.0"  size="0x0.5" access="RO" descr="" />
 	<field name="cap_log_min_npps_period"         offset="0x4.8"    size="0x0.5" access="RO" descr="" />
-	<field name="cap_pin_0_mode"                  offset="0x8.0"    size="0x0.4" access="RO" enum="support_pps_in=0x1,support_pps_out=0x2,support_virtual_pin=0x4" descr="" />
-	<field name="cap_pin_1_mode"                  offset="0x8.8"    size="0x0.4" access="RO" enum="support_pps_in=0x1,support_pps_out=0x2,support_virtual_pin=0x4" descr="" />
-	<field name="cap_pin_2_mode"                  offset="0x8.16"   size="0x0.4" access="RO" enum="support_pps_in=0x1,support_pps_out=0x2,support_virtual_pin=0x4" descr="" />
-	<field name="cap_pin_3_mode"                  offset="0x8.24"   size="0x0.4" access="RO" enum="support_pps_in=0x1,support_pps_out=0x2,support_virtual_pin=0x4" descr="" />
-	<field name="cap_pin_4_mode"                  offset="0xc.0"    size="0x0.4" access="RO" enum="support_pps_in=0x1,support_pps_out=0x2,support_virtual_pin=0x4" descr="" />
-	<field name="cap_pin_5_mode"                  offset="0xc.8"    size="0x0.4" access="RO" enum="support_pps_in=0x1,support_pps_out=0x2,support_virtual_pin=0x4" descr="" />
-	<field name="cap_pin_6_mode"                  offset="0xc.16"   size="0x0.4" access="RO" enum="support_pps_in=0x1,support_pps_out=0x2,support_virtual_pin=0x4" descr="" />
-	<field name="cap_pin_7_mode"                  offset="0xc.24"   size="0x0.4" access="RO" enum="support_pps_in=0x1,support_pps_out=0x2,support_virtual_pin=0x4" descr="" />
-	<field name="field_select"                    offset="0x10.0"   size="0x4.0" access="WO" enum="enable=0x1,Reserved=0x2,pattern=0x4,pin_mode=0x8,time_stamp=0x10,out_pulse_duration=0x20,out_periodic_adjustment=0x40,enhanced_out_periodic_adjustment=0x80,npps_period=0x200,out_pulse_duration_ns=0x400" descr="" />
+	<field name="cap_pin_0_mode"                  offset="0x8.0"    size="0x0.4" enum="support_pps_in=0x1,support_pps_out=0x2,support_virtual_pin=0x4" access="RO" descr="" />
+	<field name="cap_pin_1_mode"                  offset="0x8.8"    size="0x0.4" enum="support_pps_in=0x1,support_pps_out=0x2,support_virtual_pin=0x4" access="RO" descr="" />
+	<field name="cap_pin_2_mode"                  offset="0x8.16"   size="0x0.4" enum="support_pps_in=0x1,support_pps_out=0x2,support_virtual_pin=0x4" access="RO" descr="" />
+	<field name="cap_pin_3_mode"                  offset="0x8.24"   size="0x0.4" enum="support_pps_in=0x1,support_pps_out=0x2,support_virtual_pin=0x4" access="RO" descr="" />
+	<field name="cap_pin_4_mode"                  offset="0xc.0"    size="0x0.4" enum="support_pps_in=0x1,support_pps_out=0x2,support_virtual_pin=0x4" access="RO" descr="" />
+	<field name="cap_pin_5_mode"                  offset="0xc.8"    size="0x0.4" enum="support_pps_in=0x1,support_pps_out=0x2,support_virtual_pin=0x4" access="RO" descr="" />
+	<field name="cap_pin_6_mode"                  offset="0xc.16"   size="0x0.4" enum="support_pps_in=0x1,support_pps_out=0x2,support_virtual_pin=0x4" access="RO" descr="" />
+	<field name="cap_pin_7_mode"                  offset="0xc.24"   size="0x0.4" enum="support_pps_in=0x1,support_pps_out=0x2,support_virtual_pin=0x4" access="RO" descr="" />
+	<field name="field_select"                    offset="0x10.0"   size="0x4.0" enum="enable=0x1,Reserved=0x2,pattern=0x4,pin_mode=0x8,time_stamp=0x10,out_pulse_duration=0x20,out_periodic_adjustment=0x40,enhanced_out_periodic_adjustment=0x80,npps_period=0x200,out_pulse_duration_ns=0x400" access="WO" descr="" />
 	<field name="npps_period"                     offset="0x18.0"   size="0x8.0" subnode="uint64" access="RW" descr="" />
 	<field name="pin"                             offset="0x20.0"   size="0x0.8" access="INDEX" descr="" />
-	<field name="pin_mode"                        offset="0x20.8"   size="0x0.4" access="RW" enum="pps_in=0x0,pps_out=0x1,virtual_pin=0x2,pps_out_and_virtual_pin=0x3" descr="" />
+	<field name="pin_mode"                        offset="0x20.8"   size="0x0.4" enum="pps_in=0x0,pps_out=0x1,virtual_pin=0x2,pps_out_and_virtual_pin=0x3" access="RW" descr="" />
 	<field name="pattern"                         offset="0x20.16"  size="0x0.4" access="RW" descr="" />
-	<field name="utc_mode"                        offset="0x20.30"  size="0x0.1" access="RW" enum="FREE_RUNNING=0x0,UTC=0x1" descr="" />
-	<field name="enable"                          offset="0x20.31"  size="0x0.1" access="RW" enum="Disable=0x0,Enable=0x1" descr="" />
+	<field name="utc_mode"                        offset="0x20.30"  size="0x0.1" enum="FREE_RUNNING=0x0,UTC=0x1" access="RW" descr="" />
+	<field name="enable"                          offset="0x20.31"  size="0x0.1" enum="Disable=0x0,Enable=0x1" access="RW" descr="" />
 	<field name="out_pulse_duration_ns"           offset="0x24.0"   size="0x0.30" access="RW" descr="" />
 	<field name="time_stamp"                      offset="0x28.0"   size="0x8.0" subnode="uint64" access="RW" descr="" />
 	<field name="out_periodic_adjustment"         offset="0x30.0"   size="0x0.16" access="RW" descr="" />
@@ -2720,7 +2720,7 @@
 	<field name="first_string_trace"              offset="0x4.24"   size="0x0.8" access="RO" descr="" />
 	<field name="log_max_trace_buffer_size"       offset="0x8.0"    size="0x0.8" access="RO" descr="" />
 	<field name="tracer_capabilities"             offset="0x8.30"   size="0x0.2" access="RO" descr="" />
-	<field name="string_db_param"                 offset="0x10.0"   size="0x40.0" subnode="string_db_parameters_ext" access="RO" high_bound="7" low_bound="0" descr="" />
+	<field name="string_db_param"                 offset="0x10.0"   size="0x40.0" subnode="string_db_parameters_ext" low_bound="0" high_bound="7" access="RO" descr="" />
 </node>
 
 <node name="mtrc_conf_reg_ext"                    size="0x80.0" descr="" >
@@ -2742,16 +2742,16 @@
 	<field name="read_size"                       offset="0x0.0"    size="0x0.24" access="INDEX" descr="" />
 	<field name="string_db_index"                 offset="0x0.28"   size="0x0.4" access="INDEX" descr="" />
 	<field name="start_offset"                    offset="0x4.0"    size="0x4.0" access="INDEX" descr="" />
-	<field name="string_db_data"                  offset="0x8.0"    size="0x4.0" access="RO" arr_is_dynamic="1" high_bound="VARIABLE" low_bound="0" size_condition="$(parent).read_size" descr="" />
+	<field name="string_db_data"                  offset="0x8.0"    size="0x4.0" low_bound="0" high_bound="VARIABLE" access="RO" arr_is_dynamic="1" size_condition="$(parent).read_size" descr="" />
 </node>
 
 <node name="mtutc_reg_ext"                        size="0x1c.0" descr="" >
-	<field name="operation"                       offset="0x0.0"    size="0x0.4" access="OP" enum="SET_TIME_IMMEDIATE=0x1,ADJUST_TIME=0x2,ADJUST_FREQ_UTC=0x3,ADJUST_FREQ_FRC=0x4,ADJUST_FREQ_BOTH=0x5,ADJUST_PHASE=0x6" descr="" />
+	<field name="operation"                       offset="0x0.0"    size="0x0.4" enum="SET_TIME_IMMEDIATE=0x1,ADJUST_TIME=0x2,ADJUST_FREQ_UTC=0x3,ADJUST_FREQ_FRC=0x4,ADJUST_FREQ_BOTH=0x5,ADJUST_PHASE=0x6" access="OP" descr="" />
 	<field name="log_max_phase_adjustment"        offset="0x0.5"    size="0x0.6" access="RO" descr="" />
 	<field name="log_max_freq_adjustment"         offset="0x0.16"   size="0x0.5" access="RO" descr="" />
-	<field name="freq_adj_units"                  offset="0x0.24"   size="0x0.3" access="RW" enum="units_are_ppb=0x0,units_are_parts_per_million=0x1,units_are_parts_per_billion=0x2" descr="" />
-	<field name="time_stamp_state"                offset="0x0.28"   size="0x0.2" access="RO" enum="FREE_RUNNING=0x0,SYNCED=0x1" descr="" />
-	<field name="time_stamp_mode"                 offset="0x0.30"   size="0x0.2" access="RO" enum="INTERNAL_TIMER=0x0,REAL_TIME=0x1" descr="" />
+	<field name="freq_adj_units"                  offset="0x0.24"   size="0x0.3" enum="units_are_ppb=0x0,units_are_parts_per_million=0x1,units_are_parts_per_billion=0x2" access="RW" descr="" />
+	<field name="time_stamp_state"                offset="0x0.28"   size="0x0.2" enum="FREE_RUNNING=0x0,SYNCED=0x1" access="RO" descr="" />
+	<field name="time_stamp_mode"                 offset="0x0.30"   size="0x0.2" enum="INTERNAL_TIMER=0x0,REAL_TIME=0x1" access="RO" descr="" />
 	<field name="freq_adjustment"                 offset="0x4.0"    size="0x4.0" access="RW" descr="" />
 	<field name="utc_sec"                         offset="0x10.0"   size="0x4.0" access="WO" descr="" />
 	<field name="utc_nsec"                        offset="0x14.0"   size="0x0.30" access="WO" descr="" />
@@ -2804,7 +2804,7 @@
 	<field name="max_num_dpa_eu"                  offset="0x0.16"   size="0x0.16" access="RO" descr="" />
 	<field name="max_num_dpa_eu_partition"        offset="0x4.0"    size="0x0.16" access="RO" descr="" />
 	<field name="max_num_dpa_eu_per_group"        offset="0x4.16"   size="0x0.16" access="RO" descr="" />
-	<field name="dpa_perf_sample_type"            offset="0x8.8"    size="0x0.8" access="RO" enum="CUMMULATIVE_EVENT=0x1,EVENT_TRACER=0x2" descr="" />
+	<field name="dpa_perf_sample_type"            offset="0x8.8"    size="0x0.8" enum="CUMMULATIVE_EVENT=0x1,EVENT_TRACER=0x2" access="RO" descr="" />
 	<field name="max_num_partition_vhca_id"       offset="0x8.16"   size="0x0.9" access="RO" descr="" />
 	<field name="nic_dpa_self_host_app_mgmt"      offset="0x8.28"   size="0x0.1" access="RO" descr="" />
 	<field name="process_perf_cnt"                offset="0x8.30"   size="0x0.1" access="RO" descr="" />
@@ -2816,7 +2816,7 @@
 </node>
 
 <node name="nic_cap_ext_reg_ext"                  size="0x80.0" descr="" >
-	<field name="cap_group"                       offset="0x0.16"   size="0x0.16" access="INDEX" enum="DPA_CAP=0x1" descr="" />
+	<field name="cap_group"                       offset="0x0.16"   size="0x0.16" enum="DPA_CAP=0x1" access="INDEX" descr="" />
 	<field name="cap_data"                        offset="0x10.0"   size="0x70.0" subnode="nic_cap_ext_reg_cap_data_auto_ext" access="RO" descr="" />
 </node>
 
@@ -2839,46 +2839,46 @@
 	<field name="fw_cpu_monitoring_enabled"       offset="0x4.2"    size="0x0.1" access="RW" descr="" />
 	<field name="total_icm"                       offset="0xc.0"    size="0x4.0" access="RO" descr="" />
 	<field name="vhca_group_id_max"               offset="0x14.0"   size="0x0.16" access="RO" descr="" />
-	<field name="sw_roce_monitor_classifier"      offset="0x14.24"  size="0x0.4" access="RO" enum="ROCE_V2=0x1" descr="" />
+	<field name="sw_roce_monitor_classifier"      offset="0x14.24"  size="0x0.4" enum="ROCE_V2=0x1" access="RO" descr="" />
 </node>
 
 <node name="nic_dpa_eu_partition_reg_ext"         size="0x300.0" descr="" >
 	<field name="eu_partition_id"                 offset="0x0.0"    size="0x0.16" access="INDEX" descr="" />
-	<field name="operation"                       offset="0x0.28"   size="0x0.3" access="WO" enum="CRETAE=0x0,MODIFY=0x1,DESTROY=0x2" descr="" />
-	<field name="modify_field_select"             offset="0x4.0"    size="0x4.0" access="RW" enum="member_mask=0x1,max_num_eug=0x2,num_vhca_id_and_vhca_id=0x4" descr="" />
+	<field name="operation"                       offset="0x0.28"   size="0x0.3" enum="CRETAE=0x0,MODIFY=0x1,DESTROY=0x2" access="WO" descr="" />
+	<field name="modify_field_select"             offset="0x4.0"    size="0x4.0" enum="member_mask=0x1,max_num_eug=0x2,num_vhca_id_and_vhca_id=0x4" access="RW" descr="" />
 	<field name="max_num_eug"                     offset="0x8.0"    size="0x0.16" access="RW" descr="" />
 	<field name="num_vhca_id"                     offset="0x8.16"   size="0x0.8" access="RW" descr="" />
-	<field name="member_mask"                     offset="0x40.0"   size="0x80.0" access="RW" high_bound="31" low_bound="0" descr="" />
-	<field name="vhca_id"                         offset="0xc0.16"  size="0x200.0" access="RW" high_bound="255" low_bound="0" descr="" />
+	<field name="member_mask"                     offset="0x40.0"   size="0x80.0" low_bound="0" high_bound="31" access="RW" descr="" />
+	<field name="vhca_id"                         offset="0xc0.16"  size="0x200.0" low_bound="0" high_bound="255" access="RW" descr="" />
 </node>
 
 <node name="nic_dpa_eug_reg_ext"                  size="0x100.0" descr="" >
 	<field name="eug_id"                          offset="0x0.0"    size="0x0.16" access="INDEX" descr="" />
 	<field name="partition_id_valid"              offset="0x0.27"   size="0x0.1" access="INDEX" descr="" />
-	<field name="operation"                       offset="0x0.28"   size="0x0.3" access="WO" enum="CREATE=0x0,MODIFY=0x1,DESTROY=0x2" descr="" />
-	<field name="modify_field_select"             offset="0x4.0"    size="0x4.0" access="RW" enum="member_mask=0x1" descr="" />
+	<field name="operation"                       offset="0x0.28"   size="0x0.3" enum="CREATE=0x0,MODIFY=0x1,DESTROY=0x2" access="WO" descr="" />
+	<field name="modify_field_select"             offset="0x4.0"    size="0x4.0" enum="member_mask=0x1" access="RW" descr="" />
 	<field name="partition_id"                    offset="0xc.0"    size="0x0.16" access="INDEX" descr="" />
-	<field name="eug_name"                        offset="0x10.0"   size="0x10.0" access="RW" high_bound="3" low_bound="0" descr="" />
-	<field name="member_mask"                     offset="0x40.0"   size="0x80.0" access="RW" high_bound="31" low_bound="0" descr="" />
+	<field name="eug_name"                        offset="0x10.0"   size="0x10.0" low_bound="0" high_bound="3" access="RW" descr="" />
+	<field name="member_mask"                     offset="0x40.0"   size="0x80.0" low_bound="0" high_bound="31" access="RW" descr="" />
 </node>
 
 <node name="nic_dpa_perf_ctrl_reg_ext"            size="0x40.0" descr="" >
 	<field name="dpa_process_id"                  offset="0x0.0"    size="0x4.0" access="INDEX" descr="" />
 	<field name="other_vhca_id"                   offset="0x4.0"    size="0x0.16" access="WO" descr="" />
-	<field name="sample_type"                     offset="0x4.24"   size="0x0.3" access="RW" enum="CUMMULATIVE_EVENT=0x0,EVENT_TRACER=0x1" descr="" />
+	<field name="sample_type"                     offset="0x4.24"   size="0x0.3" enum="CUMMULATIVE_EVENT=0x0,EVENT_TRACER=0x1" access="RW" descr="" />
 	<field name="other_vhca_id_valid"             offset="0x4.27"   size="0x0.1" access="WO" descr="" />
-	<field name="count_state"                     offset="0x4.30"   size="0x0.2" access="RW" enum="UNCHANGED=0x0,ACTIVE=0x1,INACTIVE=0x2,RESET_COUNTERS=0x3" descr="" />
+	<field name="count_state"                     offset="0x4.30"   size="0x0.2" enum="UNCHANGED=0x0,ACTIVE=0x1,INACTIVE=0x2,RESET_COUNTERS=0x3" access="RW" descr="" />
 </node>
 
 <node name="nic_dpa_self_host_app_mgmt_reg_ext"   size="0x80.0" descr="" >
 	<field name="app_index_2"                     offset="0x4.8"    size="0x0.4" access="INDEX" descr="" />
 	<field name="app_index"                       offset="0x4.16"   size="0x0.4" access="INDEX" descr="" />
-	<field name="app_action"                      offset="0x4.24"   size="0x0.8" access="WO" enum="APP_NOP=0x0,APP_START=0x1,APP_STOP=0x2,APP_RESTART=0x3,APP_AUTO_RESTART_ENABLE=0x4,APP_AUTO_RESTART_DISABLE=0x5,APP_SWAP=0x6" descr="" />
-	<field name="app_action_syndrome"             offset="0x8.0"    size="0x4.0" access="RW" enum="APP_ACTION_OK=0x0,APP_ACTION_INVALID=0x1,APP_START_UNKNOWN=0x2,APP_START_PARAM=0x3,APP_START_API=0x4,APP_START_STATE=0x5,APP_START_ERROR=0x6,APP_STOP_PARAM=0x7,APP_STOP_STATE=0x8,APP_STOP_ERROR=0x9" descr="" />
+	<field name="app_action"                      offset="0x4.24"   size="0x0.8" enum="APP_NOP=0x0,APP_START=0x1,APP_STOP=0x2,APP_RESTART=0x3,APP_AUTO_RESTART_ENABLE=0x4,APP_AUTO_RESTART_DISABLE=0x5,APP_SWAP=0x6" access="WO" descr="" />
+	<field name="app_action_syndrome"             offset="0x8.0"    size="0x4.0" enum="APP_ACTION_OK=0x0,APP_ACTION_INVALID=0x1,APP_START_UNKNOWN=0x2,APP_START_PARAM=0x3,APP_START_API=0x4,APP_START_STATE=0x5,APP_START_ERROR=0x6,APP_STOP_PARAM=0x7,APP_STOP_STATE=0x8,APP_STOP_ERROR=0x9" access="RW" descr="" />
 </node>
 
 <node name="nvmf_target_pacer_defaults_ext"       size="0x40.0" descr="" >
-	<field name="modify_field_select"             offset="0x0.0"    size="0x4.0" access="RW" enum="enable=0x1,pacer_tuner_factor=0x2,max_inflight_threshold=0x4,min_pacer_period=0x8,max_pacer_period=0x10,credit_limit=0x20,max_credit_limit=0x40,read_bypass_block_size=0x80,write_bypass_block_size=0x100,margin=0x200,tuner_time=0x400,log_num_pacers_per_port=0x800,enable_max_bif_capping=0x1000" descr="" />
+	<field name="modify_field_select"             offset="0x0.0"    size="0x4.0" enum="enable=0x1,pacer_tuner_factor=0x2,max_inflight_threshold=0x4,min_pacer_period=0x8,max_pacer_period=0x10,credit_limit=0x20,max_credit_limit=0x40,read_bypass_block_size=0x80,write_bypass_block_size=0x100,margin=0x200,tuner_time=0x400,log_num_pacers_per_port=0x800,enable_max_bif_capping=0x1000" access="RW" descr="" />
 	<field name="pacer_tuner_factor"              offset="0x4.0"    size="0x0.8" access="RW" descr="" />
 	<field name="log_num_pacers_per_port"         offset="0x4.24"   size="0x0.4" access="RW" descr="" />
 	<field name="enable_max_bif_capping"          offset="0x4.30"   size="0x0.1" access="RW" descr="" />
@@ -2899,28 +2899,28 @@
 </node>
 
 <node name="paos_reg_ext"                         size="0x10.0" descr="" >
-	<field name="oper_status"                     offset="0x0.0"    size="0x0.4" access="RO" enum="up=0x1,down=0x2,down_by_port_failure=0x4" descr="" />
+	<field name="oper_status"                     offset="0x0.0"    size="0x0.4" enum="up=0x1,down=0x2,down_by_port_failure=0x4" access="RO" descr="" />
 	<field name="plane_ind"                       offset="0x0.4"    size="0x0.4" access="INDEX" descr="" />
-	<field name="admin_status"                    offset="0x0.8"    size="0x0.4" access="RW" enum="up=0x1,down_by_configuration=0x2,up_once=0x3,disabled_by_system=0x4,sleep=0x6" descr="" />
+	<field name="admin_status"                    offset="0x0.8"    size="0x0.4" enum="up=0x1,down_by_configuration=0x2,up_once=0x3,disabled_by_system=0x4,sleep=0x6" access="RW" descr="" />
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="swid"                            offset="0x0.24"   size="0x0.8" access="INDEX" descr="" />
-	<field name="e"                               offset="0x4.0"    size="0x0.2" access="RW" enum="Do_not_generate_event=0x0,Generate_Event=0x1,Generate_Single_Event=0x2" descr="" />
-	<field name="physical_state_status"           offset="0x4.4"    size="0x0.4" access="RO" enum="N_A=0x0,Sleep=0x1,Polling=0x2,Disabled=0x3,PortConfigurationTraining=0x4,LinkUp=0x5,LinkErrorRecovery=0x6" descr="" />
+	<field name="e"                               offset="0x4.0"    size="0x0.2" enum="Do_not_generate_event=0x0,Generate_Event=0x1,Generate_Single_Event=0x2" access="RW" descr="" />
+	<field name="physical_state_status"           offset="0x4.4"    size="0x0.4" enum="N_A=0x0,Sleep=0x1,Polling=0x2,Disabled=0x3,PortConfigurationTraining=0x4,LinkUp=0x5,LinkErrorRecovery=0x6" access="RO" descr="" />
 	<field name="fd"                              offset="0x4.8"    size="0x0.1" access="RW" descr="" />
 	<field name="sleep_cap"                       offset="0x4.9"    size="0x0.1" access="RO" descr="" />
-	<field name="ps_e"                            offset="0x4.12"   size="0x0.4" access="RW" enum="Sleep=0x1,LinkUp=0x2,Disabled=0x4,PortConfigurationTraining=0x8" descr="" />
-	<field name="logical_state_status"            offset="0x4.16"   size="0x0.3" access="RO" enum="N_A=0x0,Down=0x1,Init=0x2,Arm=0x3,Active=0x4" descr="" />
-	<field name="ls_e"                            offset="0x4.20"   size="0x0.4" access="RW" enum="Down=0x1,Init=0x2,Arm=0x4,Active=0x8" descr="" />
+	<field name="ps_e"                            offset="0x4.12"   size="0x0.4" enum="Sleep=0x1,LinkUp=0x2,Disabled=0x4,PortConfigurationTraining=0x8" access="RW" descr="" />
+	<field name="logical_state_status"            offset="0x4.16"   size="0x0.3" enum="N_A=0x0,Down=0x1,Init=0x2,Arm=0x3,Active=0x4" access="RO" descr="" />
+	<field name="ls_e"                            offset="0x4.20"   size="0x0.4" enum="Down=0x1,Init=0x2,Arm=0x4,Active=0x8" access="RW" descr="" />
 	<field name="ee_nmxas"                        offset="0x4.27"   size="0x0.1" access="WO" descr="" />
 	<field name="ee_ps"                           offset="0x4.28"   size="0x0.1" access="WO" descr="" />
 	<field name="ee_ls"                           offset="0x4.29"   size="0x0.1" access="WO" descr="" />
 	<field name="ee"                              offset="0x4.30"   size="0x0.1" access="WO" descr="" />
 	<field name="ase"                             offset="0x4.31"   size="0x0.1" access="WO" descr="" />
-	<field name="nmx_adminstate_status"           offset="0x8.0"    size="0x0.3" access="RO" enum="N_A=0x0,Up=0x1,Down=0x2,Diag=0x3" descr="" />
-	<field name="nmxas_e"                         offset="0x8.4"    size="0x0.4" access="RW" enum="Up=0x1,Down=0x2,Diag=0x4" descr="" />
-	<field name="ps_e_ext"                        offset="0x8.12"   size="0x0.2" access="RW" enum="Polling=0x1,Reserved=0x2" descr="" />
-	<field name="last_oper_status"                offset="0x8.16"   size="0x0.3" access="RO" enum="up=0x1,down=0x2,down_by_port_failure=0x4" descr="" />
+	<field name="nmx_adminstate_status"           offset="0x8.0"    size="0x0.3" enum="N_A=0x0,Up=0x1,Down=0x2,Diag=0x3" access="RO" descr="" />
+	<field name="nmxas_e"                         offset="0x8.4"    size="0x0.4" enum="Up=0x1,Down=0x2,Diag=0x4" access="RW" descr="" />
+	<field name="ps_e_ext"                        offset="0x8.12"   size="0x0.2" enum="Polling=0x1,Reserved=0x2" access="RW" descr="" />
+	<field name="last_oper_status"                offset="0x8.16"   size="0x0.3" enum="up=0x1,down=0x2,down_by_port_failure=0x4" access="RO" descr="" />
 	<field name="phy_force_linkup_mode"           offset="0x8.31"   size="0x0.1" access="RO" descr="" />
 </node>
 
@@ -2931,7 +2931,7 @@
 	<field name="xoff_timer_value"                offset="0x4.16"   size="0x0.16" access="RW" descr="" />
 	<field name="port_buffer_size"                offset="0x8.0"    size="0x0.16" access="RO" descr="" />
 	<field name="fullness_threshold"              offset="0x8.16"   size="0x0.7" access="RW" descr="" />
-	<field name="buffer"                          offset="0xc.0"    size="0x50.0" subnode="bufferx_reg_ext" access="RW" high_bound="9" low_bound="0" descr="" />
+	<field name="buffer"                          offset="0xc.0"    size="0x50.0" subnode="bufferx_reg_ext" low_bound="0" high_bound="9" access="RW" descr="" />
 	<field name="shared_headroom_pool"            offset="0x5c.0"   size="0x8.0" subnode="bufferx_reg_ext" access="RW" descr="" />
 	<field name="port_shared_buffer"              offset="0x64.0"   size="0x8.0" subnode="bufferx_reg_ext" access="RW" descr="" />
 </node>
@@ -2943,51 +2943,51 @@
 	<field name="clear_wm_buff_mask"              offset="0x4.0"    size="0x0.10" access="OP" descr="" />
 	<field name="used_shared_headroom_buffer"     offset="0x8.0"    size="0x0.16" access="RO" descr="" />
 	<field name="clear_wm"                        offset="0x8.31"   size="0x0.1" access="OP" descr="" />
-	<field name="stat_buffer"                     offset="0xc.0"    size="0x50.0" subnode="stat_bufferx_reg_ext" access="RO" high_bound="9" low_bound="0" descr="" />
+	<field name="stat_buffer"                     offset="0xc.0"    size="0x50.0" subnode="stat_bufferx_reg_ext" low_bound="0" high_bound="9" access="RO" descr="" />
 	<field name="stat_shared_headroom_pool"       offset="0x5c.0"   size="0x8.0" subnode="stat_bufferx_reg_ext" access="RO" descr="" />
 </node>
 
 <node name="pcam_feature_capability_mask_group0_ext" size="0x10.0" descr="" >
-	<field name="feature_cap_mask"                offset="0x0.0"    size="0x10.0" access="RO" enum="PPCNT_counter_group_Phy_statistical_counter_group=0x1,PFCC=0x200,PMCR=0x400,PPCNT_counter_group=0x800,PPCNT_Extended_Ethernet_group=0x1000,PTYS_extended_Ethernet_support=0x2000,PMAOS_reset_toggle_support=0x4000,Set_Module_low_power_supported=0x8000,Module_power_optimization_is_supported_in_PPSC=0x10000,Support_of_IB_force_state_machine_in_PTYS=0x20000,PPCNT_Extended_Ethernet_group_icrc_counter=0x40000,cm2_en_is_supported_in_PCAP=0x80000,time_tolink_up_is_supported_in_PDDR=0x100000,gearbox_die_num_field_is_supported_in_PMDR=0x200000,force_entropy_entropy_calc_entropy_gre_calc=0x400000,FEC_override_support_for_50G_per_lane_is_supported_in_PPLM=0x800000,PTYS_allow_both_extended_and_legacy_protocol_masks=0x2000000,PPCNT_eth_per_tc_cong_group_supported=0x4000000,pnat_sup_host=0x8000000,ppcnt_no_buffer_discard_uc=0x10000000,pbmc_port_shared_buffer=0x20000000,PLR_max_retry_window_support=0x40000000,PDDR_ext_eth_proto_support=0x1,PAOS=0x100,PMAOS=0x200,PRBS_polarity_support=0x400,PDDR_register_is_supported=0x800,pfcc_buffer_onwership=0x1000,force_down=0x2000,pmlp_lane_mapping_off=0x4000,ppcnt_symobl_ber=0x80000,shp_pbmc_pbsr_support=0x100000,ppcnt_effective_error_counter=0x400000,FEC_override_support_for_100G_per_lane_is_supported_in_PPLM=0x800000,PMECR_option_to_not_generate_events_upon_PMLP_set=0x2000000,Local_port_MSB=0x1,PDDR_moule_latched_info_page_supported=0x2,PDDR_module_info_ext_supported=0x4,SLTP_tx_policy_supported=0x40,pmcr_capability_bits_supported=0x80,pmtu_max_admin_mtu_supported=0x100,PPCNT_grp_profile_supported=0x200,PPCNT_physical_layer_counters_RS_FEC_8_lanes_supported=0x2000,PPCNT_counters_cap=0x200000,SLTP_lane_broadcast_supported=0x400000,PMMP_apply_im_supported=0x800000,SLRG_all_lanes_supported=0x8000000,PIPG_ipg_oper_ipg_cap_idx_supported=0x10000000,PPBMP_clr_supported=0x20000000,PIPG_dic1_1g_supported=0x40000000,FEC_override_support_for_200G_per_lane_is_supported_in_PPLM=0x4,PUDE_local_reason_opcode_supported=0x8,PPCNT_physical_layer_counters_intentional_unintentional_link_down_events_supported=0x20,PAOS_nmx_adminstate_status_fields_supported=0x40,PFCC_cable_length_supported=0x80,PDDR_link_up_info_page_1ch_to_2ch_counters_supported=0x100,PFCC_packet_ratio_supported=0x800,PPCC_target_app=0x1000,PPCNT_physical_layer_recovery_counters_supported=0x8000,PMLP_lane_label_mapping_supported=0x10000,PPCNT_physical_layer_counters_estimated_effective_ber_supported=0x20000,PMLP_mode_b_map_bit_supported=0x100000,PDDR_link_down_info_page_recovery_entry_reason_supported=0x200000,PAOS_last_oper_state_supported=0x400000,PPCNT_new_phy_recovery_counters_supported=0x800000,PFCC_mlb_mask_supported=0x2000000,PUDE_recoverable_down_supported=0x4000000,PDDR_AMLock_aggregated_VLs_Supported=0x8000000,PPCNT_physical_layer_recovery_successful_recovery_time_supported=0x10000000,PPCNT_physical_layer_recovery_uncorrectable_during_recovery_supported=0x20000000,SLRG_measurements_thresholds_supported=0x40000000" high_bound="3" low_bound="0" descr="" />
+	<field name="feature_cap_mask"                offset="0x0.0"    size="0x10.0" enum="PPCNT_counter_group_Phy_statistical_counter_group=0x1,PFCC=0x200,PMCR=0x400,PPCNT_counter_group=0x800,PPCNT_Extended_Ethernet_group=0x1000,PTYS_extended_Ethernet_support=0x2000,PMAOS_reset_toggle_support=0x4000,Set_Module_low_power_supported=0x8000,Module_power_optimization_is_supported_in_PPSC=0x10000,Support_of_IB_force_state_machine_in_PTYS=0x20000,PPCNT_Extended_Ethernet_group_icrc_counter=0x40000,cm2_en_is_supported_in_PCAP=0x80000,time_tolink_up_is_supported_in_PDDR=0x100000,gearbox_die_num_field_is_supported_in_PMDR=0x200000,force_entropy_entropy_calc_entropy_gre_calc=0x400000,FEC_override_support_for_50G_per_lane_is_supported_in_PPLM=0x800000,PTYS_allow_both_extended_and_legacy_protocol_masks=0x2000000,PPCNT_eth_per_tc_cong_group_supported=0x4000000,pnat_sup_host=0x8000000,ppcnt_no_buffer_discard_uc=0x10000000,pbmc_port_shared_buffer=0x20000000,PLR_max_retry_window_support=0x40000000,PDDR_ext_eth_proto_support=0x1,PAOS=0x100,PMAOS=0x200,PRBS_polarity_support=0x400,PDDR_register_is_supported=0x800,pfcc_buffer_onwership=0x1000,force_down=0x2000,pmlp_lane_mapping_off=0x4000,ppcnt_symobl_ber=0x80000,shp_pbmc_pbsr_support=0x100000,ppcnt_effective_error_counter=0x400000,FEC_override_support_for_100G_per_lane_is_supported_in_PPLM=0x800000,PMECR_option_to_not_generate_events_upon_PMLP_set=0x2000000,Local_port_MSB=0x1,PDDR_moule_latched_info_page_supported=0x2,PDDR_module_info_ext_supported=0x4,SLTP_tx_policy_supported=0x40,pmcr_capability_bits_supported=0x80,pmtu_max_admin_mtu_supported=0x100,PPCNT_grp_profile_supported=0x200,PPCNT_physical_layer_counters_RS_FEC_8_lanes_supported=0x2000,PPCNT_counters_cap=0x200000,SLTP_lane_broadcast_supported=0x400000,PMMP_apply_im_supported=0x800000,SLRG_all_lanes_supported=0x8000000,PIPG_ipg_oper_ipg_cap_idx_supported=0x10000000,PPBMP_clr_supported=0x20000000,PIPG_dic1_1g_supported=0x40000000,FEC_override_support_for_200G_per_lane_is_supported_in_PPLM=0x4,PUDE_local_reason_opcode_supported=0x8,PPCNT_physical_layer_counters_intentional_unintentional_link_down_events_supported=0x20,PAOS_nmx_adminstate_status_fields_supported=0x40,PFCC_cable_length_supported=0x80,PDDR_link_up_info_page_1ch_to_2ch_counters_supported=0x100,PFCC_packet_ratio_supported=0x800,PPCC_target_app=0x1000,PPCNT_physical_layer_recovery_counters_supported=0x8000,PMLP_lane_label_mapping_supported=0x10000,PPCNT_physical_layer_counters_estimated_effective_ber_supported=0x20000,PMLP_mode_b_map_bit_supported=0x100000,PDDR_link_down_info_page_recovery_entry_reason_supported=0x200000,PAOS_last_oper_state_supported=0x400000,PPCNT_new_phy_recovery_counters_supported=0x800000,PFCC_mlb_mask_supported=0x2000000,PUDE_recoverable_down_supported=0x4000000,PDDR_AMLock_aggregated_VLs_Supported=0x8000000,PPCNT_physical_layer_recovery_successful_recovery_time_supported=0x10000000,PPCNT_physical_layer_recovery_uncorrectable_during_recovery_supported=0x20000000,SLRG_measurements_thresholds_supported=0x40000000" low_bound="0" high_bound="3" access="RO" descr="" />
 </node>
 
 <node name="pcam_feature_capability_mask_group1_ext" size="0x10.0" descr="" >
-	<field name="feature_cap_mask"                offset="0x0.0"    size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
+	<field name="feature_cap_mask"                offset="0x0.0"    size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
 </node>
 
 <node name="pcam_reg_ext"                         size="0x50.0" descr="" >
 	<field name="access_reg_group"                offset="0x0.0"    size="0x0.8" access="INDEX" descr="" />
-	<field name="pl_op"                           offset="0x0.8"    size="0x0.1" access="OP" enum="aggregated_port_access=0x0,plane_port_access=0x1" descr="" />
-	<field name="feature_group"                   offset="0x0.16"   size="0x0.8" access="INDEX" enum="enhanced_features=0x0,ext_group1_features=0x1" descr="" />
-	<field name="port_access_reg_cap_mask"        offset="0x8.0"    size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
-	<field name="feature_cap_mask"                offset="0x28.0"   size="0x10.0" subnode="pcam_reg_feature_cap_mask_auto_ext" access="RO" union_selector="$(parent).feature_group" descr="" />
+	<field name="pl_op"                           offset="0x0.8"    size="0x0.1" enum="aggregated_port_access=0x0,plane_port_access=0x1" access="OP" descr="" />
+	<field name="feature_group"                   offset="0x0.16"   size="0x0.8" enum="enhanced_features=0x0,ext_group1_features=0x1" access="INDEX" descr="" />
+	<field name="port_access_reg_cap_mask"        offset="0x8.0"    size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
+	<field name="feature_cap_mask"                offset="0x28.0"   size="0x10.0" subnode="pcam_reg_feature_cap_mask_auto_ext" union_selector="$(parent).feature_group" access="RO" descr="" />
 </node>
 
 <node name="pcam_reg_feature_cap_mask_auto_ext"   size="0x10.0" attr_is_union="1" descr="" >
-	<field name="pcam_feature_capability_mask_group0_ext" offset="0x0.0" size="0x10.0" subnode="pcam_feature_capability_mask_group0_ext" access="RW" selected_by="enhanced_features" descr="" />
-	<field name="pcam_feature_capability_mask_group1_ext" offset="0x0.0" size="0x10.0" subnode="pcam_feature_capability_mask_group1_ext" access="RW" selected_by="ext_group1_features" descr="" />
+	<field name="pcam_feature_capability_mask_group0_ext" offset="0x0.0" size="0x10.0" subnode="pcam_feature_capability_mask_group0_ext" selected_by="enhanced_features" access="RW" descr="" />
+	<field name="pcam_feature_capability_mask_group1_ext" offset="0x0.0" size="0x10.0" subnode="pcam_feature_capability_mask_group1_ext" selected_by="ext_group1_features" access="RW" descr="" />
 </node>
 
 <node name="pcap_reg_ext"                         size="0x14.0" descr="" >
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="cm2_en"                          offset="0x0.31"   size="0x0.1" access="RW" descr="" />
-	<field name="port_capability_mask"            offset="0x4.0"    size="0x10.0" access="RW" high_bound="3" low_bound="0" descr="" />
+	<field name="port_capability_mask"            offset="0x4.0"    size="0x10.0" low_bound="0" high_bound="3" access="RW" descr="" />
 </node>
 
 <node name="pcct_reg_ext"                         size="0x20.0" descr="" >
-	<field name="port_type"                       offset="0x0.4"    size="0x0.4" access="INDEX" enum="Network_port=0x0,Near_End_Port=0x1,Internal_IC_LR_Port=0x2,Far_End_Port=0x3" descr="" />
+	<field name="port_type"                       offset="0x0.4"    size="0x0.4" enum="Network_port=0x0,Near_End_Port=0x1,Internal_IC_LR_Port=0x2,Far_End_Port=0x3" access="INDEX" descr="" />
 	<field name="plane_ind"                       offset="0x0.8"    size="0x0.4" access="INDEX" descr="" />
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
-	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" enum="Local_port_number=0x0,IB_port_number=0x1" descr="" />
+	<field name="pnat"                            offset="0x0.14"   size="0x0.2" enum="Local_port_number=0x0,IB_port_number=0x1" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
-	<field name="page_select"                     offset="0x4.0"    size="0x0.8" access="INDEX" enum="plu_general_tracer_page=0x0,plu_latched_counters_page=0x1" descr="" />
-	<field name="page_data"                       offset="0x8.0"    size="0x18.0" subnode="pcct_reg_page_data_auto_ext" access="RW" union_selector="$(parent).page_select" descr="" />
+	<field name="page_select"                     offset="0x4.0"    size="0x0.8" enum="plu_general_tracer_page=0x0,plu_latched_counters_page=0x1" access="INDEX" descr="" />
+	<field name="page_data"                       offset="0x8.0"    size="0x18.0" subnode="pcct_reg_page_data_auto_ext" union_selector="$(parent).page_select" access="RW" descr="" />
 </node>
 
 <node name="pcct_reg_page_data_auto_ext"          size="0x18.0" attr_is_union="1" descr="" >
-	<field name="plu_general_tracer_page_ext"     offset="0x0.0"    size="0x18.0" subnode="plu_general_tracer_page_ext" access="RW" selected_by="plu_general_tracer_page" descr="" />
-	<field name="plu_latched_counters_page_ext"   offset="0x0.0"    size="0x18.0" subnode="plu_latched_counters_page_ext" access="RW" selected_by="plu_latched_counters_page" descr="" />
+	<field name="plu_general_tracer_page_ext"     offset="0x0.0"    size="0x18.0" subnode="plu_general_tracer_page_ext" selected_by="plu_general_tracer_page" access="RW" descr="" />
+	<field name="plu_latched_counters_page_ext"   offset="0x0.0"    size="0x18.0" subnode="plu_latched_counters_page_ext" selected_by="plu_latched_counters_page" access="RW" descr="" />
 </node>
 
 <node name="pcie_lanes_counters_ext"              size="0xf8.0" descr="" >
@@ -3134,22 +3134,22 @@
 	<field name="tx_fcs_recalc"                   offset="0x8.15"   size="0x0.1" access="RW" descr="" />
 	<field name="tx_ts_over_crc"                  offset="0x8.16"   size="0x0.1" access="RW" descr="" />
 	<field name="vendor_specific_vlan_type_en"    offset="0x8.22"   size="0x0.1" access="RW" descr="" />
-	<field name="encap_replace_ipv4_id_en"        offset="0x8.25"   size="0x0.1" access="RW" enum="ENABLE=0x0,DISABLE=0x1" descr="" />
-	<field name="mpls_explicit_null_en"           offset="0x8.26"   size="0x0.1" access="RW" enum="ENABLE=0x0,DISABLE=0x1" descr="" />
-	<field name="entropy_gre_calc"                offset="0x8.29"   size="0x0.1" access="RW" enum="DISABLE=0x0,ENABLE=0x1" descr="" />
-	<field name="entropy_calc"                    offset="0x8.30"   size="0x0.1" access="RW" enum="DISABLE=0x0,ENABLE=0x1" descr="" />
-	<field name="force_entropy"                   offset="0x8.31"   size="0x0.1" access="RW" enum="DFLT=0x0,FORCE=0x1" descr="" />
+	<field name="encap_replace_ipv4_id_en"        offset="0x8.25"   size="0x0.1" enum="ENABLE=0x0,DISABLE=0x1" access="RW" descr="" />
+	<field name="mpls_explicit_null_en"           offset="0x8.26"   size="0x0.1" enum="ENABLE=0x0,DISABLE=0x1" access="RW" descr="" />
+	<field name="entropy_gre_calc"                offset="0x8.29"   size="0x0.1" enum="DISABLE=0x0,ENABLE=0x1" access="RW" descr="" />
+	<field name="entropy_calc"                    offset="0x8.30"   size="0x0.1" enum="DISABLE=0x0,ENABLE=0x1" access="RW" descr="" />
+	<field name="force_entropy"                   offset="0x8.31"   size="0x0.1" enum="DFLT=0x0,FORCE=0x1" access="RW" descr="" />
 </node>
 
 <node name="pcnr_reg_ext"                         size="0xc.0" descr="" >
 	<field name="tuning_override"                 offset="0x0.0"    size="0x0.1" access="WO" descr="" />
 	<field name="flua_cap"                        offset="0x0.2"    size="0x0.1" access="RO" descr="" />
-	<field name="flua_we_mask"                    offset="0x0.3"    size="0x0.4" access="WO" enum="flua_en=0x1,flua_allowed_ber=0x2,flua_polling_sec=0x4,flua_guar_sec=0x8" descr="" />
+	<field name="flua_we_mask"                    offset="0x0.3"    size="0x0.4" enum="flua_en=0x1,flua_allowed_ber=0x2,flua_polling_sec=0x4,flua_guar_sec=0x8" access="WO" descr="" />
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="keep_phy_setting"                offset="0x4.0"    size="0x0.1" access="WO" descr="" />
-	<field name="flua_en"                         offset="0x4.4"    size="0x0.2" access="RW" enum="device_default_behavior=0x0,enable_fast_linkup_always=0x1,disable_fast_linkup_always=0x2" descr="" />
-	<field name="flua_oper"                       offset="0x4.6"    size="0x0.2" access="RO" enum="fast_linkup_always_was_not_performed=0x0,fast_linkup_always_was_performed=0x1" descr="" />
+	<field name="flua_en"                         offset="0x4.4"    size="0x0.2" enum="device_default_behavior=0x0,enable_fast_linkup_always=0x1,disable_fast_linkup_always=0x2" access="RW" descr="" />
+	<field name="flua_oper"                       offset="0x4.6"    size="0x0.2" enum="fast_linkup_always_was_not_performed=0x0,fast_linkup_always_was_performed=0x1" access="RO" descr="" />
 	<field name="flua_allowed_ber"                offset="0x4.8"    size="0x0.8" access="RW" descr="" />
 	<field name="flua_polling_sec"                offset="0x4.16"   size="0x0.8" access="RW" descr="" />
 	<field name="flua_guar_sec"                   offset="0x4.24"   size="0x0.5" access="RW" descr="" />
@@ -3160,7 +3160,7 @@
 </node>
 
 <node name="pd_link_ib_enabled_ext"               size="0x4.0" descr="" >
-	<field name="link_speed_active"               offset="0x0.0"    size="0x0.16" access="RO" enum="SDR=0x1,DDR=0x2,QDR=0x4,FDR10=0x8,FDR=0x10,EDR=0x20,HDR=0x40,NDR=0x80,XDR=0x100" descr="" />
+	<field name="link_speed_active"               offset="0x0.0"    size="0x0.16" enum="SDR=0x1,DDR=0x2,QDR=0x4,FDR10=0x8,FDR=0x10,EDR=0x20,HDR=0x40,NDR=0x80,XDR=0x100" access="RO" descr="" />
 	<field name="link_width_active"               offset="0x0.16"   size="0x0.16" access="RO" descr="" />
 </node>
 
@@ -3175,7 +3175,7 @@
 	<field name="rts_tx_all"                      offset="0x4.11"   size="0x0.1" access="RO" descr="" />
 	<field name="remote_host_iud"                 offset="0x4.25"   size="0x0.3" access="RO" descr="" />
 	<field name="uses_recovered_clock"            offset="0x4.31"   size="0x0.1" access="RO" descr="" />
-	<field name="lane_data"                       offset="0x8.0"    size="0x60.0" subnode="ef_pddr_apsu_lane_data_v1_ext" access="RW" high_bound="7" low_bound="0" descr="" />
+	<field name="lane_data"                       offset="0x8.0"    size="0x60.0" subnode="ef_pddr_apsu_lane_data_v1_ext" low_bound="0" high_bound="7" access="RW" descr="" />
 </node>
 
 <node name="pddr_c2p_link_enabled_eth_ext"        size="0x4.0" descr="" >
@@ -3183,7 +3183,7 @@
 </node>
 
 <node name="pddr_c2p_link_enabled_ib_ext"         size="0x4.0" descr="" >
-	<field name="core_to_phy_link_proto_enabled"  offset="0x0.0"    size="0x0.16" access="RO" enum="SDR=0x1,DDR=0x2,QDR=0x4,FDR10=0x8,FDR=0x10,EDR=0x20,HDR=0x40,NDR=0x80,XDR=0x100" descr="" />
+	<field name="core_to_phy_link_proto_enabled"  offset="0x0.0"    size="0x0.16" enum="SDR=0x1,DDR=0x2,QDR=0x4,FDR10=0x8,FDR=0x10,EDR=0x20,HDR=0x40,NDR=0x80,XDR=0x100" access="RO" descr="" />
 	<field name="core_to_phy_link_width_enabled"  offset="0x0.16"   size="0x0.16" access="RO" descr="" />
 </node>
 
@@ -3196,7 +3196,7 @@
 </node>
 
 <node name="pddr_cable_cap_ib_ext"                size="0x4.0" descr="" >
-	<field name="cable_link_speed_cap"            offset="0x0.0"    size="0x0.16" access="RO" enum="SDR=0x1,DDR=0x2,QDR=0x4,FDR10=0x8,FDR=0x10,EDR=0x20,HDR=0x40,NDR=0x80,XDR=0x100" descr="" />
+	<field name="cable_link_speed_cap"            offset="0x0.0"    size="0x0.16" enum="SDR=0x1,DDR=0x2,QDR=0x4,FDR10=0x8,FDR=0x10,EDR=0x20,HDR=0x40,NDR=0x80,XDR=0x100" access="RO" descr="" />
 	<field name="cable_link_width_cap"            offset="0x0.16"   size="0x0.16" access="RO" descr="" />
 </node>
 
@@ -3205,8 +3205,8 @@
 </node>
 
 <node name="pddr_cpo_module_page_ext"             size="0xa8.0" descr="" >
-	<field name="oe_sn"                           offset="0x0.0"    size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
-	<field name="laser_source_sn"                 offset="0x10.0"   size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
+	<field name="oe_sn"                           offset="0x0.0"    size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
+	<field name="laser_source_sn"                 offset="0x10.0"   size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
 	<field name="laser_source_fw_version"         offset="0x20.0"   size="0x4.0" access="RO" descr="" />
 	<field name="els_laser_index"                 offset="0x24.0"   size="0x0.6" access="RO" descr="" />
 	<field name="sub_module"                      offset="0x24.8"   size="0x0.4" access="RO" descr="" />
@@ -3228,7 +3228,7 @@
 </node>
 
 <node name="pddr_link_active_ib_ext"              size="0x4.0" descr="" >
-	<field name="link_speed_active"               offset="0x0.0"    size="0x0.16" access="RO" enum="SDR=0x1,DDR=0x2,QDR=0x4,FDR10=0x8,FDR=0x10,EDR=0x20,HDR=0x40,NDR=0x80,XDR=0x100" descr="" />
+	<field name="link_speed_active"               offset="0x0.0"    size="0x0.16" enum="SDR=0x1,DDR=0x2,QDR=0x4,FDR10=0x8,FDR=0x10,EDR=0x20,HDR=0x40,NDR=0x80,XDR=0x100" access="RO" descr="" />
 	<field name="link_width_active"               offset="0x0.16"   size="0x0.16" access="RO" descr="" />
 </node>
 
@@ -3237,10 +3237,10 @@
 </node>
 
 <node name="pddr_link_down_info_page_ext"         size="0xf4.0" descr="" >
-	<field name="down_blame"                      offset="0x0.0"    size="0x0.4" access="RO" enum="Unknown=0x0,Local_phy=0x1,Remote_phy=0x2" descr="" />
-	<field name="down_intent"                     offset="0x0.4"    size="0x0.4" access="RO" enum="Unknown=0x0,intentional=0x1,unintentional=0x2" descr="" />
+	<field name="down_blame"                      offset="0x0.0"    size="0x0.4" enum="Unknown=0x0,Local_phy=0x1,Remote_phy=0x2" access="RO" descr="" />
+	<field name="down_intent"                     offset="0x0.4"    size="0x0.4" enum="Unknown=0x0,intentional=0x1,unintentional=0x2" access="RO" descr="" />
 	<field name="local_reason_opcode"             offset="0x4.0"    size="0x0.8" access="RO" descr="" />
-	<field name="recovery_entry_reason"           offset="0x4.16"   size="0x0.8" access="RO" enum="No_link_down_indication=0x0,Unknown_reason=0x1,Hi_BER=0x2,Block_Lock_loss=0x3,Alignment_loss=0x4,FEC_sync_loss=0x5,PLL_lock_loss=0x6,FIFO_overflow=0x7,false_SKIP_condition=0x8,Minor_Error_threshold_exceeded=0x9,Physical_layer_retransmission_timeout=0xa,Heartbeat_errors=0xb,Link_Layer_credit_monitoring_watchdog=0xc,Link_Layer_integrity_threshold_exceeded=0xd,Link_Layer_buffer_overrun=0xe,Down_by_outband_command_with_healthy_link=0xf,Down_by_outband_command_for_link_with_hi_ber=0x10,Down_by_inband_command_with_healthy_link=0x11,Down_by_inband_command_for_link_with_hi_ber=0x12,Down_by_verification_GW=0x13,Received_Remote_Fault=0x14,Received_TS1=0x15,Down_by_management_command=0x16,Cable_was_unplugged=0x17,Cable_access_issue=0x18,Cable_Thermal_shutdown=0x19,Current_issue=0x1a,Power_budget=0x1b,Fast_recovery_raw_ber=0x1c,Fast_recovery_effective_ber=0x1d,Fast_recovery_symbol_ber=0x1e,Fast_recovery_credit_watchdog=0x1f,Peer_side_down_to_sleep_state=0x20,Peer_side_down_to_disable_state=0x21,Peer_side_down_to_disable_and_port_lock=0x22,Peer_side_down_due_to_thermal_event=0x23,Peer_side_down_due_to_force_event=0x24,Peer_side_down_due_to_reset_event=0x25,Reset_no_power_cycle=0x26,Fast_recovery_tx_plr_trigger=0x27,Down_due_to_HW_force_event=0x28,L1_exit_failure=0x2a,too_many_link_error_recoveries=0x2b,Down_due_to_contain_mode=0x2c,BW_loss_threshold_exceeded=0x2d,ELS_laser_fault=0x2e,Hi_SER=0x2f,down_by_nmx_adminstate_cmd=0x30,flua_ber_below_threshold_in_guard_time=0x31,Received_Local_Fault=0x32,Received_Link_Interruption=0x33,Manual_debug_mode=0x34,command_triggered_recovery=0x35,plr_tx_bw_loss_thr_exceeded=0x36,effective_ber_thr_exceeded=0x37,recovery_bw_loss_thr_exceeded=0x38,symbol_ber_thr_exceeded=0x39,Recovery_BW_loss_threshold_exceeded=0x3a,Peer_side_down_due_to_contain_mode=0x3b,module_unexpected_reset_or_low_power=0x3c,Down_due_to_contain_mode_rx=0x3d,Down_due_to_contain_mode_tx=0x3e,reserved_64=0x40,reserved_65=0x41,down_due_to_rs_fec_consec_bad_cw_threshold_exceeded=0x42,down_due_to_unexpected_recovery=0x43,raw_ber_thr_exceeded=0x44,plr_rx_bw_loss_thr_exceeded=0x45,port_total_bw_loss_thr_exceeded=0x46,link_down_count_thr_exceeded=0x47,symbol_error_count_thr_exceeded=0x48,Peer_side_down_due_to_phy_error_event=0x49" descr="" />
+	<field name="recovery_entry_reason"           offset="0x4.16"   size="0x0.8" enum="No_link_down_indication=0x0,Unknown_reason=0x1,Hi_BER=0x2,Block_Lock_loss=0x3,Alignment_loss=0x4,FEC_sync_loss=0x5,PLL_lock_loss=0x6,FIFO_overflow=0x7,false_SKIP_condition=0x8,Minor_Error_threshold_exceeded=0x9,Physical_layer_retransmission_timeout=0xa,Heartbeat_errors=0xb,Link_Layer_credit_monitoring_watchdog=0xc,Link_Layer_integrity_threshold_exceeded=0xd,Link_Layer_buffer_overrun=0xe,Down_by_outband_command_with_healthy_link=0xf,Down_by_outband_command_for_link_with_hi_ber=0x10,Down_by_inband_command_with_healthy_link=0x11,Down_by_inband_command_for_link_with_hi_ber=0x12,Down_by_verification_GW=0x13,Received_Remote_Fault=0x14,Received_TS1=0x15,Down_by_management_command=0x16,Cable_was_unplugged=0x17,Cable_access_issue=0x18,Cable_Thermal_shutdown=0x19,Current_issue=0x1a,Power_budget=0x1b,Fast_recovery_raw_ber=0x1c,Fast_recovery_effective_ber=0x1d,Fast_recovery_symbol_ber=0x1e,Fast_recovery_credit_watchdog=0x1f,Peer_side_down_to_sleep_state=0x20,Peer_side_down_to_disable_state=0x21,Peer_side_down_to_disable_and_port_lock=0x22,Peer_side_down_due_to_thermal_event=0x23,Peer_side_down_due_to_force_event=0x24,Peer_side_down_due_to_reset_event=0x25,Reset_no_power_cycle=0x26,Fast_recovery_tx_plr_trigger=0x27,Down_due_to_HW_force_event=0x28,L1_exit_failure=0x2a,too_many_link_error_recoveries=0x2b,Down_due_to_contain_mode=0x2c,BW_loss_threshold_exceeded=0x2d,ELS_laser_fault=0x2e,Hi_SER=0x2f,down_by_nmx_adminstate_cmd=0x30,flua_ber_below_threshold_in_guard_time=0x31,Received_Local_Fault=0x32,Received_Link_Interruption=0x33,Manual_debug_mode=0x34,command_triggered_recovery=0x35,plr_tx_bw_loss_thr_exceeded=0x36,effective_ber_thr_exceeded=0x37,recovery_bw_loss_thr_exceeded=0x38,symbol_ber_thr_exceeded=0x39,Recovery_BW_loss_threshold_exceeded=0x3a,Peer_side_down_due_to_contain_mode=0x3b,module_unexpected_reset_or_low_power=0x3c,Down_due_to_contain_mode_rx=0x3d,Down_due_to_contain_mode_tx=0x3e,reserved_64=0x40,reserved_65=0x41,down_due_to_rs_fec_consec_bad_cw_threshold_exceeded=0x42,down_due_to_unexpected_recovery=0x43,raw_ber_thr_exceeded=0x44,plr_rx_bw_loss_thr_exceeded=0x45,port_total_bw_loss_thr_exceeded=0x46,link_down_count_thr_exceeded=0x47,symbol_error_count_thr_exceeded=0x48,Peer_side_down_due_to_phy_error_event=0x49" access="RO" descr="" />
 	<field name="remote_reason_opcode"            offset="0x8.0"    size="0x0.8" access="RO" descr="" />
 	<field name="e2e_reason_opcode"               offset="0xc.0"    size="0x0.8" access="RO" descr="" />
 	<field name="ts1_opcode"                      offset="0xc.12"   size="0x0.4" access="RO" descr="" />
@@ -3274,7 +3274,7 @@
 	<field name="last_symbol_ber_coef"            offset="0x2c.24"  size="0x0.4" access="RO" descr="" />
 	<field name="hi_ser_counter"                  offset="0x30.0"   size="0x0.8" access="RO" descr="" />
 	<field name="pcs_phy_state_latched"           offset="0x34.0"   size="0x4.0" access="RO" descr="" />
-	<field name="apsu_restart_reason_opcode"      offset="0x38.0"   size="0x0.8" access="RO" enum="apsu_restarted_due_to_fail=0x0,apsu_restarted_due_to_link_fail=0x1" descr="" />
+	<field name="apsu_restart_reason_opcode"      offset="0x38.0"   size="0x0.8" enum="apsu_restarted_due_to_fail=0x0,apsu_restarted_due_to_link_fail=0x1" access="RO" descr="" />
 </node>
 
 <node name="pddr_link_health_page_ext"            size="0xb0.0" descr="" >
@@ -3300,14 +3300,14 @@
 	<field name="ltx_retry_fail_count_lane1"      offset="0xc.8"    size="0x0.5" access="RO" descr="" />
 	<field name="raw_ber_mant_float_target_lane1" offset="0xc.13"   size="0x0.4" access="RO" descr="" />
 	<field name="fec_measure_retry_fail_count"    offset="0xc.24"   size="0x0.4" access="RO" descr="" />
-	<field name="ltx_logger_lane0"                offset="0x10.0"   size="0x50.0" subnode="ltx_logger_ext" access="RO" high_bound="9" low_bound="0" descr="" />
-	<field name="ltx_logger_lane1"                offset="0x60.0"   size="0x50.0" subnode="ltx_logger_ext" access="RO" high_bound="9" low_bound="0" descr="" />
+	<field name="ltx_logger_lane0"                offset="0x10.0"   size="0x50.0" subnode="ltx_logger_ext" low_bound="0" high_bound="9" access="RO" descr="" />
+	<field name="ltx_logger_lane1"                offset="0x60.0"   size="0x50.0" subnode="ltx_logger_ext" low_bound="0" high_bound="9" access="RO" descr="" />
 </node>
 
 <node name="pddr_link_partner_info_ext"           size="0x30.0" descr="" >
-	<field name="info_supported_mask"             offset="0x0.0"    size="0x0.16" access="RO" enum="partner_local_port_supported=0x1,partner_module_type_supported=0x2,partner_id_lsb_supported=0x4,peer_ga_id=0x10,partner_id_39_25_supported=0x20" descr="" />
+	<field name="info_supported_mask"             offset="0x0.0"    size="0x0.16" enum="partner_local_port_supported=0x1,partner_module_type_supported=0x2,partner_id_lsb_supported=0x4,peer_ga_id=0x10,partner_id_39_25_supported=0x20" access="RO" descr="" />
 	<field name="partner_local_port"              offset="0x4.0"    size="0x0.10" access="RO" descr="" />
-	<field name="partner_module_type"             offset="0x8.0"    size="0x0.4" access="RO" enum="undefined=0x0,Active_Optical_or_Copper_Cable=0x1,Active_Optical_Transceiver=0x2,Passive_Copper_cable=0x3,Twisted_pair=0x5,Far_End_Linear_Equalizer_Cable=0x6,Linear_Optical_Transceiver=0x7,CPO=0x8,Near_end_linear_equalizer_cable=0x9,Fully_linear_equalizer_cable=0xa,Half_retimed_tx_optical_transceiver=0xb" descr="" />
+	<field name="partner_module_type"             offset="0x8.0"    size="0x0.4" enum="undefined=0x0,Active_Optical_or_Copper_Cable=0x1,Active_Optical_Transceiver=0x2,Passive_Copper_cable=0x3,Twisted_pair=0x5,Far_End_Linear_Equalizer_Cable=0x6,Linear_Optical_Transceiver=0x7,CPO=0x8,Near_end_linear_equalizer_cable=0x9,Fully_linear_equalizer_cable=0xa,Half_retimed_tx_optical_transceiver=0xb" access="RO" descr="" />
 	<field name="peer_ga_id"                      offset="0x8.16"   size="0x0.8" access="RO" descr="" />
 	<field name="partner_id_39_25"                offset="0xc.0"    size="0x0.16" access="RO" descr="" />
 	<field name="partner_id_lsb"                  offset="0x10.0"   size="0x0.24" access="RO" descr="" />
@@ -3342,12 +3342,12 @@
 	<field name="ethernet_compliance_code"        offset="0x0.0"    size="0x0.8" access="RW" descr="" />
 	<field name="ext_ethernet_compliance_code"    offset="0x0.8"    size="0x0.8" access="RW" descr="" />
 	<field name="cable_breakout"                  offset="0x0.16"   size="0x0.8" access="RW" descr="" />
-	<field name="cable_technology"                offset="0x0.24"   size="0x0.8" access="RW" enum="VCSEL_850nm=0x0,VCSEL_1310nm=0x1,VCSEL_1550nm=0x2,FP_laser_1310nm=0x3,DFB_laser_1310nm=0x4,DFB_laser_1550nm=0x5,EML_1310nm=0x6,EML_1550nm=0x7,others=0x8,DFB_laser_1490nm=0x9,Passive_copper_cable_unequalized=0xa,Passive_copper_cable_equalized=0xb,Copper_cable_near_end_and_far_end_limiting_active_equailizer=0xc,Copper_cable_far_end_limiting_active_equailizer=0xd,Copper_cable_near_end_limiting_active_equializer=0xe,Copper_cable_linear_active_equalizers=0xf,c_band_tunable_laser=0x10,l_band_tunable_laser=0x11,Copper_cable_near_end_and_far_end_linear_active_equalizers=0x12,Copper_cable_far_end_linear_active_equalizers=0x13,Copper_cable_near_end_linear_active_equalizers=0x14" descr="" />
+	<field name="cable_technology"                offset="0x0.24"   size="0x0.8" enum="VCSEL_850nm=0x0,VCSEL_1310nm=0x1,VCSEL_1550nm=0x2,FP_laser_1310nm=0x3,DFB_laser_1310nm=0x4,DFB_laser_1550nm=0x5,EML_1310nm=0x6,EML_1550nm=0x7,others=0x8,DFB_laser_1490nm=0x9,Passive_copper_cable_unequalized=0xa,Passive_copper_cable_equalized=0xb,Copper_cable_near_end_and_far_end_limiting_active_equailizer=0xc,Copper_cable_far_end_limiting_active_equailizer=0xd,Copper_cable_near_end_limiting_active_equializer=0xe,Copper_cable_linear_active_equalizers=0xf,c_band_tunable_laser=0x10,l_band_tunable_laser=0x11,Copper_cable_near_end_and_far_end_linear_active_equalizers=0x12,Copper_cable_far_end_linear_active_equalizers=0x13,Copper_cable_near_end_linear_active_equalizers=0x14" access="RW" descr="" />
 	<field name="cable_power_class"               offset="0x4.0"    size="0x0.8" access="RO" descr="" />
 	<field name="cable_identifier"                offset="0x4.8"    size="0x0.8" access="RO" descr="" />
 	<field name="cable_length"                    offset="0x4.16"   size="0x0.8" access="RO" descr="" />
-	<field name="cable_vendor"                    offset="0x4.24"   size="0x0.4" access="RO" enum="Other=0x0,Mellanox=0x1,Known_OUI=0x2,NVIDIA=0x3" descr="" />
-	<field name="cable_type"                      offset="0x4.28"   size="0x0.4" access="RO" enum="Unidentified=0x0,Active_cable=0x1,Optical_Module=0x2,Passive_copper_cable_or_linear_copper=0x3,Cable_unplugged=0x4,Twisted_pair=0x5,CPO=0x6,OE=0x7,ELS=0x8" descr="" />
+	<field name="cable_vendor"                    offset="0x4.24"   size="0x0.4" enum="Other=0x0,Mellanox=0x1,Known_OUI=0x2,NVIDIA=0x3" access="RO" descr="" />
+	<field name="cable_type"                      offset="0x4.28"   size="0x0.4" enum="Unidentified=0x0,Active_cable=0x1,Optical_Module=0x2,Passive_copper_cable_or_linear_copper=0x3,Cable_unplugged=0x4,Twisted_pair=0x5,CPO=0x6,OE=0x7,ELS=0x8" access="RO" descr="" />
 	<field name="cable_tx_equalization"           offset="0x8.0"    size="0x0.8" access="RO" descr="" />
 	<field name="cable_rx_emphasis"               offset="0x8.8"    size="0x0.8" access="RO" descr="" />
 	<field name="cable_rx_amp"                    offset="0x8.16"   size="0x0.8" access="RO" descr="" />
@@ -3361,11 +3361,11 @@
 	<field name="tx_cdr_cap"                      offset="0x10.16"  size="0x0.4" access="RO" descr="" />
 	<field name="rx_cdr_cap"                      offset="0x10.20"  size="0x0.4" access="RO" descr="" />
 	<field name="cable_rx_post_emphasis"          offset="0x10.24"  size="0x0.8" access="RO" descr="" />
-	<field name="vendor_name"                     offset="0x14.0"   size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
-	<field name="vendor_pn"                       offset="0x24.0"   size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
+	<field name="vendor_name"                     offset="0x14.0"   size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
+	<field name="vendor_pn"                       offset="0x24.0"   size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
 	<field name="vendor_rev"                      offset="0x34.0"   size="0x4.0" access="RO" descr="" />
 	<field name="fw_version"                      offset="0x38.0"   size="0x4.0" access="RO" descr="" />
-	<field name="vendor_sn"                       offset="0x3c.0"   size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
+	<field name="vendor_sn"                       offset="0x3c.0"   size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
 	<field name="voltage"                         offset="0x4c.0"   size="0x0.16" access="RO" descr="" />
 	<field name="temperature"                     offset="0x4c.16"  size="0x0.16" access="RO" descr="" />
 	<field name="rx_power_lane1"                  offset="0x50.0"   size="0x0.16" access="RO" descr="" />
@@ -3406,17 +3406,17 @@
 	<field name="smf_length"                      offset="0x94.16"  size="0x0.10" access="RO" descr="" />
 	<field name="rx_output_valid_cap"             offset="0x94.26"  size="0x0.1" access="RW" descr="" />
 	<field name="did_cap"                         offset="0x94.27"  size="0x0.1" access="RO" descr="" />
-	<field name="rx_power_type"                   offset="0x94.28"  size="0x0.1" access="RO" enum="OMA=0x0,Average_power=0x1" descr="" />
-	<field name="module_st"                       offset="0x94.29"  size="0x0.3" access="RO" enum="reserved=0x0,LowPwr_state=0x1,PwrUp_state=0x2,Ready_state=0x3,PwrDn_state=0x4,Fault_state=0x5" descr="" />
-	<field name="ib_compliance_code"              offset="0x98.0"   size="0x0.10" access="RO" enum="SDR=0x1,DDR=0x2,QDR=0x4,FDR10=0x8,FDR=0x10,EDR=0x20,HDR=0x40,NDR=0x80,XDR=0x100" descr="" />
-	<field name="tx_bias_scaling_factor"          offset="0x98.10"  size="0x0.2" access="RO" enum="multiply_1x=0x0,multiply_2x=0x1,multiply_4x=0x2" descr="" />
+	<field name="rx_power_type"                   offset="0x94.28"  size="0x0.1" enum="OMA=0x0,Average_power=0x1" access="RO" descr="" />
+	<field name="module_st"                       offset="0x94.29"  size="0x0.3" enum="reserved=0x0,LowPwr_state=0x1,PwrUp_state=0x2,Ready_state=0x3,PwrDn_state=0x4,Fault_state=0x5" access="RO" descr="" />
+	<field name="ib_compliance_code"              offset="0x98.0"   size="0x0.10" enum="SDR=0x1,DDR=0x2,QDR=0x4,FDR10=0x8,FDR=0x10,EDR=0x20,HDR=0x40,NDR=0x80,XDR=0x100" access="RO" descr="" />
+	<field name="tx_bias_scaling_factor"          offset="0x98.10"  size="0x0.2" enum="multiply_1x=0x0,multiply_2x=0x1,multiply_4x=0x2" access="RO" descr="" />
 	<field name="active_set_media_compliance_code" offset="0x98.16" size="0x0.8" access="RO" descr="" />
 	<field name="active_set_host_compliance_code" offset="0x98.24"  size="0x0.8" access="RO" descr="" />
 	<field name="ib_width"                        offset="0x9c.0"   size="0x0.6" access="RO" descr="" />
 	<field name="monitor_cap_mask"                offset="0x9c.8"   size="0x0.8" access="RO" descr="" />
 	<field name="nbr100"                          offset="0x9c.16"  size="0x0.8" access="RO" descr="" />
 	<field name="nbr250"                          offset="0x9c.24"  size="0x0.8" access="RO" descr="" />
-	<field name="dp_st_lane"                      offset="0xa0.28"  size="0x4.0" access="RO" enum="DPDeactivated=0x1,DPInit=0x2,DPDeinit=0x3,DPActivated=0x4,DPTxTurnOn=0x5,DPTxTurnOff=0x6,DPInitialized=0x7" high_bound="7" low_bound="0" descr="" />
+	<field name="dp_st_lane"                      offset="0xa0.28"  size="0x4.0" enum="DPDeactivated=0x1,DPInit=0x2,DPDeinit=0x3,DPActivated=0x4,DPTxTurnOn=0x5,DPTxTurnOff=0x6,DPInitialized=0x7" low_bound="0" high_bound="7" access="RO" descr="" />
 	<field name="length_om5"                      offset="0xa4.0"   size="0x0.8" access="RO" descr="" />
 	<field name="length_om4"                      offset="0xa4.8"   size="0x0.8" access="RO" descr="" />
 	<field name="length_om3"                      offset="0xa4.16"  size="0x0.8" access="RO" descr="" />
@@ -3430,22 +3430,22 @@
 	<field name="connector_type"                  offset="0xb8.24"  size="0x0.8" access="RO" descr="" />
 	<field name="rx_output_valid"                 offset="0xbc.0"   size="0x0.8" access="RO" descr="" />
 	<field name="cable_attenuation_53g"           offset="0xbc.8"   size="0x0.8" access="RO" descr="" />
-	<field name="tx_input_freq_sync"              offset="0xbc.16"  size="0x0.2" access="RO" enum="Tx_input_lanes_1_8=0x0,Tx_input_lanes_1_4_and_5_8=0x1,Tx_input_lanes_1_2_and_3_4_and_5_6_and_7_8=0x2,Lanes_may_be_asynchronous_in_frequency=0x3" descr="" />
+	<field name="tx_input_freq_sync"              offset="0xbc.16"  size="0x0.2" enum="Tx_input_lanes_1_8=0x0,Tx_input_lanes_1_4_and_5_8=0x1,Tx_input_lanes_1_2_and_3_4_and_5_6_and_7_8=0x2,Lanes_may_be_asynchronous_in_frequency=0x3" access="RO" descr="" />
 	<field name="event_logger_cap"                offset="0xbc.19"  size="0x0.1" access="RO" descr="" />
-	<field name="error_code"                      offset="0xc0.0"   size="0x0.4" access="RO" enum="ConfigUndefined=0x0,ConfigSuccess=0x1,ConfigRejected=0x2,ConfigRejectedInvalidAppSel=0x3,ConfigRejectedInvalidDataPath=0x4,ConfigRejectedInvalidSI=0x5,ConfigRejectedLanesInUse=0x6,ConfigRejectedPartialDataPath=0x7,ConfigInProgress=0xc,ConfigRejectedInvalid_VS_SI=0xd" descr="" />
-	<field name="cdr_vendor"                      offset="0xc0.4"   size="0x0.4" access="RO" enum="Unknown_or_no_CDR=0x0,Inphy_gen1_polaris=0x1,Inphy_gen2_Atlas=0x2,Marvell_Spica_Plus=0x3,Brdcm_Portofino_or_gemera=0x4,Nvidia_ArcusE=0x5,Marvell_nova2or_ara=0x6,Macom_linear_equalizer=0x7,Semec_linear_equalizer=0x8,Marvel_linear_equalizer=0x9,Marvel_spica_5nm=0xa,luxic_linear_equalizer=0xb,Broadcom_sian2_or_3=0xc,Arcus2=0xd" descr="" />
+	<field name="error_code"                      offset="0xc0.0"   size="0x0.4" enum="ConfigUndefined=0x0,ConfigSuccess=0x1,ConfigRejected=0x2,ConfigRejectedInvalidAppSel=0x3,ConfigRejectedInvalidDataPath=0x4,ConfigRejectedInvalidSI=0x5,ConfigRejectedLanesInUse=0x6,ConfigRejectedPartialDataPath=0x7,ConfigInProgress=0xc,ConfigRejectedInvalid_VS_SI=0xd" access="RO" descr="" />
+	<field name="cdr_vendor"                      offset="0xc0.4"   size="0x0.4" enum="Unknown_or_no_CDR=0x0,Inphy_gen1_polaris=0x1,Inphy_gen2_Atlas=0x2,Marvell_Spica_Plus=0x3,Brdcm_Portofino_or_gemera=0x4,Nvidia_ArcusE=0x5,Marvell_nova2or_ara=0x6,Macom_linear_equalizer=0x7,Semec_linear_equalizer=0x8,Marvel_linear_equalizer=0x9,Marvel_spica_5nm=0xa,luxic_linear_equalizer=0xb,Broadcom_sian2_or_3=0xc,Arcus2=0xd" access="RO" descr="" />
 	<field name="oe_fuse_rev"                     offset="0xc0.13"  size="0x0.3" access="RO" descr="" />
 	<field name="max_fiber_length"                offset="0xc0.16"  size="0x0.16" access="RO" descr="" />
-	<field name="els_laser2_fault_state"          offset="0xc4.10"  size="0x0.3" access="RO" enum="no_fault=0x0,laser_fiber_contaminated=0x1,laser_APC_fault=0x2,laser_power_exceeded_allowed_range=0x3,laser_power_subceeded_allowed_range=0x4,laser_TEC_control_loop_fault=0x5,laser_ramping_timeout_fault=0x6,laser_power_tuning_fault=0x7" descr="" />
-	<field name="els_laser_fault_state"           offset="0xc4.13"  size="0x0.3" access="RO" enum="no_fault=0x0,laser_fiber_contaminated=0x1,laser_APC_fault=0x2,laser_power_exceeded_allowed_range=0x3,laser_power_subceeded_allowed_range=0x4,laser_TEC_control_loop_fault=0x5,laser_ramping_timeout_fault=0x6,laser_power_tuning_fault=0x7" descr="" />
-	<field name="els2_oper_state"                 offset="0xc4.16"  size="0x0.4" access="RO" enum="laser_init=0x0,laser_active=0x1,laser_active_with_fault=0x2,laser_down=0x3,laser_down_with_fault=0x4" descr="" />
-	<field name="els_oper_state"                  offset="0xc4.20"  size="0x0.4" access="RO" enum="laser_init=0x0,laser_active=0x1,laser_active_with_fault=0x2,laser_down=0x3,laser_down_with_fault=0x4" descr="" />
-	<field name="laser2_restriction"              offset="0xc4.24"  size="0x0.1" access="RO" enum="laser2_restriction_on=0x0,laser2_restriction_off=0x1" descr="" />
-	<field name="laser_restriction"               offset="0xc4.25"  size="0x0.1" access="RO" enum="laser_restriction_on=0x0,laser_restriction_off=0x1" descr="" />
-	<field name="laser2_status"                   offset="0xc4.26"  size="0x0.2" access="RO" enum="laser2_off=0x0,laser2_ramping=0x1,laser2_on=0x2" descr="" />
-	<field name="laser_status"                    offset="0xc4.28"  size="0x0.2" access="RO" enum="laser_off=0x0,laser_ramping=0x1,laser_on=0x2" descr="" />
-	<field name="laser2_enabled"                  offset="0xc4.30"  size="0x0.1" access="RO" enum="laser2_disabled=0x0,laser2_enabled=0x1" descr="" />
-	<field name="laser_enabled"                   offset="0xc4.31"  size="0x0.1" access="RO" enum="laser_disabled=0x0,laser_enabled=0x1" descr="" />
+	<field name="els_laser2_fault_state"          offset="0xc4.10"  size="0x0.3" enum="no_fault=0x0,laser_fiber_contaminated=0x1,laser_APC_fault=0x2,laser_power_exceeded_allowed_range=0x3,laser_power_subceeded_allowed_range=0x4,laser_TEC_control_loop_fault=0x5,laser_ramping_timeout_fault=0x6,laser_power_tuning_fault=0x7" access="RO" descr="" />
+	<field name="els_laser_fault_state"           offset="0xc4.13"  size="0x0.3" enum="no_fault=0x0,laser_fiber_contaminated=0x1,laser_APC_fault=0x2,laser_power_exceeded_allowed_range=0x3,laser_power_subceeded_allowed_range=0x4,laser_TEC_control_loop_fault=0x5,laser_ramping_timeout_fault=0x6,laser_power_tuning_fault=0x7" access="RO" descr="" />
+	<field name="els2_oper_state"                 offset="0xc4.16"  size="0x0.4" enum="laser_init=0x0,laser_active=0x1,laser_active_with_fault=0x2,laser_down=0x3,laser_down_with_fault=0x4" access="RO" descr="" />
+	<field name="els_oper_state"                  offset="0xc4.20"  size="0x0.4" enum="laser_init=0x0,laser_active=0x1,laser_active_with_fault=0x2,laser_down=0x3,laser_down_with_fault=0x4" access="RO" descr="" />
+	<field name="laser2_restriction"              offset="0xc4.24"  size="0x0.1" enum="laser2_restriction_on=0x0,laser2_restriction_off=0x1" access="RO" descr="" />
+	<field name="laser_restriction"               offset="0xc4.25"  size="0x0.1" enum="laser_restriction_on=0x0,laser_restriction_off=0x1" access="RO" descr="" />
+	<field name="laser2_status"                   offset="0xc4.26"  size="0x0.2" enum="laser2_off=0x0,laser2_ramping=0x1,laser2_on=0x2" access="RO" descr="" />
+	<field name="laser_status"                    offset="0xc4.28"  size="0x0.2" enum="laser_off=0x0,laser_ramping=0x1,laser_on=0x2" access="RO" descr="" />
+	<field name="laser2_enabled"                  offset="0xc4.30"  size="0x0.1" enum="laser2_disabled=0x0,laser2_enabled=0x1" access="RO" descr="" />
+	<field name="laser_enabled"                   offset="0xc4.31"  size="0x0.1" enum="laser_disabled=0x0,laser_enabled=0x1" access="RO" descr="" />
 	<field name="module_production_test_revision_lsb" offset="0xc8.0" size="0x4.0" access="RO" descr="" />
 	<field name="module_hw_revision_minor"        offset="0xcc.0"   size="0x0.8" access="RO" descr="" />
 	<field name="module_hw_revision_major"        offset="0xcc.8"   size="0x0.8" access="RO" descr="" />
@@ -3457,42 +3457,42 @@
 </node>
 
 <node name="pddr_operation_info_page_cable_proto_cap_auto_ext" size="0x4.0" attr_is_union="1" is_conditional="1" descr="" >
-	<field name="pddr_cable_cap_eth_ext"          offset="0x0.0"    size="0x4.0" subnode="pddr_cable_cap_eth_ext" access="RW" condition="($(parent).proto_active == Ethernet)" descr="" />
-	<field name="pddr_cable_cap_ib_ext"           offset="0x0.0"    size="0x4.0" subnode="pddr_cable_cap_ib_ext" access="RW" condition="($(parent).proto_active == InfiniBand | ($(parent).proto_active == NVLink AND $(parent).ib_speed_mask_override == 1))" descr="" />
-	<field name="pddr_cable_cap_nvlink_ext"       offset="0x0.0"    size="0x4.0" subnode="pddr_cable_cap_nvlink_ext" access="RW" condition="($(parent).proto_active == NVLink AND $(parent).ib_speed_mask_override == 0)" descr="" />
+	<field name="pddr_cable_cap_eth_ext"          offset="0x0.0"    size="0x4.0" subnode="pddr_cable_cap_eth_ext" condition="($(parent).proto_active == Ethernet)" access="RW" descr="" />
+	<field name="pddr_cable_cap_ib_ext"           offset="0x0.0"    size="0x4.0" subnode="pddr_cable_cap_ib_ext" condition="($(parent).proto_active == InfiniBand | ($(parent).proto_active == NVLink AND $(parent).ib_speed_mask_override == 1))" access="RW" descr="" />
+	<field name="pddr_cable_cap_nvlink_ext"       offset="0x0.0"    size="0x4.0" subnode="pddr_cable_cap_nvlink_ext" condition="($(parent).proto_active == NVLink AND $(parent).ib_speed_mask_override == 0)" access="RW" descr="" />
 </node>
 
 <node name="pddr_operation_info_page_core_to_phy_link_enabled_auto_ext" size="0x4.0" attr_is_union="1" is_conditional="1" descr="" >
-	<field name="pddr_c2p_link_enabled_eth_ext"   offset="0x0.0"    size="0x4.0" subnode="pddr_c2p_link_enabled_eth_ext" access="RW" condition="($(parent).proto_active == Ethernet)" descr="" />
-	<field name="pddr_c2p_link_enabled_ib_ext"    offset="0x0.0"    size="0x4.0" subnode="pddr_c2p_link_enabled_ib_ext" access="RW" condition="($(parent).proto_active == InfiniBand | ($(parent).proto_active == NVLink AND $(parent).ib_speed_mask_override == 1))" descr="" />
-	<field name="pddr_c2p_link_enabled_nvlink_ext" offset="0x0.0"   size="0x4.0" subnode="pddr_c2p_link_enabled_nvlink_ext" access="RW" condition="($(parent).proto_active == NVLink AND $(parent).ib_speed_mask_override == 0)" descr="" />
+	<field name="pddr_c2p_link_enabled_eth_ext"   offset="0x0.0"    size="0x4.0" subnode="pddr_c2p_link_enabled_eth_ext" condition="($(parent).proto_active == Ethernet)" access="RW" descr="" />
+	<field name="pddr_c2p_link_enabled_ib_ext"    offset="0x0.0"    size="0x4.0" subnode="pddr_c2p_link_enabled_ib_ext" condition="($(parent).proto_active == InfiniBand | ($(parent).proto_active == NVLink AND $(parent).ib_speed_mask_override == 1))" access="RW" descr="" />
+	<field name="pddr_c2p_link_enabled_nvlink_ext" offset="0x0.0"   size="0x4.0" subnode="pddr_c2p_link_enabled_nvlink_ext" condition="($(parent).proto_active == NVLink AND $(parent).ib_speed_mask_override == 0)" access="RW" descr="" />
 </node>
 
 <node name="pddr_operation_info_page_ext"         size="0xf8.0" descr="" >
-	<field name="neg_mode_active"                 offset="0x0.16"   size="0x0.4" access="RO" enum="protocol_was_not_negotiated=0x0,MLPN_rev0_negotiated=0x1,CL73_Ethernet_negotiated=0x2,Protocol_according_to_Parallel_detect=0x3,Standard_IB_negotiated=0x4" descr="" />
-	<field name="proto_active"                    offset="0x0.20"   size="0x0.4" access="RO" enum="InfiniBand=0x1,Ethernet=0x4,NVLink=0x8" descr="" />
+	<field name="neg_mode_active"                 offset="0x0.16"   size="0x0.4" enum="protocol_was_not_negotiated=0x0,MLPN_rev0_negotiated=0x1,CL73_Ethernet_negotiated=0x2,Protocol_according_to_Parallel_detect=0x3,Standard_IB_negotiated=0x4" access="RO" descr="" />
+	<field name="proto_active"                    offset="0x0.20"   size="0x0.4" enum="InfiniBand=0x1,Ethernet=0x4,NVLink=0x8" access="RO" descr="" />
 	<field name="resilink_fec_ind"                offset="0x0.28"   size="0x0.1" access="INDEX" descr="" />
 	<field name="ib_speed_mask_override"          offset="0x0.30"   size="0x0.1" access="RO" descr="" />
-	<field name="ib_phy_fsm_state"                offset="0x4.8"    size="0x0.8" access="RO" enum="IB_AN_FSM_DISABLED=0x0,IB_AN_FSM_INITIALY=0x1,IB_AN_FSM_RCVR_CFG=0x2,IB_AN_FSM_CFG_TEST=0x3,IB_AN_FSM_WAIT_RMT_TEST=0x4,IB_AN_FSM_WAIT_CFG_ENHANCED=0x5,IB_AN_FSM_CFG_IDLE=0x6,IB_AN_FSM_LINK_UP=0x7,IB_AN_FSM_POLLING=0x8" descr="" />
+	<field name="ib_phy_fsm_state"                offset="0x4.8"    size="0x0.8" enum="IB_AN_FSM_DISABLED=0x0,IB_AN_FSM_INITIALY=0x1,IB_AN_FSM_RCVR_CFG=0x2,IB_AN_FSM_CFG_TEST=0x3,IB_AN_FSM_WAIT_RMT_TEST=0x4,IB_AN_FSM_WAIT_CFG_ENHANCED=0x5,IB_AN_FSM_CFG_IDLE=0x6,IB_AN_FSM_LINK_UP=0x7,IB_AN_FSM_POLLING=0x8" access="RO" descr="" />
 	<field name="eth_an_fsm_state"                offset="0x4.16"   size="0x0.8" access="RO" descr="" />
-	<field name="phy_mngr_fsm_state"              offset="0x4.24"   size="0x0.8" access="RO" enum="Disabled=0x0,Open_port=0x1,Polling=0x2,Active=0x3,Close_port=0x4,Phy_up=0x5,Sleep=0x6,Rx_disable=0x7,Signal_detect=0x8,Receiver_detect=0x9,Sync_peer=0xa,Negotiation=0xb,Training=0xc,SubFSM_active=0xd,Protocol_Detect=0xe,Unkown=0xf,Reserved=0x10,Waiting_state=0x11" descr="" />
-	<field name="phy_manager_link_enabled"        offset="0x8.0"    size="0x4.0" subnode="pddr_operation_info_page_phy_manager_link_enabled_auto_ext" access="RO" condition="$(parent).proto_active AND $(parent).ib_speed_mask_override" descr="" />
-	<field name="core_to_phy_link_enabled"        offset="0xc.0"    size="0x4.0" subnode="pddr_operation_info_page_core_to_phy_link_enabled_auto_ext" access="RO" condition="$(parent).proto_active AND $(parent).ib_speed_mask_override" descr="" />
-	<field name="cable_proto_cap"                 offset="0x10.0"   size="0x4.0" subnode="pddr_operation_info_page_cable_proto_cap_auto_ext" access="RO" condition="$(parent).proto_active AND $(parent).ib_speed_mask_override" descr="" />
-	<field name="link_active"                     offset="0x14.0"   size="0x4.0" subnode="pddr_operation_info_page_link_active_auto_ext" access="RO" condition="$(parent).proto_active AND $(parent).ib_speed_mask_override" descr="" />
-	<field name="loopback_mode"                   offset="0x18.0"   size="0x0.12" access="RO" enum="No_loopback_active=0x0,Phy_remote_loopback=0x1,Phy_local_loopback=0x2,External_local_loopback=0x4" descr="" />
+	<field name="phy_mngr_fsm_state"              offset="0x4.24"   size="0x0.8" enum="Disabled=0x0,Open_port=0x1,Polling=0x2,Active=0x3,Close_port=0x4,Phy_up=0x5,Sleep=0x6,Rx_disable=0x7,Signal_detect=0x8,Receiver_detect=0x9,Sync_peer=0xa,Negotiation=0xb,Training=0xc,SubFSM_active=0xd,Protocol_Detect=0xe,Unkown=0xf,Reserved=0x10,Waiting_state=0x11" access="RO" descr="" />
+	<field name="phy_manager_link_enabled"        offset="0x8.0"    size="0x4.0" subnode="pddr_operation_info_page_phy_manager_link_enabled_auto_ext" condition="$(parent).proto_active AND $(parent).ib_speed_mask_override" access="RO" descr="" />
+	<field name="core_to_phy_link_enabled"        offset="0xc.0"    size="0x4.0" subnode="pddr_operation_info_page_core_to_phy_link_enabled_auto_ext" condition="$(parent).proto_active AND $(parent).ib_speed_mask_override" access="RO" descr="" />
+	<field name="cable_proto_cap"                 offset="0x10.0"   size="0x4.0" subnode="pddr_operation_info_page_cable_proto_cap_auto_ext" condition="$(parent).proto_active AND $(parent).ib_speed_mask_override" access="RO" descr="" />
+	<field name="link_active"                     offset="0x14.0"   size="0x4.0" subnode="pddr_operation_info_page_link_active_auto_ext" condition="$(parent).proto_active AND $(parent).ib_speed_mask_override" access="RO" descr="" />
+	<field name="loopback_mode"                   offset="0x18.0"   size="0x0.12" enum="No_loopback_active=0x0,Phy_remote_loopback=0x1,Phy_local_loopback=0x2,External_local_loopback=0x4" access="RO" descr="" />
 	<field name="fec_mode_request"                offset="0x1c.0"   size="0x0.16" access="RO" descr="" />
-	<field name="fec_mode_active"                 offset="0x1c.16"  size="0x0.16" access="RO" enum="No_FEC=0x0,Firecode_FEC=0x1,Standard_RS_FEC=0x2,Standard_LL_RS_FEC=0x3,Interleaved_Quad_RS_FEC=0x4,Interleaved_Quad_RS_FEC_PLR=0x5,Interleaved_Standard_RS_FEC=0x6,Standard_RS_KP4_FEC=0x7,Interleaved_Octet_RS_FEC_PLR=0x8,Ethernet_Consortium_LL_50G_RS_FEC=0x9,Interleaved_Ethernet_Consortium_LL_50G_RS_FEC=0xa,Interleaved_Standard_RS_FEC_PLR=0xb,RS_FEC=0xc,LL_FEC=0xd,Ethernet_Consortium_LL_50G_RS_FEC_PLR=0xe,Interleaved_Ethernet_Consortium_LL_50G_RS_FEC_PLR=0xf,Interleaved_Double_RS_Half_KP4_FEC_PLR=0x10,Interleaved_Quad_RS_Half_KP4_FEC_PLR=0x11,Interleaved_Octet_RS_Half_KP4_FEC_PLR=0x12" descr="" />
+	<field name="fec_mode_active"                 offset="0x1c.16"  size="0x0.16" enum="No_FEC=0x0,Firecode_FEC=0x1,Standard_RS_FEC=0x2,Standard_LL_RS_FEC=0x3,Interleaved_Quad_RS_FEC=0x4,Interleaved_Quad_RS_FEC_PLR=0x5,Interleaved_Standard_RS_FEC=0x6,Standard_RS_KP4_FEC=0x7,Interleaved_Octet_RS_FEC_PLR=0x8,Ethernet_Consortium_LL_50G_RS_FEC=0x9,Interleaved_Ethernet_Consortium_LL_50G_RS_FEC=0xa,Interleaved_Standard_RS_FEC_PLR=0xb,RS_FEC=0xc,LL_FEC=0xd,Ethernet_Consortium_LL_50G_RS_FEC_PLR=0xe,Interleaved_Ethernet_Consortium_LL_50G_RS_FEC_PLR=0xf,Interleaved_Double_RS_Half_KP4_FEC_PLR=0x10,Interleaved_Quad_RS_Half_KP4_FEC_PLR=0x11,Interleaved_Octet_RS_Half_KP4_FEC_PLR=0x12" access="RO" descr="" />
 	<field name="eth_100g_fec_support"            offset="0x20.0"   size="0x0.4" access="RO" descr="" />
 	<field name="eth_25g_50g_fec_support"         offset="0x20.4"   size="0x0.4" access="RO" descr="" />
 	<field name="profile_fec_in_use"              offset="0x20.16"  size="0x0.16" access="RO" descr="" />
-	<field name="pd_link_enabled"                 offset="0x24.0"   size="0x4.0" subnode="pddr_operation_info_page_pd_link_enabled_auto_ext" access="RO" condition="$(parent).proto_active AND $(parent).ib_speed_mask_override" descr="" />
-	<field name="phy_hst_link_enabled"            offset="0x28.0"   size="0x4.0" subnode="pddr_operation_info_page_phy_hst_link_enabled_auto_ext" access="RO" condition="$(parent).proto_active AND $(parent).ib_speed_mask_override" descr="" />
+	<field name="pd_link_enabled"                 offset="0x24.0"   size="0x4.0" subnode="pddr_operation_info_page_pd_link_enabled_auto_ext" condition="$(parent).proto_active AND $(parent).ib_speed_mask_override" access="RO" descr="" />
+	<field name="phy_hst_link_enabled"            offset="0x28.0"   size="0x4.0" subnode="pddr_operation_info_page_phy_hst_link_enabled_auto_ext" condition="$(parent).proto_active AND $(parent).ib_speed_mask_override" access="RO" descr="" />
 	<field name="eth_an_link_enabled"             offset="0x2c.0"   size="0x4.0" access="RO" descr="" />
 	<field name="fec_measure_retry_count"         offset="0x30.15"  size="0x0.6" access="RO" descr="" />
-	<field name="link_health"                     offset="0x38.0"   size="0x0.4" access="RO" enum="disabled=0x0,attention=0x1,healthy=0x2,not_monitored=0x3" descr="" />
-	<field name="attention_trigger"               offset="0x38.5"   size="0x0.8" access="RO" enum="N_A=0x0,PLR_Tx_BW_Loss=0x1,Recovery_BW_Loss=0x2,Effective_BER=0x3,symbol_error_count=0x4,Raw_BER=0x5,PLR_Rx_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,Symbol_BER=0x9" descr="" />
-	<field name="attention_trigger_metric"        offset="0x38.13"  size="0x0.7" access="RO" enum="N_A=0x0,metric1=0x1,metric2=0x2,metric3=0x3,metric4=0x4,metric5=0x5,metric6=0x6,metric7=0x7,metric8=0x8,metric9=0x9,metric10=0xa,metric11=0xb,metric12=0xc,metric13=0xd,metric14=0xe,metric15=0xf" descr="" />
+	<field name="link_health"                     offset="0x38.0"   size="0x0.4" enum="disabled=0x0,attention=0x1,healthy=0x2,not_monitored=0x3" access="RO" descr="" />
+	<field name="attention_trigger"               offset="0x38.5"   size="0x0.8" enum="N_A=0x0,PLR_Tx_BW_Loss=0x1,Recovery_BW_Loss=0x2,Effective_BER=0x3,symbol_error_count=0x4,Raw_BER=0x5,PLR_Rx_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,Symbol_BER=0x9" access="RO" descr="" />
+	<field name="attention_trigger_metric"        offset="0x38.13"  size="0x0.7" enum="N_A=0x0,metric1=0x1,metric2=0x2,metric3=0x3,metric4=0x4,metric5=0x5,metric6=0x6,metric7=0x7,metric8=0x8,metric9=0x9,metric10=0xa,metric11=0xb,metric12=0xc,metric13=0xd,metric14=0xe,metric15=0xf" access="RO" descr="" />
 	<field name="link_health_config_changed"      offset="0x38.20"  size="0x0.1" access="RO" descr="" />
 	<field name="local_host_class"                offset="0x3c.0"   size="0x0.3" access="RO" descr="" />
 	<field name="remote_host_class"               offset="0x3c.4"   size="0x0.3" access="RO" descr="" />
@@ -3500,26 +3500,26 @@
 </node>
 
 <node name="pddr_operation_info_page_link_active_auto_ext" size="0x4.0" attr_is_union="1" is_conditional="1" descr="" >
-	<field name="pddr_link_active_eth_ext"        offset="0x0.0"    size="0x4.0" subnode="pddr_link_active_eth_ext" access="RW" condition="($(parent).proto_active == Ethernet)" descr="" />
-	<field name="pddr_link_active_ib_ext"         offset="0x0.0"    size="0x4.0" subnode="pddr_link_active_ib_ext" access="RW" condition="($(parent).proto_active == InfiniBand | ($(parent).proto_active == NVLink AND $(parent).ib_speed_mask_override == 1))" descr="" />
-	<field name="pddr_link_active_nvlink_ext"     offset="0x0.0"    size="0x4.0" subnode="pddr_link_active_nvlink_ext" access="RW" condition="($(parent).proto_active == NVLink AND $(parent).ib_speed_mask_override == 0)" descr="" />
+	<field name="pddr_link_active_eth_ext"        offset="0x0.0"    size="0x4.0" subnode="pddr_link_active_eth_ext" condition="($(parent).proto_active == Ethernet)" access="RW" descr="" />
+	<field name="pddr_link_active_ib_ext"         offset="0x0.0"    size="0x4.0" subnode="pddr_link_active_ib_ext" condition="($(parent).proto_active == InfiniBand | ($(parent).proto_active == NVLink AND $(parent).ib_speed_mask_override == 1))" access="RW" descr="" />
+	<field name="pddr_link_active_nvlink_ext"     offset="0x0.0"    size="0x4.0" subnode="pddr_link_active_nvlink_ext" condition="($(parent).proto_active == NVLink AND $(parent).ib_speed_mask_override == 0)" access="RW" descr="" />
 </node>
 
 <node name="pddr_operation_info_page_pd_link_enabled_auto_ext" size="0x4.0" attr_is_union="1" is_conditional="1" descr="" >
-	<field name="pd_link_eth_enabled_ext"         offset="0x0.0"    size="0x4.0" subnode="pd_link_eth_enabled_ext" access="RW" condition="($(parent).proto_active == Ethernet)" descr="" />
-	<field name="pd_link_ib_enabled_ext"          offset="0x0.0"    size="0x4.0" subnode="pd_link_ib_enabled_ext" access="RW" condition="($(parent).proto_active == InfiniBand | ($(parent).proto_active == NVLink AND $(parent).ib_speed_mask_override == 1))" descr="" />
+	<field name="pd_link_eth_enabled_ext"         offset="0x0.0"    size="0x4.0" subnode="pd_link_eth_enabled_ext" condition="($(parent).proto_active == Ethernet)" access="RW" descr="" />
+	<field name="pd_link_ib_enabled_ext"          offset="0x0.0"    size="0x4.0" subnode="pd_link_ib_enabled_ext" condition="($(parent).proto_active == InfiniBand | ($(parent).proto_active == NVLink AND $(parent).ib_speed_mask_override == 1))" access="RW" descr="" />
 </node>
 
 <node name="pddr_operation_info_page_phy_hst_link_enabled_auto_ext" size="0x4.0" attr_is_union="1" is_conditional="1" descr="" >
-	<field name="hst_link_eth_enabled_ext"        offset="0x0.0"    size="0x4.0" subnode="hst_link_eth_enabled_ext" access="RW" condition="($(parent).proto_active == Ethernet)" descr="" />
-	<field name="hst_link_ib_enabled_ext"         offset="0x0.0"    size="0x4.0" subnode="hst_link_ib_enabled_ext" access="RW" condition="($(parent).proto_active == InfiniBand | ($(parent).proto_active == NVLink AND $(parent).ib_speed_mask_override == 1))" descr="" />
-	<field name="hst_link_nvlink_enabled_ext"     offset="0x0.0"    size="0x4.0" subnode="hst_link_nvlink_enabled_ext" access="RW" condition="($(parent).proto_active == NVLink AND $(parent).ib_speed_mask_override == 0)" descr="" />
+	<field name="hst_link_eth_enabled_ext"        offset="0x0.0"    size="0x4.0" subnode="hst_link_eth_enabled_ext" condition="($(parent).proto_active == Ethernet)" access="RW" descr="" />
+	<field name="hst_link_ib_enabled_ext"         offset="0x0.0"    size="0x4.0" subnode="hst_link_ib_enabled_ext" condition="($(parent).proto_active == InfiniBand | ($(parent).proto_active == NVLink AND $(parent).ib_speed_mask_override == 1))" access="RW" descr="" />
+	<field name="hst_link_nvlink_enabled_ext"     offset="0x0.0"    size="0x4.0" subnode="hst_link_nvlink_enabled_ext" condition="($(parent).proto_active == NVLink AND $(parent).ib_speed_mask_override == 0)" access="RW" descr="" />
 </node>
 
 <node name="pddr_operation_info_page_phy_manager_link_enabled_auto_ext" size="0x4.0" attr_is_union="1" is_conditional="1" descr="" >
-	<field name="pddr_phy_manager_link_enabled_eth_ext" offset="0x0.0" size="0x4.0" subnode="pddr_phy_manager_link_enabled_eth_ext" access="RW" condition="($(parent).proto_active == Ethernet)" descr="" />
-	<field name="pddr_phy_manager_link_enabled_ib_ext" offset="0x0.0" size="0x4.0" subnode="pddr_phy_manager_link_enabled_ib_ext" access="RW" condition="($(parent).proto_active == InfiniBand | ($(parent).proto_active == NVLink AND $(parent).ib_speed_mask_override == 1))" descr="" />
-	<field name="pddr_phy_manager_link_enabled_nvlink_ext" offset="0x0.0" size="0x4.0" subnode="pddr_phy_manager_link_enabled_nvlink_ext" access="RW" condition="($(parent).proto_active == NVLink AND $(parent).ib_speed_mask_override == 0)" descr="" />
+	<field name="pddr_phy_manager_link_enabled_eth_ext" offset="0x0.0" size="0x4.0" subnode="pddr_phy_manager_link_enabled_eth_ext" condition="($(parent).proto_active == Ethernet)" access="RW" descr="" />
+	<field name="pddr_phy_manager_link_enabled_ib_ext" offset="0x0.0" size="0x4.0" subnode="pddr_phy_manager_link_enabled_ib_ext" condition="($(parent).proto_active == InfiniBand | ($(parent).proto_active == NVLink AND $(parent).ib_speed_mask_override == 1))" access="RW" descr="" />
+	<field name="pddr_phy_manager_link_enabled_nvlink_ext" offset="0x0.0" size="0x4.0" subnode="pddr_phy_manager_link_enabled_nvlink_ext" condition="($(parent).proto_active == NVLink AND $(parent).ib_speed_mask_override == 0)" access="RW" descr="" />
 </node>
 
 <node name="pddr_phy_info_page_ext"               size="0xf8.0" descr="" >
@@ -3530,13 +3530,13 @@
 	<field name="ib_revision"                     offset="0x4.8"    size="0x0.8" access="RO" descr="" />
 	<field name="num_of_negotiation_attempts"     offset="0x4.16"   size="0x0.16" access="RO" descr="" />
 	<field name="phy_manager_disable_mask"        offset="0x8.0"    size="0x0.24" access="RO" descr="" />
-	<field name="hw_link_phy_state"               offset="0x8.24"   size="0x0.8" access="RO" enum="sleeping_delay=0x10,sleeping_quiet=0x11,polling_active=0x20,polling_quiet=0x21,disable=0x30,update_retimer=0x31,config_debounce=0x40,config_receiver=0x41,config_wait_remote=0x42,config_tx_reverse_lanes=0x43,config_enhanced=0x44,config_test=0x45,confg_wait_remote_test=0x46,config_wait_cfg_enhanced=0x47,config_idle=0x48,linkup=0x50,Linkup_Tx_Idle=0x51,Linkup_Tx_Empty=0x52,recover_retrain=0x60,recover_wait_remote=0x61,recover_idle=0x62,Local_down_cmd=0x63,Remote_down_cmd=0x64,uphy_recovery_send_ts1=0x65,uphy_recovery_send_pam2=0x66,uphy_recovery_send_pam4=0x67,uphy_recovery_peq=0x68,test=0x70,Force_send_ts1=0x80,Force_send_ts2=0x90,Force_Sent_Idle=0xa0,Force_send_ts_Mlnx=0xb0,Force_send_ts3=0xc0,Force_LinkUp=0xd0,Go_To_Quiet=0xe0,Retimer_Align=0xe1,Quiet_Entry=0xe2,Quiet=0xe3,Wake=0xe4,Wake_Tx_Sleep0=0xe5,Send_Announce=0xe6,Tx_HS=0xe7,Wait_For_Cdr_Lock=0xe8" descr="" />
+	<field name="hw_link_phy_state"               offset="0x8.24"   size="0x0.8" enum="sleeping_delay=0x10,sleeping_quiet=0x11,polling_active=0x20,polling_quiet=0x21,disable=0x30,update_retimer=0x31,config_debounce=0x40,config_receiver=0x41,config_wait_remote=0x42,config_tx_reverse_lanes=0x43,config_enhanced=0x44,config_test=0x45,confg_wait_remote_test=0x46,config_wait_cfg_enhanced=0x47,config_idle=0x48,linkup=0x50,Linkup_Tx_Idle=0x51,Linkup_Tx_Empty=0x52,recover_retrain=0x60,recover_wait_remote=0x61,recover_idle=0x62,Local_down_cmd=0x63,Remote_down_cmd=0x64,uphy_recovery_send_ts1=0x65,uphy_recovery_send_pam2=0x66,uphy_recovery_send_pam4=0x67,uphy_recovery_peq=0x68,test=0x70,Force_send_ts1=0x80,Force_send_ts2=0x90,Force_Sent_Idle=0xa0,Force_send_ts_Mlnx=0xb0,Force_send_ts3=0xc0,Force_LinkUp=0xd0,Go_To_Quiet=0xe0,Retimer_Align=0xe1,Quiet_Entry=0xe2,Quiet=0xe3,Wake=0xe4,Wake_Tx_Sleep0=0xe5,Send_Announce=0xe6,Tx_HS=0xe7,Wait_For_Cdr_Lock=0xe8" access="RO" descr="" />
 	<field name="pcs_phy_state"                   offset="0xc.0"    size="0x4.0" access="RO" descr="" />
 	<field name="lp_proto_enabled"                offset="0x10.0"   size="0x4.0" access="RO" descr="" />
 	<field name="lp_fec_mode_request"             offset="0x14.0"   size="0x0.16" access="RO" descr="" />
 	<field name="lp_fec_mode_support"             offset="0x14.16"  size="0x0.16" access="RO" descr="" />
 	<field name="ib_last_link_down_reason"        offset="0x18.0"   size="0x4.0" access="RO" descr="" />
-	<field name="eth_last_link_down_lane"         offset="0x1c.24"  size="0x4.0" access="RO" high_bound="3" low_bound="0" descr="" />
+	<field name="eth_last_link_down_lane"         offset="0x1c.24"  size="0x4.0" low_bound="0" high_bound="3" access="RO" descr="" />
 	<field name="speed_deg_db"                    offset="0x24.0"   size="0x4.0" access="RO" descr="" />
 	<field name="degrade_grade_lane0"             offset="0x28.0"   size="0x0.24" access="RO" descr="" />
 	<field name="degrade_grade_lane1"             offset="0x2c.0"   size="0x0.24" access="RO" descr="" />
@@ -3547,14 +3547,14 @@
 	<field name="num_of_presets_tested_lane5"     offset="0x38.16"  size="0x0.5" access="RO" descr="" />
 	<field name="num_of_presets_tested_lane4"     offset="0x38.24"  size="0x0.5" access="RO" descr="" />
 	<field name="kr_startup_debug_indications_5"  offset="0x3c.0"   size="0x0.16" access="RO" descr="" />
-	<field name="kr_startup_debug_indications_4"  offset="0x3c.16"  size="0x0.16" access="RO" enum="Local_frame_lock=0x1,Remote_frame_lock=0x2,Local_Frame_lock_timer_expired=0x4,Remote_Frame_lock_timer_expired=0x8,Local_receiver_ready=0x10,Remote_receiver_ready=0x20,max_wait_timer_expired=0x40,Wait_timer_done=0x80,Hold_off_timer_expired=0x100,link_fail_inhibit_timer_expired=0x200" descr="" />
+	<field name="kr_startup_debug_indications_4"  offset="0x3c.16"  size="0x0.16" enum="Local_frame_lock=0x1,Remote_frame_lock=0x2,Local_Frame_lock_timer_expired=0x4,Remote_Frame_lock_timer_expired=0x8,Local_receiver_ready=0x10,Remote_receiver_ready=0x20,max_wait_timer_expired=0x40,Wait_timer_done=0x80,Hold_off_timer_expired=0x100,link_fail_inhibit_timer_expired=0x200" access="RO" descr="" />
 	<field name="kr_startup_debug_indications_7"  offset="0x40.0"   size="0x0.16" access="RO" descr="" />
-	<field name="kr_startup_debug_indications_6"  offset="0x40.16"  size="0x0.16" access="RO" enum="Local_frame_lock=0x1,Remote_frame_lock=0x2,Local_Frame_lock_timer_expired=0x4,Remote_Frame_lock_timer_expired=0x8,Local_receiver_ready=0x10,Remote_receiver_ready=0x20,max_wait_timer_expired=0x40,Wait_timer_done=0x80,Hold_off_timer_expired=0x100,link_fail_inhibit_timer_expired=0x200" descr="" />
+	<field name="kr_startup_debug_indications_6"  offset="0x40.16"  size="0x0.16" enum="Local_frame_lock=0x1,Remote_frame_lock=0x2,Local_Frame_lock_timer_expired=0x4,Remote_Frame_lock_timer_expired=0x8,Local_receiver_ready=0x10,Remote_receiver_ready=0x20,max_wait_timer_expired=0x40,Wait_timer_done=0x80,Hold_off_timer_expired=0x100,link_fail_inhibit_timer_expired=0x200" access="RO" descr="" />
 	<field name="num_of_presets_tested_lane3"     offset="0x44.0"   size="0x0.5" access="RO" descr="" />
 	<field name="num_of_presets_tested_lane2"     offset="0x44.8"   size="0x0.5" access="RO" descr="" />
 	<field name="num_of_presets_tested_lane1"     offset="0x44.16"  size="0x0.5" access="RO" descr="" />
 	<field name="num_of_presets_tested_lane0"     offset="0x44.24"  size="0x0.5" access="RO" descr="" />
-	<field name="kr_startup_fsm_lane"             offset="0x48.24"  size="0x8.0" access="RO" enum="KR_FSM_INITIALIZE=0x0,KR_FSM_SEND_TRAINING=0x1,KR_FSM_TRAIN_LOCAL_TX=0x2,KR_FSM_TRAIN_LOCAL_RX=0x3,KR_FSM_TRAIN_REMOTE=0x4,KR_FSM_LINK_READY=0x5,KR_FSM_SEND_DATA=0x6,KR_FSM_NVLT=0x7,KR_ABORT=0x8,KR_TIMEOUT=0x9,KR_FSM_IN_IDLE=0xa" high_bound="7" low_bound="0" descr="" />
+	<field name="kr_startup_fsm_lane"             offset="0x48.24"  size="0x8.0" enum="KR_FSM_INITIALIZE=0x0,KR_FSM_SEND_TRAINING=0x1,KR_FSM_TRAIN_LOCAL_TX=0x2,KR_FSM_TRAIN_LOCAL_RX=0x3,KR_FSM_TRAIN_REMOTE=0x4,KR_FSM_LINK_READY=0x5,KR_FSM_SEND_DATA=0x6,KR_FSM_NVLT=0x7,KR_ABORT=0x8,KR_TIMEOUT=0x9,KR_FSM_IN_IDLE=0xa" low_bound="0" high_bound="7" access="RO" descr="" />
 	<field name="eth_an_debug_indication"         offset="0x50.0"   size="0x4.0" access="RO" descr="" />
 	<field name="ib_phy_fsm_state_trace"          offset="0x54.0"   size="0x0.16" access="RO" descr="" />
 	<field name="rounds_waited_for_peer_to_end_test" offset="0x54.16" size="0x0.5" access="RO" descr="" />
@@ -3563,10 +3563,10 @@
 	<field name="fall_from_cfg_idle_cnt"          offset="0x54.26"  size="0x0.3" access="RO" descr="" />
 	<field name="cdr_not_locked_cnt"              offset="0x54.29"  size="0x0.3" access="RO" descr="" />
 	<field name="kr_startup_debug_indications_1"  offset="0x58.0"   size="0x0.16" access="RO" descr="" />
-	<field name="kr_startup_debug_indications_0"  offset="0x58.16"  size="0x0.16" access="RO" enum="Local_frame_lock=0x1,Remote_frame_lock=0x2,Local_Frame_lock_timer_expired=0x4,Remote_Frame_lock_timer_expired=0x8,Local_receiver_ready=0x10,Remote_receiver_ready=0x20,max_wait_timer_expired=0x40,Wait_timer_done=0x80,Hold_off_timer_expired=0x100,link_fail_inhibit_timer_expired=0x200" descr="" />
+	<field name="kr_startup_debug_indications_0"  offset="0x58.16"  size="0x0.16" enum="Local_frame_lock=0x1,Remote_frame_lock=0x2,Local_Frame_lock_timer_expired=0x4,Remote_Frame_lock_timer_expired=0x8,Local_receiver_ready=0x10,Remote_receiver_ready=0x20,max_wait_timer_expired=0x40,Wait_timer_done=0x80,Hold_off_timer_expired=0x100,link_fail_inhibit_timer_expired=0x200" access="RO" descr="" />
 	<field name="kr_startup_debug_indications_3"  offset="0x5c.0"   size="0x0.16" access="RO" descr="" />
-	<field name="kr_startup_debug_indications_2"  offset="0x5c.16"  size="0x0.16" access="RO" enum="Local_frame_lock=0x1,Remote_frame_lock=0x2,Local_Frame_lock_timer_expired=0x4,Remote_Frame_lock_timer_expired=0x8,Local_receiver_ready=0x10,Remote_receiver_ready=0x20,max_wait_timer_expired=0x40,Wait_timer_done=0x80,Hold_off_timer_expired=0x100,link_fail_inhibit_timer_expired=0x200" descr="" />
-	<field name="tx_tuning_stages_lane"           offset="0x60.28"  size="0x4.0" access="RO" enum="Single_preset_stage=0x1,multiple_preset_stage=0x2,LMS=0x4" high_bound="7" low_bound="0" descr="" />
+	<field name="kr_startup_debug_indications_2"  offset="0x5c.16"  size="0x0.16" enum="Local_frame_lock=0x1,Remote_frame_lock=0x2,Local_Frame_lock_timer_expired=0x4,Remote_Frame_lock_timer_expired=0x8,Local_receiver_ready=0x10,Remote_receiver_ready=0x20,max_wait_timer_expired=0x40,Wait_timer_done=0x80,Hold_off_timer_expired=0x100,link_fail_inhibit_timer_expired=0x200" access="RO" descr="" />
+	<field name="tx_tuning_stages_lane"           offset="0x60.28"  size="0x4.0" enum="Single_preset_stage=0x1,multiple_preset_stage=0x2,LMS=0x4" low_bound="0" high_bound="7" access="RO" descr="" />
 	<field name="plu_tx_pwrup"                    offset="0x64.0"   size="0x0.8" access="RO" descr="" />
 	<field name="plu_rx_pwrup"                    offset="0x64.8"   size="0x0.8" access="RO" descr="" />
 	<field name="plu_tx_polarity"                 offset="0x64.16"  size="0x0.8" access="RO" descr="" />
@@ -3577,11 +3577,11 @@
 	<field name="plu_tx_speed"                    offset="0x68.8"   size="0x0.4" access="RO" descr="" />
 	<field name="plu_rx_speed"                    offset="0x68.12"  size="0x0.4" access="RO" descr="" />
 	<field name="signal_detected"                 offset="0x68.24"  size="0x0.8" access="RO" descr="" />
-	<field name="stamping_reason"                 offset="0x6c.0"   size="0x4.0" access="RO" enum="com_codes_is_zero=0x1,rx_cdr_check_force_mode=0x2,com_code_compliance=0x4,eth_56g_stamped=0x8,non_mlx_qsfp_transceiver=0x10,non_mlx_sfp_transceiver=0x20,ib_comp_codes=0x40,edr_comp=0x80,fdr_comp=0x100" descr="" />
+	<field name="stamping_reason"                 offset="0x6c.0"   size="0x4.0" enum="com_codes_is_zero=0x1,rx_cdr_check_force_mode=0x2,com_code_compliance=0x4,eth_56g_stamped=0x8,non_mlx_qsfp_transceiver=0x10,non_mlx_sfp_transceiver=0x20,ib_comp_codes=0x40,edr_comp=0x80,fdr_comp=0x100" access="RO" descr="" />
 	<field name="kr_frame_lock_tuning_failure_events_count" offset="0x70.0" size="0x4.0" access="RO" descr="" />
 	<field name="kr_full_tuning_failure_count"    offset="0x74.0"   size="0x4.0" access="RO" descr="" />
-	<field name="pm_debug_indication"             offset="0x78.0"   size="0x0.16" access="RO" enum="phy_test_mode=0x1,force_mode_en=0x2" descr="" />
-	<field name="ib_debug_indication"             offset="0x78.16"  size="0x0.16" access="RO" enum="cause_plr_tx_max_outstanding_cells=0x1" descr="" />
+	<field name="pm_debug_indication"             offset="0x78.0"   size="0x0.16" enum="phy_test_mode=0x1,force_mode_en=0x2" access="RO" descr="" />
+	<field name="ib_debug_indication"             offset="0x78.16"  size="0x0.16" enum="cause_plr_tx_max_outstanding_cells=0x1" access="RO" descr="" />
 	<field name="pm_catastrophic_enum"            offset="0x7c.0"   size="0x0.7" access="RO" descr="" />
 	<field name="pm_cat_val"                      offset="0x7c.7"   size="0x0.1" access="RO" descr="" />
 	<field name="an_catastrophic_enum"            offset="0x7c.8"   size="0x0.7" access="RO" descr="" />
@@ -3590,13 +3590,13 @@
 	<field name="hst_cat_val"                     offset="0x7c.23"  size="0x0.1" access="RO" descr="" />
 	<field name="pd_catastrophic_enum"            offset="0x7c.24"  size="0x0.7" access="RO" descr="" />
 	<field name="pd_cat_val"                      offset="0x7c.31"  size="0x0.1" access="RO" descr="" />
-	<field name="pd_debug_indication"             offset="0x80.0"   size="0x4.0" access="RO" enum="speed_change_high_speed_module=0x1,False_positive_signal_detect=0x2,Nv2nv_force=0x4,bad_kr_mask=0x8,kr_mlx_peer=0x10,entered_signal_detect=0x20,entered_rate_config=0x40,entered_activate_sunfsm=0x80,entered_done=0x100,entered_subfsm_fail=0x200" descr="" />
+	<field name="pd_debug_indication"             offset="0x80.0"   size="0x4.0" enum="speed_change_high_speed_module=0x1,False_positive_signal_detect=0x2,Nv2nv_force=0x4,bad_kr_mask=0x8,kr_mlx_peer=0x10,entered_signal_detect=0x20,entered_rate_config=0x40,entered_activate_sunfsm=0x80,entered_done=0x100,entered_subfsm_fail=0x200" access="RO" descr="" />
 	<field name="pd_count"                        offset="0x84.0"   size="0x0.6" access="RO" descr="" />
 	<field name="fp_signal_detect_count"          offset="0x84.8"   size="0x0.6" access="RO" descr="" />
 	<field name="hst_mismatch_reason"             offset="0x84.16"  size="0x0.2" access="RO" descr="" />
 	<field name="psi_collision2"                  offset="0x84.22"  size="0x0.5" access="RO" descr="" />
 	<field name="psi_collision1"                  offset="0x84.27"  size="0x0.5" access="RO" descr="" />
-	<field name="nlpn_debug_ind_mask"             offset="0x88.0"   size="0x0.8" access="RO" enum="nonce_match_fail=0x1,timeout=0x2,hs_neg=0x4,dme_neg=0x8" descr="" />
+	<field name="nlpn_debug_ind_mask"             offset="0x88.0"   size="0x0.8" enum="nonce_match_fail=0x1,timeout=0x2,hs_neg=0x4,dme_neg=0x8" access="RO" descr="" />
 	<field name="phy2mod_speed_req"               offset="0x8c.0"   size="0x4.0" access="RO" descr="" />
 	<field name="phy2mod_deactivate_lanes"        offset="0x90.0"   size="0x0.8" access="RO" descr="" />
 	<field name="phy2mod_ack_lanes"               offset="0x90.8"   size="0x0.8" access="RO" descr="" />
@@ -3625,7 +3625,7 @@
 	<field name="plr_rtt_ndr_4x_ell_threshold"    offset="0xa0.16"  size="0x0.16" access="RO" descr="" />
 	<field name="plr_rtt_xdr_1x_ell_threshold"    offset="0xa4.0"   size="0x0.16" access="RO" descr="" />
 	<field name="plr_rtt_xdr_2x_kp4_threshold"    offset="0xa4.16"  size="0x0.16" access="RO" descr="" />
-	<field name="nv_link_generation"              offset="0xa8.0"   size="0x0.5" access="RO" enum="nv_link_5=0x0,nv_link_6=0x1,nv_link_7=0x2,nv_link_8=0x3" descr="" />
+	<field name="nv_link_generation"              offset="0xa8.0"   size="0x0.5" enum="nv_link_5=0x0,nv_link_6=0x1,nv_link_7=0x2,nv_link_8=0x3" access="RO" descr="" />
 	<field name="plr_rtt_xdr_2x_ell_threshold"    offset="0xa8.16"  size="0x0.16" access="RO" descr="" />
 	<field name="logic_tx_polarity"               offset="0xbc.16"  size="0x0.8" access="RO" descr="" />
 	<field name="apsu_oper"                       offset="0xcc.0"   size="0x0.2" access="RO" descr="" />
@@ -3649,39 +3649,39 @@
 </node>
 
 <node name="pddr_reg_ext"                         size="0x100.0" descr="" >
-	<field name="port_type"                       offset="0x0.4"    size="0x0.4" access="INDEX" enum="Network_port=0x0,Near_End_Port=0x1,Internal_IC_LR_Port=0x2,Far_End_Port=0x3" descr="" />
+	<field name="port_type"                       offset="0x0.4"    size="0x0.4" enum="Network_port=0x0,Near_End_Port=0x1,Internal_IC_LR_Port=0x2,Far_End_Port=0x3" access="INDEX" descr="" />
 	<field name="plane_ind"                       offset="0x0.8"    size="0x0.4" access="INDEX" descr="" />
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
-	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" enum="Local_port_number=0x0,IB_port_number=0x1,Out_of_band_or_PCI=0x3" descr="" />
+	<field name="pnat"                            offset="0x0.14"   size="0x0.2" enum="Local_port_number=0x0,IB_port_number=0x1,Out_of_band_or_PCI=0x3" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
-	<field name="module_ind_type"                 offset="0x0.24"   size="0x0.2" access="INDEX" enum="CPO_or_pluggable_modules=0x0,OE=0x1,ELS=0x2" descr="" />
-	<field name="page_select"                     offset="0x4.0"    size="0x0.8" access="INDEX" enum="Operational_info_page=0x0,Troubleshooting_info_page=0x1,Phy_info_page=0x2,Module_info_page=0x3,link_down_info=0x6,Link_up_info=0x8,Module_latched_flag_info_page=0x9,link_partner_info_page=0xb,cpo_module_info_page=0xe,link_health_fec_measure_info_page=0xf,APSU_info_page=0x10" descr="" />
-	<field name="module_info_ext"                 offset="0x4.29"   size="0x0.2" access="OP" enum="dbm=0x0,uW=0x1" descr="" />
-	<field name="page_data"                       offset="0x8.0"    size="0xf8.0" subnode="pddr_reg_page_data_auto_ext" access="RO" union_selector="$(parent).page_select" descr="" />
+	<field name="module_ind_type"                 offset="0x0.24"   size="0x0.2" enum="CPO_or_pluggable_modules=0x0,OE=0x1,ELS=0x2" access="INDEX" descr="" />
+	<field name="page_select"                     offset="0x4.0"    size="0x0.8" enum="Operational_info_page=0x0,Troubleshooting_info_page=0x1,Phy_info_page=0x2,Module_info_page=0x3,link_down_info=0x6,Link_up_info=0x8,Module_latched_flag_info_page=0x9,link_partner_info_page=0xb,cpo_module_info_page=0xe,link_health_fec_measure_info_page=0xf,APSU_info_page=0x10" access="INDEX" descr="" />
+	<field name="module_info_ext"                 offset="0x4.29"   size="0x0.2" enum="dbm=0x0,uW=0x1" access="OP" descr="" />
+	<field name="page_data"                       offset="0x8.0"    size="0xf8.0" subnode="pddr_reg_page_data_auto_ext" union_selector="$(parent).page_select" access="RO" descr="" />
 </node>
 
 <node name="pddr_reg_page_data_auto_ext"          size="0xf8.0" attr_is_union="1" descr="" >
-	<field name="module_latched_flag_info_ext"    offset="0x0.0"    size="0x50.0" subnode="module_latched_flag_info_ext" access="RW" selected_by="Module_latched_flag_info_page" descr="" />
-	<field name="pddr_apsu_info_page_ext"         offset="0x0.0"    size="0xf8.0" subnode="pddr_apsu_info_page_ext" access="RW" selected_by="APSU_info_page" descr="" />
-	<field name="pddr_cpo_module_page_ext"        offset="0x0.0"    size="0xa8.0" subnode="pddr_cpo_module_page_ext" access="RW" selected_by="cpo_module_info_page" descr="" />
-	<field name="pddr_link_down_info_page_ext"    offset="0x0.0"    size="0xf4.0" subnode="pddr_link_down_info_page_ext" access="RW" selected_by="link_down_info" descr="" />
-	<field name="pddr_link_health_page_ext"       offset="0x0.0"    size="0xb0.0" subnode="pddr_link_health_page_ext" access="RW" selected_by="link_health_fec_measure_info_page" descr="" />
-	<field name="pddr_link_partner_info_ext"      offset="0x0.0"    size="0x30.0" subnode="pddr_link_partner_info_ext" access="RW" selected_by="link_partner_info_page" descr="" />
-	<field name="pddr_link_up_info_page_ext"      offset="0x0.0"    size="0xf8.0" subnode="pddr_link_up_info_page_ext" access="RW" selected_by="Link_up_info" descr="" />
-	<field name="pddr_module_info_ext"            offset="0x0.0"    size="0xd0.0" subnode="pddr_module_info_ext" access="RW" selected_by="Module_info_page" descr="" />
-	<field name="pddr_operation_info_page_ext"    offset="0x0.0"    size="0xf8.0" subnode="pddr_operation_info_page_ext" access="RW" selected_by="Operational_info_page" descr="" />
-	<field name="pddr_phy_info_page_ext"          offset="0x0.0"    size="0xf8.0" subnode="pddr_phy_info_page_ext" access="RW" selected_by="Phy_info_page" descr="" />
-	<field name="pddr_troubleshooting_page_ext"   offset="0x0.0"    size="0xf8.0" subnode="pddr_troubleshooting_page_ext" access="RW" selected_by="Troubleshooting_info_page" descr="" />
+	<field name="module_latched_flag_info_ext"    offset="0x0.0"    size="0x50.0" subnode="module_latched_flag_info_ext" selected_by="Module_latched_flag_info_page" access="RW" descr="" />
+	<field name="pddr_apsu_info_page_ext"         offset="0x0.0"    size="0xf8.0" subnode="pddr_apsu_info_page_ext" selected_by="APSU_info_page" access="RW" descr="" />
+	<field name="pddr_cpo_module_page_ext"        offset="0x0.0"    size="0xa8.0" subnode="pddr_cpo_module_page_ext" selected_by="cpo_module_info_page" access="RW" descr="" />
+	<field name="pddr_link_down_info_page_ext"    offset="0x0.0"    size="0xf4.0" subnode="pddr_link_down_info_page_ext" selected_by="link_down_info" access="RW" descr="" />
+	<field name="pddr_link_health_page_ext"       offset="0x0.0"    size="0xb0.0" subnode="pddr_link_health_page_ext" selected_by="link_health_fec_measure_info_page" access="RW" descr="" />
+	<field name="pddr_link_partner_info_ext"      offset="0x0.0"    size="0x30.0" subnode="pddr_link_partner_info_ext" selected_by="link_partner_info_page" access="RW" descr="" />
+	<field name="pddr_link_up_info_page_ext"      offset="0x0.0"    size="0xf8.0" subnode="pddr_link_up_info_page_ext" selected_by="Link_up_info" access="RW" descr="" />
+	<field name="pddr_module_info_ext"            offset="0x0.0"    size="0xd0.0" subnode="pddr_module_info_ext" selected_by="Module_info_page" access="RW" descr="" />
+	<field name="pddr_operation_info_page_ext"    offset="0x0.0"    size="0xf8.0" subnode="pddr_operation_info_page_ext" selected_by="Operational_info_page" access="RW" descr="" />
+	<field name="pddr_phy_info_page_ext"          offset="0x0.0"    size="0xf8.0" subnode="pddr_phy_info_page_ext" selected_by="Phy_info_page" access="RW" descr="" />
+	<field name="pddr_troubleshooting_page_ext"   offset="0x0.0"    size="0xf8.0" subnode="pddr_troubleshooting_page_ext" selected_by="Troubleshooting_info_page" access="RW" descr="" />
 </node>
 
 <node name="pddr_troubleshooting_page_ext"        size="0xf8.0" descr="" >
-	<field name="group_opcode"                    offset="0x0.0"    size="0x0.16" access="INDEX" enum="Monitor_opcodes=0x0" descr="" />
-	<field name="status_opcode"                   offset="0x4.0"    size="0x4.0" subnode="pddr_troubleshooting_page_status_opcode_auto_ext" access="RO" union_selector="$(parent).group_opcode" descr="" />
-	<field name="status_message"                  offset="0xc.0"    size="0xec.0" access="RO" high_bound="58" low_bound="0" descr="" />
+	<field name="group_opcode"                    offset="0x0.0"    size="0x0.16" enum="Monitor_opcodes=0x0" access="INDEX" descr="" />
+	<field name="status_opcode"                   offset="0x4.0"    size="0x4.0" subnode="pddr_troubleshooting_page_status_opcode_auto_ext" union_selector="$(parent).group_opcode" access="RO" descr="" />
+	<field name="status_message"                  offset="0xc.0"    size="0xec.0" low_bound="0" high_bound="58" access="RO" descr="" />
 </node>
 
 <node name="pddr_troubleshooting_page_status_opcode_auto_ext" size="0x4.0" attr_is_union="1" descr="" >
-	<field name="pddr_monitor_opcode_ext"         offset="0x0.0"    size="0x4.0" subnode="pddr_monitor_opcode_ext" access="RW" selected_by="Monitor_opcodes" descr="" />
+	<field name="pddr_monitor_opcode_ext"         offset="0x0.0"    size="0x4.0" subnode="pddr_monitor_opcode_ext" selected_by="Monitor_opcodes" access="RW" descr="" />
 </node>
 
 <node name="pedcc_data_collection_configuration_ext" size="0xc.0" descr="" >
@@ -3689,10 +3689,10 @@
 </node>
 
 <node name="pedcc_events_data_groups_ext"         size="0x58.0" descr="" >
-	<field name="event_bitmask_cap"               offset="0x0.0"    size="0x20.0" access="RO" high_bound="7" low_bound="0" descr="" />
-	<field name="event_bitmask_admin"             offset="0x20.0"   size="0x20.0" access="RW" high_bound="7" low_bound="0" descr="" />
-	<field name="data_group_bitmask_cap"          offset="0x40.0"   size="0xc.0" access="RO" high_bound="2" low_bound="0" descr="" />
-	<field name="data_group_bitmask_admin"        offset="0x4c.0"   size="0xc.0" access="RW" high_bound="2" low_bound="0" descr="" />
+	<field name="event_bitmask_cap"               offset="0x0.0"    size="0x20.0" low_bound="0" high_bound="7" access="RO" descr="" />
+	<field name="event_bitmask_admin"             offset="0x20.0"   size="0x20.0" low_bound="0" high_bound="7" access="RW" descr="" />
+	<field name="data_group_bitmask_cap"          offset="0x40.0"   size="0xc.0" low_bound="0" high_bound="2" access="RO" descr="" />
+	<field name="data_group_bitmask_admin"        offset="0x4c.0"   size="0xc.0" low_bound="0" high_bound="2" access="RW" descr="" />
 </node>
 
 <node name="pedcc_link_metrics_collection_configuration_ext" size="0x24.0" descr="" >
@@ -3703,7 +3703,7 @@
 	<field name="link_metric_4_stel_reporting_oper" offset="0x0.17" size="0x0.3" access="RO" descr="" />
 	<field name="link_metric_3_stel_reporting_oper" offset="0x0.21" size="0x0.3" access="RO" descr="" />
 	<field name="link_metric_2_stel_reporting_oper" offset="0x0.25" size="0x0.3" access="RO" descr="" />
-	<field name="link_metric_1_stel_reporting_oper" offset="0x0.29" size="0x0.3" access="RO" enum="normal_threshold_passed=0x1,warning_threshold_passed=0x2,alarm_threshold_passed=0x4" descr="" />
+	<field name="link_metric_1_stel_reporting_oper" offset="0x0.29" size="0x0.3" enum="normal_threshold_passed=0x1,warning_threshold_passed=0x2,alarm_threshold_passed=0x4" access="RO" descr="" />
 	<field name="link_metric_override_default_cap" offset="0x4.0"   size="0x0.1" access="RO" descr="" />
 	<field name="link_metric_15_stel_reporting_oper" offset="0x4.5" size="0x0.3" access="RO" descr="" />
 	<field name="link_metric_14_stel_reporting_oper" offset="0x4.9" size="0x0.3" access="RO" descr="" />
@@ -3726,7 +3726,7 @@
 	<field name="link_metric_4_stel_report_normal_trigger" offset="0x8.24" size="0x0.2" access="RW" descr="" />
 	<field name="link_metric_3_stel_report_normal_trigger" offset="0x8.26" size="0x0.2" access="RW" descr="" />
 	<field name="link_metric_2_stel_report_normal_trigger" offset="0x8.28" size="0x0.2" access="RW" descr="" />
-	<field name="link_metric_1_stel_report_normal_trigger" offset="0x8.30" size="0x0.2" access="RW" enum="fw_default=0x0,report_normal_threshold_trigger=0x1,do_not_report_normal_threshold_trigger=0x2" descr="" />
+	<field name="link_metric_1_stel_report_normal_trigger" offset="0x8.30" size="0x0.2" enum="fw_default=0x0,report_normal_threshold_trigger=0x1,do_not_report_normal_threshold_trigger=0x2" access="RW" descr="" />
 	<field name="link_metric_15_stel_report_warning_trigger" offset="0xc.2" size="0x0.2" access="RW" descr="" />
 	<field name="link_metric_14_stel_report_warning_trigger" offset="0xc.4" size="0x0.2" access="RW" descr="" />
 	<field name="link_metric_13_stel_report_warning_trigger" offset="0xc.6" size="0x0.2" access="RW" descr="" />
@@ -3741,7 +3741,7 @@
 	<field name="link_metric_4_stel_report_warning_trigger" offset="0xc.24" size="0x0.2" access="RW" descr="" />
 	<field name="link_metric_3_stel_report_warning_trigger" offset="0xc.26" size="0x0.2" access="RW" descr="" />
 	<field name="link_metric_2_stel_report_warning_trigger" offset="0xc.28" size="0x0.2" access="RW" descr="" />
-	<field name="link_metric_1_stel_report_warning_trigger" offset="0xc.30" size="0x0.2" access="RW" enum="fw_default=0x0,report_warning_threshold_trigger=0x1,do_not_report_warning_threshold_trigger=0x2" descr="" />
+	<field name="link_metric_1_stel_report_warning_trigger" offset="0xc.30" size="0x0.2" enum="fw_default=0x0,report_warning_threshold_trigger=0x1,do_not_report_warning_threshold_trigger=0x2" access="RW" descr="" />
 	<field name="link_metric_15_stel_report_alarm_trigger" offset="0x10.2" size="0x0.2" access="RW" descr="" />
 	<field name="link_metric_14_stel_report_alarm_trigger" offset="0x10.4" size="0x0.2" access="RW" descr="" />
 	<field name="link_metric_13_stel_report_alarm_trigger" offset="0x10.6" size="0x0.2" access="RW" descr="" />
@@ -3756,13 +3756,13 @@
 	<field name="link_metric_4_stel_report_alarm_trigger" offset="0x10.24" size="0x0.2" access="RW" descr="" />
 	<field name="link_metric_3_stel_report_alarm_trigger" offset="0x10.26" size="0x0.2" access="RW" descr="" />
 	<field name="link_metric_2_stel_report_alarm_trigger" offset="0x10.28" size="0x0.2" access="RW" descr="" />
-	<field name="link_metric_1_stel_report_alarm_trigger" offset="0x10.30" size="0x0.2" access="RW" enum="fw_default=0x0,report_alarm_threshold_trigger=0x1,do_not_report_alarm_threshold_trigger=0x2" descr="" />
+	<field name="link_metric_1_stel_report_alarm_trigger" offset="0x10.30" size="0x0.2" enum="fw_default=0x0,report_alarm_threshold_trigger=0x1,do_not_report_alarm_threshold_trigger=0x2" access="RW" descr="" />
 </node>
 
 <node name="pedcc_port_data_collection_configuration_ext" size="0x1c.0" descr="" >
-	<field name="tx_force_open_cap"               offset="0x0.0"    size="0x0.1" access="RO" enum="not_supported=0x0,supported=0x1" descr="" />
+	<field name="tx_force_open_cap"               offset="0x0.0"    size="0x0.1" enum="not_supported=0x0,supported=0x1" access="RO" descr="" />
 	<field name="tx_force_open_enable_oper"       offset="0x0.28"   size="0x0.1" access="RO" descr="" />
-	<field name="tx_force_open_enable_admin"      offset="0x0.30"   size="0x0.2" access="RW" enum="fw_default=0x0,enable_tx_open_period=0x1,disable_tx_open_period=0x2" descr="" />
+	<field name="tx_force_open_enable_admin"      offset="0x0.30"   size="0x0.2" enum="fw_default=0x0,enable_tx_open_period=0x1,disable_tx_open_period=0x2" access="RW" descr="" />
 	<field name="tx_force_open_timeout_oper"      offset="0x4.0"    size="0x0.12" access="RO" descr="" />
 	<field name="tx_force_open_timeout_admin"     offset="0x4.16"   size="0x0.12" access="RW" descr="" />
 </node>
@@ -3776,23 +3776,23 @@
 <node name="pedcc_reg_ext"                        size="0x64.0" descr="" >
 	<field name="plane_ind"                       offset="0x0.8"    size="0x0.4" access="INDEX" descr="" />
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
-	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" enum="Local_port_number=0x0,IB_port_number=0x1,Out_of_band_or_PCI=0x3" descr="" />
+	<field name="pnat"                            offset="0x0.14"   size="0x0.2" enum="Local_port_number=0x0,IB_port_number=0x1,Out_of_band_or_PCI=0x3" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="mps"                             offset="0x0.31"   size="0x0.1" access="INDEX" descr="" />
-	<field name="module_type"                     offset="0x4.0"    size="0x0.4" access="RO" enum="no_module=0x0,pluggable_with_logger=0x1,pluggable_without_logger=0x2,CPO=0x3" descr="" />
-	<field name="uphy_version"                    offset="0x4.8"    size="0x0.4" access="RO" enum="prod_5nm=0x0,prod_3nm_serdes_gen_7p5=0x1,serdes_gen_8=0x2,serdes_gen_7p2=0x3" descr="" />
-	<field name="phy_version"                     offset="0x4.16"   size="0x0.4" access="RO" enum="IB_XDR_NVL5=0x0,NVL6=0x1,NVL7=0x2" descr="" />
+	<field name="module_type"                     offset="0x4.0"    size="0x0.4" enum="no_module=0x0,pluggable_with_logger=0x1,pluggable_without_logger=0x2,CPO=0x3" access="RO" descr="" />
+	<field name="uphy_version"                    offset="0x4.8"    size="0x0.4" enum="prod_5nm=0x0,prod_3nm_serdes_gen_7p5=0x1,serdes_gen_8=0x2,serdes_gen_7p2=0x3" access="RO" descr="" />
+	<field name="phy_version"                     offset="0x4.16"   size="0x0.4" enum="IB_XDR_NVL5=0x0,NVL6=0x1,NVL7=0x2" access="RO" descr="" />
 	<field name="group_prf_id"                    offset="0x4.23"   size="0x0.5" access="INDEX" descr="" />
-	<field name="page_selector"                   offset="0x4.28"   size="0x0.4" access="INDEX" enum="events_data_groups=0x0,collection_configuration=0x1,port_group_profile=0x2,link_metrics_collection=0x3,port_collection_configuration=0x4" descr="" />
-	<field name="page_data"                       offset="0xc.0"    size="0x58.0" subnode="pedcc_reg_page_data_auto_ext" access="RW" union_selector="$(parent).page_selector" descr="" />
+	<field name="page_selector"                   offset="0x4.28"   size="0x0.4" enum="events_data_groups=0x0,collection_configuration=0x1,port_group_profile=0x2,link_metrics_collection=0x3,port_collection_configuration=0x4" access="INDEX" descr="" />
+	<field name="page_data"                       offset="0xc.0"    size="0x58.0" subnode="pedcc_reg_page_data_auto_ext" union_selector="$(parent).page_selector" access="RW" descr="" />
 </node>
 
 <node name="pedcc_reg_page_data_auto_ext"         size="0x58.0" attr_is_union="1" descr="" >
-	<field name="pedcc_data_collection_configuration_ext" offset="0x0.0" size="0xc.0" subnode="pedcc_data_collection_configuration_ext" access="RW" selected_by="collection_configuration" descr="" />
-	<field name="pedcc_events_data_groups_ext"    offset="0x0.0"    size="0x58.0" subnode="pedcc_events_data_groups_ext" access="RW" selected_by="events_data_groups" descr="" />
-	<field name="pedcc_link_metrics_collection_configuration_ext" offset="0x0.0" size="0x24.0" subnode="pedcc_link_metrics_collection_configuration_ext" access="RW" selected_by="link_metrics_collection" descr="" />
-	<field name="pedcc_port_data_collection_configuration_ext" offset="0x0.0" size="0x1c.0" subnode="pedcc_port_data_collection_configuration_ext" access="RW" selected_by="port_collection_configuration" descr="" />
-	<field name="pedcc_port_group_profile_config_ext" offset="0x0.0" size="0x8.0" subnode="pedcc_port_group_profile_config_ext" access="RW" selected_by="port_group_profile" descr="" />
+	<field name="pedcc_data_collection_configuration_ext" offset="0x0.0" size="0xc.0" subnode="pedcc_data_collection_configuration_ext" selected_by="collection_configuration" access="RW" descr="" />
+	<field name="pedcc_events_data_groups_ext"    offset="0x0.0"    size="0x58.0" subnode="pedcc_events_data_groups_ext" selected_by="events_data_groups" access="RW" descr="" />
+	<field name="pedcc_link_metrics_collection_configuration_ext" offset="0x0.0" size="0x24.0" subnode="pedcc_link_metrics_collection_configuration_ext" selected_by="link_metrics_collection" access="RW" descr="" />
+	<field name="pedcc_port_data_collection_configuration_ext" offset="0x0.0" size="0x1c.0" subnode="pedcc_port_data_collection_configuration_ext" selected_by="port_collection_configuration" access="RW" descr="" />
+	<field name="pedcc_port_group_profile_config_ext" offset="0x0.0" size="0x8.0" subnode="pedcc_port_group_profile_config_ext" selected_by="port_group_profile" access="RW" descr="" />
 </node>
 
 <node name="peir_reg_ext"                         size="0xc.0" descr="" >
@@ -4242,19 +4242,19 @@
 	<field name="polarity_correction_host"        offset="0x4.8"    size="0x0.8" access="RO" descr="" />
 	<field name="remote_rts_host"                 offset="0x4.16"   size="0x0.8" access="RO" descr="" />
 	<field name="local_rts_host"                  offset="0x4.24"   size="0x0.8" access="RO" descr="" />
-	<field name="training_host"                   offset="0x8.0"    size="0x0.8" access="RO" enum="training_not_in_progress=0x0,training_in_progress=0x1" descr="" />
+	<field name="training_host"                   offset="0x8.0"    size="0x0.8" enum="training_not_in_progress=0x0,training_in_progress=0x1" access="RO" descr="" />
 	<field name="isl_ready_host"                  offset="0x8.8"    size="0x0.8" access="RO" descr="" />
-	<field name="uses_recovered_clock_host"       offset="0x8.16"   size="0x0.8" access="RO" enum="local_clock=0x0,recovered_clock=0x1" descr="" />
+	<field name="uses_recovered_clock_host"       offset="0x8.16"   size="0x0.8" enum="local_clock=0x0,recovered_clock=0x1" access="RO" descr="" />
 	<field name="rx_ok_host"                      offset="0x8.24"   size="0x0.8" access="RO" descr="" />
-	<field name="ic_sts_host"                     offset="0xc.24"   size="0x0.8" access="RO" enum="not_updated=0x0,updated=0x1" descr="" />
-	<field name="lane_training_status_host"       offset="0x10.0"   size="0x0.16" access="RO" enum="fail=0x0,in_progress=0x1,trained=0x2,ok=0x3" descr="" />
-	<field name="training_status_host"            offset="0x10.16"  size="0x0.16" access="RO" enum="fail=0x0,in_progress=0x1,ready=0x2,ok=0x3" descr="" />
-	<field name="local_tp_mode_host"              offset="0x14.0"   size="0x0.16" access="RO" enum="synchronous_prbs13=0x0,free_running_prbs13=0x1,reserved=0x2,free_running_prbs31=0x3" descr="" />
-	<field name="rts_status_host"                 offset="0x14.16"  size="0x0.16" access="RO" enum="fail=0x0,in_progress=0x1,ready=0x2,ok=0x3" descr="" />
-	<field name="remote_mc_mode_host"             offset="0x18.0"   size="0x0.16" access="RO" enum="pam2=0x0,reserved=0x1,pam4_without_precoding=0x2,pam4_with_precoding=0x3" descr="" />
-	<field name="local_mc_mode_host"              offset="0x18.16"  size="0x0.16" access="RO" enum="pam2=0x0,reserved=0x1,pam4_without_precoding=0x2,pam4_with_precoding=0x3" descr="" />
-	<field name="coef_sts_host"                   offset="0x1c.0"   size="0x4.0" access="RO" enum="not_updated=0x0,updated=0x1,coefficient_at_limit=0x2,coefficient_not_supported=0x3,equalization_limit=0x4,coefficient_at_limit_and_equalization_limit=0x6" descr="" />
-	<field name="k_host"                          offset="0x20.0"   size="0x4.0" access="RO" enum="c_0=0x0,c_1=0x1,c_minus_3=0x5,c_minus_2=0x6,c_minus_1=0x7" descr="" />
+	<field name="ic_sts_host"                     offset="0xc.24"   size="0x0.8" enum="not_updated=0x0,updated=0x1" access="RO" descr="" />
+	<field name="lane_training_status_host"       offset="0x10.0"   size="0x0.16" enum="fail=0x0,in_progress=0x1,trained=0x2,ok=0x3" access="RO" descr="" />
+	<field name="training_status_host"            offset="0x10.16"  size="0x0.16" enum="fail=0x0,in_progress=0x1,ready=0x2,ok=0x3" access="RO" descr="" />
+	<field name="local_tp_mode_host"              offset="0x14.0"   size="0x0.16" enum="synchronous_prbs13=0x0,free_running_prbs13=0x1,reserved=0x2,free_running_prbs31=0x3" access="RO" descr="" />
+	<field name="rts_status_host"                 offset="0x14.16"  size="0x0.16" enum="fail=0x0,in_progress=0x1,ready=0x2,ok=0x3" access="RO" descr="" />
+	<field name="remote_mc_mode_host"             offset="0x18.0"   size="0x0.16" enum="pam2=0x0,reserved=0x1,pam4_without_precoding=0x2,pam4_with_precoding=0x3" access="RO" descr="" />
+	<field name="local_mc_mode_host"              offset="0x18.16"  size="0x0.16" enum="pam2=0x0,reserved=0x1,pam4_without_precoding=0x2,pam4_with_precoding=0x3" access="RO" descr="" />
+	<field name="coef_sts_host"                   offset="0x1c.0"   size="0x4.0" enum="not_updated=0x0,updated=0x1,coefficient_at_limit=0x2,coefficient_not_supported=0x3,equalization_limit=0x4,coefficient_at_limit_and_equalization_limit=0x6" access="RO" descr="" />
+	<field name="k_host"                          offset="0x20.0"   size="0x4.0" enum="c_0=0x0,c_1=0x1,c_minus_3=0x5,c_minus_2=0x6,c_minus_1=0x7" access="RO" descr="" />
 	<field name="remote_rx_ready_media"           offset="0x28.0"   size="0x0.8" access="RO" descr="" />
 	<field name="local_rx_ready_media"            offset="0x28.8"   size="0x0.8" access="RO" descr="" />
 	<field name="remote_tf_lock_media"            offset="0x28.16"  size="0x0.8" access="RO" descr="" />
@@ -4263,21 +4263,21 @@
 	<field name="polarity_correction_media"       offset="0x2c.8"   size="0x0.8" access="RO" descr="" />
 	<field name="remote_rts_media"                offset="0x2c.16"  size="0x0.8" access="RO" descr="" />
 	<field name="local_rts_media"                 offset="0x2c.24"  size="0x0.8" access="RO" descr="" />
-	<field name="training_media"                  offset="0x30.0"   size="0x0.8" access="RO" enum="training_not_in_progress=0x0,training_in_progress=0x1" descr="" />
+	<field name="training_media"                  offset="0x30.0"   size="0x0.8" enum="training_not_in_progress=0x0,training_in_progress=0x1" access="RO" descr="" />
 	<field name="isl_ready_media"                 offset="0x30.8"   size="0x0.8" access="RO" descr="" />
-	<field name="uses_recovered_clock_media"      offset="0x30.16"  size="0x0.8" access="RO" enum="local_clock=0x0,recovered_clock=0x1" descr="" />
+	<field name="uses_recovered_clock_media"      offset="0x30.16"  size="0x0.8" enum="local_clock=0x0,recovered_clock=0x1" access="RO" descr="" />
 	<field name="rx_ok_media"                     offset="0x30.24"  size="0x0.8" access="RO" descr="" />
-	<field name="lane_training_status_media"      offset="0x34.0"   size="0x0.16" access="RO" enum="fail=0x0,in_progress=0x1,trained=0x2,ok=0x3" descr="" />
-	<field name="training_status_media"           offset="0x34.16"  size="0x0.16" access="RO" enum="fail=0x0,in_progress=0x1,ready=0x2,ok=0x3" descr="" />
-	<field name="local_tp_mode_media"             offset="0x38.0"   size="0x0.16" access="RO" enum="synchronous_prbs13=0x0,free_running_prbs13=0x1,reserved=0x2,free_running_prbs31=0x3" descr="" />
-	<field name="rts_status_media"                offset="0x38.16"  size="0x0.16" access="RO" enum="fail=0x0,in_progress=0x1,ready=0x2,ok=0x3" descr="" />
-	<field name="remote_mc_mode_media"            offset="0x3c.0"   size="0x0.16" access="RO" enum="pam2=0x0,reserved=0x1,pam4_without_precoding=0x2,pam4_with_precoding=0x3" descr="" />
-	<field name="local_mc_mode_media"             offset="0x3c.16"  size="0x0.16" access="RO" enum="pam2=0x0,reserved=0x1,pam4_without_precoding=0x2,pam4_with_precoding=0x3" descr="" />
+	<field name="lane_training_status_media"      offset="0x34.0"   size="0x0.16" enum="fail=0x0,in_progress=0x1,trained=0x2,ok=0x3" access="RO" descr="" />
+	<field name="training_status_media"           offset="0x34.16"  size="0x0.16" enum="fail=0x0,in_progress=0x1,ready=0x2,ok=0x3" access="RO" descr="" />
+	<field name="local_tp_mode_media"             offset="0x38.0"   size="0x0.16" enum="synchronous_prbs13=0x0,free_running_prbs13=0x1,reserved=0x2,free_running_prbs31=0x3" access="RO" descr="" />
+	<field name="rts_status_media"                offset="0x38.16"  size="0x0.16" enum="fail=0x0,in_progress=0x1,ready=0x2,ok=0x3" access="RO" descr="" />
+	<field name="remote_mc_mode_media"            offset="0x3c.0"   size="0x0.16" enum="pam2=0x0,reserved=0x1,pam4_without_precoding=0x2,pam4_with_precoding=0x3" access="RO" descr="" />
+	<field name="local_mc_mode_media"             offset="0x3c.16"  size="0x0.16" enum="pam2=0x0,reserved=0x1,pam4_without_precoding=0x2,pam4_with_precoding=0x3" access="RO" descr="" />
 </node>
 
 <node name="pemi_cpo_module_info_samples_ext"     size="0x4c.0" descr="" >
-	<field name="oe_sn"                           offset="0x0.0"    size="0x14.0" access="RO" high_bound="4" low_bound="0" descr="" />
-	<field name="laser_source_sn"                 offset="0x14.0"   size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
+	<field name="oe_sn"                           offset="0x0.0"    size="0x14.0" low_bound="0" high_bound="4" access="RO" descr="" />
+	<field name="laser_source_sn"                 offset="0x14.0"   size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
 	<field name="laser_source_fw_version"         offset="0x24.0"   size="0x4.0" access="RO" descr="" />
 	<field name="els_module_index"                offset="0x28.8"   size="0x0.8" access="RO" descr="" />
 	<field name="oe_index"                        offset="0x28.16"  size="0x0.8" access="RO" descr="" />
@@ -4295,21 +4295,21 @@
 	<field name="OeVerMajor"                      offset="0x34.0"   size="0x0.16" access="RO" descr="" />
 	<field name="OeVerRc"                         offset="0x38.0"   size="0x0.16" access="RO" descr="" />
 	<field name="OeVerMinor"                      offset="0x38.16"  size="0x0.16" access="RO" descr="" />
-	<field name="laser_source_pn"                 offset="0x3c.0"   size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
+	<field name="laser_source_pn"                 offset="0x3c.0"   size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
 </node>
 
 <node name="pemi_ext"                             size="0x100.0" descr="" >
-	<field name="status"                          offset="0x0.0"    size="0x0.8" access="RO" enum="READ_SUCCESSFUL=0x0,OPERATION_NOT_SUPPORTED=0x1,NO_EEPROM_MODULE=0x2,MODULE_NOT_CONNECTED=0x3,I2C_ERROR=0x4,MODULE_IN_PROGRESS=0x5,CDB_STSATUS_FAILED=0x6,VDM_FREEZE_TIMEOUT_EXPIRED=0x7,illegal_sub_module_index=0x8" descr="" />
+	<field name="status"                          offset="0x0.0"    size="0x0.8" enum="READ_SUCCESSFUL=0x0,OPERATION_NOT_SUPPORTED=0x1,NO_EEPROM_MODULE=0x2,MODULE_NOT_CONNECTED=0x3,I2C_ERROR=0x4,MODULE_IN_PROGRESS=0x5,CDB_STSATUS_FAILED=0x6,VDM_FREEZE_TIMEOUT_EXPIRED=0x7,illegal_sub_module_index=0x8" access="RO" descr="" />
 	<field name="last_sub_module"                 offset="0x0.8"    size="0x0.1" access="RO" descr="" />
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="module_ind_type"                 offset="0x0.24"   size="0x0.2" access="INDEX" descr="" />
-	<field name="module_index_cap"                offset="0x0.26"   size="0x0.1" access="INDEX" enum="local_port=0x0,module_index=0x1" descr="" />
-	<field name="page_select"                     offset="0x4.0"    size="0x0.6" access="INDEX" enum="Module_Status_Samples=0x0,SNR_Samples=0x1,Laser_Monitors_Samples=0x2,PAM4_Level_Transition_Samples=0x3,Pre_FEC_BER_Samples=0x4,FERC_Samples=0x5,Laser_Source_Module_Essential_Samples=0x7,Laser_Source_Module_Advanced_Samples=0x8,Optical_Engine_Debug_Parameters_Samples=0x9,Laser_Source_Module_Status_Samples=0xa,Optical_Engine_Telemetry_Parameters_Samples=0xb,SEWmax_Samples=0xc,CPO_Module_Info_Samples=0xd,APSU_Monitoring=0xe,Module_Status_Properties=0x10,SNR_Properties=0x11,Laser_Monitors_Properties=0x12,PAM4_Level_Transition_Properties=0x13,Pre_FEC_BER_Properties=0x14,FERC_Properties=0x15,Laser_Source_Module_Essential_Properties=0x17,Laser_Source_Module_Advanced_Properties=0x18,Optical_Engine_Debug_Parameters_Properties=0x19,Laser_Source_Module_Status_Properties=0x1a,Optical_Engine_Telemetry_Parameters_Properties=0x1b,SEWmax_Properties=0x1c,module_static_info=0x1d,module_dynamic_info=0x1e,APSU_Monitoring_Extended=0x1f,Optical_Engine_Statistical_Debug_Parameters_Samples=0x20,Optical_Engine_Statistical_Debug_Parameters_Properties=0x21,Optical_Engine_Flags_Debug_Parameters_Samples=0x22,Optical_Engine_Flags_Debug_Parameters_Properties=0x23" descr="" />
-	<field name="group_cap_mask_ext"              offset="0x4.10"   size="0x0.6" access="RO" enum="module_static_info=0x1,module_dynamic_info=0x2,APSU_Monitoring_Extended=0x4,Optical_Engine_Statistical_Debug_Parameters=0x8,Optical_Engine_Flags_Debug_Parameters=0x10" descr="" />
-	<field name="group_cap_mask"                  offset="0x4.16"   size="0x0.16" access="RO" enum="Module_Status=0x1,SNR=0x2,Laser_Monitors=0x4,PAM4_Level_Transition=0x8,Pre_FEC_BER=0x10,FERC=0x20,Optical_Engine_Telemetry_Parameters_samples=0x800,SEWmax=0x1000,CPO_Module_info=0x2000,APSU_Monitoring=0x4000" descr="" />
-	<field name="page_data"                       offset="0x8.0"    size="0xf8.0" subnode="pemi_page_data_auto_ext" access="RO" union_selector="$(parent).page_select" descr="" />
+	<field name="module_index_cap"                offset="0x0.26"   size="0x0.1" enum="local_port=0x0,module_index=0x1" access="INDEX" descr="" />
+	<field name="page_select"                     offset="0x4.0"    size="0x0.6" enum="Module_Status_Samples=0x0,SNR_Samples=0x1,Laser_Monitors_Samples=0x2,PAM4_Level_Transition_Samples=0x3,Pre_FEC_BER_Samples=0x4,FERC_Samples=0x5,Laser_Source_Module_Essential_Samples=0x7,Laser_Source_Module_Advanced_Samples=0x8,Optical_Engine_Debug_Parameters_Samples=0x9,Laser_Source_Module_Status_Samples=0xa,Optical_Engine_Telemetry_Parameters_Samples=0xb,SEWmax_Samples=0xc,CPO_Module_Info_Samples=0xd,APSU_Monitoring=0xe,Module_Status_Properties=0x10,SNR_Properties=0x11,Laser_Monitors_Properties=0x12,PAM4_Level_Transition_Properties=0x13,Pre_FEC_BER_Properties=0x14,FERC_Properties=0x15,Laser_Source_Module_Essential_Properties=0x17,Laser_Source_Module_Advanced_Properties=0x18,Optical_Engine_Debug_Parameters_Properties=0x19,Laser_Source_Module_Status_Properties=0x1a,Optical_Engine_Telemetry_Parameters_Properties=0x1b,SEWmax_Properties=0x1c,module_static_info=0x1d,module_dynamic_info=0x1e,APSU_Monitoring_Extended=0x1f,Optical_Engine_Statistical_Debug_Parameters_Samples=0x20,Optical_Engine_Statistical_Debug_Parameters_Properties=0x21,Optical_Engine_Flags_Debug_Parameters_Samples=0x22,Optical_Engine_Flags_Debug_Parameters_Properties=0x23" access="INDEX" descr="" />
+	<field name="group_cap_mask_ext"              offset="0x4.10"   size="0x0.6" enum="module_static_info=0x1,module_dynamic_info=0x2,APSU_Monitoring_Extended=0x4,Optical_Engine_Statistical_Debug_Parameters=0x8,Optical_Engine_Flags_Debug_Parameters=0x10" access="RO" descr="" />
+	<field name="group_cap_mask"                  offset="0x4.16"   size="0x0.16" enum="Module_Status=0x1,SNR=0x2,Laser_Monitors=0x4,PAM4_Level_Transition=0x8,Pre_FEC_BER=0x10,FERC=0x20,Optical_Engine_Telemetry_Parameters_samples=0x800,SEWmax=0x1000,CPO_Module_info=0x2000,APSU_Monitoring=0x4000" access="RO" descr="" />
+	<field name="page_data"                       offset="0x8.0"    size="0xf8.0" subnode="pemi_page_data_auto_ext" union_selector="$(parent).page_select" access="RO" descr="" />
 </node>
 
 <node name="pemi_laser_source_module_advance_properties_ext" size="0xf8.0" descr="" >
@@ -4354,7 +4354,7 @@
 	<field name="health_value_laser5"             offset="0x2c.16"  size="0x0.8" access="RO" descr="" />
 	<field name="health_value_laser4"             offset="0x2c.24"  size="0x0.8" access="RO" descr="" />
 	<field name="power_consumption"               offset="0x30.16"  size="0x0.16" access="RO" descr="" />
-	<field name="field_supported_mask"            offset="0x34.0"   size="0x4.0" access="RO" enum="laser_mpd=0x1,tec_voltage=0x2,health_value_tec=0x4,health_value=0x8,power_consumption=0x10" descr="" />
+	<field name="field_supported_mask"            offset="0x34.0"   size="0x4.0" enum="laser_mpd=0x1,tec_voltage=0x2,health_value_tec=0x4,health_value=0x8,power_consumption=0x10" access="RO" descr="" />
 </node>
 
 <node name="pemi_laser_source_module_essential_properties_ext" size="0xf8.0" descr="" >
@@ -4441,9 +4441,9 @@
 	<field name="cooled_laser_temperature_lane4"  offset="0x78.16"  size="0x0.16" access="RO" descr="" />
 	<field name="cooled_laser_temperature_lane7"  offset="0x7c.0"   size="0x0.16" access="RO" descr="" />
 	<field name="cooled_laser_temperature_lane6"  offset="0x7c.16"  size="0x0.16" access="RO" descr="" />
-	<field name="laser_status"                    offset="0x80.0"   size="0x0.16" access="RO" enum="laser_off=0x0,laser_ramping=0x1,laser_on=0x2" descr="" />
-	<field name="laser_restriction"               offset="0x80.16"  size="0x0.8" access="RO" enum="laser_restriction_on=0x0,laser_restriction_off=0x1" descr="" />
-	<field name="laser_enabled"                   offset="0x80.24"  size="0x0.8" access="RO" enum="laser_disabled=0x0,laser_enabled=0x1" descr="" />
+	<field name="laser_status"                    offset="0x80.0"   size="0x0.16" enum="laser_off=0x0,laser_ramping=0x1,laser_on=0x2" access="RO" descr="" />
+	<field name="laser_restriction"               offset="0x80.16"  size="0x0.8" enum="laser_restriction_on=0x0,laser_restriction_off=0x1" access="RO" descr="" />
+	<field name="laser_enabled"                   offset="0x80.24"  size="0x0.8" enum="laser_disabled=0x0,laser_enabled=0x1" access="RO" descr="" />
 	<field name="els_laser7_state_fault"          offset="0x84.0"   size="0x0.4" access="RO" descr="" />
 	<field name="els_laser6_state_fault"          offset="0x84.4"   size="0x0.4" access="RO" descr="" />
 	<field name="els_laser5_state_fault"          offset="0x84.8"   size="0x0.4" access="RO" descr="" />
@@ -4451,7 +4451,7 @@
 	<field name="els_laser3_state_fault"          offset="0x84.16"  size="0x0.4" access="RO" descr="" />
 	<field name="els_laser2_state_fault"          offset="0x84.20"  size="0x0.4" access="RO" descr="" />
 	<field name="els_laser1_state_fault"          offset="0x84.24"  size="0x0.4" access="RO" descr="" />
-	<field name="els_laser0_state_fault"          offset="0x84.28"  size="0x0.4" access="RO" enum="no_fault=0x0,laser_fiber_contaminated=0x1,laser_APC_fault=0x2,laser_power_exceeded_allowed_range=0x3,laser_power_subceeded_allowed_range=0x4,laser_TEC_control_loop_fault=0x5,laser_ramping_timeout_fault=0x6,laser_power_tuning_fault=0x7,laser_wavelength_tuning_fault=0x8,laser_high_path_loss_fault=0x9,els_input_power_drop_fault=0xa" descr="" />
+	<field name="els_laser0_state_fault"          offset="0x84.28"  size="0x0.4" enum="no_fault=0x0,laser_fiber_contaminated=0x1,laser_APC_fault=0x2,laser_power_exceeded_allowed_range=0x3,laser_power_subceeded_allowed_range=0x4,laser_TEC_control_loop_fault=0x5,laser_ramping_timeout_fault=0x6,laser_power_tuning_fault=0x7,laser_wavelength_tuning_fault=0x8,laser_high_path_loss_fault=0x9,els_input_power_drop_fault=0xa" access="RO" descr="" />
 	<field name="laser1_freq"                     offset="0x88.0"   size="0x0.16" access="RO" descr="" />
 	<field name="laser0_freq"                     offset="0x88.16"  size="0x0.16" access="RO" descr="" />
 	<field name="laser3_freq"                     offset="0x8c.0"   size="0x0.16" access="RO" descr="" />
@@ -4467,7 +4467,7 @@
 	<field name="els_laser3_state_warning"        offset="0x98.16"  size="0x0.4" access="RO" descr="" />
 	<field name="els_laser2_state_warning"        offset="0x98.20"  size="0x0.4" access="RO" descr="" />
 	<field name="els_laser1_state_warning"        offset="0x98.24"  size="0x0.4" access="RO" descr="" />
-	<field name="els_laser0_state_warning"        offset="0x98.28"  size="0x0.4" access="RO" enum="no_fault=0x0,laser_fiber_contaminated=0x1,laser_APC_warning=0x2,laser_power_exceeded_allowed_warning_range=0x3,laser_power_subceeded_allowed_warning_range=0x4,laser_TEC_control_loop_warning=0x5,laser_ramping_timeout_warning=0x6,laser_power_tuning_warning=0x7,laser_wavelength_tuning_warning=0x8,laser_high_path_loss_warning=0x9,els_input_power_drop_warning=0xa" descr="" />
+	<field name="els_laser0_state_warning"        offset="0x98.28"  size="0x0.4" enum="no_fault=0x0,laser_fiber_contaminated=0x1,laser_APC_warning=0x2,laser_power_exceeded_allowed_warning_range=0x3,laser_power_subceeded_allowed_warning_range=0x4,laser_TEC_control_loop_warning=0x5,laser_ramping_timeout_warning=0x6,laser_power_tuning_warning=0x7,laser_wavelength_tuning_warning=0x8,laser_high_path_loss_warning=0x9,els_input_power_drop_warning=0xa" access="RO" descr="" />
 	<field name="laser_opt_pwr_lo_war"            offset="0x9c.0"   size="0x0.8" access="RO" descr="" />
 	<field name="laser_opt_pwr_hi_war"            offset="0x9c.8"   size="0x0.8" access="RO" descr="" />
 	<field name="laser_opt_pwr_lo_al"             offset="0x9c.16"  size="0x0.8" access="RO" descr="" />
@@ -4483,16 +4483,16 @@
 	<field name="els_oper_state_laser3"           offset="0xa4.16"  size="0x0.4" access="RO" descr="" />
 	<field name="els_oper_state_laser2"           offset="0xa4.20"  size="0x0.4" access="RO" descr="" />
 	<field name="els_oper_state_laser1"           offset="0xa4.24"  size="0x0.4" access="RO" descr="" />
-	<field name="els_oper_state_laser0"           offset="0xa4.28"  size="0x0.4" access="RO" enum="laser_init=0x0,laser_active=0x1,laser_active_with_fault=0x2,laser_down=0x3,laser_down_with_fault=0x4" descr="" />
+	<field name="els_oper_state_laser0"           offset="0xa4.28"  size="0x0.4" enum="laser_init=0x0,laser_active=0x1,laser_active_with_fault=0x2,laser_down=0x3,laser_down_with_fault=0x4" access="RO" descr="" />
 	<field name="els_advance_troubleshooting_laser3" offset="0xa8.0" size="0x0.8" access="RO" descr="" />
 	<field name="els_advance_troubleshooting_laser2" offset="0xa8.8" size="0x0.8" access="RO" descr="" />
 	<field name="els_advance_troubleshooting_laser1" offset="0xa8.16" size="0x0.8" access="RO" descr="" />
-	<field name="els_advance_troubleshooting_laser0" offset="0xa8.24" size="0x0.8" access="RO" enum="laser_uninitialized_or_undefined=0x0,laser_active=0x1,laser_tune_failure_due_to_threshold_crossing_on_oes_high_els_input_power=0x2,laser_tune_failure_due_to_no_convergence_of_laser_to_optical_configuration=0x3,laser_tune_failure_due_to_automatic_power_control_warning_during_laser_tune=0x4,laser_tune_warning_due_to_tec_control_loop_warning_during_laser_tune=0x5,laser_tune_failure_due_to_laser_high_power_failure_during_laser_tune=0x6,laser_tune_failure_due_to_laser_low_power_failure_during_laser_tune=0x7,laser_tune_warning_due_to_long_time_of_els_laser_ramping_warning=0x8,laser_tune_failure_due_to_automatic_power_control_alarm_during_laser_tune=0x9,laser_tune_warning_due_to_tec_control_loop_alarm_during_laser_tune=0xa,laser_tune_failure_due_to_laser_high_power_warning_during_laser_tune=0xb,laser_tune_failure_due_to_laser_low_power_warning_during_laser_tune=0xc,laser_tune_failure_due_to_long_time_of_els_laser_ramping_alarm=0xd,fiber_check_failure_due_to_high_path_loss=0xf,fiber_check_failure_due_to_severe_high_path_loss=0x10,fiber_check_failure_due_to_laser_high_power_alarm_during_fiber_check=0x11,fiber_check_warning_due_to_long_time_of_els_laser_ramping_warning_during_fiber_check=0x12,fiber_check_failure_due_to_automatic_power_control_warning_during_fiber_check=0x13,fiber_check_warning_due_to_tec_control_loop_alarm_during_fiber_check=0x14,fiber_check_failure_due_to_laser_high_power_warning_during_fiber_check=0x15,fiber_check_failure_due_to_long_time_of_els_laser_ramping_alarm_during_fiber_check=0x16,fiber_check_failure_due_to_automatic_power_control_alarm_during_fiber_check=0x17,fiber_check_warning_due_to_tec_control_loop_warning_during_fiber_check=0x18,laser_low_power_warning=0x19,laser_ramping_timeout_warning=0x1a,automatic_power_control_alarm=0x1b,tec_control_loop_failure_alarm=0x1c,laser_high_power_alarm=0x1d,laser_low_power_alarm=0x1e,laser_ramping_timeout_alarm=0x1f,automatic_power_control_warning=0x20,tec_control_loop_failure_warning=0x21" descr="" />
+	<field name="els_advance_troubleshooting_laser0" offset="0xa8.24" size="0x0.8" enum="laser_uninitialized_or_undefined=0x0,laser_active=0x1,laser_tune_failure_due_to_threshold_crossing_on_oes_high_els_input_power=0x2,laser_tune_failure_due_to_no_convergence_of_laser_to_optical_configuration=0x3,laser_tune_failure_due_to_automatic_power_control_warning_during_laser_tune=0x4,laser_tune_warning_due_to_tec_control_loop_warning_during_laser_tune=0x5,laser_tune_failure_due_to_laser_high_power_failure_during_laser_tune=0x6,laser_tune_failure_due_to_laser_low_power_failure_during_laser_tune=0x7,laser_tune_warning_due_to_long_time_of_els_laser_ramping_warning=0x8,laser_tune_failure_due_to_automatic_power_control_alarm_during_laser_tune=0x9,laser_tune_warning_due_to_tec_control_loop_alarm_during_laser_tune=0xa,laser_tune_failure_due_to_laser_high_power_warning_during_laser_tune=0xb,laser_tune_failure_due_to_laser_low_power_warning_during_laser_tune=0xc,laser_tune_failure_due_to_long_time_of_els_laser_ramping_alarm=0xd,fiber_check_failure_due_to_high_path_loss=0xf,fiber_check_failure_due_to_severe_high_path_loss=0x10,fiber_check_failure_due_to_laser_high_power_alarm_during_fiber_check=0x11,fiber_check_warning_due_to_long_time_of_els_laser_ramping_warning_during_fiber_check=0x12,fiber_check_failure_due_to_automatic_power_control_warning_during_fiber_check=0x13,fiber_check_warning_due_to_tec_control_loop_alarm_during_fiber_check=0x14,fiber_check_failure_due_to_laser_high_power_warning_during_fiber_check=0x15,fiber_check_failure_due_to_long_time_of_els_laser_ramping_alarm_during_fiber_check=0x16,fiber_check_failure_due_to_automatic_power_control_alarm_during_fiber_check=0x17,fiber_check_warning_due_to_tec_control_loop_warning_during_fiber_check=0x18,laser_low_power_warning=0x19,laser_ramping_timeout_warning=0x1a,automatic_power_control_alarm=0x1b,tec_control_loop_failure_alarm=0x1c,laser_high_power_alarm=0x1d,laser_low_power_alarm=0x1e,laser_ramping_timeout_alarm=0x1f,automatic_power_control_warning=0x20,tec_control_loop_failure_warning=0x21" access="RO" descr="" />
 	<field name="els_advance_troubleshooting_laser7" offset="0xac.0" size="0x0.8" access="RO" descr="" />
 	<field name="els_advance_troubleshooting_laser6" offset="0xac.8" size="0x0.8" access="RO" descr="" />
 	<field name="els_advance_troubleshooting_laser5" offset="0xac.16" size="0x0.8" access="RO" descr="" />
 	<field name="els_advance_troubleshooting_laser4" offset="0xac.24" size="0x0.8" access="RO" descr="" />
-	<field name="field_supported_mask"            offset="0xb0.0"   size="0x4.0" access="RO" enum="voltage_monitor=0x1,bias_current_monitor=0x2,opt_power_monitor=0x4,icc_monitor=0x8,voltage=0x10,opt_power_setpoint=0x20,laser_source_temperature=0x40,laser_age=0x80,tec_current=0x100,laser_frequency_error=0x200,cooled_laser_temperature=0x400,laser_enabled=0x800,laser_restriction=0x1000,laser_status=0x2000,els_laser_state_fault=0x4000,laser_freq=0x8000,els_laser_state_warning=0x10000,laser_opt_pwr_hi_al=0x20000,laser_opt_pwr_lo_al=0x40000,laser_opt_pwr_hi_war=0x80000,laser_opt_pwr_lo_war=0x100000,laser_bias_hi_al=0x200000,laser_bias_lo_al=0x400000,laser_bias_hi_war=0x800000,laser_bias_lo_war=0x1000000,els_oper_state=0x2000000,els_advance_troubleshooting=0x4000000" descr="" />
+	<field name="field_supported_mask"            offset="0xb0.0"   size="0x4.0" enum="voltage_monitor=0x1,bias_current_monitor=0x2,opt_power_monitor=0x4,icc_monitor=0x8,voltage=0x10,opt_power_setpoint=0x20,laser_source_temperature=0x40,laser_age=0x80,tec_current=0x100,laser_frequency_error=0x200,cooled_laser_temperature=0x400,laser_enabled=0x800,laser_restriction=0x1000,laser_status=0x2000,els_laser_state_fault=0x4000,laser_freq=0x8000,els_laser_state_warning=0x10000,laser_opt_pwr_hi_al=0x20000,laser_opt_pwr_lo_al=0x40000,laser_opt_pwr_hi_war=0x80000,laser_opt_pwr_lo_war=0x100000,laser_bias_hi_al=0x200000,laser_bias_lo_al=0x400000,laser_bias_hi_war=0x800000,laser_bias_lo_war=0x1000000,els_oper_state=0x2000000,els_advance_troubleshooting=0x4000000" access="RO" descr="" />
 </node>
 
 <node name="pemi_laser_source_module_status_properties_ext" size="0xf8.0" descr="" >
@@ -4503,9 +4503,9 @@
 </node>
 
 <node name="pemi_laser_source_module_status_samples_ext" size="0xf8.0" descr="" >
-	<field name="laser_status"                    offset="0x0.0"    size="0x0.16" access="RO" enum="laser_off=0x0,laser_ramping=0x1,laser_on=0x2" descr="" />
-	<field name="laser_restriction"               offset="0x0.16"   size="0x0.8" access="RO" enum="laser_restriction_on=0x0,laser_restriction_off=0x1" descr="" />
-	<field name="laser_enabled"                   offset="0x0.24"   size="0x0.8" access="RO" enum="laser_disabled=0x0,laser_enabled=0x1" descr="" />
+	<field name="laser_status"                    offset="0x0.0"    size="0x0.16" enum="laser_off=0x0,laser_ramping=0x1,laser_on=0x2" access="RO" descr="" />
+	<field name="laser_restriction"               offset="0x0.16"   size="0x0.8" enum="laser_restriction_on=0x0,laser_restriction_off=0x1" access="RO" descr="" />
+	<field name="laser_enabled"                   offset="0x0.24"   size="0x0.8" enum="laser_disabled=0x0,laser_enabled=0x1" access="RO" descr="" />
 	<field name="els_laser7_state_fault"          offset="0x4.0"    size="0x0.4" access="RO" descr="" />
 	<field name="els_laser6_state_fault"          offset="0x4.4"    size="0x0.4" access="RO" descr="" />
 	<field name="els_laser5_state_fault"          offset="0x4.8"    size="0x0.4" access="RO" descr="" />
@@ -4513,7 +4513,7 @@
 	<field name="els_laser3_state_fault"          offset="0x4.16"   size="0x0.4" access="RO" descr="" />
 	<field name="els_laser2_state_fault"          offset="0x4.20"   size="0x0.4" access="RO" descr="" />
 	<field name="els_laser1_state_fault"          offset="0x4.24"   size="0x0.4" access="RO" descr="" />
-	<field name="els_laser0_state_fault"          offset="0x4.28"   size="0x0.4" access="RO" enum="no_fault=0x0,laser_fiber_contaminated=0x1,laser_APC_fault=0x2,laser_power_exceeded_allowed_range=0x3,laser_power_subceeded_allowed_range=0x4,laser_TEC_control_loop_fault=0x5,laser_ramping_timeout_fault=0x6,laser_power_tuning_fault=0x7,laser_wavelength_tuning_fault=0x8,laser_high_path_loss_fault=0x9,els_input_power_drop_fault=0xa" descr="" />
+	<field name="els_laser0_state_fault"          offset="0x4.28"   size="0x0.4" enum="no_fault=0x0,laser_fiber_contaminated=0x1,laser_APC_fault=0x2,laser_power_exceeded_allowed_range=0x3,laser_power_subceeded_allowed_range=0x4,laser_TEC_control_loop_fault=0x5,laser_ramping_timeout_fault=0x6,laser_power_tuning_fault=0x7,laser_wavelength_tuning_fault=0x8,laser_high_path_loss_fault=0x9,els_input_power_drop_fault=0xa" access="RO" descr="" />
 </node>
 
 <node name="pemi_module_dynamic_info_ext"         size="0x10.0" descr="" >
@@ -4529,20 +4529,20 @@
 	<field name="vcc_voltage_hi_al"               offset="0x4.15"   size="0x0.1" access="RO" descr="" />
 	<field name="voltage"                         offset="0x4.16"   size="0x0.16" access="RO" descr="" />
 	<field name="temperature"                     offset="0x8.16"   size="0x0.16" access="RO" descr="" />
-	<field name="field_supported_mask"            offset="0xc.0"    size="0x4.0" access="RO" enum="power_consumption=0x1,icc_monitor=0x2,voltage=0x4,vcc_voltage_hi_al=0x8,vcc_voltage_hi_war=0x10,vcc_voltage_lo_al=0x20,vcc_voltage_lo_war=0x40,temp_hi_al=0x80,temp_hi_war=0x100,temp_lo_al=0x200,temp_lo_war=0x400,temperature=0x800" descr="" />
+	<field name="field_supported_mask"            offset="0xc.0"    size="0x4.0" enum="power_consumption=0x1,icc_monitor=0x2,voltage=0x4,vcc_voltage_hi_al=0x8,vcc_voltage_hi_war=0x10,vcc_voltage_lo_al=0x20,vcc_voltage_lo_war=0x40,temp_hi_al=0x80,temp_hi_war=0x100,temp_lo_al=0x200,temp_lo_war=0x400,temperature=0x800" access="RO" descr="" />
 </node>
 
 <node name="pemi_module_static_info_ext"          size="0xb4.0" descr="" >
 	<field name="hw_revision"                     offset="0x0.0"    size="0x0.16" access="RO" descr="" />
 	<field name="identifier"                      offset="0x0.24"   size="0x0.8" access="RO" descr="" />
 	<field name="fw_version"                      offset="0x4.0"    size="0x4.0" access="RO" descr="" />
-	<field name="vendor_name"                     offset="0x8.0"    size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
-	<field name="vendor_pn"                       offset="0x18.0"   size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
+	<field name="vendor_name"                     offset="0x8.0"    size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
+	<field name="vendor_pn"                       offset="0x18.0"   size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
 	<field name="vendor_rev"                      offset="0x28.0"   size="0x4.0" access="RO" descr="" />
-	<field name="vendor_sn"                       offset="0x2c.0"   size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
+	<field name="vendor_sn"                       offset="0x2c.0"   size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
 	<field name="vendor_date_code"                offset="0x3c.0"   size="0x8.0" subnode="uint64" access="RO" descr="" />
 	<field name="vendor_oui"                      offset="0x44.8"   size="0x0.24" access="RO" descr="" />
-	<field name="vendor_clei"                     offset="0x48.0"   size="0xc.0" access="RO" high_bound="2" low_bound="0" descr="" />
+	<field name="vendor_clei"                     offset="0x48.0"   size="0xc.0" low_bound="0" high_bound="2" access="RO" descr="" />
 	<field name="tx_power_lo_al_th"               offset="0x54.0"   size="0x0.16" access="RO" descr="" />
 	<field name="tx_power_hi_al_th"               offset="0x54.16"  size="0x0.16" access="RO" descr="" />
 	<field name="tx_power_lo_war_th"              offset="0x58.0"   size="0x0.16" access="RO" descr="" />
@@ -4574,8 +4574,8 @@
 	<field name="oe_ver_rc"                       offset="0x8c.8"   size="0x0.8" access="RO" descr="" />
 	<field name="oe_ver_minor"                    offset="0x8c.16"  size="0x0.8" access="RO" descr="" />
 	<field name="oe_ver_major"                    offset="0x8c.24"  size="0x0.8" access="RO" descr="" />
-	<field name="oe_sn"                           offset="0x90.0"   size="0x1c.0" access="RO" high_bound="6" low_bound="0" descr="" />
-	<field name="field_supported_mask"            offset="0xac.0"   size="0x8.0" subnode="uint64" access="RO" enum="identifier=0x1,hw_revision=0x2,fw_version=0x4,vendor_name=0x8,vendor_pn=0x10,vendor_rev=0x20,vendor_sn=0x40,vendor_date_code=0x80,vendor_oui=0x100,vendor_clei=0x200,tx_power_hi_al_th=0x400,tx_power_lo_al_th=0x800,tx_power_hi_war_th=0x1000,tx_power_lo_war_th=0x2000,rx_power_hi_al_th=0x4000,rx_power_lo_al_th=0x8000,rx_power_hi_war_th=0x10000,rx_power_lo_war_th=0x20000,laser_source_input_power_hi_al_th=0x40000,laser_source_input_power_lo_al_th=0x80000,laser_source_input_power_hi_war_th=0x100000,laser_source_input_power_lo_war_th=0x200000,vcc_voltage_hi_al_th=0x400000,vcc_voltage_lo_al_th=0x800000,vcc_voltage_hi_war_th=0x1000000,vcc_voltage_lo_war_th=0x2000000,module_temp_hi_al_th=0x4000000,module_temp_lo_al_th=0x8000000,module_temp_hi_war_th=0x10000000,module_temp_lo_war_th=0x20000000,laser_optical_power_hi_al_th=0x40000000,laser_optical_power_lo_al_th=0x80000000,laser_optical_power_hi_war_th=0x1,laser_optical_power_lo_war_th=0x2,laser_bias_hi_al_th=0x4,laser_bias_lo_al_th=0x8,laser_bias_hi_war_th=0x10,laser_bias_lo_war_th=0x20,oe_ver_major=0x40,oe_ver_minor=0x80,oe_ver_rc=0x100,oe_sn=0x200" descr="" />
+	<field name="oe_sn"                           offset="0x90.0"   size="0x1c.0" low_bound="0" high_bound="6" access="RO" descr="" />
+	<field name="field_supported_mask"            offset="0xac.0"   size="0x8.0" subnode="uint64" enum="identifier=0x1,hw_revision=0x2,fw_version=0x4,vendor_name=0x8,vendor_pn=0x10,vendor_rev=0x20,vendor_sn=0x40,vendor_date_code=0x80,vendor_oui=0x100,vendor_clei=0x200,tx_power_hi_al_th=0x400,tx_power_lo_al_th=0x800,tx_power_hi_war_th=0x1000,tx_power_lo_war_th=0x2000,rx_power_hi_al_th=0x4000,rx_power_lo_al_th=0x8000,rx_power_hi_war_th=0x10000,rx_power_lo_war_th=0x20000,laser_source_input_power_hi_al_th=0x40000,laser_source_input_power_lo_al_th=0x80000,laser_source_input_power_hi_war_th=0x100000,laser_source_input_power_lo_war_th=0x200000,vcc_voltage_hi_al_th=0x400000,vcc_voltage_lo_al_th=0x800000,vcc_voltage_hi_war_th=0x1000000,vcc_voltage_lo_war_th=0x2000000,module_temp_hi_al_th=0x4000000,module_temp_lo_al_th=0x8000000,module_temp_hi_war_th=0x10000000,module_temp_lo_war_th=0x20000000,laser_optical_power_hi_al_th=0x40000000,laser_optical_power_lo_al_th=0x80000000,laser_optical_power_hi_war_th=0x1,laser_optical_power_lo_war_th=0x2,laser_bias_hi_al_th=0x4,laser_bias_lo_al_th=0x8,laser_bias_hi_war_th=0x10,laser_bias_lo_war_th=0x20,oe_ver_major=0x40,oe_ver_minor=0x80,oe_ver_rc=0x100,oe_sn=0x200" access="RO" descr="" />
 </node>
 
 <node name="pemi_module_status_samples_ext"       size="0xf8.0" descr="" >
@@ -4614,7 +4614,7 @@
 	<field name="dp_st_lane0"                     offset="0x44.25"  size="0x0.4" access="RO" descr="" />
 	<field name="module_st"                       offset="0x44.29"  size="0x0.3" access="RO" descr="" />
 	<field name="max_tec_power"                   offset="0x48.0"   size="0x0.16" access="RO" descr="" />
-	<field name="module_fault_cause"              offset="0x48.16"  size="0x0.8" access="RO" enum="no_fault=0x0,tec_runaway=0x1,data_memory_corrupted=0x2,program_memory_corrupted=0x3,transmitter_fault=0x4,receiver_fault=0x5,temperature_related_fault=0x6" descr="" />
+	<field name="module_fault_cause"              offset="0x48.16"  size="0x0.8" enum="no_fault=0x0,tec_runaway=0x1,data_memory_corrupted=0x2,program_memory_corrupted=0x3,transmitter_fault=0x4,receiver_fault=0x5,temperature_related_fault=0x6" access="RO" descr="" />
 	<field name="dp_st_lane7"                     offset="0x48.28"  size="0x0.4" access="RO" descr="" />
 	<field name="laser_source_temperature"        offset="0x4c.16"  size="0x0.16" access="RO" descr="" />
 	<field name="els_input_power_lane1"           offset="0x50.0"   size="0x0.16" access="RO" descr="" />
@@ -4640,7 +4640,7 @@
 	<field name="els_input_power_hi_war"          offset="0x6c.8"   size="0x0.8" access="RO" descr="" />
 	<field name="els_input_power_lo_al"           offset="0x6c.16"  size="0x0.8" access="RO" descr="" />
 	<field name="els_input_power_hi_al"           offset="0x6c.24"  size="0x0.8" access="RO" descr="" />
-	<field name="field_supported_mask"            offset="0x70.0"   size="0x4.0" access="RO" enum="temperature=0x1,voltage=0x2,rx_power=0x4,tx_power=0x8,tx_bias=0x10,module_st=0x20,dp_st=0x40,max_tec_power=0x80,laser_source_temperature=0x100,els_input_power=0x200,rx_los=0x400,tx_los=0x800,failure_flag_tx=0x1000,tx_power_hi_al=0x2000,tx_power_lo_al=0x4000,tx_power_hi_war=0x8000,tx_power_lo_war=0x10000,els_input_power_hi_al=0x20000,els_input_power_lo_al=0x40000,els_input_power_hi_war=0x80000,els_input_power_lo_war=0x100000,module_fault_cause=0x200000" descr="" />
+	<field name="field_supported_mask"            offset="0x70.0"   size="0x4.0" enum="temperature=0x1,voltage=0x2,rx_power=0x4,tx_power=0x8,tx_bias=0x10,module_st=0x20,dp_st=0x40,max_tec_power=0x80,laser_source_temperature=0x100,els_input_power=0x200,rx_los=0x400,tx_los=0x800,failure_flag_tx=0x1000,tx_power_hi_al=0x2000,tx_power_lo_al=0x4000,tx_power_hi_war=0x8000,tx_power_lo_war=0x10000,els_input_power_hi_al=0x20000,els_input_power_lo_al=0x40000,els_input_power_hi_war=0x80000,els_input_power_lo_war=0x100000,module_fault_cause=0x200000" access="RO" descr="" />
 </node>
 
 <node name="pemi_optical_engine_debug_parameters_samples_ext" size="0xf8.0" descr="" >
@@ -4692,16 +4692,16 @@
 	<field name="rx_voa_ypol_voltage_lane4"       offset="0x58.16"  size="0x0.16" access="RO" descr="" />
 	<field name="rx_voa_ypol_voltage_lane7"       offset="0x5c.0"   size="0x0.16" access="RO" descr="" />
 	<field name="rx_voa_ypol_voltage_lane6"       offset="0x5c.16"  size="0x0.16" access="RO" descr="" />
-	<field name="s_parameter_lane"                offset="0x60.24"  size="0x8.0" access="RO" high_bound="7" low_bound="0" descr="" />
-	<field name="t_parameter_lane"                offset="0x68.24"  size="0x8.0" access="RO" high_bound="7" low_bound="0" descr="" />
-	<field name="u_parameter_lane"                offset="0x70.30"  size="0x0.16" access="RO" high_bound="7" low_bound="0" descr="" />
-	<field name="v_parameter_lane"                offset="0x74.24"  size="0x8.0" access="RO" high_bound="7" low_bound="0" descr="" />
-	<field name="w_parameter_lane"                offset="0x7c.30"  size="0x0.16" access="RO" high_bound="7" low_bound="0" descr="" />
-	<field name="x_parameter_lane"                offset="0x80.16"  size="0x10.0" access="RO" high_bound="7" low_bound="0" descr="" />
-	<field name="y_parameter_lane"                offset="0x90.16"  size="0x10.0" access="RO" high_bound="7" low_bound="0" descr="" />
-	<field name="z_parameter_lane"                offset="0xa0.16"  size="0x10.0" access="RO" high_bound="7" low_bound="0" descr="" />
-	<field name="ac_parameter_lane"               offset="0xb0.16"  size="0x10.0" access="RO" high_bound="7" low_bound="0" descr="" />
-	<field name="field_supported_mask"            offset="0xc0.0"   size="0x4.0" access="RO" enum="heater_voltage=0x1,photocurrent=0x2,tx_cm_cathode_voltage=0x4,tx_cm_anode_voltage=0x8,rx_voa_xpol_voltage=0x10,rx_voa_ypol_voltage=0x20,s_parameter=0x40,t_parameter=0x80,u_parameter=0x100,v_parameter=0x200,w_parameter=0x400,x_parameter=0x800,y_parameter=0x1000,z_parameter=0x2000,ac_parameter=0x4000" descr="" />
+	<field name="s_parameter_lane"                offset="0x60.24"  size="0x8.0" low_bound="0" high_bound="7" access="RO" descr="" />
+	<field name="t_parameter_lane"                offset="0x68.24"  size="0x8.0" low_bound="0" high_bound="7" access="RO" descr="" />
+	<field name="u_parameter_lane"                offset="0x70.30"  size="0x0.16" low_bound="0" high_bound="7" access="RO" descr="" />
+	<field name="v_parameter_lane"                offset="0x74.24"  size="0x8.0" low_bound="0" high_bound="7" access="RO" descr="" />
+	<field name="w_parameter_lane"                offset="0x7c.30"  size="0x0.16" low_bound="0" high_bound="7" access="RO" descr="" />
+	<field name="x_parameter_lane"                offset="0x80.16"  size="0x10.0" low_bound="0" high_bound="7" access="RO" descr="" />
+	<field name="y_parameter_lane"                offset="0x90.16"  size="0x10.0" low_bound="0" high_bound="7" access="RO" descr="" />
+	<field name="z_parameter_lane"                offset="0xa0.16"  size="0x10.0" low_bound="0" high_bound="7" access="RO" descr="" />
+	<field name="ac_parameter_lane"               offset="0xb0.16"  size="0x10.0" low_bound="0" high_bound="7" access="RO" descr="" />
+	<field name="field_supported_mask"            offset="0xc0.0"   size="0x4.0" enum="heater_voltage=0x1,photocurrent=0x2,tx_cm_cathode_voltage=0x4,tx_cm_anode_voltage=0x8,rx_voa_xpol_voltage=0x10,rx_voa_ypol_voltage=0x20,s_parameter=0x40,t_parameter=0x80,u_parameter=0x100,v_parameter=0x200,w_parameter=0x400,x_parameter=0x800,y_parameter=0x1000,z_parameter=0x2000,ac_parameter=0x4000" access="RO" descr="" />
 </node>
 
 <node name="pemi_optical_engine_flags_debug_parameters_properties_ext" size="0xf8.0" descr="" >
@@ -5230,8 +5230,8 @@
 	<field name="de_parameter_lane2"              offset="0x38.29"  size="0x0.1" access="RO" descr="" />
 	<field name="de_parameter_lane1"              offset="0x38.30"  size="0x0.1" access="RO" descr="" />
 	<field name="de_parameter_lane0"              offset="0x38.31"  size="0x0.1" access="RO" descr="" />
-	<field name="field_supported_mask"            offset="0x3c.0"   size="0x4.0" access="RO" enum="ba_parameter=0x1,bb_parameter=0x2,bc_parameter=0x4,bd_parameter=0x8,be_parameter=0x10,bf_parameter=0x20,bg_parameter=0x40,bh_parameter=0x80,bi_parameter=0x100,bj_parameter=0x200,bk_parameter=0x400,bl_parameter=0x800,bm_parameter=0x1000,bn_parameter=0x2000,bo_parameter=0x4000,bp_parameter=0x8000,bq_parameter=0x10000,br_parameter=0x20000,bs_parameter=0x40000,bt_parameter=0x80000,bu_parameter=0x100000,bv_parameter=0x200000,bw_parameter=0x400000,bx_parameter=0x800000,by_parameter=0x1000000,bz_parameter=0x2000000,ca_parameter=0x4000000,cb_parameter=0x8000000,cc_parameter=0x10000000,cd_parameter=0x20000000,ce_parameter=0x40000000,cf_parameter=0x80000000" descr="" />
-	<field name="field_supported_mask_ext"        offset="0x40.0"   size="0x4.0" access="RO" enum="cg_parameter=0x1,ch_parameter=0x2,ci_parameter=0x4,cj_parameter=0x8,ck_parameter=0x10,cl_parameter=0x20,cm_parameter=0x40,cn_parameter=0x80,co_parameter=0x100,cp_parameter=0x200,cq_parameter=0x400,cr_parameter=0x800,cs_parameter=0x1000,ct_parameter=0x2000,cu_parameter=0x4000,cv_parameter=0x8000,cw_parameter=0x10000,cx_parameter=0x20000,cy_parameter=0x40000,cz_parameter=0x80000,da_parameter=0x100000,db_parameter=0x200000,dc_parameter=0x400000,dd_parameter=0x800000,de_parameter=0x1000000,df_parameter=0x2000000" descr="" />
+	<field name="field_supported_mask"            offset="0x3c.0"   size="0x4.0" enum="ba_parameter=0x1,bb_parameter=0x2,bc_parameter=0x4,bd_parameter=0x8,be_parameter=0x10,bf_parameter=0x20,bg_parameter=0x40,bh_parameter=0x80,bi_parameter=0x100,bj_parameter=0x200,bk_parameter=0x400,bl_parameter=0x800,bm_parameter=0x1000,bn_parameter=0x2000,bo_parameter=0x4000,bp_parameter=0x8000,bq_parameter=0x10000,br_parameter=0x20000,bs_parameter=0x40000,bt_parameter=0x80000,bu_parameter=0x100000,bv_parameter=0x200000,bw_parameter=0x400000,bx_parameter=0x800000,by_parameter=0x1000000,bz_parameter=0x2000000,ca_parameter=0x4000000,cb_parameter=0x8000000,cc_parameter=0x10000000,cd_parameter=0x20000000,ce_parameter=0x40000000,cf_parameter=0x80000000" access="RO" descr="" />
+	<field name="field_supported_mask_ext"        offset="0x40.0"   size="0x4.0" enum="cg_parameter=0x1,ch_parameter=0x2,ci_parameter=0x4,cj_parameter=0x8,ck_parameter=0x10,cl_parameter=0x20,cm_parameter=0x40,cn_parameter=0x80,co_parameter=0x100,cp_parameter=0x200,cq_parameter=0x400,cr_parameter=0x800,cs_parameter=0x1000,ct_parameter=0x2000,cu_parameter=0x4000,cv_parameter=0x8000,cw_parameter=0x10000,cx_parameter=0x20000,cy_parameter=0x40000,cz_parameter=0x80000,da_parameter=0x100000,db_parameter=0x200000,dc_parameter=0x400000,dd_parameter=0x800000,de_parameter=0x1000000,df_parameter=0x2000000" access="RO" descr="" />
 </node>
 
 <node name="pemi_optical_engine_statistical_debug_parameters_properties_ext" size="0xf8.0" descr="" >
@@ -5366,7 +5366,7 @@
 	<field name="as_parameter_max_lane2"          offset="0xa4.24"  size="0x0.8" access="RO" descr="" />
 	<field name="as_parameter_max_lane7"          offset="0xa8.16"  size="0x0.8" access="RO" descr="" />
 	<field name="as_parameter_max_lane6"          offset="0xa8.24"  size="0x0.8" access="RO" descr="" />
-	<field name="field_supported_mask"            offset="0xac.0"   size="0x4.0" access="RO" enum="al_parameter=0x1,am_parameter=0x2,an_parameter=0x4,ao_parameter=0x8,ap_parameter=0x10,aq_parameter=0x20,ar_parameter=0x40,as_parameter=0x80" descr="" />
+	<field name="field_supported_mask"            offset="0xac.0"   size="0x4.0" enum="al_parameter=0x1,am_parameter=0x2,an_parameter=0x4,ao_parameter=0x8,ap_parameter=0x10,aq_parameter=0x20,ar_parameter=0x40,as_parameter=0x80" access="RO" descr="" />
 </node>
 
 <node name="pemi_optical_engine_telemetry_parameters_properties_ext" size="0xf8.0" descr="" >
@@ -5538,7 +5538,7 @@
 	<field name="oe_advanced_troubleshooting_lane3" offset="0x9c.0" size="0x0.8" access="RO" descr="" />
 	<field name="oe_advanced_troubleshooting_lane2" offset="0x9c.8" size="0x0.8" access="RO" descr="" />
 	<field name="oe_advanced_troubleshooting_lane1" offset="0x9c.16" size="0x0.8" access="RO" descr="" />
-	<field name="oe_advanced_troubleshooting_lane0" offset="0x9c.24" size="0x0.8" access="RO" enum="no_failure_detected=0x0,tx_open_status_OPHY_MRM_not_in_range=0x1,tx_open_status_OE_not_reached_p1=0x2,tx_open_status_OE_not_reached_p0=0x3,tx_open_status_OPHY_hscal_timer_expired=0x4,tx_open_status_OE_in_reset=0x5,rx_open_status_OE_in_reset=0x6,rx_open_status_OE_hscal_timer_expired=0x7,rx_open_status_OE_not_reached_p0_idle=0x8" descr="" />
+	<field name="oe_advanced_troubleshooting_lane0" offset="0x9c.24" size="0x0.8" enum="no_failure_detected=0x0,tx_open_status_OPHY_MRM_not_in_range=0x1,tx_open_status_OE_not_reached_p1=0x2,tx_open_status_OE_not_reached_p0=0x3,tx_open_status_OPHY_hscal_timer_expired=0x4,tx_open_status_OE_in_reset=0x5,rx_open_status_OE_in_reset=0x6,rx_open_status_OE_hscal_timer_expired=0x7,rx_open_status_OE_not_reached_p0_idle=0x8" access="RO" descr="" />
 	<field name="oe_advanced_troubleshooting_lane7" offset="0xa0.0" size="0x0.8" access="RO" descr="" />
 	<field name="oe_advanced_troubleshooting_lane6" offset="0xa0.8" size="0x0.8" access="RO" descr="" />
 	<field name="oe_advanced_troubleshooting_lane5" offset="0xa0.16" size="0x0.8" access="RO" descr="" />
@@ -5575,7 +5575,7 @@
 	<field name="premrm_uw_lane4"                 offset="0xbc.16"  size="0x0.16" access="RO" descr="" />
 	<field name="premrm_uw_lane7"                 offset="0xc0.0"   size="0x0.16" access="RO" descr="" />
 	<field name="premrm_uw_lane6"                 offset="0xc0.16"  size="0x0.16" access="RO" descr="" />
-	<field name="field_supported_mask"            offset="0xc4.0"   size="0x4.0" access="RO" enum="a_parameter=0x1,b_parameter=0x2,c_parameter=0x4,d_parameter=0x8,e_parameter=0x10,f_parameter=0x20,g_parameter=0x40,h_parameter=0x80,i_parameter=0x100,j_parameter=0x200,k_parameter=0x400,l_parameter=0x800,m_parameter=0x1000,n_parameter=0x2000,o_parameter=0x4000,p_parameter=0x8000,q_parameter=0x10000,r_parameter=0x20000,oe_advanced_troubleshooting=0x40000,ab_parameter=0x80000,ad_parameter=0x100000,aa_parameter=0x200000,premrm_uw=0x400000" descr="" />
+	<field name="field_supported_mask"            offset="0xc4.0"   size="0x4.0" enum="a_parameter=0x1,b_parameter=0x2,c_parameter=0x4,d_parameter=0x8,e_parameter=0x10,f_parameter=0x20,g_parameter=0x40,h_parameter=0x80,i_parameter=0x100,j_parameter=0x200,k_parameter=0x400,l_parameter=0x800,m_parameter=0x1000,n_parameter=0x2000,o_parameter=0x4000,p_parameter=0x8000,q_parameter=0x10000,r_parameter=0x20000,oe_advanced_troubleshooting=0x40000,ab_parameter=0x80000,ad_parameter=0x100000,aa_parameter=0x200000,premrm_uw=0x400000" access="RO" descr="" />
 </node>
 
 <node name="pemi_optical_engine_telemetry_properties_ext" size="0xf8.0" descr="" >
@@ -5588,56 +5588,56 @@
 </node>
 
 <node name="pemi_page_data_auto_ext"              size="0xf8.0" attr_is_union="1" descr="" >
-	<field name="pemi_FERC_Properties_ext"        offset="0x0.0"    size="0xf8.0" subnode="pemi_FERC_Properties_ext" access="RW" selected_by="FERC_Properties" descr="" />
-	<field name="pemi_FERC_Samples_ext"           offset="0x0.0"    size="0xf8.0" subnode="pemi_FERC_Samples_ext" access="RW" selected_by="FERC_Samples" descr="" />
-	<field name="pemi_Laser_Monitors_Properties_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_Laser_Monitors_Properties_ext" access="RW" selected_by="Laser_Monitors_Properties" descr="" />
-	<field name="pemi_Laser_Monitors_Samples_ext" offset="0x0.0"    size="0xf8.0" subnode="pemi_Laser_Monitors_Samples_ext" access="RW" selected_by="Laser_Monitors_Samples" descr="" />
-	<field name="pemi_Module_Status_Properties_ext" offset="0x0.0"  size="0xf8.0" subnode="pemi_Module_Status_Properties_ext" access="RW" selected_by="Module_Status_Properties" descr="" />
-	<field name="pemi_PAM4_Level_Transition_Properties_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_PAM4_Level_Transition_Properties_ext" access="RW" selected_by="PAM4_Level_Transition_Properties" descr="" />
-	<field name="pemi_PAM4_Level_Transition_Samples_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_PAM4_Level_Transition_Samples_ext" access="RW" selected_by="PAM4_Level_Transition_Samples" descr="" />
-	<field name="pemi_Pre_FEC_BER_Properties_ext" offset="0x0.0"    size="0xf8.0" subnode="pemi_Pre_FEC_BER_Properties_ext" access="RW" selected_by="Pre_FEC_BER_Properties" descr="" />
-	<field name="pemi_Pre_FEC_BER_Samples_ext"    offset="0x0.0"    size="0xf8.0" subnode="pemi_Pre_FEC_BER_Samples_ext" access="RW" selected_by="Pre_FEC_BER_Samples" descr="" />
-	<field name="pemi_SEWmax_Properties_ext"      offset="0x0.0"    size="0xf8.0" subnode="pemi_SEWmax_Properties_ext" access="RW" selected_by="SEWmax_Properties" descr="" />
-	<field name="pemi_SEWmax_Samples_ext"         offset="0x0.0"    size="0xf8.0" subnode="pemi_SEWmax_Samples_ext" access="RW" selected_by="SEWmax_Samples" descr="" />
-	<field name="pemi_SNR_Properties_ext"         offset="0x0.0"    size="0xf8.0" subnode="pemi_SNR_Properties_ext" access="RW" selected_by="SNR_Properties" descr="" />
-	<field name="pemi_SNR_Samples_ext"            offset="0x0.0"    size="0xf8.0" subnode="pemi_SNR_Samples_ext" access="RW" selected_by="SNR_Samples" descr="" />
-	<field name="pemi_apsu_monitoring_page_ext"   offset="0x0.0"    size="0xf8.0" subnode="pemi_apsu_monitoring_page_ext" access="RW" selected_by="APSU_Monitoring" descr="" />
-	<field name="pemi_cpo_module_info_samples_ext" offset="0x0.0"   size="0x4c.0" subnode="pemi_cpo_module_info_samples_ext" access="RW" selected_by="CPO_Module_Info_Samples" descr="" />
-	<field name="pemi_laser_source_module_advance_properties_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_laser_source_module_advance_properties_ext" access="RW" selected_by="Laser_Source_Module_Advanced_Properties" descr="" />
-	<field name="pemi_laser_source_module_advanced_samples_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_laser_source_module_advanced_samples_ext" access="RW" selected_by="Laser_Source_Module_Advanced_Samples" descr="" />
-	<field name="pemi_laser_source_module_essential_properties_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_laser_source_module_essential_properties_ext" access="RW" selected_by="Laser_Source_Module_Essential_Properties" descr="" />
-	<field name="pemi_laser_source_module_essential_samples_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_laser_source_module_essential_samples_ext" access="RW" selected_by="Laser_Source_Module_Essential_Samples" descr="" />
-	<field name="pemi_laser_source_module_status_properties_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_laser_source_module_status_properties_ext" access="RW" selected_by="Laser_Source_Module_Status_Properties" descr="" />
-	<field name="pemi_laser_source_module_status_samples_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_laser_source_module_status_samples_ext" access="RW" selected_by="Laser_Source_Module_Status_Samples" descr="" />
-	<field name="pemi_module_dynamic_info_ext"    offset="0x0.0"    size="0x10.0" subnode="pemi_module_dynamic_info_ext" access="RW" selected_by="module_dynamic_info" descr="" />
-	<field name="pemi_module_static_info_ext"     offset="0x0.0"    size="0xb4.0" subnode="pemi_module_static_info_ext" access="RW" selected_by="module_static_info" descr="" />
-	<field name="pemi_module_status_samples_ext"  offset="0x0.0"    size="0xf8.0" subnode="pemi_module_status_samples_ext" access="RW" selected_by="Module_Status_Samples" descr="" />
-	<field name="pemi_optical_engine_debug_parameters_samples_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_optical_engine_debug_parameters_samples_ext" access="RW" selected_by="Optical_Engine_Debug_Parameters_Samples" descr="" />
-	<field name="pemi_optical_engine_flags_debug_parameters_properties_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_optical_engine_flags_debug_parameters_properties_ext" access="RW" selected_by="Optical_Engine_Flags_Debug_Parameters_Properties" descr="" />
-	<field name="pemi_optical_engine_flags_debug_parameters_samples_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_optical_engine_flags_debug_parameters_samples_ext" access="RW" selected_by="Optical_Engine_Flags_Debug_Parameters_Samples" descr="" />
-	<field name="pemi_optical_engine_statistical_debug_parameters_properties_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_optical_engine_statistical_debug_parameters_properties_ext" access="RW" selected_by="Optical_Engine_Statistical_Debug_Parameters_Properties" descr="" />
-	<field name="pemi_optical_engine_statistical_debug_parameters_samples_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_optical_engine_statistical_debug_parameters_samples_ext" access="RW" selected_by="Optical_Engine_Statistical_Debug_Parameters_Samples" descr="" />
-	<field name="pemi_optical_engine_telemetry_parameters_properties_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_optical_engine_telemetry_parameters_properties_ext" access="RW" selected_by="Optical_Engine_Telemetry_Parameters_Properties" descr="" />
-	<field name="pemi_optical_engine_telemetry_parameters_samples_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_optical_engine_telemetry_parameters_samples_ext" access="RW" selected_by="Optical_Engine_Telemetry_Parameters_Samples" descr="" />
-	<field name="pemi_optical_engine_telemetry_properties_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_optical_engine_telemetry_properties_ext" access="RW" selected_by="Optical_Engine_Debug_Parameters_Properties" descr="" />
+	<field name="pemi_FERC_Properties_ext"        offset="0x0.0"    size="0xf8.0" subnode="pemi_FERC_Properties_ext" selected_by="FERC_Properties" access="RW" descr="" />
+	<field name="pemi_FERC_Samples_ext"           offset="0x0.0"    size="0xf8.0" subnode="pemi_FERC_Samples_ext" selected_by="FERC_Samples" access="RW" descr="" />
+	<field name="pemi_Laser_Monitors_Properties_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_Laser_Monitors_Properties_ext" selected_by="Laser_Monitors_Properties" access="RW" descr="" />
+	<field name="pemi_Laser_Monitors_Samples_ext" offset="0x0.0"    size="0xf8.0" subnode="pemi_Laser_Monitors_Samples_ext" selected_by="Laser_Monitors_Samples" access="RW" descr="" />
+	<field name="pemi_Module_Status_Properties_ext" offset="0x0.0"  size="0xf8.0" subnode="pemi_Module_Status_Properties_ext" selected_by="Module_Status_Properties" access="RW" descr="" />
+	<field name="pemi_PAM4_Level_Transition_Properties_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_PAM4_Level_Transition_Properties_ext" selected_by="PAM4_Level_Transition_Properties" access="RW" descr="" />
+	<field name="pemi_PAM4_Level_Transition_Samples_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_PAM4_Level_Transition_Samples_ext" selected_by="PAM4_Level_Transition_Samples" access="RW" descr="" />
+	<field name="pemi_Pre_FEC_BER_Properties_ext" offset="0x0.0"    size="0xf8.0" subnode="pemi_Pre_FEC_BER_Properties_ext" selected_by="Pre_FEC_BER_Properties" access="RW" descr="" />
+	<field name="pemi_Pre_FEC_BER_Samples_ext"    offset="0x0.0"    size="0xf8.0" subnode="pemi_Pre_FEC_BER_Samples_ext" selected_by="Pre_FEC_BER_Samples" access="RW" descr="" />
+	<field name="pemi_SEWmax_Properties_ext"      offset="0x0.0"    size="0xf8.0" subnode="pemi_SEWmax_Properties_ext" selected_by="SEWmax_Properties" access="RW" descr="" />
+	<field name="pemi_SEWmax_Samples_ext"         offset="0x0.0"    size="0xf8.0" subnode="pemi_SEWmax_Samples_ext" selected_by="SEWmax_Samples" access="RW" descr="" />
+	<field name="pemi_SNR_Properties_ext"         offset="0x0.0"    size="0xf8.0" subnode="pemi_SNR_Properties_ext" selected_by="SNR_Properties" access="RW" descr="" />
+	<field name="pemi_SNR_Samples_ext"            offset="0x0.0"    size="0xf8.0" subnode="pemi_SNR_Samples_ext" selected_by="SNR_Samples" access="RW" descr="" />
+	<field name="pemi_apsu_monitoring_page_ext"   offset="0x0.0"    size="0xf8.0" subnode="pemi_apsu_monitoring_page_ext" selected_by="APSU_Monitoring" access="RW" descr="" />
+	<field name="pemi_cpo_module_info_samples_ext" offset="0x0.0"   size="0x4c.0" subnode="pemi_cpo_module_info_samples_ext" selected_by="CPO_Module_Info_Samples" access="RW" descr="" />
+	<field name="pemi_laser_source_module_advance_properties_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_laser_source_module_advance_properties_ext" selected_by="Laser_Source_Module_Advanced_Properties" access="RW" descr="" />
+	<field name="pemi_laser_source_module_advanced_samples_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_laser_source_module_advanced_samples_ext" selected_by="Laser_Source_Module_Advanced_Samples" access="RW" descr="" />
+	<field name="pemi_laser_source_module_essential_properties_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_laser_source_module_essential_properties_ext" selected_by="Laser_Source_Module_Essential_Properties" access="RW" descr="" />
+	<field name="pemi_laser_source_module_essential_samples_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_laser_source_module_essential_samples_ext" selected_by="Laser_Source_Module_Essential_Samples" access="RW" descr="" />
+	<field name="pemi_laser_source_module_status_properties_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_laser_source_module_status_properties_ext" selected_by="Laser_Source_Module_Status_Properties" access="RW" descr="" />
+	<field name="pemi_laser_source_module_status_samples_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_laser_source_module_status_samples_ext" selected_by="Laser_Source_Module_Status_Samples" access="RW" descr="" />
+	<field name="pemi_module_dynamic_info_ext"    offset="0x0.0"    size="0x10.0" subnode="pemi_module_dynamic_info_ext" selected_by="module_dynamic_info" access="RW" descr="" />
+	<field name="pemi_module_static_info_ext"     offset="0x0.0"    size="0xb4.0" subnode="pemi_module_static_info_ext" selected_by="module_static_info" access="RW" descr="" />
+	<field name="pemi_module_status_samples_ext"  offset="0x0.0"    size="0xf8.0" subnode="pemi_module_status_samples_ext" selected_by="Module_Status_Samples" access="RW" descr="" />
+	<field name="pemi_optical_engine_debug_parameters_samples_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_optical_engine_debug_parameters_samples_ext" selected_by="Optical_Engine_Debug_Parameters_Samples" access="RW" descr="" />
+	<field name="pemi_optical_engine_flags_debug_parameters_properties_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_optical_engine_flags_debug_parameters_properties_ext" selected_by="Optical_Engine_Flags_Debug_Parameters_Properties" access="RW" descr="" />
+	<field name="pemi_optical_engine_flags_debug_parameters_samples_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_optical_engine_flags_debug_parameters_samples_ext" selected_by="Optical_Engine_Flags_Debug_Parameters_Samples" access="RW" descr="" />
+	<field name="pemi_optical_engine_statistical_debug_parameters_properties_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_optical_engine_statistical_debug_parameters_properties_ext" selected_by="Optical_Engine_Statistical_Debug_Parameters_Properties" access="RW" descr="" />
+	<field name="pemi_optical_engine_statistical_debug_parameters_samples_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_optical_engine_statistical_debug_parameters_samples_ext" selected_by="Optical_Engine_Statistical_Debug_Parameters_Samples" access="RW" descr="" />
+	<field name="pemi_optical_engine_telemetry_parameters_properties_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_optical_engine_telemetry_parameters_properties_ext" selected_by="Optical_Engine_Telemetry_Parameters_Properties" access="RW" descr="" />
+	<field name="pemi_optical_engine_telemetry_parameters_samples_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_optical_engine_telemetry_parameters_samples_ext" selected_by="Optical_Engine_Telemetry_Parameters_Samples" access="RW" descr="" />
+	<field name="pemi_optical_engine_telemetry_properties_ext" offset="0x0.0" size="0xf8.0" subnode="pemi_optical_engine_telemetry_properties_ext" selected_by="Optical_Engine_Debug_Parameters_Properties" access="RW" descr="" />
 </node>
 
 <node name="pepc_reg_ext"                         size="0x10.0" descr="" >
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
-	<field name="twisted_pair_an_mode"            offset="0x4.0"    size="0x0.2" access="RW" enum="auto_Master_Slave_mode_for_AN_links=0x0,Master_mode=0x1,Slave_mode=0x2" descr="" />
-	<field name="twisted_pair_force_mode"         offset="0x4.8"    size="0x0.1" access="RW" enum="Master_mode=0x0,Slave_mode=0x1" descr="" />
+	<field name="twisted_pair_an_mode"            offset="0x4.0"    size="0x0.2" enum="auto_Master_Slave_mode_for_AN_links=0x0,Master_mode=0x1,Slave_mode=0x2" access="RW" descr="" />
+	<field name="twisted_pair_force_mode"         offset="0x4.8"    size="0x0.1" enum="Master_mode=0x0,Slave_mode=0x1" access="RW" descr="" />
 </node>
 
 <node name="perc_ext"                             size="0x24.0" descr="" >
-	<field name="group_profile_number"            offset="0x0.27"   size="0x0.5" access="INDEX" enum="group_1=0x1,group_2=0x2,group_3=0x3,group_4=0x4,group_5=0x5,group_6=0x6,group_7=0x7,group_8=0x8" descr="" />
-	<field name="page_select"                     offset="0x4.0"    size="0x0.4" access="INDEX" enum="port_excessive_recoveries_control_profile_configuration=0x0" descr="" />
+	<field name="group_profile_number"            offset="0x0.27"   size="0x0.5" enum="group_1=0x1,group_2=0x2,group_3=0x3,group_4=0x4,group_5=0x5,group_6=0x6,group_7=0x7,group_8=0x8" access="INDEX" descr="" />
+	<field name="page_select"                     offset="0x4.0"    size="0x0.4" enum="port_excessive_recoveries_control_profile_configuration=0x0" access="INDEX" descr="" />
 	<field name="page_cap"                        offset="0x4.6"    size="0x0.8" access="RO" descr="" />
-	<field name="page_data"                       offset="0x8.0"    size="0x1c.0" subnode="perc_page_data_auto_ext" access="RW" union_selector="$(parent).page_select" descr="" />
+	<field name="page_data"                       offset="0x8.0"    size="0x1c.0" subnode="perc_page_data_auto_ext" union_selector="$(parent).page_select" access="RW" descr="" />
 </node>
 
 <node name="perc_page_data_auto_ext"              size="0x1c.0" attr_is_union="1" descr="" >
-	<field name="perc_profile_cfg_ext"            offset="0x0.0"    size="0x1c.0" subnode="perc_profile_cfg_ext" access="RW" selected_by="port_excessive_recoveries_control_profile_configuration" descr="" />
+	<field name="perc_profile_cfg_ext"            offset="0x0.0"    size="0x1c.0" subnode="perc_profile_cfg_ext" selected_by="port_excessive_recoveries_control_profile_configuration" access="RW" descr="" />
 </node>
 
 <node name="perc_profile_cfg_ext"                 size="0x1c.0" descr="" >
@@ -5650,15 +5650,15 @@
 	<field name="excessive_recoveries_admin_metric4" offset="0x0.20" size="0x0.2" access="RW" descr="" />
 	<field name="excessive_recoveries_admin_metric3" offset="0x0.23" size="0x0.2" access="RW" descr="" />
 	<field name="excessive_recoveries_admin_metric2" offset="0x0.26" size="0x0.2" access="RW" descr="" />
-	<field name="excessive_recoveries_admin_metric1" offset="0x0.29" size="0x0.2" access="RW" enum="fw_default=0x0,associated=0x1,not_associated=0x2" descr="" />
+	<field name="excessive_recoveries_admin_metric1" offset="0x0.29" size="0x0.2" enum="fw_default=0x0,associated=0x1,not_associated=0x2" access="RW" descr="" />
 	<field name="excessive_recoveries_admin_metric15" offset="0x4.17" size="0x0.2" access="RW" descr="" />
 	<field name="excessive_recoveries_admin_metric14" offset="0x4.20" size="0x0.2" access="RW" descr="" />
 	<field name="excessive_recoveries_admin_metric13" offset="0x4.23" size="0x0.2" access="RW" descr="" />
 	<field name="excessive_recoveries_admin_metric12" offset="0x4.26" size="0x0.2" access="RW" descr="" />
 	<field name="excessive_recoveries_admin_metric11" offset="0x4.29" size="0x0.2" access="RW" descr="" />
 	<field name="excessive_recoveries_oper_metrics" offset="0x8.0"  size="0x0.16" access="RO" descr="" />
-	<field name="event_generation_cooldown_cap"   offset="0xc.0"    size="0x0.1" access="RO" enum="not_supported=0x0,supported=0x1" descr="" />
-	<field name="excessive_recoveries_counter_metric_admin" offset="0xc.19" size="0x0.5" access="RW" enum="fw_default=0x0" descr="" />
+	<field name="event_generation_cooldown_cap"   offset="0xc.0"    size="0x0.1" enum="not_supported=0x0,supported=0x1" access="RO" descr="" />
+	<field name="excessive_recoveries_counter_metric_admin" offset="0xc.19" size="0x0.5" enum="fw_default=0x0" access="RW" descr="" />
 	<field name="excessive_recoveries_counter_metric_oper" offset="0xc.27" size="0x0.5" access="RO" descr="" />
 	<field name="event_generation_cooldown_admin" offset="0x10.0"   size="0x0.16" access="RW" descr="" />
 	<field name="event_generation_cooldown_oper"  offset="0x10.16"  size="0x0.16" access="RO" descr="" />
@@ -5678,12 +5678,12 @@
 	<field name="buf_ownership"                   offset="0x0.26"   size="0x0.2" access="RO" descr="" />
 	<field name="cap_remote_admin"                offset="0x0.28"   size="0x0.1" access="RO" descr="" />
 	<field name="cap_local_admin"                 offset="0x0.29"   size="0x0.1" access="RO" descr="" />
-	<field name="dcbx_operation_type"             offset="0x0.30"   size="0x0.2" access="INDEX" enum="local_operative_parameters=0x0,local_admin_parameters=0x1,remote_admin_parameters=0x2" descr="" />
+	<field name="dcbx_operation_type"             offset="0x0.30"   size="0x0.2" enum="local_operative_parameters=0x0,local_admin_parameters=0x1,remote_admin_parameters=0x2" access="INDEX" descr="" />
 	<field name="prio_mask_rx"                    offset="0x4.0"    size="0x0.8" access="OP" descr="" />
 	<field name="prio_mask_tx"                    offset="0x4.16"   size="0x0.8" access="OP" descr="" />
 	<field name="mlb"                             offset="0x4.24"   size="0x0.3" access="RW" descr="" />
 	<field name="mlb_mask"                        offset="0x4.27"   size="0x0.1" access="OP" descr="" />
-	<field name="ppan"                            offset="0x4.28"   size="0x0.4" access="RW" enum="disabled=0x0,enabled=0x1" descr="" />
+	<field name="ppan"                            offset="0x4.28"   size="0x0.4" enum="disabled=0x0,enabled=0x1" access="RW" descr="" />
 	<field name="fctx_disabled"                   offset="0x8.8"    size="0x0.1" access="RO" descr="" />
 	<field name="pfctx"                           offset="0x8.16"   size="0x0.8" access="RW" descr="" />
 	<field name="patx"                            offset="0x8.27"   size="0x0.2" access="RO" descr="" />
@@ -5701,37 +5701,37 @@
 	<field name="packet_ratio"                    offset="0x14.8"   size="0x0.5" access="RW" descr="" />
 	<field name="device_auto_calculate"           offset="0x14.24"  size="0x0.8" access="RO" descr="" />
 	<field name="pfc_rx_timer_value"              offset="0x18.0"   size="0x0.16" access="RW" descr="" />
-	<field name="pfc_rx_timer_mode"               offset="0x18.16"  size="0x0.2" access="RW" enum="TIMER=0x0,FIXED_VALUE=0x1,DOUBLE_TIMER=0x2" descr="" />
+	<field name="pfc_rx_timer_mode"               offset="0x18.16"  size="0x0.2" enum="TIMER=0x0,FIXED_VALUE=0x1,DOUBLE_TIMER=0x2" access="RW" descr="" />
 </node>
 
 <node name="pfldc_ext"                            size="0x24.0" descr="" >
 	<field name="plane_ind"                       offset="0x0.8"    size="0x0.4" access="INDEX" descr="" />
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
-	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" enum="Local_port_number=0x0,IB_port_number=0x1,Out_of_band_or_PCI=0x3" descr="" />
+	<field name="pnat"                            offset="0x0.14"   size="0x0.2" enum="Local_port_number=0x0,IB_port_number=0x1,Out_of_band_or_PCI=0x3" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="mps"                             offset="0x0.31"   size="0x0.1" access="INDEX" descr="" />
-	<field name="debug_mode_oper"                 offset="0x4.0"    size="0x0.2" access="RO" enum="regular_operation=0x0,debug_mode=0x1,debug_mode_linkup=0x2,debug_mode_armed=0x3" descr="" />
-	<field name="debug_mode_admin"                offset="0x4.8"    size="0x0.8" access="RW" enum="force_debug_mode=0x1,force_debug_mode_logic_up=0x2,arm_auto_debug_mode=0x4,arm_auto_debug_mode_once=0x8" descr="" />
-	<field name="debug_mode_cap"                  offset="0x4.16"   size="0x0.8" access="RO" enum="force_debug_mode=0x1,force_debug_mode_logic_up=0x2,auto_debug_mode=0x4" descr="" />
-	<field name="disable_debug_mode_admin"        offset="0x4.25"   size="0x0.1" access="WO" enum="do_nothing=0x0,disable_debug_mode=0x1" descr="" />
-	<field name="change_recovery_flow_admin"      offset="0x4.26"   size="0x0.2" access="RW" enum="fw_default=0x0,force_skip_recovery=0x1,force_recovery=0x2,Reserved=0x3" descr="" />
-	<field name="change_recovery_flow_cap"        offset="0x4.28"   size="0x0.1" access="RO" enum="not_supported=0x0,supported=0x1" descr="" />
-	<field name="all_ports_admin"                 offset="0x4.29"   size="0x0.1" access="RW" enum="single_port=0x0,all_ports=0x1" descr="" />
-	<field name="all_ports_cap"                   offset="0x4.30"   size="0x0.1" access="RO" enum="not_supported=0x0,supported=0x1" descr="" />
+	<field name="debug_mode_oper"                 offset="0x4.0"    size="0x0.2" enum="regular_operation=0x0,debug_mode=0x1,debug_mode_linkup=0x2,debug_mode_armed=0x3" access="RO" descr="" />
+	<field name="debug_mode_admin"                offset="0x4.8"    size="0x0.8" enum="force_debug_mode=0x1,force_debug_mode_logic_up=0x2,arm_auto_debug_mode=0x4,arm_auto_debug_mode_once=0x8" access="RW" descr="" />
+	<field name="debug_mode_cap"                  offset="0x4.16"   size="0x0.8" enum="force_debug_mode=0x1,force_debug_mode_logic_up=0x2,auto_debug_mode=0x4" access="RO" descr="" />
+	<field name="disable_debug_mode_admin"        offset="0x4.25"   size="0x0.1" enum="do_nothing=0x0,disable_debug_mode=0x1" access="WO" descr="" />
+	<field name="change_recovery_flow_admin"      offset="0x4.26"   size="0x0.2" enum="fw_default=0x0,force_skip_recovery=0x1,force_recovery=0x2,Reserved=0x3" access="RW" descr="" />
+	<field name="change_recovery_flow_cap"        offset="0x4.28"   size="0x0.1" enum="not_supported=0x0,supported=0x1" access="RO" descr="" />
+	<field name="all_ports_admin"                 offset="0x4.29"   size="0x0.1" enum="single_port=0x0,all_ports=0x1" access="RW" descr="" />
+	<field name="all_ports_cap"                   offset="0x4.30"   size="0x0.1" enum="not_supported=0x0,supported=0x1" access="RO" descr="" />
 	<field name="dc_cpl_allow"                    offset="0x4.31"   size="0x0.1" access="WO" descr="" />
 	<field name="debug_mode_timer_period"         offset="0x8.0"    size="0x0.16" access="RW" descr="" />
-	<field name="debug_mode_timer_admin"          offset="0x8.22"   size="0x0.1" access="RW" enum="no_timer=0x0,set_timer=0x1" descr="" />
-	<field name="debug_mode_timer_cap"            offset="0x8.24"   size="0x0.1" access="RO" enum="not_supported=0x0,supported=0x1" descr="" />
-	<field name="detect_markers_admin"            offset="0x8.26"   size="0x0.2" access="RW" enum="fw_default=0x0,enable_markers_detection=0x1,disable_markers_detection=0x2,reserved=0x3" descr="" />
-	<field name="transmit_markers_admin"          offset="0x8.28"   size="0x0.2" access="RW" enum="fw_default=0x0,enable_markers_transmission=0x1,disable_markers_transmission=0x2,reserved=0x3" descr="" />
-	<field name="transmit_detect_markers_cap"     offset="0x8.30"   size="0x0.2" access="RO" enum="transmit_markers_override_supported=0x1,detect_markers_override_supported=0x2" descr="" />
+	<field name="debug_mode_timer_admin"          offset="0x8.22"   size="0x0.1" enum="no_timer=0x0,set_timer=0x1" access="RW" descr="" />
+	<field name="debug_mode_timer_cap"            offset="0x8.24"   size="0x0.1" enum="not_supported=0x0,supported=0x1" access="RO" descr="" />
+	<field name="detect_markers_admin"            offset="0x8.26"   size="0x0.2" enum="fw_default=0x0,enable_markers_detection=0x1,disable_markers_detection=0x2,reserved=0x3" access="RW" descr="" />
+	<field name="transmit_markers_admin"          offset="0x8.28"   size="0x0.2" enum="fw_default=0x0,enable_markers_transmission=0x1,disable_markers_transmission=0x2,reserved=0x3" access="RW" descr="" />
+	<field name="transmit_detect_markers_cap"     offset="0x8.30"   size="0x0.2" enum="transmit_markers_override_supported=0x1,detect_markers_override_supported=0x2" access="RO" descr="" />
 	<field name="uphy_measurement_admin"          offset="0xc.8"    size="0x0.8" access="RW" descr="" />
 	<field name="uphy_measurement_cap"            offset="0xc.24"   size="0x0.8" access="RO" descr="" />
 	<field name="lane_bitmask"                    offset="0x10.0"   size="0x0.8" access="INDEX" descr="" />
-	<field name="ignore_down_command_oper"        offset="0x10.20"  size="0x0.1" access="RO" enum="regular_disable=0x0,pfldc_disable_only=0x1" descr="" />
-	<field name="ignore_down_command_admin"       offset="0x10.21"  size="0x0.2" access="RW" enum="fw_default=0x0,regular_disable=0x1,pfldc_disable_only=0x2" descr="" />
+	<field name="ignore_down_command_oper"        offset="0x10.20"  size="0x0.1" enum="regular_disable=0x0,pfldc_disable_only=0x1" access="RO" descr="" />
+	<field name="ignore_down_command_admin"       offset="0x10.21"  size="0x0.2" enum="fw_default=0x0,regular_disable=0x1,pfldc_disable_only=0x2" access="RW" descr="" />
 	<field name="ignore_down_command_cap"         offset="0x10.23"  size="0x0.1" access="RO" descr="" />
-	<field name="uphy_measurement_status"         offset="0x10.28"  size="0x0.4" access="RO" enum="no_measurement_attempted=0x0,measurement_success=0x1,measurement_failed=0x2,measurement_failed_no_available_resource=0x3,measurement_in_progress=0x4" descr="" />
+	<field name="uphy_measurement_status"         offset="0x10.28"  size="0x0.4" enum="no_measurement_attempted=0x0,measurement_success=0x1,measurement_failed=0x2,measurement_failed_no_available_resource=0x3,measurement_in_progress=0x4" access="RO" descr="" />
 	<field name="debug_mode_active_time"          offset="0x14.0"   size="0x0.18" access="RO" descr="" />
 </node>
 
@@ -5751,8 +5751,8 @@
 	<field name="version_major"                   offset="0x4.16"   size="0x0.16" access="RW" descr="" />
 	<field name="buffer_offset"                   offset="0x8.0"    size="0x0.16" access="INDEX" descr="" />
 	<field name="version_minor"                   offset="0x8.16"   size="0x0.16" access="RW" descr="" />
-	<field name="ports_bitmap"                    offset="0x20.0"   size="0x80.0" access="RW" high_bound="31" low_bound="0" descr="" />
-	<field name="buffer"                          offset="0xa0.0"   size="0x200.0" access="RW" high_bound="127" low_bound="0" descr="" />
+	<field name="ports_bitmap"                    offset="0x20.0"   size="0x80.0" low_bound="0" high_bound="31" access="RW" descr="" />
+	<field name="buffer"                          offset="0xa0.0"   size="0x200.0" low_bound="0" high_bound="127" access="RW" descr="" />
 </node>
 
 <node name="pglf_capabilities_page_ext"           size="0x20.0" descr="" >
@@ -5840,30 +5840,30 @@
 </node>
 
 <node name="pglf_reg_ext"                         size="0x2c.0" descr="" >
-	<field name="port_type"                       offset="0x0.4"    size="0x0.4" access="INDEX" enum="Network_port=0x0,Near_End_Port=0x1,Internal_IC_LR_Port=0x2,Far_End_Port=0x3" descr="" />
+	<field name="port_type"                       offset="0x0.4"    size="0x0.4" enum="Network_port=0x0,Near_End_Port=0x1,Internal_IC_LR_Port=0x2,Far_End_Port=0x3" access="INDEX" descr="" />
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
-	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" enum="Local_port_number=0x0,IB_port_number=0x1,Out_of_band_or_PCI=0x3" descr="" />
+	<field name="pnat"                            offset="0x0.14"   size="0x0.2" enum="Local_port_number=0x0,IB_port_number=0x1,Out_of_band_or_PCI=0x3" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
-	<field name="page_select"                     offset="0x4.0"    size="0x0.4" access="INDEX" enum="capabilities_page=0x0,group_profile_status_page=0x1,group_profile_metrics_parameters_page=0x2,port_metrics_control_configuration_page=0x3,metric_profile_status_page=0x4" descr="" />
+	<field name="page_select"                     offset="0x4.0"    size="0x0.4" enum="capabilities_page=0x0,group_profile_status_page=0x1,group_profile_metrics_parameters_page=0x2,port_metrics_control_configuration_page=0x3,metric_profile_status_page=0x4" access="INDEX" descr="" />
 	<field name="group_profile_number"            offset="0x4.25"   size="0x0.5" access="INDEX" descr="" />
-	<field name="page_data"                       offset="0xc.0"    size="0x20.0" subnode="pglf_reg_page_data_auto_ext" access="RW" union_selector="$(parent).page_select" descr="" />
+	<field name="page_data"                       offset="0xc.0"    size="0x20.0" subnode="pglf_reg_page_data_auto_ext" union_selector="$(parent).page_select" access="RW" descr="" />
 </node>
 
 <node name="pglf_reg_page_data_auto_ext"          size="0x20.0" attr_is_union="1" descr="" >
-	<field name="pglf_capabilities_page_ext"      offset="0x0.0"    size="0x20.0" subnode="pglf_capabilities_page_ext" access="RW" selected_by="capabilities_page" descr="" />
-	<field name="pglf_group_profile_metrics_parameters_page_ext" offset="0x0.0" size="0x20.0" subnode="pglf_group_profile_metrics_parameters_page_ext" access="RW" selected_by="group_profile_metrics_parameters_page" descr="" />
-	<field name="pglf_group_profile_status_page_ext" offset="0x0.0" size="0x20.0" subnode="pglf_group_profile_status_page_ext" access="RW" selected_by="group_profile_status_page" descr="" />
-	<field name="pglf_metric_profile_status_page_ext" offset="0x0.0" size="0x20.0" subnode="pglf_metric_profile_status_page_ext" access="RW" selected_by="metric_profile_status_page" descr="" />
-	<field name="pglf_port_metrics_control_configuration_ext" offset="0x0.0" size="0x20.0" subnode="pglf_port_metrics_control_configuration_ext" access="RW" selected_by="port_metrics_control_configuration_page" descr="" />
+	<field name="pglf_capabilities_page_ext"      offset="0x0.0"    size="0x20.0" subnode="pglf_capabilities_page_ext" selected_by="capabilities_page" access="RW" descr="" />
+	<field name="pglf_group_profile_metrics_parameters_page_ext" offset="0x0.0" size="0x20.0" subnode="pglf_group_profile_metrics_parameters_page_ext" selected_by="group_profile_metrics_parameters_page" access="RW" descr="" />
+	<field name="pglf_group_profile_status_page_ext" offset="0x0.0" size="0x20.0" subnode="pglf_group_profile_status_page_ext" selected_by="group_profile_status_page" access="RW" descr="" />
+	<field name="pglf_metric_profile_status_page_ext" offset="0x0.0" size="0x20.0" subnode="pglf_metric_profile_status_page_ext" selected_by="metric_profile_status_page" access="RW" descr="" />
+	<field name="pglf_port_metrics_control_configuration_ext" offset="0x0.0" size="0x20.0" subnode="pglf_port_metrics_control_configuration_ext" selected_by="port_metrics_control_configuration_page" access="RW" descr="" />
 </node>
 
 <node name="pglme_ext"                            size="0x18.0" descr="" >
-	<field name="port_type"                       offset="0x0.4"    size="0x0.4" access="RO" enum="network_port=0x0,near_end_port=0x1,internal_ic_lr_port=0x2,far_end_port=0x3,usr_main=0x4,usr_tile=0x5" descr="" />
-	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="RO" enum="local_port_number=0x0,ib_port_number=0x1,out_of_band_or_pci=0x3" descr="" />
+	<field name="port_type"                       offset="0x0.4"    size="0x0.4" enum="network_port=0x0,near_end_port=0x1,internal_ic_lr_port=0x2,far_end_port=0x3,usr_main=0x4,usr_tile=0x5" access="RO" descr="" />
+	<field name="pnat"                            offset="0x0.14"   size="0x0.2" enum="local_port_number=0x0,ib_port_number=0x1,out_of_band_or_pci=0x3" access="RO" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.16" access="RO" descr="" />
-	<field name="metric_event_type"               offset="0x4.0"    size="0x0.4" access="RO" enum="general_metric=0x0,link_health=0x1,excessive_recoveries=0x2" descr="" />
-	<field name="metric_state"                    offset="0x4.13"   size="0x0.3" access="RO" enum="n_a=0x0,normal=0x1,warning=0x2,alarm=0x3" descr="" />
-	<field name="metric_type"                     offset="0x4.20"   size="0x0.4" access="RO" enum="reserved=0x0,raw_ber=0x1,effective_ber=0x2,symbol_ber=0x3,plr_tx_bw_loss=0x4,plr_rx_bw_loss=0x5,recovery_bw_loss=0x6,port_total_bw_loss=0x7,link_down_count=0x8,symbol_error_count=0x9" descr="" />
+	<field name="metric_event_type"               offset="0x4.0"    size="0x0.4" enum="general_metric=0x0,link_health=0x1,excessive_recoveries=0x2" access="RO" descr="" />
+	<field name="metric_state"                    offset="0x4.13"   size="0x0.3" enum="n_a=0x0,normal=0x1,warning=0x2,alarm=0x3" access="RO" descr="" />
+	<field name="metric_type"                     offset="0x4.20"   size="0x0.4" enum="reserved=0x0,raw_ber=0x1,effective_ber=0x2,symbol_ber=0x3,plr_tx_bw_loss=0x4,plr_rx_bw_loss=0x5,recovery_bw_loss=0x6,port_total_bw_loss=0x7,link_down_count=0x8,symbol_error_count=0x9" access="RO" descr="" />
 	<field name="metric_number"                   offset="0x4.27"   size="0x0.5" access="RO" descr="" />
 	<field name="metric_last_value"               offset="0x8.16"   size="0x0.16" access="RO" descr="" />
 </node>
@@ -5879,24 +5879,24 @@
 	<field name="status"                          offset="0x0.28"   size="0x0.4" access="RO" descr="" />
 	<field name="group_of_port"                   offset="0x4.4"    size="0x0.4" access="RW" descr="" />
 	<field name="plane_ind"                       offset="0x4.8"    size="0x0.4" access="INDEX" descr="" />
-	<field name="ports_mapping_of_group"          offset="0x8.0"    size="0x24.0" access="RW" high_bound="8" low_bound="0" descr="" />
+	<field name="ports_mapping_of_group"          offset="0x8.0"    size="0x24.0" low_bound="0" high_bound="8" access="RW" descr="" />
 </node>
 
 <node name="pgrrs_ext"                            size="0x90.0" descr="" >
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="nldf_status"                     offset="0x0.29"   size="0x0.3" access="RO" descr="" />
-	<field name="reg_status_entry"                offset="0x10.0"   size="0x80.0" subnode="reg_return_status_ext" access="RO" high_bound="31" low_bound="0" descr="" />
+	<field name="reg_status_entry"                offset="0x10.0"   size="0x80.0" subnode="reg_return_status_ext" low_bound="0" high_bound="31" access="RO" descr="" />
 </node>
 
 <node name="pguid_reg_ext"                        size="0x60.0" descr="" >
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
-	<field name="sys_guid"                        offset="0x4.0"    size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
-	<field name="node_guid"                       offset="0x14.0"   size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
-	<field name="port_guid"                       offset="0x24.0"   size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
-	<field name="allocated_guid"                  offset="0x34.0"   size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
+	<field name="sys_guid"                        offset="0x4.0"    size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
+	<field name="node_guid"                       offset="0x14.0"   size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
+	<field name="port_guid"                       offset="0x24.0"   size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
+	<field name="allocated_guid"                  offset="0x34.0"   size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
 </node>
 
 <node name="phbr_ext"                             size="0x1c.0" descr="" >
@@ -5904,7 +5904,7 @@
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="hist_id"                         offset="0x4.0"    size="0x0.8" access="INDEX" descr="" />
 	<field name="hist_type"                       offset="0x8.0"    size="0x0.16" access="RW" descr="" />
-	<field name="mode"                            offset="0x8.28"   size="0x0.3" access="RW" enum="Linear=0x0,Exponential=0x1" descr="" />
+	<field name="mode"                            offset="0x8.28"   size="0x0.3" enum="Linear=0x0,Exponential=0x1" access="RW" descr="" />
 	<field name="first_bin_thr"                   offset="0xc.0"    size="0x4.0" access="RW" descr="" />
 	<field name="bin_size"                        offset="0x10.0"   size="0x4.0" access="RW" descr="" />
 	<field name="hist_repeat_num"                 offset="0x14.0"   size="0x0.24" access="RW" descr="" />
@@ -5916,7 +5916,7 @@
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="clr"                             offset="0x0.31"   size="0x0.1" access="RW" descr="" />
 	<field name="hist_id"                         offset="0x4.0"    size="0x0.8" access="INDEX" descr="" />
-	<field name="bin"                             offset="0x10.0"   size="0x50.0" subnode="uint64" access="RO" high_bound="9" low_bound="0" descr="" />
+	<field name="bin"                             offset="0x10.0"   size="0x50.0" subnode="uint64" low_bound="0" high_bound="9" access="RO" descr="" />
 	<field name="min_watermark"                   offset="0x60.0"   size="0x4.0" access="RO" descr="" />
 	<field name="max_watermark"                   offset="0x64.0"   size="0x4.0" access="RO" descr="" />
 </node>
@@ -6050,24 +6050,24 @@
 	<field name="ipg_max_cap"                     offset="0x4.10"   size="0x0.8" access="RO" descr="" />
 	<field name="ipg_min_cap"                     offset="0x4.18"   size="0x0.4" access="RO" descr="" />
 	<field name="ipg_cap_index"                   offset="0x4.22"   size="0x0.6" access="INDEX" descr="" />
-	<field name="ipg_res_cap"                     offset="0x4.28"   size="0x0.1" access="RO" enum="bytes_4x=0x0,bytes_8x=0x1" descr="" />
+	<field name="ipg_res_cap"                     offset="0x4.28"   size="0x0.1" enum="bytes_4x=0x0,bytes_8x=0x1" access="RO" descr="" />
 </node>
 
 <node name="plcc_reg_ext"                         size="0x18.0" descr="" >
-	<field name="port_type"                       offset="0x0.4"    size="0x0.4" access="INDEX" enum="Network_port=0x0,Near_End_Port=0x1,Internal_IC_LR_Port=0x2,Far_End_Port=0x3" descr="" />
+	<field name="port_type"                       offset="0x0.4"    size="0x0.4" enum="Network_port=0x0,Near_End_Port=0x1,Internal_IC_LR_Port=0x2,Far_End_Port=0x3" access="INDEX" descr="" />
 	<field name="plane_ind"                       offset="0x0.8"    size="0x0.4" access="INDEX" descr="" />
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
-	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" enum="Local_port_number=0x0,IB_port_number=0x1,Out_of_band_or_PCI=0x3" descr="" />
+	<field name="pnat"                            offset="0x0.14"   size="0x0.2" enum="Local_port_number=0x0,IB_port_number=0x1,Out_of_band_or_PCI=0x3" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
-	<field name="page_select"                     offset="0x4.0"    size="0x0.4" access="INDEX" enum="High_symbol_error_rate_configuration_page=0x0,High_bit_error_rate_configuration_page=0x1,RS_FEC_link_fail_configuration_page=0x2" descr="" />
+	<field name="page_select"                     offset="0x4.0"    size="0x0.4" enum="High_symbol_error_rate_configuration_page=0x0,High_bit_error_rate_configuration_page=0x1,RS_FEC_link_fail_configuration_page=0x2" access="INDEX" descr="" />
 	<field name="page_cap"                        offset="0x4.16"   size="0x0.16" access="RO" descr="" />
-	<field name="page_data"                       offset="0x8.0"    size="0x10.0" subnode="plcc_reg_page_data_auto_ext" access="RW" union_selector="$(parent).page_select" descr="" />
+	<field name="page_data"                       offset="0x8.0"    size="0x10.0" subnode="plcc_reg_page_data_auto_ext" union_selector="$(parent).page_select" access="RW" descr="" />
 </node>
 
 <node name="plcc_reg_page_data_auto_ext"          size="0x10.0" attr_is_union="1" descr="" >
-	<field name="High_bit_error_rate_configuration_page_ext" offset="0x0.0" size="0x10.0" subnode="High_bit_error_rate_configuration_page_ext" access="RW" selected_by="High_bit_error_rate_configuration_page" descr="" />
-	<field name="High_symbol_error_rate_configuration_page_ext" offset="0x0.0" size="0x10.0" subnode="High_symbol_error_rate_configuration_page_ext" access="RW" selected_by="High_symbol_error_rate_configuration_page" descr="" />
-	<field name="plcc_rs_fec_link_fail_configuraion_page_ext" offset="0x0.0" size="0x10.0" subnode="plcc_rs_fec_link_fail_configuraion_page_ext" access="RW" selected_by="RS_FEC_link_fail_configuration_page" descr="" />
+	<field name="High_bit_error_rate_configuration_page_ext" offset="0x0.0" size="0x10.0" subnode="High_bit_error_rate_configuration_page_ext" selected_by="High_bit_error_rate_configuration_page" access="RW" descr="" />
+	<field name="High_symbol_error_rate_configuration_page_ext" offset="0x0.0" size="0x10.0" subnode="High_symbol_error_rate_configuration_page_ext" selected_by="High_symbol_error_rate_configuration_page" access="RW" descr="" />
+	<field name="plcc_rs_fec_link_fail_configuraion_page_ext" offset="0x0.0" size="0x10.0" subnode="plcc_rs_fec_link_fail_configuraion_page_ext" selected_by="RS_FEC_link_fail_configuration_page" access="RW" descr="" />
 </node>
 
 <node name="plcc_rs_fec_link_fail_configuraion_page_ext" size="0x10.0" descr="" >
@@ -6093,8 +6093,8 @@
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="neg_res"                         offset="0x4.0"    size="0x0.1" access="RO" descr="" />
 	<field name="link_dwn_default_state_cfg"      offset="0x4.4"    size="0x0.4" access="RW" descr="" />
-	<field name="link_down_cap"                   offset="0x4.10"   size="0x0.8" access="RO" enum="LinkDownDefaultState=0x1,Polling=0x2,Sleep=0x4,Disable=0x8" descr="" />
-	<field name="config_down_cap"                 offset="0x4.21"   size="0x0.11" access="RO" enum="LinkLocalErrorDefaultState=0x1,LinkRemoteErrorDefaultState=0x2,RemoteDownCMD2Disable=0x4,RemoteDownCMD2Sleep=0x8,RemoteDownDueToReset=0x10,RemoteDownDueToUpperLayerDP=0x20,RemoteDownDueToPortLock=0x40,RemoteDownDueToThermal=0x80,RemoteDownDueToCintainMode=0x100,RemoteDownDueToPhyError=0x200" descr="" />
+	<field name="link_down_cap"                   offset="0x4.10"   size="0x0.8" enum="LinkDownDefaultState=0x1,Polling=0x2,Sleep=0x4,Disable=0x8" access="RO" descr="" />
+	<field name="config_down_cap"                 offset="0x4.21"   size="0x0.11" enum="LinkLocalErrorDefaultState=0x1,LinkRemoteErrorDefaultState=0x2,RemoteDownCMD2Disable=0x4,RemoteDownCMD2Sleep=0x8,RemoteDownDueToReset=0x10,RemoteDownDueToUpperLayerDP=0x20,RemoteDownDueToPortLock=0x40,RemoteDownDueToThermal=0x80,RemoteDownDueToCintainMode=0x100,RemoteDownDueToPhyError=0x200" access="RO" descr="" />
 	<field name="link_dwn_rmt_thermal_cfg"        offset="0x8.1"    size="0x0.3" access="RW" descr="" />
 	<field name="link_dwn_rmt_port_lock_cfg"      offset="0x8.5"    size="0x0.3" access="RW" descr="" />
 	<field name="link_dwn_rmt_up_layer_cfg"       offset="0x8.9"    size="0x0.3" access="RW" descr="" />
@@ -6103,7 +6103,7 @@
 	<field name="link_dwn_rmt_disable_cfg"        offset="0x8.21"   size="0x0.3" access="RW" descr="" />
 	<field name="link_dwn_rmt_error_cfg"          offset="0x8.25"   size="0x0.3" access="RW" descr="" />
 	<field name="link_dwn_local_error_cfg"        offset="0x8.29"   size="0x0.3" access="RW" descr="" />
-	<field name="set_mask"                        offset="0xc.0"    size="0x0.11" access="WO" enum="LinkLocalErrorDefaultState_en=0x1,LinkRemoteErrorDefaultState_en=0x2,RemoteDownCMD2Disable_en=0x4,RemoteDownCMD2Sleep_en=0x8,RemoteDownDueToReset_en=0x10,RemoteDownDueToUpperLayerDP_en=0x20,RemoteDownDueToPortLock_en=0x40,RemoteDownDueToThermal_en=0x80,RemoteDownDueToContainMode=0x100,RemoteDownDueToPhyError=0x200" descr="" />
+	<field name="set_mask"                        offset="0xc.0"    size="0x0.11" enum="LinkLocalErrorDefaultState_en=0x1,LinkRemoteErrorDefaultState_en=0x2,RemoteDownCMD2Disable_en=0x4,RemoteDownCMD2Sleep_en=0x8,RemoteDownDueToReset_en=0x10,RemoteDownDueToUpperLayerDP_en=0x20,RemoteDownDueToPortLock_en=0x40,RemoteDownDueToThermal_en=0x80,RemoteDownDueToContainMode=0x100,RemoteDownDueToPhyError=0x200" access="WO" descr="" />
 	<field name="link_dwn_rmt_contain_mode"       offset="0xc.12"   size="0x0.3" access="RW" descr="" />
 	<field name="link_dwn_rmt_phy_error"          offset="0xc.16"   size="0x0.3" access="RW" descr="" />
 	<field name="linkup_retry_iterations"         offset="0xc.24"   size="0x0.8" access="RW" descr="" />
@@ -6147,10 +6147,10 @@
 </node>
 
 <node name="plu_general_tracer_page_ext"          size="0x18.0" descr="" >
-	<field name="cw_bad_cap"                      offset="0x0.0"    size="0x0.2" access="RO" enum="non_valid=0x0,fec0_valid=0x1,fec0_to_fec1_valid=0x2,fec0_to_fec3_valid=0x3" descr="" />
-	<field name="hist_cap"                        offset="0x0.3"    size="0x0.2" access="RO" enum="non_valid=0x0,fec0_valid=0x1,fec0_to_fec1_valid=0x2" descr="" />
-	<field name="clear_on_read_admin"             offset="0x0.10"   size="0x0.2" access="RW" enum="fw_default=0x0,clear_on_read=0x1,no_clear_on_read=0x2" descr="" />
-	<field name="clear_on_recovery_success_admin" offset="0x0.13"   size="0x0.2" access="RW" enum="fw_default=0x0,clear_on_success=0x1,no_clear_on_success=0x2" descr="" />
+	<field name="cw_bad_cap"                      offset="0x0.0"    size="0x0.2" enum="non_valid=0x0,fec0_valid=0x1,fec0_to_fec1_valid=0x2,fec0_to_fec3_valid=0x3" access="RO" descr="" />
+	<field name="hist_cap"                        offset="0x0.3"    size="0x0.2" enum="non_valid=0x0,fec0_valid=0x1,fec0_to_fec1_valid=0x2" access="RO" descr="" />
+	<field name="clear_on_read_admin"             offset="0x0.10"   size="0x0.2" enum="fw_default=0x0,clear_on_read=0x1,no_clear_on_read=0x2" access="RW" descr="" />
+	<field name="clear_on_recovery_success_admin" offset="0x0.13"   size="0x0.2" enum="fw_default=0x0,clear_on_success=0x1,no_clear_on_success=0x2" access="RW" descr="" />
 	<field name="cw_bad_stop_condition_cap"       offset="0x0.17"   size="0x0.2" access="RO" descr="" />
 	<field name="hist_stop_condition_cap"         offset="0x0.21"   size="0x0.2" access="RO" descr="" />
 	<field name="cw_bad_stop_condition_oper"      offset="0x0.24"   size="0x0.1" access="RO" descr="" />
@@ -6182,8 +6182,8 @@
 
 <node name="plu_latched_counters_page_ext"        size="0x18.0" descr="" >
 	<field name="max_plr_retry_cnt_cap"           offset="0x0.0"    size="0x0.1" access="RO" descr="" />
-	<field name="clear_on_read_admin"             offset="0x0.10"   size="0x0.2" access="RW" enum="fw_default=0x0,clear_on_read=0x1,no_clear_on_read=0x2" descr="" />
-	<field name="clear_on_recovery_success_admin" offset="0x0.13"   size="0x0.2" access="RW" enum="fw_default=0x0,clear_on_success=0x1,no_clear_on_success=0x2" descr="" />
+	<field name="clear_on_read_admin"             offset="0x0.10"   size="0x0.2" enum="fw_default=0x0,clear_on_read=0x1,no_clear_on_read=0x2" access="RW" descr="" />
+	<field name="clear_on_recovery_success_admin" offset="0x0.13"   size="0x0.2" enum="fw_default=0x0,clear_on_success=0x1,no_clear_on_success=0x2" access="RW" descr="" />
 	<field name="clr"                             offset="0x0.31"   size="0x0.1" access="OP" descr="" />
 	<field name="max_plr_retry_cnt_latch"         offset="0x4.16"   size="0x0.16" access="RO" descr="" />
 </node>
@@ -6193,88 +6193,88 @@
 	<field name="tx_lp_on_adj_los_cap_host"       offset="0x0.1"    size="0x0.1" access="RO" descr="" />
 	<field name="tx_sq_on_adj_los_cap_host"       offset="0x0.2"    size="0x0.1" access="RO" descr="" />
 	<field name="rx_los_recovery_cap_host"        offset="0x0.3"    size="0x0.1" access="RO" descr="" />
-	<field name="rx_los_recovery_ctl_host"        offset="0x0.24"   size="0x0.2" access="RW" enum="default=0x0,restart_apsu_on_link_failure=0x1,do_not_restart=0x2,restart_on_long_link_failure=0x3" descr="" />
-	<field name="adj_los_mode_host"               offset="0x0.26"   size="0x0.2" access="RW" enum="default=0x0,squelch=0x1,transmit_local_pattern=0x2,fail=0x3" descr="" />
-	<field name="training_en_ctl_host"            offset="0x0.28"   size="0x0.2" access="RW" enum="use_fw_default=0x0,enable_training=0x1,disable_training=0x2" descr="" />
-	<field name="pma_reset_host"                  offset="0x0.30"   size="0x0.1" access="RW" enum="not_in_reset=0x0,in_reset=0x1" descr="" />
+	<field name="rx_los_recovery_ctl_host"        offset="0x0.24"   size="0x0.2" enum="default=0x0,restart_apsu_on_link_failure=0x1,do_not_restart=0x2,restart_on_long_link_failure=0x3" access="RW" descr="" />
+	<field name="adj_los_mode_host"               offset="0x0.26"   size="0x0.2" enum="default=0x0,squelch=0x1,transmit_local_pattern=0x2,fail=0x3" access="RW" descr="" />
+	<field name="training_en_ctl_host"            offset="0x0.28"   size="0x0.2" enum="use_fw_default=0x0,enable_training=0x1,disable_training=0x2" access="RW" descr="" />
+	<field name="pma_reset_host"                  offset="0x0.30"   size="0x0.1" enum="not_in_reset=0x0,in_reset=0x1" access="RW" descr="" />
 	<field name="restart_training_host"           offset="0x0.31"   size="0x0.1" access="WO" descr="" />
 	<field name="max_recovery_events_host"        offset="0x4.8"    size="0x0.8" access="RW" descr="" />
 	<field name="max_wait_timer_host"             offset="0x4.16"   size="0x0.16" access="RW" descr="" />
 	<field name="identifier_i_host"               offset="0x8.16"   size="0x0.16" access="RW" descr="" />
-	<field name="prbs13_seed_i_host"              offset="0xc.0"    size="0x10.0" access="RW" high_bound="3" low_bound="0" descr="" />
-	<field name="prbs31_seed_i_host"              offset="0x1c.0"   size="0x20.0" access="RW" high_bound="7" low_bound="0" descr="" />
-	<field name="coef_sel_host"                   offset="0x3c.0"   size="0x4.0" access="RW" enum="c_0=0x0,c_1=0x1,c_minus_3=0x5,c_minus_2=0x6,c_minus_1=0x7" descr="" />
-	<field name="coef_req_host"                   offset="0x40.16"  size="0x0.16" access="RW" enum="hold=0x0,increment=0x1,decrement=0x2,no_equalization=0x3" descr="" />
-	<field name="ic_sel_host"                     offset="0x44.0"   size="0x4.0" access="RW" enum="individual_coefficient_control=0x0,preset_4=0x1,preset_1=0x2,preset_5=0x3,preset_2=0x4,preset_6=0x5,preset_3=0x6,reserved=0x7" descr="" />
+	<field name="prbs13_seed_i_host"              offset="0xc.0"    size="0x10.0" low_bound="0" high_bound="3" access="RW" descr="" />
+	<field name="prbs31_seed_i_host"              offset="0x1c.0"   size="0x20.0" low_bound="0" high_bound="7" access="RW" descr="" />
+	<field name="coef_sel_host"                   offset="0x3c.0"   size="0x4.0" enum="c_0=0x0,c_1=0x1,c_minus_3=0x5,c_minus_2=0x6,c_minus_1=0x7" access="RW" descr="" />
+	<field name="coef_req_host"                   offset="0x40.16"  size="0x0.16" enum="hold=0x0,increment=0x1,decrement=0x2,no_equalization=0x3" access="RW" descr="" />
+	<field name="ic_sel_host"                     offset="0x44.0"   size="0x4.0" enum="individual_coefficient_control=0x0,preset_4=0x1,preset_1=0x2,preset_5=0x3,preset_2=0x4,preset_6=0x5,preset_3=0x6,reserved=0x7" access="RW" descr="" />
 	<field name="training_en_cap_media"           offset="0x48.0"   size="0x0.1" access="RO" descr="" />
 	<field name="tx_lp_on_adj_los_cap_media"      offset="0x48.1"   size="0x0.1" access="RO" descr="" />
 	<field name="tx_sq_on_adj_los_cap_media"      offset="0x48.2"   size="0x0.1" access="RO" descr="" />
 	<field name="rx_los_recovery_cap_media"       offset="0x48.3"   size="0x0.1" access="RO" descr="" />
-	<field name="rx_los_recovery_ctl_media"       offset="0x48.24"  size="0x0.2" access="RW" enum="default=0x0,restart_apsu_on_link_failure=0x1,do_not_restart=0x2,restart_on_long_link_failure=0x3" descr="" />
-	<field name="adj_los_mode_media"              offset="0x48.26"  size="0x0.2" access="RW" enum="default=0x0,squelch=0x1,transmit_local_pattern=0x2,fail=0x3" descr="" />
-	<field name="training_en_ctl_media"           offset="0x48.28"  size="0x0.2" access="RW" enum="use_fw_default=0x0,enable_training=0x1,disable_training=0x2" descr="" />
-	<field name="pmd_reset_media"                 offset="0x48.30"  size="0x0.1" access="RW" enum="not_in_reset=0x0,in_reset=0x1" descr="" />
+	<field name="rx_los_recovery_ctl_media"       offset="0x48.24"  size="0x0.2" enum="default=0x0,restart_apsu_on_link_failure=0x1,do_not_restart=0x2,restart_on_long_link_failure=0x3" access="RW" descr="" />
+	<field name="adj_los_mode_media"              offset="0x48.26"  size="0x0.2" enum="default=0x0,squelch=0x1,transmit_local_pattern=0x2,fail=0x3" access="RW" descr="" />
+	<field name="training_en_ctl_media"           offset="0x48.28"  size="0x0.2" enum="use_fw_default=0x0,enable_training=0x1,disable_training=0x2" access="RW" descr="" />
+	<field name="pmd_reset_media"                 offset="0x48.30"  size="0x0.1" enum="not_in_reset=0x0,in_reset=0x1" access="RW" descr="" />
 	<field name="restart_training_media"          offset="0x48.31"  size="0x0.1" access="WO" descr="" />
 	<field name="max_recovery_events_media"       offset="0x4c.8"   size="0x0.8" access="RW" descr="" />
 	<field name="max_wait_timer_media"            offset="0x4c.16"  size="0x0.16" access="RW" descr="" />
 	<field name="identifier_i_media"              offset="0x50.16"  size="0x0.16" access="RW" descr="" />
-	<field name="prbs13_seed_i_media"             offset="0x54.0"   size="0x10.0" access="RW" high_bound="3" low_bound="0" descr="" />
-	<field name="prbs31_seed_i_media"             offset="0x64.0"   size="0x20.0" access="RW" high_bound="7" low_bound="0" descr="" />
+	<field name="prbs13_seed_i_media"             offset="0x54.0"   size="0x10.0" low_bound="0" high_bound="3" access="RW" descr="" />
+	<field name="prbs31_seed_i_media"             offset="0x64.0"   size="0x20.0" low_bound="0" high_bound="7" access="RW" descr="" />
 	<field name="mr_training_enable_cap"          offset="0x8c.0"   size="0x0.1" access="RO" descr="" />
 	<field name="apsu_cap"                        offset="0x8c.1"   size="0x0.1" access="RO" descr="" />
-	<field name="apsu_ctl"                        offset="0x8c.2"   size="0x0.2" access="RW" enum="use_fw_default=0x0,enable=0x1,disable=0x2" descr="" />
-	<field name="apsu_oper"                       offset="0x8c.4"   size="0x0.2" access="RO" enum="reserved=0x0,apsu_enabled=0x1,apsu_disabled=0x2" descr="" />
+	<field name="apsu_ctl"                        offset="0x8c.2"   size="0x0.2" enum="use_fw_default=0x0,enable=0x1,disable=0x2" access="RW" descr="" />
+	<field name="apsu_oper"                       offset="0x8c.4"   size="0x0.2" enum="reserved=0x0,apsu_enabled=0x1,apsu_disabled=0x2" access="RO" descr="" />
 	<field name="hop_count_cap"                   offset="0x8c.6"   size="0x0.1" access="RO" descr="" />
 	<field name="peer_det_cap"                    offset="0x8c.7"   size="0x0.1" access="RO" descr="" />
 	<field name="peer_detected_config"            offset="0x8c.8"   size="0x0.1" access="RW" descr="" />
-	<field name="remote_type_config"              offset="0x8c.9"   size="0x0.3" access="RW" enum="reserved=0x0,cpo=0x1,lpo=0x2,fro=0x3,not_detected=0x4,tro=0x6,not_supported=0x7" descr="" />
-	<field name="remote_host_iud_config"          offset="0x8c.12"  size="0x0.3" access="RW" enum="spectrum=0x0,connectx=0x1" descr="" />
+	<field name="remote_type_config"              offset="0x8c.9"   size="0x0.3" enum="reserved=0x0,cpo=0x1,lpo=0x2,fro=0x3,not_detected=0x4,tro=0x6,not_supported=0x7" access="RW" descr="" />
+	<field name="remote_host_iud_config"          offset="0x8c.12"  size="0x0.3" enum="spectrum=0x0,connectx=0x1" access="RW" descr="" />
 	<field name="apsu_ext_cap"                    offset="0x8c.31"  size="0x0.1" access="RO" descr="" />
 	<field name="propagation_timer"               offset="0x90.15"  size="0x0.5" access="RW" descr="" />
 	<field name="forward_rts_timer"               offset="0x90.20"  size="0x0.4" access="RW" descr="" />
 	<field name="invert_to"                       offset="0x90.24"  size="0x0.4" access="RW" descr="" />
-	<field name="nlut_ctl_host"                   offset="0x94.10"  size="0x0.2" access="RW" enum="use_fw_default=0x0,enable=0x1,disable=0x2" descr="" />
-	<field name="lt_peer_det_ctl_host"            offset="0x94.12"  size="0x0.2" access="RW" enum="use_fw_default=0x0,enable=0x1,disable=0x2" descr="" />
-	<field name="hop_count_ctl_host"              offset="0x94.14"  size="0x0.2" access="RW" enum="use_fw_default=0x0,enable=0x1,disable=0x2" descr="" />
+	<field name="nlut_ctl_host"                   offset="0x94.10"  size="0x0.2" enum="use_fw_default=0x0,enable=0x1,disable=0x2" access="RW" descr="" />
+	<field name="lt_peer_det_ctl_host"            offset="0x94.12"  size="0x0.2" enum="use_fw_default=0x0,enable=0x1,disable=0x2" access="RW" descr="" />
+	<field name="hop_count_ctl_host"              offset="0x94.14"  size="0x0.2" enum="use_fw_default=0x0,enable=0x1,disable=0x2" access="RW" descr="" />
 	<field name="nlut_cap_host"                   offset="0x94.21"  size="0x0.1" access="RO" descr="" />
-	<field name="nlut_oper_host"                  offset="0x94.24"  size="0x0.2" access="RO" enum="reserved=0x0,nlut_enabled=0x1,nlut_disabled=0x2" descr="" />
-	<field name="lt_peer_det_oper_host"           offset="0x94.26"  size="0x0.2" access="RO" enum="reserved=0x0,peer_detection_enabled=0x1,peer_detection_disabled=0x2" descr="" />
-	<field name="hop_count_oper_host"             offset="0x94.28"  size="0x0.2" access="RO" enum="reserved=0x0,hop_count_enabled=0x1,hop_count_disabled=0x2" descr="" />
-	<field name="training_en_oper_host"           offset="0x94.30"  size="0x0.2" access="RO" enum="reserved=0x0,training_enabled=0x1,training_disabled=0x2" descr="" />
+	<field name="nlut_oper_host"                  offset="0x94.24"  size="0x0.2" enum="reserved=0x0,nlut_enabled=0x1,nlut_disabled=0x2" access="RO" descr="" />
+	<field name="lt_peer_det_oper_host"           offset="0x94.26"  size="0x0.2" enum="reserved=0x0,peer_detection_enabled=0x1,peer_detection_disabled=0x2" access="RO" descr="" />
+	<field name="hop_count_oper_host"             offset="0x94.28"  size="0x0.2" enum="reserved=0x0,hop_count_enabled=0x1,hop_count_disabled=0x2" access="RO" descr="" />
+	<field name="training_en_oper_host"           offset="0x94.30"  size="0x0.2" enum="reserved=0x0,training_enabled=0x1,training_disabled=0x2" access="RO" descr="" />
 	<field name="bcnl_pages_retransmissions_host" offset="0x98.8"   size="0x0.8" access="RW" descr="" />
-	<field name="nlut_ctl_media"                  offset="0x9c.10"  size="0x0.2" access="RW" enum="use_fw_default=0x0,enable=0x1,disable=0x2" descr="" />
-	<field name="lt_peer_det_ctl_media"           offset="0x9c.12"  size="0x0.2" access="RW" enum="use_fw_default=0x0,enable=0x1,disable=0x2" descr="" />
-	<field name="hop_count_ctl_media"             offset="0x9c.14"  size="0x0.2" access="RW" enum="use_fw_default=0x0,enable=0x1,disable=0x2" descr="" />
+	<field name="nlut_ctl_media"                  offset="0x9c.10"  size="0x0.2" enum="use_fw_default=0x0,enable=0x1,disable=0x2" access="RW" descr="" />
+	<field name="lt_peer_det_ctl_media"           offset="0x9c.12"  size="0x0.2" enum="use_fw_default=0x0,enable=0x1,disable=0x2" access="RW" descr="" />
+	<field name="hop_count_ctl_media"             offset="0x9c.14"  size="0x0.2" enum="use_fw_default=0x0,enable=0x1,disable=0x2" access="RW" descr="" />
 	<field name="nlut_cap_media"                  offset="0x9c.21"  size="0x0.1" access="RO" descr="" />
-	<field name="nlut_oper_media"                 offset="0x9c.24"  size="0x0.2" access="RO" enum="reserved=0x0,nlut_enabled=0x1,nlut_disabled=0x2" descr="" />
-	<field name="lt_peer_det_oper_media"          offset="0x9c.26"  size="0x0.2" access="RO" enum="reserved=0x0,peer_detection_enabled=0x1,peer_detection_disabled=0x2" descr="" />
-	<field name="hop_count_oper_media"            offset="0x9c.28"  size="0x0.2" access="RO" enum="reserved=0x0,hop_count_enabled=0x1,hop_count_disabled=0x2" descr="" />
-	<field name="training_en_oper_media"          offset="0x9c.30"  size="0x0.2" access="RO" enum="reserved=0x0,training_enabled=0x1,training_disabled=0x2" descr="" />
+	<field name="nlut_oper_media"                 offset="0x9c.24"  size="0x0.2" enum="reserved=0x0,nlut_enabled=0x1,nlut_disabled=0x2" access="RO" descr="" />
+	<field name="lt_peer_det_oper_media"          offset="0x9c.26"  size="0x0.2" enum="reserved=0x0,peer_detection_enabled=0x1,peer_detection_disabled=0x2" access="RO" descr="" />
+	<field name="hop_count_oper_media"            offset="0x9c.28"  size="0x0.2" enum="reserved=0x0,hop_count_enabled=0x1,hop_count_disabled=0x2" access="RO" descr="" />
+	<field name="training_en_oper_media"          offset="0x9c.30"  size="0x0.2" enum="reserved=0x0,training_enabled=0x1,training_disabled=0x2" access="RO" descr="" />
 	<field name="bcnl_pages_retransmissions_media" offset="0xa0.8"  size="0x0.8" access="RW" descr="" />
 </node>
 
 <node name="pmac_reg_ext"                         size="0xa8.0" descr="" >
-	<field name="page_select"                     offset="0x0.0"    size="0x0.4" access="INDEX" enum="apsu_configuration=0x0,apsu_configuration_extended=0x1" descr="" />
-	<field name="page_cap_mask"                   offset="0x0.4"    size="0x0.8" access="RO" enum="apsu_configuration=0x1,apsu_configuration_extended=0x2" descr="" />
+	<field name="page_select"                     offset="0x0.0"    size="0x0.4" enum="apsu_configuration=0x0,apsu_configuration_extended=0x1" access="INDEX" descr="" />
+	<field name="page_cap_mask"                   offset="0x0.4"    size="0x0.8" enum="apsu_configuration=0x1,apsu_configuration_extended=0x2" access="RO" descr="" />
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="slot_index"                      offset="0x0.24"   size="0x0.4" access="INDEX" descr="" />
-	<field name="page_data"                       offset="0x4.0"    size="0xa4.0" subnode="pmac_reg_page_data_auto_ext" access="RW" union_selector="$(parent).page_select" descr="" />
+	<field name="page_data"                       offset="0x4.0"    size="0xa4.0" subnode="pmac_reg_page_data_auto_ext" union_selector="$(parent).page_select" access="RW" descr="" />
 </node>
 
 <node name="pmac_reg_page_data_auto_ext"          size="0xa4.0" attr_is_union="1" descr="" >
-	<field name="pmac_apsu_configuration_page_ext" offset="0x0.0"   size="0xa4.0" subnode="pmac_apsu_configuration_page_ext" access="RW" selected_by="apsu_configuration" descr="" />
+	<field name="pmac_apsu_configuration_page_ext" offset="0x0.0"   size="0xa4.0" subnode="pmac_apsu_configuration_page_ext" selected_by="apsu_configuration" access="RW" descr="" />
 </node>
 
 <node name="pmaos_reg_ext"                        size="0x10.0" descr="" >
-	<field name="oper_status"                     offset="0x0.0"    size="0x0.4" access="RO" enum="initializing=0x0,plugged_enabled=0x1,unplugged=0x2,module_plugged_with_error=0x3,unknown=0x5" descr="" />
-	<field name="admin_status"                    offset="0x0.8"    size="0x0.4" access="RW" enum="enabled=0x1,disabled_by_configuration=0x2,enabled_once=0x3,disconnect_cable=0xe" descr="" />
+	<field name="oper_status"                     offset="0x0.0"    size="0x0.4" enum="initializing=0x0,plugged_enabled=0x1,unplugged=0x2,module_plugged_with_error=0x3,unknown=0x5" access="RO" descr="" />
+	<field name="admin_status"                    offset="0x0.8"    size="0x0.4" enum="enabled=0x1,disabled_by_configuration=0x2,enabled_once=0x3,disconnect_cable=0xe" access="RW" descr="" />
 	<field name="module"                          offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="slot_index"                      offset="0x0.24"   size="0x0.4" access="INDEX" descr="" />
 	<field name="rst"                             offset="0x0.31"   size="0x0.1" access="OP" descr="" />
-	<field name="e"                               offset="0x4.0"    size="0x0.2" access="RW" enum="Do_not_generate_event=0x0,Generate_Event=0x1,Generate_Single_Event=0x2" descr="" />
-	<field name="error_type"                      offset="0x4.8"    size="0x0.5" access="RO" enum="Power_Budget_Exceeded=0x0,Long_Range_for_non_MLNX_cable_or_module=0x1,Bus_stuck=0x2,bad_or_unsupported_EEPROM=0x3,Enforce_part_number_list=0x4,unsupported_cable=0x5,High_Temperature=0x6,bad_cable=0x7,PMD_type_is_not_enabled=0x8,pcie_system_power_slot_Exceeded=0xc" descr="" />
+	<field name="e"                               offset="0x4.0"    size="0x0.2" enum="Do_not_generate_event=0x0,Generate_Event=0x1,Generate_Single_Event=0x2" access="RW" descr="" />
+	<field name="error_type"                      offset="0x4.8"    size="0x0.5" enum="Power_Budget_Exceeded=0x0,Long_Range_for_non_MLNX_cable_or_module=0x1,Bus_stuck=0x2,bad_or_unsupported_EEPROM=0x3,Enforce_part_number_list=0x4,unsupported_cable=0x5,High_Temperature=0x6,bad_cable=0x7,PMD_type_is_not_enabled=0x8,pcie_system_power_slot_Exceeded=0xc" access="RO" descr="" />
 	<field name="error_type_msb"                  offset="0x4.13"   size="0x0.1" access="RO" descr="" />
 	<field name="operational_notification"        offset="0x4.16"   size="0x0.4" access="RO" descr="" />
 	<field name="rev_incompatible"                offset="0x4.28"   size="0x0.1" access="RO" descr="" />
@@ -6289,22 +6289,22 @@
 </node>
 
 <node name="pmca_reg_ext"                         size="0x2c.0" attr_required_tlvs="index:s" descr="" >
-	<field name="port_type"                       offset="0x0.4"    size="0x0.4" access="INDEX" enum="Network_port=0x0,Near_End_Port=0x1,Internal_IC_LR_Port=0x2,Far_End_Port=0x3" descr="" />
+	<field name="port_type"                       offset="0x0.4"    size="0x0.4" enum="Network_port=0x0,Near_End_Port=0x1,Internal_IC_LR_Port=0x2,Far_End_Port=0x3" access="INDEX" descr="" />
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
-	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" enum="Local_port_number=0x0,IB_port_number=0x1,Out_of_band_or_PCI=0x3" descr="" />
+	<field name="pnat"                            offset="0x0.14"   size="0x0.2" enum="Local_port_number=0x0,IB_port_number=0x1,Out_of_band_or_PCI=0x3" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
-	<field name="page_select"                     offset="0x4.0"    size="0x0.4" access="INDEX" enum="module_polarity_advertisement_page=0x0" descr="" />
-	<field name="page_cap"                        offset="0x4.16"   size="0x0.16" access="RO" enum="module_polarity_advertisement_page_supported=0x1" descr="" />
-	<field name="page_data"                       offset="0xc.0"    size="0x20.0" subnode="pmca_reg_page_data_auto_ext" access="RW" union_selector="$(parent).page_select" descr="" />
+	<field name="page_select"                     offset="0x4.0"    size="0x0.4" enum="module_polarity_advertisement_page=0x0" access="INDEX" descr="" />
+	<field name="page_cap"                        offset="0x4.16"   size="0x0.16" enum="module_polarity_advertisement_page_supported=0x1" access="RO" descr="" />
+	<field name="page_data"                       offset="0xc.0"    size="0x20.0" subnode="pmca_reg_page_data_auto_ext" union_selector="$(parent).page_select" access="RW" descr="" />
 </node>
 
 <node name="pmca_reg_page_data_auto_ext"          size="0x20.0" attr_is_union="1" descr="" >
-	<field name="pmca_module_polarity_advertisement_page_ext" offset="0x0.0" size="0x20.0" subnode="pmca_module_polarity_advertisement_page_ext" access="RW" selected_by="module_polarity_advertisement_page" descr="" />
+	<field name="pmca_module_polarity_advertisement_page_ext" offset="0x0.0" size="0x20.0" subnode="pmca_module_polarity_advertisement_page_ext" selected_by="module_polarity_advertisement_page" access="RW" descr="" />
 </node>
 
 <node name="pmcr_reg_ext"                         size="0x2c.0" descr="" >
 	<field name="plane_ind"                       offset="0x0.4"    size="0x0.4" access="INDEX" descr="" />
-	<field name="error_code_response"             offset="0x0.8"    size="0x0.4" access="RO" enum="ConfigUndefined=0x0,ConfigSuccess=0x1,ConfigRejected=0x2,ConfigRejectedInvalidAppSel=0x3,ConfigRejectedInvalidDataPath=0x4,ConfigRejectedInvalidSI=0x5,ConfigRejectedLanesInUse=0x6,ConfigRejectedPartialDataPath=0x7,ConfigInProgress=0xc" descr="" />
+	<field name="error_code_response"             offset="0x0.8"    size="0x0.4" enum="ConfigUndefined=0x0,ConfigSuccess=0x1,ConfigRejected=0x2,ConfigRejectedInvalidAppSel=0x3,ConfigRejectedInvalidDataPath=0x4,ConfigRejectedInvalidSI=0x5,ConfigRejectedLanesInUse=0x6,ConfigRejectedPartialDataPath=0x7,ConfigInProgress=0xc" access="RO" descr="" />
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="cdr_override_cntl"               offset="0x4.0"    size="0x0.2" access="RW" descr="" />
@@ -6446,7 +6446,7 @@
 	<field name="oe_lane1_to_els_logical_laser"   offset="0x40.24"  size="0x0.4" access="RO" descr="" />
 	<field name="oe_lane0_to_els_logical_laser"   offset="0x40.28"  size="0x0.4" access="RO" descr="" />
 	<field name="els_module_index"                offset="0x44.0"   size="0x0.8" access="RO" descr="" />
-	<field name="cpo_module_indication"           offset="0x44.9"   size="0x0.1" access="RO" enum="no_vmod_indication=0x0,vmod_indication=0x1" descr="" />
+	<field name="cpo_module_indication"           offset="0x44.9"   size="0x0.1" enum="no_vmod_indication=0x0,vmod_indication=0x1" access="RO" descr="" />
 	<field name="els_index"                       offset="0x44.10"  size="0x0.6" access="RO" descr="" />
 	<field name="active_module_lane_mask"         offset="0x44.16"  size="0x0.8" access="RO" descr="" />
 	<field name="oe_mcu_index"                    offset="0x44.24"  size="0x0.7" access="RO" descr="" />
@@ -6456,7 +6456,7 @@
 <node name="pmecr_reg_ext"                        size="0x20.0" descr="" >
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
-	<field name="e"                               offset="0x4.0"    size="0x0.2" access="RW" enum="Do_not_generate_event=0x0,Generate_Event=0x1,Generate_Single_Event=0x2" descr="" />
+	<field name="e"                               offset="0x4.0"    size="0x0.2" enum="Do_not_generate_event=0x0,Generate_Event=0x1,Generate_Single_Event=0x2" access="RW" descr="" />
 	<field name="swi"                             offset="0x4.8"    size="0x0.1" access="RW" descr="" />
 	<field name="eswi"                            offset="0x4.24"   size="0x0.1" access="WO" descr="" />
 	<field name="ee"                              offset="0x4.30"   size="0x0.1" access="WO" descr="" />
@@ -6467,29 +6467,29 @@
 	<field name="sub_module"                      offset="0x0.16"   size="0x0.4" access="INDEX" descr="" />
 	<field name="module_index"                    offset="0x0.24"   size="0x0.7" access="INDEX" descr="" />
 	<field name="num_of_faults_to_trigger"        offset="0x4.0"    size="0x0.6" access="WO" descr="" />
-	<field name="fault_type"                      offset="0x4.10"   size="0x0.2" access="WO" enum="alarm=0x0,warning=0x1" descr="" />
+	<field name="fault_type"                      offset="0x4.10"   size="0x0.2" enum="alarm=0x0,warning=0x1" access="WO" descr="" />
 	<field name="time_interval_between_faults"    offset="0x4.16"   size="0x0.7" access="WO" descr="" />
-	<field name="set_laser_source_fault"          offset="0x8.0"    size="0x0.5" access="WO" enum="no_fault_to_trigger=0x0,apc_fault=0x1,tec_control_loop_fault=0x2,laser_high_power_fault=0x3,laser_low_power_fault=0x4,laser_ramping_timeout_fault=0x5" descr="" />
-	<field name="laser_source_faults_cap"         offset="0x8.15"   size="0x0.12" access="RO" enum="apc_fault=0x1,tec_control_loop_fault=0x2,laser_high_power_fault=0x4,laser_low_power_fault=0x8,laser_ramping_timeout_fault=0x10" descr="" />
-	<field name="module_type_cap"                 offset="0x8.28"   size="0x0.4" access="RO" enum="undefined=0x0,laser_source=0x1" descr="" />
+	<field name="set_laser_source_fault"          offset="0x8.0"    size="0x0.5" enum="no_fault_to_trigger=0x0,apc_fault=0x1,tec_control_loop_fault=0x2,laser_high_power_fault=0x3,laser_low_power_fault=0x4,laser_ramping_timeout_fault=0x5" access="WO" descr="" />
+	<field name="laser_source_faults_cap"         offset="0x8.15"   size="0x0.12" enum="apc_fault=0x1,tec_control_loop_fault=0x2,laser_high_power_fault=0x4,laser_low_power_fault=0x8,laser_ramping_timeout_fault=0x10" access="RO" descr="" />
+	<field name="module_type_cap"                 offset="0x8.28"   size="0x0.4" enum="undefined=0x0,laser_source=0x1" access="RO" descr="" />
 </node>
 
 <node name="pmlp_reg_ext"                         size="0x40.0" descr="" >
-	<field name="width"                           offset="0x0.0"    size="0x0.8" access="RW" enum="unmap_local_port=0x0,x1=0x1,x2=0x2,x4=0x4,x8=0x8" descr="" />
+	<field name="width"                           offset="0x0.0"    size="0x0.8" enum="unmap_local_port=0x0,x1=0x1,x2=0x2,x4=0x4,x8=0x8" access="RW" descr="" />
 	<field name="plane_ind"                       offset="0x0.8"    size="0x0.4" access="INDEX" descr="" />
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="m_lane_m"                        offset="0x0.28"   size="0x0.1" access="OP" descr="" />
 	<field name="rxtx"                            offset="0x0.31"   size="0x0.1" access="RW" descr="" />
-	<field name="lane_module_mapping"             offset="0x4.0"    size="0x20.0" subnode="lane_2_module_mapping_ext" access="RW" high_bound="7" low_bound="0" descr="" />
+	<field name="lane_module_mapping"             offset="0x4.0"    size="0x20.0" subnode="lane_2_module_mapping_ext" low_bound="0" high_bound="7" access="RW" descr="" />
 </node>
 
 <node name="pmlpe_reg_ext"                        size="0x40.0" descr="" >
-	<field name="width"                           offset="0x0.0"    size="0x0.8" access="RO" enum="unmap_local_port=0x0,x1=0x1,x2=0x2,x4=0x4,x8=0x8" descr="" />
+	<field name="width"                           offset="0x0.0"    size="0x0.8" enum="unmap_local_port=0x0,x1=0x1,x2=0x2,x4=0x4,x8=0x8" access="RO" descr="" />
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="rxtx"                            offset="0x0.31"   size="0x0.1" access="RO" descr="" />
-	<field name="lane_module_mapping"             offset="0x4.0"    size="0x20.0" subnode="lane_to_module_mapping_ext" access="RO" high_bound="7" low_bound="0" descr="" />
+	<field name="lane_module_mapping"             offset="0x4.0"    size="0x20.0" subnode="lane_to_module_mapping_ext" low_bound="0" high_bound="7" access="RO" descr="" />
 </node>
 
 <node name="pmlr_reg_ext"                         size="0x28.0" descr="" >
@@ -6509,7 +6509,7 @@
 	<field name="module_msb"                      offset="0x0.12"   size="0x0.4" access="INDEX" descr="" />
 	<field name="sub_module"                      offset="0x0.18"   size="0x0.4" access="INDEX" descr="" />
 	<field name="module_index"                    offset="0x0.24"   size="0x0.7" access="INDEX" descr="" />
-	<field name="operation_bandwidth"             offset="0x4.0"    size="0x0.4" access="RO" enum="one_laser_parallelism=0x1,two_lasers_parallelism=0x2,four_lasers_parallelism=0x4,eight_lasers_parallelism=0x8" descr="" />
+	<field name="operation_bandwidth"             offset="0x4.0"    size="0x0.4" enum="one_laser_parallelism=0x1,two_lasers_parallelism=0x2,four_lasers_parallelism=0x4,eight_lasers_parallelism=0x8" access="RO" descr="" />
 	<field name="laser7_operation"                offset="0x4.8"    size="0x0.3" access="RO" descr="" />
 	<field name="laser6_operation"                offset="0x4.11"   size="0x0.3" access="RO" descr="" />
 	<field name="laser5_operation"                offset="0x4.14"   size="0x0.3" access="RO" descr="" />
@@ -6517,7 +6517,7 @@
 	<field name="laser3_operation"                offset="0x4.20"   size="0x0.3" access="RO" descr="" />
 	<field name="laser2_operation"                offset="0x4.23"   size="0x0.3" access="RO" descr="" />
 	<field name="laser1_operation"                offset="0x4.26"   size="0x0.3" access="RO" descr="" />
-	<field name="laser0_operation"                offset="0x4.29"   size="0x0.3" access="RO" enum="no_operation=0x0,fiber_check=0x1,laser_tuning=0x2,laser_up=0x3" descr="" />
+	<field name="laser0_operation"                offset="0x4.29"   size="0x0.3" enum="no_operation=0x0,fiber_check=0x1,laser_tuning=0x2,laser_up=0x3" access="RO" descr="" />
 	<field name="get_operation_status_laser7"     offset="0x8.0"    size="0x0.4" access="RO" descr="" />
 	<field name="get_operation_status_laser6"     offset="0x8.4"    size="0x0.4" access="RO" descr="" />
 	<field name="get_operation_status_laser5"     offset="0x8.8"    size="0x0.4" access="RO" descr="" />
@@ -6525,7 +6525,7 @@
 	<field name="get_operation_status_laser3"     offset="0x8.16"   size="0x0.4" access="RO" descr="" />
 	<field name="get_operation_status_laser2"     offset="0x8.20"   size="0x0.4" access="RO" descr="" />
 	<field name="get_operation_status_laser1"     offset="0x8.24"   size="0x0.4" access="RO" descr="" />
-	<field name="get_operation_status_laser0"     offset="0x8.28"   size="0x0.4" access="RO" enum="no_operation_received=0x0,operation_in_progress=0x1,operation_succeeded=0x2,operation_failed=0x3,operation_failed_fiber_check_was_not_done=0x4,operation_failed_due_to_no_power_setpoint=0x5,ELS_laser_failure=0x6,operation_failed_due_to_operation_abort=0x7,operation_failed_due_to_timeout9=0x8,operation_failed_laser_tune_was_not_done=0xa,operation_failed_due_to_laser_associated_to_active_lanes=0xb" descr="" />
+	<field name="get_operation_status_laser0"     offset="0x8.28"   size="0x0.4" enum="no_operation_received=0x0,operation_in_progress=0x1,operation_succeeded=0x2,operation_failed=0x3,operation_failed_fiber_check_was_not_done=0x4,operation_failed_due_to_no_power_setpoint=0x5,ELS_laser_failure=0x6,operation_failed_due_to_operation_abort=0x7,operation_failed_due_to_timeout9=0x8,operation_failed_laser_tune_was_not_done=0xa,operation_failed_due_to_laser_associated_to_active_lanes=0xb" access="RO" descr="" />
 </node>
 
 <node name="pmmp_cmis_protocol_override_layout_ext" size="0xc.0" descr="" >
@@ -6557,13 +6557,13 @@
 	<field name="module"                          offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="slot_index"                      offset="0x0.24"   size="0x0.4" access="INDEX" descr="" />
 	<field name="override_target"                 offset="0x0.29"   size="0x0.1" access="OP" descr="" />
-	<field name="eeprom_override"                 offset="0x4.0"    size="0x0.16" access="RW" enum="Override_cable_protocols_and_technology_for_QSFP=0x1,Override_cable_protocols_and_technology_for_SFP=0x2,Ignore_Power_Class=0x4,Override_Cable_Length=0x8,Override_Attenuation=0x10,Set_Module_to_Low_Power=0x100,Override_cable_protocols_and_technology_for_CMIS=0x200,Override_module_type=0x800,Override_ELS_lane_power=0x1000,Override_ELS_output_fiber_checked_flag=0x2000,Override_ELS_lane_enable=0x4000,Override_auto_return_to_high_power=0x8000" descr="" />
+	<field name="eeprom_override"                 offset="0x4.0"    size="0x0.16" enum="Override_cable_protocols_and_technology_for_QSFP=0x1,Override_cable_protocols_and_technology_for_SFP=0x2,Ignore_Power_Class=0x4,Override_Cable_Length=0x8,Override_Attenuation=0x10,Set_Module_to_Low_Power=0x100,Override_cable_protocols_and_technology_for_CMIS=0x200,Override_module_type=0x800,Override_ELS_lane_power=0x1000,Override_ELS_output_fiber_checked_flag=0x2000,Override_ELS_lane_enable=0x4000,Override_auto_return_to_high_power=0x8000" access="RW" descr="" />
 	<field name="eeprom_override_mask"            offset="0x4.16"   size="0x0.16" access="WO" descr="" />
-	<field name="qsfp_cable_protocol_technology"  offset="0x8.0"    size="0xc.0" subnode="pmmp_reg_qsfp_cable_protocol_technology_auto_ext" access="RW" union_selector="$(parent).eeprom_override" descr="" />
-	<field name="sfp_cable_protocol_technology"   offset="0x14.0"   size="0xc.0" subnode="pmmp_reg_sfp_cable_protocol_technology_auto_ext" access="RW" union_selector="$(parent).eeprom_override" descr="" />
+	<field name="qsfp_cable_protocol_technology"  offset="0x8.0"    size="0xc.0" subnode="pmmp_reg_qsfp_cable_protocol_technology_auto_ext" union_selector="$(parent).eeprom_override" access="RW" descr="" />
+	<field name="sfp_cable_protocol_technology"   offset="0x14.0"   size="0xc.0" subnode="pmmp_reg_sfp_cable_protocol_technology_auto_ext" union_selector="$(parent).eeprom_override" access="RW" descr="" />
 	<field name="cable_length"                    offset="0x20.0"   size="0x0.8" access="RW" descr="" />
-	<field name="module_type"                     offset="0x20.8"   size="0x0.5" access="RW" enum="Unidentified_Cable_unplugged=0x0,Active_cable=0x1,Full_Retimed_Optical_Module=0x2,Passive_copper_cable=0x3,Linear_copper_cable=0x6,CPO=0x8,Linear_Pluggable_Optical_Module=0xa,Half_Retimed_Tx_Optical_Module=0xb,Half_Retimed_Rx_Optical_Module=0xc" descr="" />
-	<field name="auto_return_to_high_power"       offset="0x20.22"  size="0x0.2" access="RW" enum="fw_default=0x0,enable_auto_return_to_high_power=0x1,disable_auto_return_to_high_power=0x2" descr="" />
+	<field name="module_type"                     offset="0x20.8"   size="0x0.5" enum="Unidentified_Cable_unplugged=0x0,Active_cable=0x1,Full_Retimed_Optical_Module=0x2,Passive_copper_cable=0x3,Linear_copper_cable=0x6,CPO=0x8,Linear_Pluggable_Optical_Module=0xa,Half_Retimed_Tx_Optical_Module=0xb,Half_Retimed_Rx_Optical_Module=0xc" access="RW" descr="" />
+	<field name="auto_return_to_high_power"       offset="0x20.22"  size="0x0.2" enum="fw_default=0x0,enable_auto_return_to_high_power=0x1,disable_auto_return_to_high_power=0x2" access="RW" descr="" />
 	<field name="sub_module"                      offset="0x20.24"  size="0x0.4" access="INDEX" descr="" />
 	<field name="set_laser_operation"             offset="0x20.29"  size="0x0.3" access="WO" descr="" />
 	<field name="attenuation_5g"                  offset="0x24.0"   size="0x0.8" access="RW" descr="" />
@@ -6573,16 +6573,16 @@
 	<field name="attenuation_53g"                 offset="0x28.8"   size="0x0.8" access="RW" descr="" />
 	<field name="lane_enable"                     offset="0x28.16"  size="0x0.8" access="RW" descr="" />
 	<field name="output_fiber_checked_flag"       offset="0x28.24"  size="0x0.8" access="RW" descr="" />
-	<field name="power_setpoint_lane"             offset="0x30.16"  size="0x10.0" access="RW" high_bound="7" low_bound="0" descr="" />
+	<field name="power_setpoint_lane"             offset="0x30.16"  size="0x10.0" low_bound="0" high_bound="7" access="RW" descr="" />
 </node>
 
 <node name="pmmp_reg_qsfp_cable_protocol_technology_auto_ext" size="0xc.0" attr_is_union="1" descr="" >
-	<field name="pmmp_cmis_protocol_override_layout_ext" offset="0x0.0" size="0xc.0" subnode="pmmp_cmis_protocol_override_layout_ext" access="RW" selected_by="Override_cable_protocols_and_technology_for_CMIS" descr="" />
-	<field name="pmmp_qsfp_protocol_override_layout_ext" offset="0x0.0" size="0xc.0" subnode="pmmp_qsfp_protocol_override_layout_ext" access="RW" selected_by="Override_cable_protocols_and_technology_for_QSFP" descr="" />
+	<field name="pmmp_cmis_protocol_override_layout_ext" offset="0x0.0" size="0xc.0" subnode="pmmp_cmis_protocol_override_layout_ext" selected_by="Override_cable_protocols_and_technology_for_CMIS" access="RW" descr="" />
+	<field name="pmmp_qsfp_protocol_override_layout_ext" offset="0x0.0" size="0xc.0" subnode="pmmp_qsfp_protocol_override_layout_ext" selected_by="Override_cable_protocols_and_technology_for_QSFP" access="RW" descr="" />
 </node>
 
 <node name="pmmp_reg_sfp_cable_protocol_technology_auto_ext" size="0xc.0" attr_is_union="1" descr="" >
-	<field name="pmmp_sfp_protocol_bytes_override_ext" offset="0x0.0" size="0xc.0" subnode="pmmp_sfp_protocol_bytes_override_ext" access="RW" selected_by="Override_cable_protocols_and_technology_for_SFP" descr="" />
+	<field name="pmmp_sfp_protocol_bytes_override_ext" offset="0x0.0" size="0xc.0" subnode="pmmp_sfp_protocol_bytes_override_ext" selected_by="Override_cable_protocols_and_technology_for_SFP" access="RW" descr="" />
 </node>
 
 <node name="pmmp_sfp_protocol_bytes_override_ext" size="0xc.0" descr="" >
@@ -6607,7 +6607,7 @@
 	<field name="prbs_bits_low"                   offset="0x8.0"    size="0x4.0" access="RO" descr="" />
 	<field name="prbs_errors_high"                offset="0xc.0"    size="0x4.0" access="RO" descr="" />
 	<field name="prbs_errors_low"                 offset="0x10.0"   size="0x4.0" access="RO" descr="" />
-	<field name="sub_module"                      offset="0x14.0"   size="0x0.4" access="INDEX" enum="lanes_0_7=0x0,lanes_8_15=0x1,lanes_16_23=0x2,lanes_24_31=0x3" descr="" />
+	<field name="sub_module"                      offset="0x14.0"   size="0x0.4" enum="lanes_0_7=0x0,lanes_8_15=0x1,lanes_16_23=0x2,lanes_24_31=0x3" access="INDEX" descr="" />
 	<field name="measured_snr"                    offset="0x14.16"  size="0x0.16" access="RO" descr="" />
 	<field name="ber_coef"                        offset="0x18.0"   size="0x0.4" access="RO" descr="" />
 	<field name="ber_magnitude"                   offset="0x18.8"   size="0x0.8" access="RO" descr="" />
@@ -6639,14 +6639,14 @@
 	<field name="ch_ge"                           offset="0x8.4"    size="0x0.2" access="INDEX" descr="" />
 	<field name="invt_admin"                      offset="0x8.8"    size="0x0.1" access="RW" descr="" />
 	<field name="swap_admin"                      offset="0x8.9"    size="0x0.1" access="RW" descr="" />
-	<field name="sub_module"                      offset="0x8.11"   size="0x0.4" access="INDEX" enum="lanes_0_7=0x0,lanes_8_15=0x1,lanes_16_23=0x2,lanes_24_31=0x3" descr="" />
+	<field name="sub_module"                      offset="0x8.11"   size="0x0.4" enum="lanes_0_7=0x0,lanes_8_15=0x1,lanes_16_23=0x2,lanes_24_31=0x3" access="INDEX" descr="" />
 	<field name="prbs_mode_admin"                 offset="0x8.24"   size="0x0.8" access="RW" descr="" />
 	<field name="lane_rate_cap"                   offset="0xc.16"   size="0x0.16" access="RO" descr="" />
 	<field name="lane_rate_admin"                 offset="0x10.16"  size="0x0.16" access="RW" descr="" />
 </node>
 
 <node name="pmsc_reg_ext"                         size="0x40.0" descr="" >
-	<field name="port_mapping_updated"            offset="0x0.0"    size="0x20.0" access="RW" high_bound="7" low_bound="0" descr="" />
+	<field name="port_mapping_updated"            offset="0x0.0"    size="0x20.0" low_bound="0" high_bound="7" access="RW" descr="" />
 </node>
 
 <node name="pmtdb_reg_ext"                        size="0x40.0" descr="" >
@@ -6677,7 +6677,7 @@
 <node name="pmtm_reg_ext"                         size="0x10.0" descr="" >
 	<field name="module"                          offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="slot_index"                      offset="0x0.24"   size="0x0.4" access="INDEX" descr="" />
-	<field name="module_type"                     offset="0x4.0"    size="0x0.5" access="RW" enum="Backplane_with_4_lanes=0x0,QSFP=0x1,SFP=0x2,No_Cage=0x3,Backplane_with_single_lane=0x4,Backplane_with_two_lanes=0x8,Chip2Chip4x=0xa,Chip2Chip2x=0xb,Chip2Chip1x=0xc,QSFP_DD=0xe,OSFP=0xf,SFP_DD=0x10,DSFP=0x11,Chip2Chip8x=0x12,Twisted_Pair=0x13,Backplane_with_8_lanes=0x14,Loopback=0x15,OE_16x=0x16,OSFP_ELS=0x17,QSFP_2x=0x18,CPO_32x=0x19,ELS_16=0x1a,CPO_64x=0x1b,QSFP_1x=0x1c,NPO_16x=0x1d,OSFP_4x=0x1e" descr="" />
+	<field name="module_type"                     offset="0x4.0"    size="0x0.5" enum="Backplane_with_4_lanes=0x0,QSFP=0x1,SFP=0x2,No_Cage=0x3,Backplane_with_single_lane=0x4,Backplane_with_two_lanes=0x8,Chip2Chip4x=0xa,Chip2Chip2x=0xb,Chip2Chip1x=0xc,QSFP_DD=0xe,OSFP=0xf,SFP_DD=0x10,DSFP=0x11,Chip2Chip8x=0x12,Twisted_Pair=0x13,Backplane_with_8_lanes=0x14,Loopback=0x15,OE_16x=0x16,OSFP_ELS=0x17,QSFP_2x=0x18,CPO_32x=0x19,ELS_16=0x1a,CPO_64x=0x1b,QSFP_1x=0x1c,NPO_16x=0x1d,OSFP_4x=0x1e" access="RW" descr="" />
 	<field name="module_width"                    offset="0x4.8"    size="0x0.5" access="RW" descr="" />
 	<field name="module_width_hi"                 offset="0x4.13"   size="0x0.3" access="RW" descr="" />
 </node>
@@ -6694,7 +6694,7 @@
 </node>
 
 <node name="port_state_behavior_ext"              size="0x10.0" descr="" >
-	<field name="enforce_port_state_enabled"      offset="0x0.31"   size="0x0.1" access="RW" enum="DISABLED=0x0,ENABLED=0x1" descr="" />
+	<field name="enforce_port_state_enabled"      offset="0x0.31"   size="0x0.1" enum="DISABLED=0x0,ENABLED=0x1" access="RW" descr="" />
 </node>
 
 <node name="ppad_reg_ext"                         size="0x10.0" descr="" >
@@ -6706,9 +6706,9 @@
 </node>
 
 <node name="ppaos_reg_ext"                        size="0x10.0" descr="" >
-	<field name="phy_test_mode_status"            offset="0x0.0"    size="0x0.4" access="RO" enum="regular_operation=0x0,phy_test_mode=0x1" descr="" />
+	<field name="phy_test_mode_status"            offset="0x0.0"    size="0x0.4" enum="regular_operation=0x0,phy_test_mode=0x1" access="RO" descr="" />
 	<field name="port_type"                       offset="0x0.4"    size="0x0.4" access="INDEX" descr="" />
-	<field name="phy_test_mode_admin"             offset="0x0.8"    size="0x0.4" access="RW" enum="regular_operation=0x0,phy_test_mode=0x1" descr="" />
+	<field name="phy_test_mode_admin"             offset="0x0.8"    size="0x0.4" enum="regular_operation=0x0,phy_test_mode=0x1" access="RW" descr="" />
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="swid"                            offset="0x0.24"   size="0x0.8" access="INDEX" descr="" />
@@ -6721,7 +6721,7 @@
 
 <node name="ppbmc_reg_ext"                        size="0x10.0" descr="" >
 	<field name="port_type"                       offset="0x0.4"    size="0x0.4" access="INDEX" descr="" />
-	<field name="monitor_type"                    offset="0x0.8"    size="0x0.4" access="RO" enum="Post_FEC_or_No_FEC_BER_monitoring=0x1,Pre_FEC_BER_monitoring=0x2,Symbol_BER_monitoring=0x4" descr="" />
+	<field name="monitor_type"                    offset="0x0.8"    size="0x0.4" enum="Post_FEC_or_No_FEC_BER_monitoring=0x1,Pre_FEC_BER_monitoring=0x2,Symbol_BER_monitoring=0x4" access="RO" descr="" />
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
@@ -6733,23 +6733,23 @@
 	<field name="clr_stat"                        offset="0x4.9"    size="0x0.1" access="OP" descr="" />
 	<field name="monitor_e_ctrl_ind_cap"          offset="0x4.10"   size="0x0.1" access="RO" descr="" />
 	<field name="monitor_type_ext"                offset="0x4.12"   size="0x0.4" access="RO" descr="" />
-	<field name="monitor_cntl"                    offset="0x4.16"   size="0x0.8" access="RW" enum="Raw_BER_monitor=0x1,Effective_FEC_monitor=0x2,Symbol_FEC_monitor=0x4,recovery_BW_loss=0x40" descr="" />
+	<field name="monitor_cntl"                    offset="0x4.16"   size="0x0.8" enum="Raw_BER_monitor=0x1,Effective_FEC_monitor=0x2,Symbol_FEC_monitor=0x4,recovery_BW_loss=0x40" access="RW" descr="" />
 	<field name="event_ctrl"                      offset="0x4.24"   size="0x0.4" access="RW" descr="" />
 	<field name="multiple_monitor_cap"            offset="0x4.28"   size="0x0.1" access="RO" descr="" />
 	<field name="ievent"                          offset="0x4.29"   size="0x0.1" access="OP" descr="" />
 	<field name="e"                               offset="0x4.30"   size="0x0.2" access="RW" descr="" />
 	<field name="plane_ind"                       offset="0x8.8"    size="0x0.4" access="INDEX" descr="" />
-	<field name="monitor_type_cap"                offset="0x8.16"   size="0x0.8" access="RO" enum="recovery_BW_loss=0x40" descr="" />
+	<field name="monitor_type_cap"                offset="0x8.16"   size="0x0.8" enum="recovery_BW_loss=0x40" access="RO" descr="" />
 	<field name="event_generation_cooldown_admin" offset="0xc.0"    size="0x0.10" access="RW" descr="" />
 	<field name="event_generation_cooldown_oper"  offset="0xc.12"   size="0x0.10" access="RO" descr="" />
 	<field name="monitor_force_peer_fields"       offset="0xc.25"   size="0x0.2" access="RW" descr="" />
-	<field name="monitor_force_peer_oper"         offset="0xc.27"   size="0x0.2" access="RO" enum="no_force_applied=0x0,peer_settings_forced=0x1,local_settings_forced=0x2" descr="" />
-	<field name="monitor_force_peer_admin"        offset="0xc.29"   size="0x0.2" access="RW" enum="fw_default=0x0,do_not_force=0x1,force_peer=0x2" descr="" />
+	<field name="monitor_force_peer_oper"         offset="0xc.27"   size="0x0.2" enum="no_force_applied=0x0,peer_settings_forced=0x1,local_settings_forced=0x2" access="RO" descr="" />
+	<field name="monitor_force_peer_admin"        offset="0xc.29"   size="0x0.2" enum="fw_default=0x0,do_not_force=0x1,force_peer=0x2" access="RW" descr="" />
 	<field name="monitor_force_peer_cap"          offset="0xc.31"   size="0x0.1" access="RO" descr="" />
 </node>
 
 <node name="ppbme_reg_ext"                        size="0x10.0" descr="" >
-	<field name="monitor_type"                    offset="0x0.8"    size="0x0.4" access="RO" enum="Post_FEC_or_No_FEC_BER_monitoring=0x0,Pre_FEC_BER_monitoring=0x1,Symbol_BER_monitoring=0x2,recovery_BW_loss=0x6" descr="" />
+	<field name="monitor_type"                    offset="0x0.8"    size="0x0.4" enum="Post_FEC_or_No_FEC_BER_monitoring=0x0,Pre_FEC_BER_monitoring=0x1,Symbol_BER_monitoring=0x2,recovery_BW_loss=0x6" access="RO" descr="" />
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
@@ -6772,7 +6772,7 @@
 </node>
 
 <node name="ppbmp_reg_ext"                        size="0x30.0" descr="" >
-	<field name="monitor_group"                   offset="0x0.0"    size="0x0.4" access="INDEX" enum="Raw_BER_RS=0x0,Raw_BER_FC=0x1,Effective_BER=0x2,Pre_FEC_BER=0x4,Symbol_BER=0x5,recovery_BW_loss=0x9" descr="" />
+	<field name="monitor_group"                   offset="0x0.0"    size="0x0.4" enum="Raw_BER_RS=0x0,Raw_BER_FC=0x1,Effective_BER=0x2,Pre_FEC_BER=0x4,Symbol_BER=0x5,recovery_BW_loss=0x9" access="INDEX" descr="" />
 	<field name="grp_prf_set"                     offset="0x0.11"   size="0x0.1" access="WO" descr="" />
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" descr="" />
@@ -6782,8 +6782,8 @@
 	<field name="admin_oper_sel"                  offset="0x0.28"   size="0x0.1" access="INDEX" descr="" />
 	<field name="monitor_parameters_w_ignore"     offset="0x0.29"   size="0x0.1" access="WO" descr="" />
 	<field name="time_window_w_en"                offset="0x0.30"   size="0x0.1" access="WO" descr="" />
-	<field name="clr"                             offset="0x0.31"   size="0x0.1" access="RW" enum="override_thresholds=0x0,set_fw_default_thresholds=0x1" descr="" />
-	<field name="monitor_parameters"              offset="0x4.0"    size="0x8.0" subnode="ppbmp_reg_monitor_parameters_auto_ext" access="RW" condition="$(parent).monitor_group" descr="" />
+	<field name="clr"                             offset="0x0.31"   size="0x0.1" enum="override_thresholds=0x0,set_fw_default_thresholds=0x1" access="RW" descr="" />
+	<field name="monitor_parameters"              offset="0x4.0"    size="0x8.0" subnode="ppbmp_reg_monitor_parameters_auto_ext" condition="$(parent).monitor_group" access="RW" descr="" />
 	<field name="time_window"                     offset="0xc.0"    size="0x0.24" access="RW" descr="" />
 	<field name="time_window_set_cap"             offset="0xc.31"   size="0x0.1" access="RO" descr="" />
 	<field name="sampling_rate"                   offset="0x10.0"   size="0x0.8" access="RO" descr="" />
@@ -6792,7 +6792,7 @@
 </node>
 
 <node name="ppbmp_reg_monitor_parameters_auto_ext" size="0x8.0" attr_is_union="1" is_conditional="1" descr="" >
-	<field name="ppbmp_monitor_parameters_ext"    offset="0x0.0"    size="0x8.0" subnode="ppbmp_monitor_parameters_ext" access="RW" condition="($(parent).monitor_group == Raw_BER_RS | $(parent).monitor_group == Raw_BER_FC | $(parent).monitor_group == Effective_BER | $(parent).monitor_group == Pre_FEC_BER | $(parent).monitor_group == Symbol_BER)" descr="" />
+	<field name="ppbmp_monitor_parameters_ext"    offset="0x0.0"    size="0x8.0" subnode="ppbmp_monitor_parameters_ext" condition="($(parent).monitor_group == Raw_BER_RS | $(parent).monitor_group == Raw_BER_FC | $(parent).monitor_group == Effective_BER | $(parent).monitor_group == Pre_FEC_BER | $(parent).monitor_group == Symbol_BER)" access="RW" descr="" />
 </node>
 
 <node name="ppcc_reg_ext"                         size="0xfc.0" descr="" >
@@ -6800,12 +6800,12 @@
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
-	<field name="target_app"                      offset="0x0.28"   size="0x0.4" access="INDEX" enum="PCC_RP=0x0,PCC_NP=0x1,MULTIPATH=0x2" descr="" />
+	<field name="target_app"                      offset="0x0.28"   size="0x0.4" enum="PCC_RP=0x0,PCC_NP=0x1,MULTIPATH=0x2" access="INDEX" descr="" />
 	<field name="algo_slot"                       offset="0x4.0"    size="0x0.4" access="INDEX" descr="" />
 	<field name="algo_param_index"                offset="0x4.16"   size="0x0.16" access="INDEX" descr="" />
 	<field name="value"                           offset="0x8.0"    size="0x4.0" access="RW" descr="" />
 	<field name="param_value1"                    offset="0xc.0"    size="0x4.0" access="RO" descr="" />
-	<field name="param_value2"                    offset="0x10.0"   size="0x4.0" access="RO" enum="type_not_reported=0x0,accumulate=0x1,min=0x2,max=0x3" descr="" />
+	<field name="param_value2"                    offset="0x10.0"   size="0x4.0" enum="type_not_reported=0x0,accumulate=0x1,min=0x2,max=0x3" access="RO" descr="" />
 	<field name="param_value3"                    offset="0x14.0"   size="0x4.0" access="RO" descr="" />
 	<field name="sl_bitmask"                      offset="0x18.0"   size="0x0.16" access="RW" descr="" />
 	<field name="prm"                             offset="0x1c.0"   size="0x0.2" access="RO" descr="" />
@@ -6816,12 +6816,12 @@
 	<field name="text_length"                     offset="0x1c.8"   size="0x0.8" access="RW" descr="" />
 	<field name="counter_group_id"                offset="0x1c.16"  size="0x0.4" access="RW" descr="" />
 	<field name="cfg_counter_group_en"            offset="0x1c.20"  size="0x0.1" access="OP" descr="" />
-	<field name="text"                            offset="0x20.0"   size="0xdc.0" access="RW" high_bound="54" low_bound="0" descr="" />
+	<field name="text"                            offset="0x20.0"   size="0xdc.0" low_bound="0" high_bound="54" access="RW" descr="" />
 </node>
 
 <node name="ppcl_cause_configurations_ext"        size="0x4.0" descr="" >
-	<field name="clr_on_read_admin"               offset="0x0.0"    size="0x0.2" access="RW" enum="fw_default=0x0,clear=0x1,do_not_clear=0x2" descr="" />
-	<field name="clr_on_link_rst_admin"           offset="0x0.3"    size="0x0.2" access="RW" enum="fw_default=0x0,clear=0x1,do_not_clear=0x2" descr="" />
+	<field name="clr_on_read_admin"               offset="0x0.0"    size="0x0.2" enum="fw_default=0x0,clear=0x1,do_not_clear=0x2" access="RW" descr="" />
+	<field name="clr_on_link_rst_admin"           offset="0x0.3"    size="0x0.2" enum="fw_default=0x0,clear=0x1,do_not_clear=0x2" access="RW" descr="" />
 	<field name="clr_on_read_oper"                offset="0x0.7"    size="0x0.1" access="RO" descr="" />
 	<field name="clr_on_link_rst_oper"            offset="0x0.10"   size="0x0.1" access="RO" descr="" />
 </node>
@@ -6837,39 +6837,39 @@
 </node>
 
 <node name="ppcl_reg_ext"                         size="0x1c.0" descr="" >
-	<field name="generation"                      offset="0x0.0"    size="0x0.4" access="RO" enum="nvlink_phy_gen6=0x0,nvlink_phy_gen7=0x1" descr="" />
+	<field name="generation"                      offset="0x0.0"    size="0x0.4" enum="nvlink_phy_gen6=0x0,nvlink_phy_gen7=0x1" access="RO" descr="" />
 	<field name="port_type"                       offset="0x0.8"    size="0x0.4" access="INDEX" descr="" />
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
-	<field name="page_select"                     offset="0x4.0"    size="0x0.6" access="INDEX" enum="cause_list=0x0,cause_configuration=0x1" descr="" />
+	<field name="page_select"                     offset="0x4.0"    size="0x0.6" enum="cause_list=0x0,cause_configuration=0x1" access="INDEX" descr="" />
 	<field name="link_down_snapshot_sel"          offset="0x4.30"   size="0x0.1" access="INDEX" descr="" />
-	<field name="page_data"                       offset="0x8.0"    size="0x14.0" subnode="ppcl_reg_page_data_auto_ext" access="RW" condition="$(parent).page_select AND $(parent).generation" descr="" />
+	<field name="page_data"                       offset="0x8.0"    size="0x14.0" subnode="ppcl_reg_page_data_auto_ext" condition="$(parent).page_select AND $(parent).generation" access="RW" descr="" />
 </node>
 
 <node name="ppcl_reg_page_data_auto_ext"          size="0x14.0" attr_is_union="1" is_conditional="1" descr="" >
-	<field name="ppcl_cause_configurations_ext"   offset="0x0.0"    size="0x4.0" subnode="ppcl_cause_configurations_ext" access="RW" condition="$(parent).page_select == cause_configuration" descr="" />
-	<field name="ppcl_cause_list_for_nvlink_phy_gen6_ext" offset="0x0.0" size="0x14.0" subnode="ppcl_cause_list_for_nvlink_phy_gen6_ext" access="RW" condition="$(parent).page_select == cause_list AND $(parent).generation == nvlink_phy_gen6" descr="" />
-	<field name="ppcl_cause_list_for_nvlink_phy_gen7_ext" offset="0x0.0" size="0x14.0" subnode="ppcl_cause_list_for_nvlink_phy_gen7_ext" access="RW" condition="$(parent).page_select == cause_list AND $(parent).generation == nvlink_phy_gen7" descr="" />
+	<field name="ppcl_cause_configurations_ext"   offset="0x0.0"    size="0x4.0" subnode="ppcl_cause_configurations_ext" condition="$(parent).page_select == cause_configuration" access="RW" descr="" />
+	<field name="ppcl_cause_list_for_nvlink_phy_gen6_ext" offset="0x0.0" size="0x14.0" subnode="ppcl_cause_list_for_nvlink_phy_gen6_ext" condition="$(parent).page_select == cause_list AND $(parent).generation == nvlink_phy_gen6" access="RW" descr="" />
+	<field name="ppcl_cause_list_for_nvlink_phy_gen7_ext" offset="0x0.0" size="0x14.0" subnode="ppcl_cause_list_for_nvlink_phy_gen7_ext" condition="$(parent).page_select == cause_list AND $(parent).generation == nvlink_phy_gen7" access="RW" descr="" />
 </node>
 
 <node name="ppcnt_general_link_metrics_counters_ext" size="0xc0.0" descr="" >
-	<field name="metric6_status"                  offset="0x0.2"    size="0x0.4" access="RO" enum="Disabled=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_BER=0x3,PLR_Tx_BW_Loss=0x4,PLR_Rx_BW_Loss=0x5,Recovery_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,symbol_error_count=0x9" descr="" />
-	<field name="metric5_status"                  offset="0x0.7"    size="0x0.4" access="RO" enum="Disabled=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_BER=0x3,PLR_Tx_BW_Loss=0x4,PLR_Rx_BW_Loss=0x5,Recovery_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,symbol_error_count=0x9" descr="" />
-	<field name="metric4_status"                  offset="0x0.12"   size="0x0.4" access="RO" enum="Disabled=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_BER=0x3,PLR_Tx_BW_Loss=0x4,PLR_Rx_BW_Loss=0x5,Recovery_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,symbol_error_count=0x9" descr="" />
-	<field name="metric3_status"                  offset="0x0.17"   size="0x0.4" access="RO" enum="Disabled=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_BER=0x3,PLR_Tx_BW_Loss=0x4,PLR_Rx_BW_Loss=0x5,Recovery_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,symbol_error_count=0x9" descr="" />
-	<field name="metric2_status"                  offset="0x0.22"   size="0x0.4" access="RO" enum="Disabled=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_BER=0x3,PLR_Tx_BW_Loss=0x4,PLR_Rx_BW_Loss=0x5,Recovery_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,symbol_error_count=0x9" descr="" />
-	<field name="metric1_status"                  offset="0x0.27"   size="0x0.4" access="RO" enum="Disabled=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_BER=0x3,PLR_Tx_BW_Loss=0x4,PLR_Rx_BW_Loss=0x5,Recovery_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,symbol_error_count=0x9" descr="" />
-	<field name="metric12_status"                 offset="0x4.2"    size="0x0.4" access="RO" enum="Disabled=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_BER=0x3,PLR_Tx_BW_Loss=0x4,PLR_Rx_BW_Loss=0x5,Recovery_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,symbol_error_count=0x9" descr="" />
-	<field name="metric11_status"                 offset="0x4.7"    size="0x0.4" access="RO" enum="Disabled=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_BER=0x3,PLR_Tx_BW_Loss=0x4,PLR_Rx_BW_Loss=0x5,Recovery_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,symbol_error_count=0x9" descr="" />
-	<field name="metric10_status"                 offset="0x4.12"   size="0x0.4" access="RO" enum="Disabled=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_BER=0x3,PLR_Tx_BW_Loss=0x4,PLR_Rx_BW_Loss=0x5,Recovery_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,symbol_error_count=0x9" descr="" />
-	<field name="metric9_status"                  offset="0x4.17"   size="0x0.4" access="RO" enum="Disabled=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_BER=0x3,PLR_Tx_BW_Loss=0x4,PLR_Rx_BW_Loss=0x5,Recovery_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,symbol_error_count=0x9" descr="" />
-	<field name="metric8_status"                  offset="0x4.22"   size="0x0.4" access="RO" enum="Disabled=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_BER=0x3,PLR_Tx_BW_Loss=0x4,PLR_Rx_BW_Loss=0x5,Recovery_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,symbol_error_count=0x9" descr="" />
-	<field name="metric7_status"                  offset="0x4.27"   size="0x0.4" access="RO" enum="Disabled=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_BER=0x3,PLR_Tx_BW_Loss=0x4,PLR_Rx_BW_Loss=0x5,Recovery_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,symbol_error_count=0x9" descr="" />
-	<field name="metric15_status"                 offset="0x8.17"   size="0x0.4" access="RO" enum="Disabled=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_BER=0x3,PLR_Tx_BW_Loss=0x4,PLR_Rx_BW_Loss=0x5,Recovery_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,symbol_error_count=0x9" descr="" />
-	<field name="metric14_status"                 offset="0x8.22"   size="0x0.4" access="RO" enum="Disabled=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_BER=0x3,PLR_Tx_BW_Loss=0x4,PLR_Rx_BW_Loss=0x5,Recovery_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,symbol_error_count=0x9" descr="" />
-	<field name="metric13_status"                 offset="0x8.27"   size="0x0.4" access="RO" enum="Disabled=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_BER=0x3,PLR_Tx_BW_Loss=0x4,PLR_Rx_BW_Loss=0x5,Recovery_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,symbol_error_count=0x9" descr="" />
-	<field name="metric_statistics"               offset="0xc.0"    size="0xb4.0" subnode="ppcnt_general_link_metrics_counters_metric_statistics_ext" access="RO" high_bound="14" low_bound="0" descr="" />
+	<field name="metric6_status"                  offset="0x0.2"    size="0x0.4" enum="Disabled=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_BER=0x3,PLR_Tx_BW_Loss=0x4,PLR_Rx_BW_Loss=0x5,Recovery_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,symbol_error_count=0x9" access="RO" descr="" />
+	<field name="metric5_status"                  offset="0x0.7"    size="0x0.4" enum="Disabled=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_BER=0x3,PLR_Tx_BW_Loss=0x4,PLR_Rx_BW_Loss=0x5,Recovery_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,symbol_error_count=0x9" access="RO" descr="" />
+	<field name="metric4_status"                  offset="0x0.12"   size="0x0.4" enum="Disabled=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_BER=0x3,PLR_Tx_BW_Loss=0x4,PLR_Rx_BW_Loss=0x5,Recovery_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,symbol_error_count=0x9" access="RO" descr="" />
+	<field name="metric3_status"                  offset="0x0.17"   size="0x0.4" enum="Disabled=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_BER=0x3,PLR_Tx_BW_Loss=0x4,PLR_Rx_BW_Loss=0x5,Recovery_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,symbol_error_count=0x9" access="RO" descr="" />
+	<field name="metric2_status"                  offset="0x0.22"   size="0x0.4" enum="Disabled=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_BER=0x3,PLR_Tx_BW_Loss=0x4,PLR_Rx_BW_Loss=0x5,Recovery_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,symbol_error_count=0x9" access="RO" descr="" />
+	<field name="metric1_status"                  offset="0x0.27"   size="0x0.4" enum="Disabled=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_BER=0x3,PLR_Tx_BW_Loss=0x4,PLR_Rx_BW_Loss=0x5,Recovery_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,symbol_error_count=0x9" access="RO" descr="" />
+	<field name="metric12_status"                 offset="0x4.2"    size="0x0.4" enum="Disabled=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_BER=0x3,PLR_Tx_BW_Loss=0x4,PLR_Rx_BW_Loss=0x5,Recovery_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,symbol_error_count=0x9" access="RO" descr="" />
+	<field name="metric11_status"                 offset="0x4.7"    size="0x0.4" enum="Disabled=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_BER=0x3,PLR_Tx_BW_Loss=0x4,PLR_Rx_BW_Loss=0x5,Recovery_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,symbol_error_count=0x9" access="RO" descr="" />
+	<field name="metric10_status"                 offset="0x4.12"   size="0x0.4" enum="Disabled=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_BER=0x3,PLR_Tx_BW_Loss=0x4,PLR_Rx_BW_Loss=0x5,Recovery_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,symbol_error_count=0x9" access="RO" descr="" />
+	<field name="metric9_status"                  offset="0x4.17"   size="0x0.4" enum="Disabled=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_BER=0x3,PLR_Tx_BW_Loss=0x4,PLR_Rx_BW_Loss=0x5,Recovery_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,symbol_error_count=0x9" access="RO" descr="" />
+	<field name="metric8_status"                  offset="0x4.22"   size="0x0.4" enum="Disabled=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_BER=0x3,PLR_Tx_BW_Loss=0x4,PLR_Rx_BW_Loss=0x5,Recovery_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,symbol_error_count=0x9" access="RO" descr="" />
+	<field name="metric7_status"                  offset="0x4.27"   size="0x0.4" enum="Disabled=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_BER=0x3,PLR_Tx_BW_Loss=0x4,PLR_Rx_BW_Loss=0x5,Recovery_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,symbol_error_count=0x9" access="RO" descr="" />
+	<field name="metric15_status"                 offset="0x8.17"   size="0x0.4" enum="Disabled=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_BER=0x3,PLR_Tx_BW_Loss=0x4,PLR_Rx_BW_Loss=0x5,Recovery_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,symbol_error_count=0x9" access="RO" descr="" />
+	<field name="metric14_status"                 offset="0x8.22"   size="0x0.4" enum="Disabled=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_BER=0x3,PLR_Tx_BW_Loss=0x4,PLR_Rx_BW_Loss=0x5,Recovery_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,symbol_error_count=0x9" access="RO" descr="" />
+	<field name="metric13_status"                 offset="0x8.27"   size="0x0.4" enum="Disabled=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_BER=0x3,PLR_Tx_BW_Loss=0x4,PLR_Rx_BW_Loss=0x5,Recovery_BW_Loss=0x6,Port_total_BW_Loss=0x7,Link_down_count=0x8,symbol_error_count=0x9" access="RO" descr="" />
+	<field name="metric_statistics"               offset="0xc.0"    size="0xb4.0" subnode="ppcnt_general_link_metrics_counters_metric_statistics_ext" low_bound="0" high_bound="14" access="RO" descr="" />
 </node>
 
 <node name="ppcnt_general_link_metrics_counters_metric_statistics_ext" size="0xc.0" descr="" >
@@ -7062,33 +7062,33 @@
 </node>
 
 <node name="ppcnt_reg_counter_set_auto_ext"       size="0xf8.0" attr_is_union="1" descr="" >
-	<field name="IB_long_portcntrs_attribute_grp_data_ext" offset="0x0.0" size="0xf8.0" subnode="IB_long_portcntrs_attribute_grp_data_ext" access="RW" selected_by="InfiniBand_Extended_Port_Counters" descr="" />
-	<field name="IB_portcntrs_attribute_grp_data_ext" offset="0x0.0" size="0xf8.0" subnode="IB_portcntrs_attribute_grp_data_ext" access="RW" selected_by="InfiniBand_Port_Counters" descr="" />
-	<field name="eth_2819_cntrs_grp_data_layout_ext" offset="0x0.0" size="0xf8.0" subnode="eth_2819_cntrs_grp_data_layout_ext" access="RW" selected_by="RFC_2819_Counters" descr="" />
-	<field name="eth_2863_cntrs_grp_data_layout_ext" offset="0x0.0" size="0xf8.0" subnode="eth_2863_cntrs_grp_data_layout_ext" access="RW" selected_by="RFC_2863_Counters" descr="" />
-	<field name="eth_3635_cntrs_grp_data_layout_ext" offset="0x0.0" size="0xf8.0" subnode="eth_3635_cntrs_grp_data_layout_ext" access="RW" selected_by="RFC_3635_Counters" descr="" />
-	<field name="eth_802_3_cntrs_grp_data_layout_ext" offset="0x0.0" size="0xf8.0" subnode="eth_802_3_cntrs_grp_data_layout_ext" access="RW" selected_by="IEEE_802_3_Counters" descr="" />
-	<field name="eth_discard_cntrs_grp_ext"       offset="0x0.0"    size="0xf8.0" subnode="eth_discard_cntrs_grp_ext" access="RW" selected_by="Ethernet_Discard_Counters" descr="" />
-	<field name="eth_extended_cntrs_grp_data_layout_ext" offset="0x0.0" size="0xf8.0" subnode="eth_extended_cntrs_grp_data_layout_ext" access="RW" selected_by="Ethernet_Extended_Counters" descr="" />
-	<field name="eth_per_prio_grp_data_layout_ext" offset="0x0.0"   size="0xf8.0" subnode="eth_per_prio_grp_data_layout_ext" access="RW" selected_by="Per_Priority_Counters" descr="" />
-	<field name="eth_per_traffic_class_cong_layout_ext" offset="0x0.0" size="0xf8.0" subnode="eth_per_traffic_class_cong_layout_ext" access="RW" selected_by="Per_Traffic_Class_Congestion_Counters" descr="" />
-	<field name="eth_per_traffic_class_layout_ext" offset="0x0.0"   size="0xf8.0" subnode="eth_per_traffic_class_layout_ext" access="RW" selected_by="Per_Traffic_Class_Counters" descr="" />
-	<field name="phys_layer_cntrs_ext"            offset="0x0.0"    size="0xf8.0" subnode="phys_layer_cntrs_ext" access="RW" selected_by="Physical_Layer_Counters" descr="" />
-	<field name="phys_layer_stat_cntrs_ext"       offset="0x0.0"    size="0xf8.0" subnode="phys_layer_stat_cntrs_ext" access="RW" selected_by="Physical_Layer_Statistical_Counters" descr="" />
-	<field name="ppcnt_general_link_metrics_counters_ext" offset="0x0.0" size="0xc0.0" subnode="ppcnt_general_link_metrics_counters_ext" access="RW" selected_by="General_Link_Metrics_Counters_Group" descr="" />
-	<field name="ppcnt_infiniband_general_counter_ext" offset="0x0.0" size="0xf8.0" subnode="ppcnt_infiniband_general_counter_ext" access="RW" selected_by="InfiniBand_General_Counters" descr="" />
-	<field name="ppcnt_infiniband_packets_counter_ext" offset="0x0.0" size="0xf8.0" subnode="ppcnt_infiniband_packets_counter_ext" access="RW" selected_by="InfiniBand_pkts_counters" descr="" />
-	<field name="ppcnt_nvlink_reduction_mlid_ext" offset="0x0.0"    size="0xf8.0" subnode="ppcnt_nvlink_reduction_mlid_ext" access="RW" selected_by="Nvlink_Reduction_Counters" descr="" />
-	<field name="ppcnt_plr_counters_ext"          offset="0x0.0"    size="0xf8.0" subnode="ppcnt_plr_counters_ext" access="RW" selected_by="PLR_counters_group" descr="" />
-	<field name="ppcnt_recovery_counters_ext"     offset="0x0.0"    size="0xf4.0" subnode="ppcnt_recovery_counters_ext" access="RW" selected_by="physical_layer_recovery_counters" descr="" />
-	<field name="ppcnt_rs_fec_histograms_counters_ext" offset="0x0.0" size="0xf8.0" subnode="ppcnt_rs_fec_histograms_counters_ext" access="RW" selected_by="RS_FEC_Histogram_group" descr="" />
+	<field name="IB_long_portcntrs_attribute_grp_data_ext" offset="0x0.0" size="0xf8.0" subnode="IB_long_portcntrs_attribute_grp_data_ext" selected_by="InfiniBand_Extended_Port_Counters" access="RW" descr="" />
+	<field name="IB_portcntrs_attribute_grp_data_ext" offset="0x0.0" size="0xf8.0" subnode="IB_portcntrs_attribute_grp_data_ext" selected_by="InfiniBand_Port_Counters" access="RW" descr="" />
+	<field name="eth_2819_cntrs_grp_data_layout_ext" offset="0x0.0" size="0xf8.0" subnode="eth_2819_cntrs_grp_data_layout_ext" selected_by="RFC_2819_Counters" access="RW" descr="" />
+	<field name="eth_2863_cntrs_grp_data_layout_ext" offset="0x0.0" size="0xf8.0" subnode="eth_2863_cntrs_grp_data_layout_ext" selected_by="RFC_2863_Counters" access="RW" descr="" />
+	<field name="eth_3635_cntrs_grp_data_layout_ext" offset="0x0.0" size="0xf8.0" subnode="eth_3635_cntrs_grp_data_layout_ext" selected_by="RFC_3635_Counters" access="RW" descr="" />
+	<field name="eth_802_3_cntrs_grp_data_layout_ext" offset="0x0.0" size="0xf8.0" subnode="eth_802_3_cntrs_grp_data_layout_ext" selected_by="IEEE_802_3_Counters" access="RW" descr="" />
+	<field name="eth_discard_cntrs_grp_ext"       offset="0x0.0"    size="0xf8.0" subnode="eth_discard_cntrs_grp_ext" selected_by="Ethernet_Discard_Counters" access="RW" descr="" />
+	<field name="eth_extended_cntrs_grp_data_layout_ext" offset="0x0.0" size="0xf8.0" subnode="eth_extended_cntrs_grp_data_layout_ext" selected_by="Ethernet_Extended_Counters" access="RW" descr="" />
+	<field name="eth_per_prio_grp_data_layout_ext" offset="0x0.0"   size="0xf8.0" subnode="eth_per_prio_grp_data_layout_ext" selected_by="Per_Priority_Counters" access="RW" descr="" />
+	<field name="eth_per_traffic_class_cong_layout_ext" offset="0x0.0" size="0xf8.0" subnode="eth_per_traffic_class_cong_layout_ext" selected_by="Per_Traffic_Class_Congestion_Counters" access="RW" descr="" />
+	<field name="eth_per_traffic_class_layout_ext" offset="0x0.0"   size="0xf8.0" subnode="eth_per_traffic_class_layout_ext" selected_by="Per_Traffic_Class_Counters" access="RW" descr="" />
+	<field name="phys_layer_cntrs_ext"            offset="0x0.0"    size="0xf8.0" subnode="phys_layer_cntrs_ext" selected_by="Physical_Layer_Counters" access="RW" descr="" />
+	<field name="phys_layer_stat_cntrs_ext"       offset="0x0.0"    size="0xf8.0" subnode="phys_layer_stat_cntrs_ext" selected_by="Physical_Layer_Statistical_Counters" access="RW" descr="" />
+	<field name="ppcnt_general_link_metrics_counters_ext" offset="0x0.0" size="0xc0.0" subnode="ppcnt_general_link_metrics_counters_ext" selected_by="General_Link_Metrics_Counters_Group" access="RW" descr="" />
+	<field name="ppcnt_infiniband_general_counter_ext" offset="0x0.0" size="0xf8.0" subnode="ppcnt_infiniband_general_counter_ext" selected_by="InfiniBand_General_Counters" access="RW" descr="" />
+	<field name="ppcnt_infiniband_packets_counter_ext" offset="0x0.0" size="0xf8.0" subnode="ppcnt_infiniband_packets_counter_ext" selected_by="InfiniBand_pkts_counters" access="RW" descr="" />
+	<field name="ppcnt_nvlink_reduction_mlid_ext" offset="0x0.0"    size="0xf8.0" subnode="ppcnt_nvlink_reduction_mlid_ext" selected_by="Nvlink_Reduction_Counters" access="RW" descr="" />
+	<field name="ppcnt_plr_counters_ext"          offset="0x0.0"    size="0xf8.0" subnode="ppcnt_plr_counters_ext" selected_by="PLR_counters_group" access="RW" descr="" />
+	<field name="ppcnt_recovery_counters_ext"     offset="0x0.0"    size="0xf4.0" subnode="ppcnt_recovery_counters_ext" selected_by="physical_layer_recovery_counters" access="RW" descr="" />
+	<field name="ppcnt_rs_fec_histograms_counters_ext" offset="0x0.0" size="0xf8.0" subnode="ppcnt_rs_fec_histograms_counters_ext" selected_by="RS_FEC_Histogram_group" access="RW" descr="" />
 </node>
 
 <node name="ppcnt_reg_ext"                        size="0x100.0" descr="" >
-	<field name="grp"                             offset="0x0.0"    size="0x0.6" access="INDEX" enum="IEEE_802_3_Counters=0x0,RFC_2863_Counters=0x1,RFC_2819_Counters=0x2,RFC_3635_Counters=0x3,Ethernet_Extended_Counters=0x5,Ethernet_Discard_Counters=0x6,Per_Priority_Counters=0x10,Per_Traffic_Class_Counters=0x11,Physical_Layer_Counters=0x12,Per_Traffic_Class_Congestion_Counters=0x13,Physical_Layer_Statistical_Counters=0x16,physical_layer_recovery_counters=0x1a,InfiniBand_Port_Counters=0x20,InfiniBand_Extended_Port_Counters=0x21,PLR_counters_group=0x22,RS_FEC_Histogram_group=0x23,InfiniBand_pkts_counters=0x25,InfiniBand_General_Counters=0x26,Nvlink_Reduction_Counters=0x2c,General_Link_Metrics_Counters_Group=0x30" descr="" />
+	<field name="grp"                             offset="0x0.0"    size="0x0.6" enum="IEEE_802_3_Counters=0x0,RFC_2863_Counters=0x1,RFC_2819_Counters=0x2,RFC_3635_Counters=0x3,Ethernet_Extended_Counters=0x5,Ethernet_Discard_Counters=0x6,Per_Priority_Counters=0x10,Per_Traffic_Class_Counters=0x11,Physical_Layer_Counters=0x12,Per_Traffic_Class_Congestion_Counters=0x13,Physical_Layer_Statistical_Counters=0x16,physical_layer_recovery_counters=0x1a,InfiniBand_Port_Counters=0x20,InfiniBand_Extended_Port_Counters=0x21,PLR_counters_group=0x22,RS_FEC_Histogram_group=0x23,InfiniBand_pkts_counters=0x25,InfiniBand_General_Counters=0x26,Nvlink_Reduction_Counters=0x2c,General_Link_Metrics_Counters_Group=0x30" access="INDEX" descr="" />
 	<field name="port_type"                       offset="0x0.8"    size="0x0.4" access="INDEX" descr="" />
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
-	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" enum="Local_port_number=0x0,IB_port_number=0x1,host_port_number=0x2" descr="" />
+	<field name="pnat"                            offset="0x0.14"   size="0x0.2" enum="Local_port_number=0x0,IB_port_number=0x1,host_port_number=0x2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="swid"                            offset="0x0.24"   size="0x0.8" access="INDEX" descr="" />
 	<field name="prio_tc"                         offset="0x4.0"    size="0x0.5" access="INDEX" descr="" />
@@ -7097,11 +7097,11 @@
 	<field name="counters_cap"                    offset="0x4.29"   size="0x0.1" access="OP" descr="" />
 	<field name="lp_gl"                           offset="0x4.30"   size="0x0.1" access="INDEX" descr="" />
 	<field name="clr"                             offset="0x4.31"   size="0x0.1" access="OP" descr="" />
-	<field name="counter_set"                     offset="0x8.0"    size="0xf8.0" subnode="ppcnt_reg_counter_set_auto_ext" access="RO" union_selector="$(parent).grp" descr="" />
+	<field name="counter_set"                     offset="0x8.0"    size="0xf8.0" subnode="ppcnt_reg_counter_set_auto_ext" union_selector="$(parent).grp" access="RO" descr="" />
 </node>
 
 <node name="ppcnt_rs_fec_histograms_counters_ext" size="0xf8.0" descr="" >
-	<field name="hist"                            offset="0x0.0"    size="0xa8.0" subnode="uint64" access="RO" high_bound="20" low_bound="0" descr="" />
+	<field name="hist"                            offset="0x0.0"    size="0xa8.0" subnode="uint64" low_bound="0" high_bound="20" access="RO" descr="" />
 </node>
 
 <node name="ppfcg_ext"                            size="0x8.0" descr="" >
@@ -7118,7 +7118,7 @@
 	<field name="plane_ind"                       offset="0x0.4"    size="0x0.4" access="INDEX" descr="" />
 	<field name="port_type"                       offset="0x0.8"    size="0x0.4" access="INDEX" descr="" />
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
-	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" enum="Local_port_number=0x0,IB_port_number=0x1" descr="" />
+	<field name="pnat"                            offset="0x0.14"   size="0x0.2" enum="Local_port_number=0x0,IB_port_number=0x1" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="active_hist_type"                offset="0x0.28"   size="0x0.4" access="RO" descr="" />
 	<field name="hist_type"                       offset="0x4.0"    size="0x0.4" access="INDEX" descr="" />
@@ -7126,40 +7126,40 @@
 	<field name="hist_min_measurement"            offset="0x8.0"    size="0x0.8" access="RO" descr="" />
 	<field name="hist_max_measurement"            offset="0x8.16"   size="0x0.8" access="RO" descr="" />
 	<field name="bin_range_write_mask"            offset="0xc.0"    size="0x0.16" access="WO" descr="" />
-	<field name="bin_range"                       offset="0x10.0"   size="0x4c.0" subnode="pphcr_bin_range_ext" access="RW" high_bound="18" low_bound="0" descr="" />
+	<field name="bin_range"                       offset="0x10.0"   size="0x4c.0" subnode="pphcr_bin_range_ext" low_bound="0" high_bound="18" access="RW" descr="" />
 </node>
 
 <node name="pplm_nvl6_fec_ext"                    size="0x18.0" descr="" >
-	<field name="nvlink_fec_override_admin_200g_1x_mode_a" offset="0x0.0" size="0x0.16" access="RW" enum="auto_mode=0x0,RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x800" descr="" />
-	<field name="nvlink_fec_override_cap_200g_1x_mode_a" offset="0x0.16" size="0x0.16" access="RO" enum="RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x800" descr="" />
-	<field name="nvlink_fec_override_admin_400g_2x_mode_a" offset="0x4.0" size="0x0.16" access="RW" enum="auto_mode=0x0,RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x100,RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x800" descr="" />
-	<field name="nvlink_fec_override_cap_400g_2x_mode_a" offset="0x4.16" size="0x0.16" access="RO" enum="RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x100,RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x800" descr="" />
-	<field name="nvlink_fec_override_admin_400g_2x_mode_b" offset="0x8.0" size="0x0.16" access="RW" enum="auto_mode=0x0,RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x100,RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x800" descr="" />
-	<field name="nvlink_fec_override_cap_400g_2x_mode_b" offset="0x8.16" size="0x0.16" access="RO" enum="RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x100,RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x800" descr="" />
-	<field name="nvlink_fec_override_admin_360g_2x_mode_b" offset="0xc.0" size="0x0.16" access="RW" enum="auto_mode=0x0,RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x100,RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x800" descr="" />
-	<field name="nvlink_fec_override_cap_360g_2x_mode_b" offset="0xc.16" size="0x0.16" access="RO" enum="RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x100,RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x800" descr="" />
-	<field name="nvlink_fec_override_admin_328g_2x_mode_b" offset="0x10.0" size="0x0.16" access="RW" enum="auto_mode=0x0,RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x100,RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x800" descr="" />
-	<field name="nvlink_fec_override_cap_328g_2x_mode_b" offset="0x10.16" size="0x0.16" access="RO" enum="RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x100,RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x800" descr="" />
-	<field name="nvlink_fec_override_admin_200g_2x_mode_a" offset="0x14.0" size="0x0.16" access="RW" enum="auto_mode=0x0,RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x100,RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x800" descr="" />
-	<field name="nvlink_fec_override_cap_200g_2x_mode_a" offset="0x14.16" size="0x0.16" access="RO" enum="RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x100,RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x800" descr="" />
+	<field name="nvlink_fec_override_admin_200g_1x_mode_a" offset="0x0.0" size="0x0.16" enum="auto_mode=0x0,RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x800" access="RW" descr="" />
+	<field name="nvlink_fec_override_cap_200g_1x_mode_a" offset="0x0.16" size="0x0.16" enum="RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x800" access="RO" descr="" />
+	<field name="nvlink_fec_override_admin_400g_2x_mode_a" offset="0x4.0" size="0x0.16" enum="auto_mode=0x0,RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x100,RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x800" access="RW" descr="" />
+	<field name="nvlink_fec_override_cap_400g_2x_mode_a" offset="0x4.16" size="0x0.16" enum="RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x100,RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x800" access="RO" descr="" />
+	<field name="nvlink_fec_override_admin_400g_2x_mode_b" offset="0x8.0" size="0x0.16" enum="auto_mode=0x0,RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x100,RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x800" access="RW" descr="" />
+	<field name="nvlink_fec_override_cap_400g_2x_mode_b" offset="0x8.16" size="0x0.16" enum="RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x100,RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x800" access="RO" descr="" />
+	<field name="nvlink_fec_override_admin_360g_2x_mode_b" offset="0xc.0" size="0x0.16" enum="auto_mode=0x0,RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x100,RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x800" access="RW" descr="" />
+	<field name="nvlink_fec_override_cap_360g_2x_mode_b" offset="0xc.16" size="0x0.16" enum="RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x100,RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x800" access="RO" descr="" />
+	<field name="nvlink_fec_override_admin_328g_2x_mode_b" offset="0x10.0" size="0x0.16" enum="auto_mode=0x0,RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x100,RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x800" access="RW" descr="" />
+	<field name="nvlink_fec_override_cap_328g_2x_mode_b" offset="0x10.16" size="0x0.16" enum="RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x100,RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x800" access="RO" descr="" />
+	<field name="nvlink_fec_override_admin_200g_2x_mode_a" offset="0x14.0" size="0x0.16" enum="auto_mode=0x0,RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x100,RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x800" access="RW" descr="" />
+	<field name="nvlink_fec_override_cap_200g_2x_mode_a" offset="0x14.16" size="0x0.16" enum="RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x100,RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x800" access="RO" descr="" />
 </node>
 
 <node name="pplm_nvl7_rates_fec_ext"              size="0x18.0" descr="" >
-	<field name="nvlink_fec_override_admin_169g_1x_mode_a" offset="0x0.0" size="0x0.8" access="RW" enum="auto_mode=0x0,RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x2,RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x4,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x8,RS_FEC_288_258_plus_PLR_Double_FEC_Engine=0x10,RS_FEC_288_258_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_288_258_plus_PLR_Octet_FEC_Engine=0x40" descr="" />
-	<field name="nvlink_fec_override_cap_169g_1x_mode_a" offset="0x0.8" size="0x0.8" access="RO" enum="RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x2,RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x4,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x8,RS_FEC_288_258_plus_PLR_Double_FEC_Engine=0x10,RS_FEC_288_258_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_288_258_plus_PLR_Octet_FEC_Engine=0x40" descr="" />
-	<field name="nvlink_fec_override_admin_200g_1x_mode_a" offset="0x0.16" size="0x0.8" access="RW" enum="auto_mode=0x0,RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x2,RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x4,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x8,RS_FEC_288_258_plus_PLR_Double_FEC_Engine=0x10,RS_FEC_288_258_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_288_258_plus_PLR_Octet_FEC_Engine=0x40" descr="" />
-	<field name="nvlink_fec_override_cap_200g_1x_mode_a" offset="0x0.24" size="0x0.8" access="RO" enum="RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x2,RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x4,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x8,RS_FEC_288_258_plus_PLR_Double_FEC_Engine=0x10,RS_FEC_288_258_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_288_258_plus_PLR_Octet_FEC_Engine=0x40" descr="" />
-	<field name="nvlink_fec_override_admin_100g_1x_mode_a" offset="0x4.16" size="0x0.8" access="RW" enum="auto_mode=0x0,RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x2,RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x4,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x8,RS_FEC_288_258_plus_PLR_Double_FEC_Engine=0x10,RS_FEC_288_258_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_288_258_plus_PLR_Octet_FEC_Engine=0x40,RS_FEC_546_516_Double_FEC_Engine=0x80" descr="" />
-	<field name="nvlink_fec_override_cap_100g_1x_mode_a" offset="0x4.24" size="0x0.8" access="RO" enum="RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x2,RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x4,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x8,RS_FEC_288_258_plus_PLR_Double_FEC_Engine=0x10,RS_FEC_288_258_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_288_258_plus_PLR_Octet_FEC_Engine=0x40,RS_FEC_546_516_Double_FEC_Engine=0x80" descr="" />
+	<field name="nvlink_fec_override_admin_169g_1x_mode_a" offset="0x0.0" size="0x0.8" enum="auto_mode=0x0,RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x2,RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x4,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x8,RS_FEC_288_258_plus_PLR_Double_FEC_Engine=0x10,RS_FEC_288_258_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_288_258_plus_PLR_Octet_FEC_Engine=0x40" access="RW" descr="" />
+	<field name="nvlink_fec_override_cap_169g_1x_mode_a" offset="0x0.8" size="0x0.8" enum="RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x2,RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x4,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x8,RS_FEC_288_258_plus_PLR_Double_FEC_Engine=0x10,RS_FEC_288_258_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_288_258_plus_PLR_Octet_FEC_Engine=0x40" access="RO" descr="" />
+	<field name="nvlink_fec_override_admin_200g_1x_mode_a" offset="0x0.16" size="0x0.8" enum="auto_mode=0x0,RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x2,RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x4,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x8,RS_FEC_288_258_plus_PLR_Double_FEC_Engine=0x10,RS_FEC_288_258_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_288_258_plus_PLR_Octet_FEC_Engine=0x40" access="RW" descr="" />
+	<field name="nvlink_fec_override_cap_200g_1x_mode_a" offset="0x0.24" size="0x0.8" enum="RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x2,RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x4,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x8,RS_FEC_288_258_plus_PLR_Double_FEC_Engine=0x10,RS_FEC_288_258_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_288_258_plus_PLR_Octet_FEC_Engine=0x40" access="RO" descr="" />
+	<field name="nvlink_fec_override_admin_100g_1x_mode_a" offset="0x4.16" size="0x0.8" enum="auto_mode=0x0,RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x2,RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x4,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x8,RS_FEC_288_258_plus_PLR_Double_FEC_Engine=0x10,RS_FEC_288_258_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_288_258_plus_PLR_Octet_FEC_Engine=0x40,RS_FEC_546_516_Double_FEC_Engine=0x80" access="RW" descr="" />
+	<field name="nvlink_fec_override_cap_100g_1x_mode_a" offset="0x4.24" size="0x0.8" enum="RS_FEC_546_516_plus_PLR_Double_FEC_Engine=0x2,RS_FEC_546_516_plus_PLR_Quad_FEC_Engine=0x4,RS_FEC_546_516_plus_PLR_Octet_FEC_Engine=0x8,RS_FEC_288_258_plus_PLR_Double_FEC_Engine=0x10,RS_FEC_288_258_plus_PLR_Quad_FEC_Engine=0x20,RS_FEC_288_258_plus_PLR_Octet_FEC_Engine=0x40,RS_FEC_546_516_Double_FEC_Engine=0x80" access="RO" descr="" />
 </node>
 
 <node name="pplm_reg_ext"                         size="0x80.0" descr="" >
 	<field name="plr_vld"                         offset="0x0.2"    size="0x0.1" access="WO" descr="" />
 	<field name="tx_crc_plr_vld"                  offset="0x0.3"    size="0x0.1" access="WO" descr="" />
 	<field name="plane_ind"                       offset="0x0.4"    size="0x0.4" access="INDEX" descr="" />
-	<field name="port_type"                       offset="0x0.8"    size="0x0.4" access="INDEX" enum="Network_Port=0x0,Near_End_Port=0x1,Internal_IC_Port=0x2,Far_End_Port=0x3" descr="" />
+	<field name="port_type"                       offset="0x0.8"    size="0x0.4" enum="Network_Port=0x0,Near_End_Port=0x1,Internal_IC_Port=0x2,Far_End_Port=0x3" access="INDEX" descr="" />
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
-	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" enum="Local_port_number=0x0,IB_port_number=0x1" descr="" />
+	<field name="pnat"                            offset="0x0.14"   size="0x0.2" enum="Local_port_number=0x0,IB_port_number=0x1" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="plr_reject_mode_vld"             offset="0x0.24"   size="0x0.1" access="WO" descr="" />
 	<field name="plr_margin_th_override_to_default" offset="0x0.25" size="0x0.1" access="RW" descr="" />
@@ -7167,7 +7167,7 @@
 	<field name="plr_reject_mode_override_to_default" offset="0x0.27" size="0x0.1" access="RW" descr="" />
 	<field name="resilink_fec_ind"                offset="0x0.28"   size="0x0.1" access="INDEX" descr="" />
 	<field name="plr_force_peer_oper"             offset="0x0.30"   size="0x0.2" access="RO" descr="" />
-	<field name="fec_generation"                  offset="0x4.0"    size="0x0.4" access="RO" enum="NVL6=0x0,NVL7=0x1" descr="" />
+	<field name="fec_generation"                  offset="0x4.0"    size="0x0.4" enum="NVL6=0x0,NVL7=0x1" access="RO" descr="" />
 	<field name="plr_force_peer_cap"              offset="0x4.6"    size="0x0.1" access="RO" descr="" />
 	<field name="plr_force_peer_admin"            offset="0x4.7"    size="0x0.2" access="RW" descr="" />
 	<field name="plr_margin_th_support"           offset="0x4.9"    size="0x0.8" access="RO" descr="" />
@@ -7176,72 +7176,72 @@
 	<field name="plr_reject_mode_oper"            offset="0x4.25"   size="0x0.2" access="RO" descr="" />
 	<field name="tx_crc_plr_oper"                 offset="0x4.27"   size="0x0.1" access="RO" descr="" />
 	<field name="plr_margin_th_oper"              offset="0x4.28"   size="0x0.4" access="RO" descr="" />
-	<field name="fec_mode_active"                 offset="0xc.0"    size="0x0.24" access="RO" enum="No_FEC=0x0,Firecode_FEC=0x1,Standard_RS_FEC=0x2,Standard_LL_RS_FEC=0x3,Interleaved_Quad_RS_FEC=0x4,Interleaved_Quad_RS_FEC_PLR=0x5,Interleaved_Standard_RS_FEC=0x6,Standard_RS_KP4_FEC=0x7,Interleaved_Octet_RS_FEC_PLR=0x8,Ethernet_Consortium_LL_50G_RS_FEC=0x9,Interleaved_Ethernet_Consortium_LL_50G_RS_FEC=0xa,Interleaved_Standard_RS_FEC_PLR=0xb,RS_FEC=0xc,LL_FEC=0xd,Ethernet_Consortium_LL_50G_RS_FEC_PLR=0xe,Interleaved_Ethernet_Consortium_LL_50G_RS_FEC_PLR=0xf,RS_FEC_288_258_plus_PLR_Double_FEC_Engine=0x10,RS_FEC_288_258_plus_PLR_Quad_FEC_Engine=0x11,RS_FEC_288_258_plus_PLR_Octet_FEC_Engine=0x12" descr="" />
+	<field name="fec_mode_active"                 offset="0xc.0"    size="0x0.24" enum="No_FEC=0x0,Firecode_FEC=0x1,Standard_RS_FEC=0x2,Standard_LL_RS_FEC=0x3,Interleaved_Quad_RS_FEC=0x4,Interleaved_Quad_RS_FEC_PLR=0x5,Interleaved_Standard_RS_FEC=0x6,Standard_RS_KP4_FEC=0x7,Interleaved_Octet_RS_FEC_PLR=0x8,Ethernet_Consortium_LL_50G_RS_FEC=0x9,Interleaved_Ethernet_Consortium_LL_50G_RS_FEC=0xa,Interleaved_Standard_RS_FEC_PLR=0xb,RS_FEC=0xc,LL_FEC=0xd,Ethernet_Consortium_LL_50G_RS_FEC_PLR=0xe,Interleaved_Ethernet_Consortium_LL_50G_RS_FEC_PLR=0xf,RS_FEC_288_258_plus_PLR_Double_FEC_Engine=0x10,RS_FEC_288_258_plus_PLR_Quad_FEC_Engine=0x11,RS_FEC_288_258_plus_PLR_Octet_FEC_Engine=0x12" access="RO" descr="" />
 	<field name="plr_reject_mode"                 offset="0xc.24"   size="0x0.2" access="RW" descr="" />
 	<field name="tx_crc_plr"                      offset="0xc.27"   size="0x0.1" access="RW" descr="" />
 	<field name="plr_margin_th"                   offset="0xc.28"   size="0x0.4" access="RW" descr="" />
-	<field name="fec_override_cap_10g_40g"        offset="0x10.0"   size="0x0.4" access="RO" enum="No_FEC=0x1,Firecode_FEC=0x2,Reserved2=0x4,Reserved3=0x8" descr="" />
-	<field name="fec_override_cap_25g"            offset="0x10.4"   size="0x0.4" access="RO" enum="No_FEC=0x1,Firecode_FEC=0x2,RS_FEC=0x4,Reserved=0x8" descr="" />
-	<field name="fec_override_cap_50g"            offset="0x10.8"   size="0x0.4" access="RO" enum="No_FEC=0x1,Firecode_FEC=0x2,RS_FEC=0x4,Reserved=0x8" descr="" />
-	<field name="fec_override_cap_100g"           offset="0x10.12"  size="0x0.4" access="RO" enum="No_FEC=0x1,Reserved1=0x2,RS_FEC=0x4,Reserved3=0x8" descr="" />
-	<field name="fec_override_cap_56g"            offset="0x10.16"  size="0x0.4" access="RO" enum="No_FEC=0x1,Firecode_FEC=0x2,Reserved2=0x4,Reserved3=0x8" descr="" />
-	<field name="rs_fec_correction_bypass_cap"    offset="0x10.28"  size="0x0.4" access="RO" enum="NO_correction_bypass=0x0,RS_FEC_correction_bypass=0x1" descr="" />
-	<field name="fec_override_admin_10g_40g"      offset="0x14.0"   size="0x0.4" access="RW" enum="No_FEC=0x1,Firecode_FEC=0x2" descr="" />
-	<field name="fec_override_admin_25g"          offset="0x14.4"   size="0x0.4" access="RW" enum="No_FEC=0x1,Firecode_FEC=0x2,RS_FEC=0x4" descr="" />
-	<field name="fec_override_admin_50g"          offset="0x14.8"   size="0x0.4" access="RW" enum="No_FEC=0x1,Firecode_FEC=0x2,RS_FEC=0x4" descr="" />
-	<field name="fec_override_admin_100g"         offset="0x14.12"  size="0x0.4" access="RW" enum="No_FEC=0x1,RS_FEC=0x4" descr="" />
-	<field name="fec_override_admin_56g"          offset="0x14.16"  size="0x0.4" access="RW" enum="No_FEC=0x1,Firecode_FEC=0x2" descr="" />
-	<field name="rs_fec_correction_bypass_admin"  offset="0x14.28"  size="0x0.4" access="RW" enum="auto_mode=0x0,NO_correction_bypass=0x1,RS_FEC_correction_bypass=0x2" descr="" />
-	<field name="fec_override_cap_200g_4x"        offset="0x18.0"   size="0x0.16" access="RO" enum="Fifty50G_Ethernet_Consortium_LL_RS_FEC_272_257plus1=0x200" descr="" />
-	<field name="fec_override_cap_400g_8x"        offset="0x18.16"  size="0x0.16" access="RO" enum="Fifty50G_Ethernet_Consortium_LL_RS_FEC_272_257plus1=0x200" descr="" />
-	<field name="fec_override_cap_50g_1x"         offset="0x1c.0"   size="0x0.16" access="RO" enum="Fifty50G_Ethernet_Consortium_LL_RS_FEC_272_257plus1=0x200" descr="" />
-	<field name="fec_override_cap_100g_2x"        offset="0x1c.16"  size="0x0.16" access="RO" enum="Fifty50G_Ethernet_Consortium_LL_RS_FEC_272_257plus1=0x200" descr="" />
-	<field name="fec_override_admin_200g_4x"      offset="0x20.0"   size="0x0.16" access="RW" enum="RS_FEC_544_514=0x80,RS_FEC_272_257_plus_1=0x200" descr="" />
-	<field name="fec_override_admin_400g_8x"      offset="0x20.16"  size="0x0.16" access="RW" enum="RS_FEC_544_514=0x80,RS_FEC_272_257_plus_1=0x200" descr="" />
-	<field name="fec_override_admin_50g_1x"       offset="0x24.0"   size="0x0.16" access="RW" enum="RS_FEC_544_514=0x80,RS_FEC_272_257_plus_1=0x200" descr="" />
-	<field name="fec_override_admin_100g_2x"      offset="0x24.16"  size="0x0.16" access="RW" enum="RS_FEC_544_514=0x80,RS_FEC_272_257_plus_1=0x200" descr="" />
-	<field name="fec_override_cap_400g_4x"        offset="0x28.0"   size="0x0.16" access="RO" enum="RS_FEC_544_514=0x80,Ethernet_Consortium_LL_50G_RS_FEC_272_257_plus_1=0x200" descr="" />
-	<field name="fec_override_cap_800g_8x"        offset="0x28.16"  size="0x0.16" access="RO" enum="RS_FEC_544_514=0x80,Reserved=0x100,Ethernet_Consortium_LL_50G_RS_FEC=0x200" descr="" />
-	<field name="fec_override_cap_100g_1x"        offset="0x2c.0"   size="0x0.16" access="RO" enum="Interleaved_RS_FEC_544_514=0x40,RS_FEC_544_514=0x80,Ethernet_Consortium_Low_Latency_RS_FEC_272_257_plus_1=0x200,Interleaved_Ethernet_Consortium_LL_50G_RS_FEC_272_257_plus_1=0x400" descr="" />
-	<field name="fec_override_cap_200g_2x"        offset="0x2c.16"  size="0x0.16" access="RO" enum="RS_FEC_544_514=0x80,Ethernet_Consortium_LL_50G_RS_FEC_272_257_plus_1=0x200" descr="" />
-	<field name="fec_override_admin_400g_4x"      offset="0x44.0"   size="0x0.16" access="RW" enum="Auto_mode=0x0,RS_FEC_544_514=0x80,Ethernet_Consortium_Low_Latency_RS_FEC_272_257plus_1=0x200" descr="" />
-	<field name="fec_override_admin_800g_8x"      offset="0x44.16"  size="0x0.16" access="RW" enum="Auto_mode=0x0,RS_FEC_544_514=0x80,Ethernet_Consortium_Low_Latency_RS_FEC_272_257plus_1=0x200" descr="" />
-	<field name="fec_override_admin_100g_1x"      offset="0x48.0"   size="0x0.16" access="RW" enum="Auto_mode=0x0,Interleaved_RS_FEC_544_514=0x40,RS_FEC_544_514=0x80,Ethernet_Consortium_50G_Low_Latency_RS_FEC_272_257_plus_1=0x200,Interleaved_Ethernet_Consortium_LL_50G_RS_FEC_272_257_plus_1=0x400" descr="" />
-	<field name="fec_override_admin_200g_2x"      offset="0x48.16"  size="0x0.16" access="RW" enum="Auto_mode=0x0,RS_FEC_544_514=0x80,Ethernet_Consortium_Low_Latency_RS_FEC_272_257_plus_1=0x200" descr="" />
-	<field name="fec_override_cap_800g_4x"        offset="0x58.0"   size="0x0.16" access="RO" enum="RS_FEC_544_514_Quad_FEC_Engine=0x10" descr="" />
-	<field name="fec_override_cap_1600g_8x"       offset="0x58.16"  size="0x0.16" access="RO" enum="RS_FEC_544_514_Quad_FEC_Engine=0x10" descr="" />
-	<field name="fec_override_cap_200g_1x"        offset="0x5c.0"   size="0x0.16" access="RO" enum="RS_FEC_544_514_Quad_FEC_Engine=0x10" descr="" />
-	<field name="fec_override_cap_400g_2x"        offset="0x5c.16"  size="0x0.16" access="RO" enum="RS_FEC_544_514_Quad_FEC_Engine=0x10" descr="" />
-	<field name="fec_override_admin_800g_4x"      offset="0x60.0"   size="0x0.16" access="RW" enum="Auto_mode=0x0,RS_FEC_544_514_Quad_FEC_Engine=0x10" descr="" />
-	<field name="fec_override_admin_1600g_8x"     offset="0x60.16"  size="0x0.16" access="RW" enum="Auto_mode=0x0,RS_FEC_544_514_Quad_FEC_Engine=0x10" descr="" />
-	<field name="fec_override_admin_200g_1x"      offset="0x64.0"   size="0x0.16" access="RW" enum="Auto_mode=0x0,RS_FEC_544_514_Quad_FEC_Engine=0x10" descr="" />
-	<field name="fec_override_admin_400g_2x"      offset="0x64.16"  size="0x0.16" access="RW" enum="Auto_mode=0x0,RS_FEC_544_514_Quad_FEC_Engine=0x10" descr="" />
-	<field name="fec_page_data"                   offset="0x68.0"   size="0x18.0" subnode="pplm_reg_fec_page_data_auto_ext" access="RW" union_selector="$(parent).fec_generation" descr="" />
+	<field name="fec_override_cap_10g_40g"        offset="0x10.0"   size="0x0.4" enum="No_FEC=0x1,Firecode_FEC=0x2,Reserved2=0x4,Reserved3=0x8" access="RO" descr="" />
+	<field name="fec_override_cap_25g"            offset="0x10.4"   size="0x0.4" enum="No_FEC=0x1,Firecode_FEC=0x2,RS_FEC=0x4,Reserved=0x8" access="RO" descr="" />
+	<field name="fec_override_cap_50g"            offset="0x10.8"   size="0x0.4" enum="No_FEC=0x1,Firecode_FEC=0x2,RS_FEC=0x4,Reserved=0x8" access="RO" descr="" />
+	<field name="fec_override_cap_100g"           offset="0x10.12"  size="0x0.4" enum="No_FEC=0x1,Reserved1=0x2,RS_FEC=0x4,Reserved3=0x8" access="RO" descr="" />
+	<field name="fec_override_cap_56g"            offset="0x10.16"  size="0x0.4" enum="No_FEC=0x1,Firecode_FEC=0x2,Reserved2=0x4,Reserved3=0x8" access="RO" descr="" />
+	<field name="rs_fec_correction_bypass_cap"    offset="0x10.28"  size="0x0.4" enum="NO_correction_bypass=0x0,RS_FEC_correction_bypass=0x1" access="RO" descr="" />
+	<field name="fec_override_admin_10g_40g"      offset="0x14.0"   size="0x0.4" enum="No_FEC=0x1,Firecode_FEC=0x2" access="RW" descr="" />
+	<field name="fec_override_admin_25g"          offset="0x14.4"   size="0x0.4" enum="No_FEC=0x1,Firecode_FEC=0x2,RS_FEC=0x4" access="RW" descr="" />
+	<field name="fec_override_admin_50g"          offset="0x14.8"   size="0x0.4" enum="No_FEC=0x1,Firecode_FEC=0x2,RS_FEC=0x4" access="RW" descr="" />
+	<field name="fec_override_admin_100g"         offset="0x14.12"  size="0x0.4" enum="No_FEC=0x1,RS_FEC=0x4" access="RW" descr="" />
+	<field name="fec_override_admin_56g"          offset="0x14.16"  size="0x0.4" enum="No_FEC=0x1,Firecode_FEC=0x2" access="RW" descr="" />
+	<field name="rs_fec_correction_bypass_admin"  offset="0x14.28"  size="0x0.4" enum="auto_mode=0x0,NO_correction_bypass=0x1,RS_FEC_correction_bypass=0x2" access="RW" descr="" />
+	<field name="fec_override_cap_200g_4x"        offset="0x18.0"   size="0x0.16" enum="Fifty50G_Ethernet_Consortium_LL_RS_FEC_272_257plus1=0x200" access="RO" descr="" />
+	<field name="fec_override_cap_400g_8x"        offset="0x18.16"  size="0x0.16" enum="Fifty50G_Ethernet_Consortium_LL_RS_FEC_272_257plus1=0x200" access="RO" descr="" />
+	<field name="fec_override_cap_50g_1x"         offset="0x1c.0"   size="0x0.16" enum="Fifty50G_Ethernet_Consortium_LL_RS_FEC_272_257plus1=0x200" access="RO" descr="" />
+	<field name="fec_override_cap_100g_2x"        offset="0x1c.16"  size="0x0.16" enum="Fifty50G_Ethernet_Consortium_LL_RS_FEC_272_257plus1=0x200" access="RO" descr="" />
+	<field name="fec_override_admin_200g_4x"      offset="0x20.0"   size="0x0.16" enum="RS_FEC_544_514=0x80,RS_FEC_272_257_plus_1=0x200" access="RW" descr="" />
+	<field name="fec_override_admin_400g_8x"      offset="0x20.16"  size="0x0.16" enum="RS_FEC_544_514=0x80,RS_FEC_272_257_plus_1=0x200" access="RW" descr="" />
+	<field name="fec_override_admin_50g_1x"       offset="0x24.0"   size="0x0.16" enum="RS_FEC_544_514=0x80,RS_FEC_272_257_plus_1=0x200" access="RW" descr="" />
+	<field name="fec_override_admin_100g_2x"      offset="0x24.16"  size="0x0.16" enum="RS_FEC_544_514=0x80,RS_FEC_272_257_plus_1=0x200" access="RW" descr="" />
+	<field name="fec_override_cap_400g_4x"        offset="0x28.0"   size="0x0.16" enum="RS_FEC_544_514=0x80,Ethernet_Consortium_LL_50G_RS_FEC_272_257_plus_1=0x200" access="RO" descr="" />
+	<field name="fec_override_cap_800g_8x"        offset="0x28.16"  size="0x0.16" enum="RS_FEC_544_514=0x80,Reserved=0x100,Ethernet_Consortium_LL_50G_RS_FEC=0x200" access="RO" descr="" />
+	<field name="fec_override_cap_100g_1x"        offset="0x2c.0"   size="0x0.16" enum="Interleaved_RS_FEC_544_514=0x40,RS_FEC_544_514=0x80,Ethernet_Consortium_Low_Latency_RS_FEC_272_257_plus_1=0x200,Interleaved_Ethernet_Consortium_LL_50G_RS_FEC_272_257_plus_1=0x400" access="RO" descr="" />
+	<field name="fec_override_cap_200g_2x"        offset="0x2c.16"  size="0x0.16" enum="RS_FEC_544_514=0x80,Ethernet_Consortium_LL_50G_RS_FEC_272_257_plus_1=0x200" access="RO" descr="" />
+	<field name="fec_override_admin_400g_4x"      offset="0x44.0"   size="0x0.16" enum="Auto_mode=0x0,RS_FEC_544_514=0x80,Ethernet_Consortium_Low_Latency_RS_FEC_272_257plus_1=0x200" access="RW" descr="" />
+	<field name="fec_override_admin_800g_8x"      offset="0x44.16"  size="0x0.16" enum="Auto_mode=0x0,RS_FEC_544_514=0x80,Ethernet_Consortium_Low_Latency_RS_FEC_272_257plus_1=0x200" access="RW" descr="" />
+	<field name="fec_override_admin_100g_1x"      offset="0x48.0"   size="0x0.16" enum="Auto_mode=0x0,Interleaved_RS_FEC_544_514=0x40,RS_FEC_544_514=0x80,Ethernet_Consortium_50G_Low_Latency_RS_FEC_272_257_plus_1=0x200,Interleaved_Ethernet_Consortium_LL_50G_RS_FEC_272_257_plus_1=0x400" access="RW" descr="" />
+	<field name="fec_override_admin_200g_2x"      offset="0x48.16"  size="0x0.16" enum="Auto_mode=0x0,RS_FEC_544_514=0x80,Ethernet_Consortium_Low_Latency_RS_FEC_272_257_plus_1=0x200" access="RW" descr="" />
+	<field name="fec_override_cap_800g_4x"        offset="0x58.0"   size="0x0.16" enum="RS_FEC_544_514_Quad_FEC_Engine=0x10" access="RO" descr="" />
+	<field name="fec_override_cap_1600g_8x"       offset="0x58.16"  size="0x0.16" enum="RS_FEC_544_514_Quad_FEC_Engine=0x10" access="RO" descr="" />
+	<field name="fec_override_cap_200g_1x"        offset="0x5c.0"   size="0x0.16" enum="RS_FEC_544_514_Quad_FEC_Engine=0x10" access="RO" descr="" />
+	<field name="fec_override_cap_400g_2x"        offset="0x5c.16"  size="0x0.16" enum="RS_FEC_544_514_Quad_FEC_Engine=0x10" access="RO" descr="" />
+	<field name="fec_override_admin_800g_4x"      offset="0x60.0"   size="0x0.16" enum="Auto_mode=0x0,RS_FEC_544_514_Quad_FEC_Engine=0x10" access="RW" descr="" />
+	<field name="fec_override_admin_1600g_8x"     offset="0x60.16"  size="0x0.16" enum="Auto_mode=0x0,RS_FEC_544_514_Quad_FEC_Engine=0x10" access="RW" descr="" />
+	<field name="fec_override_admin_200g_1x"      offset="0x64.0"   size="0x0.16" enum="Auto_mode=0x0,RS_FEC_544_514_Quad_FEC_Engine=0x10" access="RW" descr="" />
+	<field name="fec_override_admin_400g_2x"      offset="0x64.16"  size="0x0.16" enum="Auto_mode=0x0,RS_FEC_544_514_Quad_FEC_Engine=0x10" access="RW" descr="" />
+	<field name="fec_page_data"                   offset="0x68.0"   size="0x18.0" subnode="pplm_reg_fec_page_data_auto_ext" union_selector="$(parent).fec_generation" access="RW" descr="" />
 </node>
 
 <node name="pplm_reg_fec_page_data_auto_ext"      size="0x18.0" attr_is_union="1" descr="" >
-	<field name="pplm_nvl6_fec_ext"               offset="0x0.0"    size="0x18.0" subnode="pplm_nvl6_fec_ext" access="RW" selected_by="NVL6" descr="" />
-	<field name="pplm_nvl7_rates_fec_ext"         offset="0x0.0"    size="0x18.0" subnode="pplm_nvl7_rates_fec_ext" access="RW" selected_by="NVL7" descr="" />
+	<field name="pplm_nvl6_fec_ext"               offset="0x0.0"    size="0x18.0" subnode="pplm_nvl6_fec_ext" selected_by="NVL6" access="RW" descr="" />
+	<field name="pplm_nvl7_rates_fec_ext"         offset="0x0.0"    size="0x18.0" subnode="pplm_nvl7_rates_fec_ext" selected_by="NVL7" access="RW" descr="" />
 </node>
 
 <node name="pplr_reg_ext"                         size="0x8.0" descr="" >
 	<field name="plane_ind"                       offset="0x0.0"    size="0x0.4" access="INDEX" descr="" />
-	<field name="port_type"                       offset="0x0.4"    size="0x0.4" access="INDEX" enum="Network_Port=0x0,Near_End_Port=0x1,Internal_IC_LR_Port=0x2,Far_End_Port=0x3" descr="" />
+	<field name="port_type"                       offset="0x0.4"    size="0x0.4" enum="Network_Port=0x0,Near_End_Port=0x1,Internal_IC_LR_Port=0x2,Far_End_Port=0x3" access="INDEX" descr="" />
 	<field name="op_mod"                          offset="0x0.8"    size="0x0.1" access="OP" descr="" />
 	<field name="apply_im"                        offset="0x0.9"    size="0x0.1" access="OP" descr="" />
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
-	<field name="lb_en"                           offset="0x4.0"    size="0x0.12" access="RW" enum="Phy_remote_loopback=0x1,Phy_local_loopback=0x2,External_local_loopback=0x4,LL_local_loopback=0x80" descr="" />
-	<field name="lb_cap"                          offset="0x4.16"   size="0x0.12" access="RO" enum="Phy_remote_loopback=0x1,Phy_local_loopback=0x2,External_local_loopback=0x4,LL_local_loopback=0x80" descr="" />
-	<field name="lb_cap_mode_idx"                 offset="0x4.30"   size="0x0.1" access="INDEX" enum="Operational_mode=0x0,Test_mode=0x1" descr="" />
+	<field name="lb_en"                           offset="0x4.0"    size="0x0.12" enum="Phy_remote_loopback=0x1,Phy_local_loopback=0x2,External_local_loopback=0x4,LL_local_loopback=0x80" access="RW" descr="" />
+	<field name="lb_cap"                          offset="0x4.16"   size="0x0.12" enum="Phy_remote_loopback=0x1,Phy_local_loopback=0x2,External_local_loopback=0x4,LL_local_loopback=0x80" access="RO" descr="" />
+	<field name="lb_cap_mode_idx"                 offset="0x4.30"   size="0x0.1" enum="Operational_mode=0x0,Test_mode=0x1" access="INDEX" descr="" />
 </node>
 
 <node name="pprm_phy_steps_ext"                   size="0x68.0" descr="" >
 	<field name="step1_preset_support_mask"       offset="0x0.0"    size="0x0.12" access="RO" descr="" />
-	<field name="step2_preset_support_mask"       offset="0x0.12"   size="0x0.12" access="RO" enum="PEQ_only=0x1,CDR_toggle=0x2,Logic_lock_only=0x8,redo_link_training=0x20,mode_a_recovery=0x40,cpo_recovery=0x80,mode_a_extended_recovery=0x100" descr="" />
+	<field name="step2_preset_support_mask"       offset="0x0.12"   size="0x0.12" enum="PEQ_only=0x1,CDR_toggle=0x2,Logic_lock_only=0x8,redo_link_training=0x20,mode_a_recovery=0x40,cpo_recovery=0x80,mode_a_extended_recovery=0x100" access="RO" descr="" />
 	<field name="eff_align_aq_time"               offset="0x0.24"   size="0x0.8" access="RW" descr="" />
 	<field name="step1_preset_admin"              offset="0x4.0"    size="0x0.4" access="RW" descr="" />
-	<field name="step2_preset_admin"              offset="0x4.8"    size="0x0.4" access="RW" enum="FW_default=0x0,PEQ_only=0x1,CDR_toggle=0x2,Logic_lock_only=0x4,redo_link_training=0x6,mode_a_recovery=0x7,cpo_recovery=0x8,mode_a_extended_recovery=0x9,no_request=0xf" descr="" />
+	<field name="step2_preset_admin"              offset="0x4.8"    size="0x0.4" enum="FW_default=0x0,PEQ_only=0x1,CDR_toggle=0x2,Logic_lock_only=0x4,redo_link_training=0x6,mode_a_recovery=0x7,cpo_recovery=0x8,mode_a_extended_recovery=0x9,no_request=0xf" access="RW" descr="" />
 	<field name="eff_align_aq_time_oper"          offset="0x4.13"   size="0x0.8" access="RO" descr="" />
 	<field name="step2_time_gran"                 offset="0x4.28"   size="0x0.2" access="RO" descr="" />
 	<field name="step1_state_65_to_66_time_pre1"  offset="0x8.0"    size="0x0.10" access="RW" descr="" />
@@ -7324,18 +7324,18 @@
 	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="recovery_go_once"                offset="0x0.27"   size="0x0.1" access="WO" descr="" />
-	<field name="param_select"                    offset="0x0.28"   size="0x0.4" access="INDEX" enum="no_param_select=0x0,phy_recovery_steps=0x1,phy_recovery_steps_extended=0x2" descr="" />
-	<field name="recovery_types_cap"              offset="0x4.0"    size="0x0.8" access="RO" enum="host_logic_re_lock=0x1,host_serdes_feq=0x2,module_tx_disable=0x4,module_datapath_full_toggle=0x8,phy_recovery_steps=0x10" descr="" />
+	<field name="param_select"                    offset="0x0.28"   size="0x0.4" enum="no_param_select=0x0,phy_recovery_steps=0x1,phy_recovery_steps_extended=0x2" access="INDEX" descr="" />
+	<field name="recovery_types_cap"              offset="0x4.0"    size="0x0.8" enum="host_logic_re_lock=0x1,host_serdes_feq=0x2,module_tx_disable=0x4,module_datapath_full_toggle=0x8,phy_recovery_steps=0x10" access="RO" descr="" />
 	<field name="recovery_policy_cap"             offset="0x4.14"   size="0x0.1" access="RO" descr="" />
-	<field name="recovery_rx_tx_timers_cap"       offset="0x4.15"   size="0x0.2" access="RO" enum="not_supported=0x0,rx_and_tx_algo_timers_supported=0x1,rx_algo_timers_only=0x2" descr="" />
-	<field name="no_neg_bhvr"                     offset="0x4.24"   size="0x0.4" access="RW" enum="host_logic_re_lock=0x1,host_serdes_feq=0x2,Disaled=0x0,Enabled=0x1" descr="" />
+	<field name="recovery_rx_tx_timers_cap"       offset="0x4.15"   size="0x0.2" enum="not_supported=0x0,rx_and_tx_algo_timers_supported=0x1,rx_algo_timers_only=0x2" access="RO" descr="" />
+	<field name="no_neg_bhvr"                     offset="0x4.24"   size="0x0.4" enum="host_logic_re_lock=0x1,host_serdes_feq=0x2,Disaled=0x0,Enabled=0x1" access="RW" descr="" />
 	<field name="wd_logic_re_lock_res"            offset="0x4.28"   size="0x0.2" access="RW" descr="" />
 	<field name="oper_logic_re_lock_res"          offset="0x4.30"   size="0x0.2" access="RO" descr="" />
 	<field name="module_datapath_full_toggle"     offset="0x8.0"    size="0x0.4" access="RW" descr="" />
 	<field name="module_tx_disable"               offset="0x8.4"    size="0x0.4" access="RW" descr="" />
 	<field name="host_serdes_feq"                 offset="0x8.8"    size="0x0.4" access="RW" descr="" />
 	<field name="host_logic_re_lock"              offset="0x8.12"   size="0x0.4" access="RW" descr="" />
-	<field name="phy_recovery_steps"              offset="0x8.16"   size="0x0.4" access="RW" enum="FW_default=0x0,Enable=0x1,Disable=0x2,Disable_Support_in_Negotiation=0x3" descr="" />
+	<field name="phy_recovery_steps"              offset="0x8.16"   size="0x0.4" enum="FW_default=0x0,Enable=0x1,Disable=0x2,Disable_Support_in_Negotiation=0x3" access="RW" descr="" />
 	<field name="phy_mode_oper"                   offset="0x8.26"   size="0x0.1" access="RO" descr="" />
 	<field name="phy_mode_idx"                    offset="0x8.27"   size="0x0.2" access="INDEX" descr="" />
 	<field name="link_down_timeout_override_to_default" offset="0x8.31" size="0x0.1" access="RW" descr="" />
@@ -7344,7 +7344,7 @@
 	<field name="draining_timeout"                offset="0x14.0"   size="0x0.8" access="RW" descr="" />
 	<field name="delay_on_module_read"            offset="0x14.16"  size="0x0.8" access="RW" descr="" />
 	<field name="wait_for_module"                 offset="0x14.26"  size="0x0.2" access="RW" descr="" />
-	<field name="oper_recovery"                   offset="0x18.0"   size="0x0.8" access="RO" enum="host_logic_re_lock=0x1,host_serdes_feq=0x2,module_tx_disable=0x4,module_datapath_full_toggle=0x8,phy_recovery_steps=0x10" descr="" />
+	<field name="oper_recovery"                   offset="0x18.0"   size="0x0.8" enum="host_logic_re_lock=0x1,host_serdes_feq=0x2,module_tx_disable=0x4,module_datapath_full_toggle=0x8,phy_recovery_steps=0x10" access="RO" descr="" />
 	<field name="recovery_policy_config"          offset="0x18.22"  size="0x0.2" access="RW" descr="" />
 	<field name="wd_module_full_toggle"           offset="0x1c.0"   size="0x0.8" access="RW" descr="" />
 	<field name="wd_module_tx_disable"            offset="0x1c.8"   size="0x0.8" access="RW" descr="" />
@@ -7362,12 +7362,12 @@
 	<field name="recovery_tx_toggle_time_oper"    offset="0x28.8"   size="0x0.8" access="RO" descr="" />
 	<field name="recovery_tx_toggle_delay_oper"   offset="0x28.16"  size="0x0.8" access="RO" descr="" />
 	<field name="recovery_tx_re_iter_oper"        offset="0x28.24"  size="0x0.2" access="RO" descr="" />
-	<field name="param_page_data"                 offset="0x2c.0"   size="0x68.0" subnode="pprm_reg_param_page_data_auto_ext" access="RW" union_selector="$(parent).param_select" descr="" />
+	<field name="param_page_data"                 offset="0x2c.0"   size="0x68.0" subnode="pprm_reg_param_page_data_auto_ext" union_selector="$(parent).param_select" access="RW" descr="" />
 </node>
 
 <node name="pprm_reg_param_page_data_auto_ext"    size="0x68.0" attr_is_union="1" descr="" >
-	<field name="pprm_phy_steps_ext"              offset="0x0.0"    size="0x68.0" subnode="pprm_phy_steps_ext" access="RW" selected_by="phy_recovery_steps" descr="" />
-	<field name="pprm_phy_steps_extended_ext"     offset="0x0.0"    size="0x68.0" subnode="pprm_phy_steps_extended_ext" access="RW" selected_by="phy_recovery_steps_extended" descr="" />
+	<field name="pprm_phy_steps_ext"              offset="0x0.0"    size="0x68.0" subnode="pprm_phy_steps_ext" selected_by="phy_recovery_steps" access="RW" descr="" />
+	<field name="pprm_phy_steps_extended_ext"     offset="0x0.0"    size="0x68.0" subnode="pprm_phy_steps_extended_ext" selected_by="phy_recovery_steps_extended" access="RW" descr="" />
 </node>
 
 <node name="pprt_reg_ext"                         size="0x24.0" descr="" >
@@ -7434,7 +7434,7 @@
 	<field name="l1_hw_active_time"               offset="0x18.0"   size="0x0.10" access="RW" descr="" />
 	<field name="l1_hw_inactive_time"             offset="0x1c.0"   size="0x0.10" access="RW" descr="" />
 	<field name="l0i_hw_inactive_time"            offset="0x1c.16"  size="0x0.10" access="RW" descr="" />
-	<field name="qem"                             offset="0x20.24"  size="0x14.0" access="RW" high_bound="19" low_bound="0" descr="" />
+	<field name="qem"                             offset="0x20.24"  size="0x14.0" low_bound="0" high_bound="19" access="RW" descr="" />
 </node>
 
 <node name="ppsls_ext"                            size="0x8.0" descr="" >
@@ -7488,7 +7488,7 @@
 	<field name="modulation"                      offset="0x8.0"    size="0x0.4" access="RW" descr="" />
 	<field name="otf_ch_cap"                      offset="0x8.15"   size="0x0.1" access="RO" descr="" />
 	<field name="enc_mode_index"                  offset="0x8.16"   size="0x0.3" access="INDEX" descr="" />
-	<field name="mode_b_idx"                      offset="0x8.22"   size="0x0.2" access="INDEX" enum="mode_a=0x0,mode_b=0x1,mode_b_loopback=0x2" descr="" />
+	<field name="mode_b_idx"                      offset="0x8.22"   size="0x0.2" enum="mode_a=0x0,mode_b=0x1,mode_b_loopback=0x2" access="INDEX" descr="" />
 	<field name="prbs_mode_admin"                 offset="0x8.24"   size="0x0.8" access="RW" descr="" />
 	<field name="lane_rate_cap_ext"               offset="0xc.1"    size="0x0.15" access="RO" descr="" />
 	<field name="lane_rate_cap"                   offset="0xc.16"   size="0x0.16" access="RO" descr="" />
@@ -7514,14 +7514,14 @@
 
 <node name="ppwe_ext"                             size="0xc.0" descr="" >
 	<field name="num_rec"                         offset="0x0.0"    size="0x0.12" access="RO" descr="" />
-	<field name="record"                          offset="0x8.0"    size="0x4.0" subnode="ppwpt_pfc_wd_record_ext" access="RW" high_bound="VARIABLE" low_bound="0" descr="" />
+	<field name="record"                          offset="0x8.0"    size="0x4.0" subnode="ppwpt_pfc_wd_record_ext" low_bound="0" high_bound="VARIABLE" access="RW" descr="" />
 </node>
 
 <node name="ppwpt_ext"                            size="0x410.0" descr="" >
 	<field name="profile_index"                   offset="0x0.0"    size="0x0.8" access="INDEX" descr="" />
 	<field name="num_records"                     offset="0x4.0"    size="0x0.9" access="RW" descr="" />
-	<field name="cmd"                             offset="0x4.16"   size="0x0.2" access="OP" enum="set=0x0,update=0x1,clear=0x2" descr="" />
-	<field name="pfc_wd_record"                   offset="0x10.0"   size="0x400.0" subnode="ppwpt_pfc_wd_record_ext" access="RW" high_bound="255" low_bound="0" descr="" />
+	<field name="cmd"                             offset="0x4.16"   size="0x0.2" enum="set=0x0,update=0x1,clear=0x2" access="OP" descr="" />
+	<field name="pfc_wd_record"                   offset="0x10.0"   size="0x400.0" subnode="ppwpt_pfc_wd_record_ext" low_bound="0" high_bound="255" access="RW" descr="" />
 </node>
 
 <node name="ppwpt_pfc_wd_record_ext"              size="0x4.0" descr="" >
@@ -7537,7 +7537,7 @@
 <node name="prei_reg_duty_cycle_ext"              size="0x8.0" descr="" >
 	<field name="error_injection_duty_cycle_rest_interval" offset="0x0.0" size="0x0.16" access="RW" descr="" />
 	<field name="error_injection_duty_cycle_iterations" offset="0x0.22" size="0x0.10" access="RW" descr="" />
-	<field name="error_injection_duty_cycle_fields_cap" offset="0x4.0" size="0x0.8" access="RO" enum="mixer_offset_ctrl=0x1,serdes_rx_reset=0x20" descr="" />
+	<field name="error_injection_duty_cycle_fields_cap" offset="0x4.0" size="0x0.8" enum="mixer_offset_ctrl=0x1,serdes_rx_reset=0x20" access="RO" descr="" />
 </node>
 
 <node name="prei_reg_ext"                         size="0x18.0" descr="" >
@@ -7551,24 +7551,24 @@
 	<field name="error_injection_page_selector_cap" offset="0x0.29" size="0x0.1" access="RO" descr="" />
 	<field name="lm_cap"                          offset="0x0.30"   size="0x0.1" access="RO" descr="" />
 	<field name="mps"                             offset="0x0.31"   size="0x0.1" access="INDEX" descr="" />
-	<field name="error_type_admin"                offset="0x4.0"    size="0x0.8" access="RW" enum="mixer_offset_ctrl_set=0x1,serdes_rx_reset=0x20" descr="" />
-	<field name="error_type_cap"                  offset="0x4.8"    size="0x0.8" access="RO" enum="mixer_offset_ctrl=0x1,serdes_rx_reset=0x20" descr="" />
+	<field name="error_type_admin"                offset="0x4.0"    size="0x0.8" enum="mixer_offset_ctrl_set=0x1,serdes_rx_reset=0x20" access="RW" descr="" />
+	<field name="error_type_cap"                  offset="0x4.8"    size="0x0.8" enum="mixer_offset_ctrl=0x1,serdes_rx_reset=0x20" access="RO" descr="" />
 	<field name="error_type_oper"                 offset="0x4.24"   size="0x0.4" access="RO" descr="" />
-	<field name="page_selector"                   offset="0x4.29"   size="0x0.3" access="INDEX" enum="error_injection_fields_expansion=0x0,error_injection_duty_cycle_fields=0x1" descr="" />
+	<field name="page_selector"                   offset="0x4.29"   size="0x0.3" enum="error_injection_fields_expansion=0x0,error_injection_duty_cycle_fields=0x1" access="INDEX" descr="" />
 	<field name="lane_mask"                       offset="0x8.0"    size="0x0.8" access="RW" descr="" />
 	<field name="error_injection_time"            offset="0x8.12"   size="0x0.16" access="RW" descr="" />
-	<field name="page_data"                       offset="0x10.0"   size="0x8.0" subnode="prei_reg_page_data_auto_ext" access="RW" union_selector="$(parent).page_selector" descr="" />
+	<field name="page_data"                       offset="0x10.0"   size="0x8.0" subnode="prei_reg_page_data_auto_ext" union_selector="$(parent).page_selector" access="RW" descr="" />
 </node>
 
 <node name="prei_reg_page_data_auto_ext"          size="0x8.0" attr_is_union="1" descr="" >
-	<field name="prei_reg_28nm_ext"               offset="0x0.0"    size="0x8.0" subnode="prei_reg_28nm_ext" access="RW" selected_by="error_injection_fields_expansion" descr="" />
-	<field name="prei_reg_duty_cycle_ext"         offset="0x0.0"    size="0x8.0" subnode="prei_reg_duty_cycle_ext" access="RW" selected_by="error_injection_duty_cycle_fields" descr="" />
+	<field name="prei_reg_28nm_ext"               offset="0x0.0"    size="0x8.0" subnode="prei_reg_28nm_ext" selected_by="error_injection_fields_expansion" access="RW" descr="" />
+	<field name="prei_reg_duty_cycle_ext"         offset="0x0.0"    size="0x8.0" subnode="prei_reg_duty_cycle_ext" selected_by="error_injection_duty_cycle_fields" access="RW" descr="" />
 </node>
 
 <node name="prod_3nm_serdes_gen_7p5_ext"          size="0x48.0" descr="" >
-	<field name="ob_bad_stat"                     offset="0x0.0"    size="0x0.16" access="RO" enum="tap0_is_out_of_range=0x1,tap1_is_out_of_range=0x2,tap2_is_out_of_range=0x4,tap3_is_out_of_range=0x8,tap4_is_out_of_range=0x10,tap5_is_out_of_range=0x20,tap6_is_out_of_range=0x40,tap7_is_out_of_range=0x80,tap8_is_out_of_range=0x100,tap9_is_out_of_range=0x200,tap10_is_out_of_range=0x400,tap11_is_out_of_range=0x800,sum_of_taps_is_out_of_range=0x1000" descr="" />
-	<field name="status_invalid_reason"           offset="0x0.16"   size="0x0.4" access="RO" enum="n_a=0x0,tx_disabled=0x1,pending_lt=0x2,non_linear_settings=0x3" descr="" />
-	<field name="mode_b_idx"                      offset="0x0.23"   size="0x0.1" access="RO" enum="mode_a=0x0,mode_b=0x1" descr="" />
+	<field name="ob_bad_stat"                     offset="0x0.0"    size="0x0.16" enum="tap0_is_out_of_range=0x1,tap1_is_out_of_range=0x2,tap2_is_out_of_range=0x4,tap3_is_out_of_range=0x8,tap4_is_out_of_range=0x10,tap5_is_out_of_range=0x20,tap6_is_out_of_range=0x40,tap7_is_out_of_range=0x80,tap8_is_out_of_range=0x100,tap9_is_out_of_range=0x200,tap10_is_out_of_range=0x400,tap11_is_out_of_range=0x800,sum_of_taps_is_out_of_range=0x1000" access="RO" descr="" />
+	<field name="status_invalid_reason"           offset="0x0.16"   size="0x0.4" enum="n_a=0x0,tx_disabled=0x1,pending_lt=0x2,non_linear_settings=0x3" access="RO" descr="" />
+	<field name="mode_b_idx"                      offset="0x0.23"   size="0x0.1" enum="mode_a=0x0,mode_b=0x1" access="RO" descr="" />
 	<field name="lt_preset_sel"                   offset="0x0.24"   size="0x0.3" access="RW" descr="" />
 	<field name="vs_peer_db"                      offset="0x0.28"   size="0x0.2" access="RW" descr="" />
 	<field name="lt_preset_sel_cap"               offset="0x0.30"   size="0x0.1" access="RO" descr="" />
@@ -7584,7 +7584,7 @@
 <node name="prtl_reg_ext"                         size="0x20.0" descr="" >
 	<field name="plane_ind"                       offset="0x0.8"    size="0x0.4" access="INDEX" descr="" />
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
-	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" enum="Local_port_number=0x0,IB_port_number=0x1,Out_of_band=0x3" descr="" />
+	<field name="pnat"                            offset="0x0.14"   size="0x0.2" enum="Local_port_number=0x0,IB_port_number=0x1,Out_of_band=0x3" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="rtt_support"                     offset="0x0.31"   size="0x0.1" access="RO" descr="" />
 	<field name="latency_accuracy"                offset="0x4.0"    size="0x0.8" access="RO" descr="" />
@@ -7626,9 +7626,9 @@
 	<field name="iter_time_oper"                  offset="0x1c.22"  size="0x0.10" access="RO" descr="" />
 	<field name="ber_target_coef_oper"            offset="0x20.0"   size="0x0.4" access="RO" descr="" />
 	<field name="ber_target_magnitude_oper"       offset="0x20.8"   size="0x0.8" access="RO" descr="" />
-	<field name="max_fec_measure_apply_best_retry_count_cap" offset="0x24.18" size="0x0.6" access="RO" enum="not_supported=0x0" descr="" />
-	<field name="max_fec_measure_retry_count_cap" offset="0x24.25"  size="0x0.6" access="RO" enum="not_supported=0x0" descr="" />
-	<field name="fec_measure_time_cap"            offset="0x28.0"   size="0x0.10" access="RO" enum="not_supported=0x0" descr="" />
+	<field name="max_fec_measure_apply_best_retry_count_cap" offset="0x24.18" size="0x0.6" enum="not_supported=0x0" access="RO" descr="" />
+	<field name="max_fec_measure_retry_count_cap" offset="0x24.25"  size="0x0.6" enum="not_supported=0x0" access="RO" descr="" />
+	<field name="fec_measure_time_cap"            offset="0x28.0"   size="0x0.10" enum="not_supported=0x0" access="RO" descr="" />
 	<field name="fec_measure_retry_local_fail_count" offset="0x30.28" size="0x0.4" access="RO" descr="" />
 	<field name="max_training_time_cap"           offset="0x34.11"  size="0x0.1" access="RO" descr="" />
 	<field name="fec_measure_apply_best_retry_count_cap" offset="0x34.12" size="0x0.1" access="RO" descr="" />
@@ -7639,7 +7639,7 @@
 	<field name="max_fec_measure_apply_best_retry_count" offset="0x38.7" size="0x0.6" access="RW" descr="" />
 	<field name="fec_measure_time"                offset="0x38.16"  size="0x0.10" access="RW" descr="" />
 	<field name="mask_enable"                     offset="0x38.27"  size="0x0.1" access="RW" descr="" />
-	<field name="fec_measure_en"                  offset="0x38.30"  size="0x0.2" access="RW" enum="FW_default=0x0,Enable_fec_measure_after_lt=0x1,Disable_fec_measure_after_lt=0x2" descr="" />
+	<field name="fec_measure_en"                  offset="0x38.30"  size="0x0.2" enum="FW_default=0x0,Enable_fec_measure_after_lt=0x1,Disable_fec_measure_after_lt=0x2" access="RW" descr="" />
 	<field name="fec_measure_force_neg"           offset="0x3c.0"   size="0x0.2" access="RW" descr="" />
 	<field name="max_fec_measure_retry_count_oper" offset="0x3c.4"  size="0x0.6" access="RO" descr="" />
 	<field name="fec_measure_fail_action"         offset="0x3c.10"  size="0x0.2" access="RW" descr="" />
@@ -7655,28 +7655,28 @@
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
-	<field name="version"                         offset="0x0.24"   size="0x0.4" access="RO" enum="products_7nm=0x4,products_5nm=0x5,products_3nm=0x6" descr="" />
-	<field name="page_select"                     offset="0x0.29"   size="0x0.3" access="INDEX" enum="phy_tuning_algorithm_settings=0x0,apsu_control_settings=0x1,prbs_seeds_settings=0x2" descr="" />
+	<field name="version"                         offset="0x0.24"   size="0x0.4" enum="products_7nm=0x4,products_5nm=0x5,products_3nm=0x6" access="RO" descr="" />
+	<field name="page_select"                     offset="0x0.29"   size="0x0.3" enum="phy_tuning_algorithm_settings=0x0,apsu_control_settings=0x1,prbs_seeds_settings=0x2" access="INDEX" descr="" />
 	<field name="xdr_lt_c2c_en"                   offset="0x4.0"    size="0x0.2" access="RW" descr="" />
 	<field name="xdr_lt_c2m_en"                   offset="0x4.2"    size="0x0.2" access="RW" descr="" />
 	<field name="lf_squelch_pol_cap"              offset="0x4.12"   size="0x0.1" access="RO" descr="" />
 	<field name="lf_squelch_pol_admin"            offset="0x4.13"   size="0x0.2" access="RW" descr="" />
 	<field name="page_cap"                        offset="0x4.18"   size="0x0.6" access="RO" descr="" />
 	<field name="kr_ext_oper"                     offset="0x4.24"   size="0x0.2" access="RO" descr="" />
-	<field name="kr_ext_req"                      offset="0x4.29"   size="0x0.2" access="RW" enum="Disable_kr_ext=0x1,Enable_kr_ext_in_async_mode=0x2" descr="" />
+	<field name="kr_ext_req"                      offset="0x4.29"   size="0x0.2" enum="Disable_kr_ext=0x1,Enable_kr_ext_in_async_mode=0x2" access="RW" descr="" />
 	<field name="kr_ext_cap"                      offset="0x4.31"   size="0x0.1" access="RO" descr="" />
-	<field name="page_data"                       offset="0x8.0"    size="0x44.0" subnode="ptasv2_reg_page_data_auto_ext" access="RW" condition="$(parent).version" descr="" />
+	<field name="page_data"                       offset="0x8.0"    size="0x44.0" subnode="ptasv2_reg_page_data_auto_ext" condition="$(parent).version" access="RW" descr="" />
 </node>
 
 <node name="ptasv2_reg_page_data_auto_ext"        size="0x44.0" attr_is_union="1" is_conditional="1" descr="" >
-	<field name="ef_ptasv2_3nm_apsu_ctrl_v1_ext"  offset="0x0.0"    size="0x18.0" subnode="ef_ptasv2_3nm_apsu_ctrl_v1_ext" access="RW" condition="($(parent).page_select == apsu_control_settings) &amp; (($(parent).version == products_5nm) | ($(parent).version == products_3nm))" descr="" />
-	<field name="ef_ptasv2_3nm_prbs_v1_ext"       offset="0x0.0"    size="0x30.0" subnode="ef_ptasv2_3nm_prbs_v1_ext" access="RW" condition="($(parent).page_select == prbs_seeds_settings) &amp; (($(parent).version == products_5nm) | ($(parent).version == products_3nm))" descr="" />
-	<field name="ptasv2_7nm_ext"                  offset="0x0.0"    size="0x44.0" subnode="ptasv2_7nm_ext" access="RW" condition="($(parent).page_select == phy_tuning_algorithm_settings) &amp; (($(parent).version == products_7nm) | ($(parent).version == products_5nm))" descr="" />
+	<field name="ef_ptasv2_3nm_apsu_ctrl_v1_ext"  offset="0x0.0"    size="0x18.0" subnode="ef_ptasv2_3nm_apsu_ctrl_v1_ext" condition="($(parent).page_select == apsu_control_settings) &amp; (($(parent).version == products_5nm) | ($(parent).version == products_3nm))" access="RW" descr="" />
+	<field name="ef_ptasv2_3nm_prbs_v1_ext"       offset="0x0.0"    size="0x30.0" subnode="ef_ptasv2_3nm_prbs_v1_ext" condition="($(parent).page_select == prbs_seeds_settings) &amp; (($(parent).version == products_5nm) | ($(parent).version == products_3nm))" access="RW" descr="" />
+	<field name="ptasv2_7nm_ext"                  offset="0x0.0"    size="0x44.0" subnode="ptasv2_7nm_ext" condition="($(parent).page_select == phy_tuning_algorithm_settings) &amp; (($(parent).version == products_7nm) | ($(parent).version == products_5nm))" access="RW" descr="" />
 </node>
 
 <node name="pter_phy_page_reg_ext"                size="0x1c.0" descr="" >
-	<field name="error_type_admin"                offset="0x0.0"    size="0x0.8" access="RW" enum="No_Error=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_errors=0x4,tx_polarity_flip=0x80" descr="" />
-	<field name="error_type_cap"                  offset="0x0.8"    size="0x0.8" access="RO" enum="Raw_BER=0x1,Effective_BER=0x2,Symbol_errors=0x4,tx_polarity_flip=0x80" descr="" />
+	<field name="error_type_admin"                offset="0x0.0"    size="0x0.8" enum="No_Error=0x0,Raw_BER=0x1,Effective_BER=0x2,Symbol_errors=0x4,tx_polarity_flip=0x80" access="RW" descr="" />
+	<field name="error_type_cap"                  offset="0x0.8"    size="0x0.8" enum="Raw_BER=0x1,Effective_BER=0x2,Symbol_errors=0x4,tx_polarity_flip=0x80" access="RO" descr="" />
 	<field name="error_type_oper"                 offset="0x0.24"   size="0x0.4" access="RO" descr="" />
 	<field name="lm_cap"                          offset="0x0.30"   size="0x0.1" access="RO" descr="" />
 	<field name="ber_exp"                         offset="0x4.0"    size="0x0.8" access="RW" descr="" />
@@ -7697,28 +7697,28 @@
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
-	<field name="error_page"                      offset="0x0.24"   size="0x0.4" access="INDEX" enum="Injection_of_Phy_Errors=0x0,Injection_of_Port_Errors=0x1" descr="" />
-	<field name="page_data"                       offset="0x4.0"    size="0x1c.0" subnode="pter_reg_page_data_auto_ext" access="RW" union_selector="$(parent).error_page" descr="" />
+	<field name="error_page"                      offset="0x0.24"   size="0x0.4" enum="Injection_of_Phy_Errors=0x0,Injection_of_Port_Errors=0x1" access="INDEX" descr="" />
+	<field name="page_data"                       offset="0x4.0"    size="0x1c.0" subnode="pter_reg_page_data_auto_ext" union_selector="$(parent).error_page" access="RW" descr="" />
 </node>
 
 <node name="pter_reg_page_data_auto_ext"          size="0x1c.0" attr_is_union="1" descr="" >
-	<field name="pter_phy_page_reg_ext"           offset="0x0.0"    size="0x1c.0" subnode="pter_phy_page_reg_ext" access="RW" selected_by="Injection_of_Phy_Errors" descr="" />
-	<field name="pter_port_page_reg_ext"          offset="0x0.0"    size="0x1c.0" subnode="pter_port_page_reg_ext" access="RW" selected_by="Injection_of_Port_Errors" descr="" />
+	<field name="pter_phy_page_reg_ext"           offset="0x0.0"    size="0x1c.0" subnode="pter_phy_page_reg_ext" selected_by="Injection_of_Phy_Errors" access="RW" descr="" />
+	<field name="pter_port_page_reg_ext"          offset="0x0.0"    size="0x1c.0" subnode="pter_port_page_reg_ext" selected_by="Injection_of_Port_Errors" access="RW" descr="" />
 </node>
 
 <node name="ptse_reg_ext"                         size="0x8.0" descr="" >
-	<field name="tx_ready"                        offset="0x0.0"    size="0x0.2" access="RO" enum="tx_not_ready=0x0,tx_ready=0x1" descr="" />
+	<field name="tx_ready"                        offset="0x0.0"    size="0x0.2" enum="tx_not_ready=0x0,tx_ready=0x1" access="RO" descr="" />
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="swid"                            offset="0x0.24"   size="0x0.8" access="INDEX" descr="" />
 </node>
 
 <node name="ptys_ext_proto_ib_admin_ext"          size="0x4.0" descr="" >
-	<field name="ext_proto_ib"                    offset="0x0.0"    size="0x4.0" access="RW" enum="SDR_1x=0x1,SDR_2x=0x2,SDR_4x=0x4,FDR_4x=0x1000,EDR_2x=0x4000,EDR_4x=0x8000,HDR_1x=0x10000,HDR_2x=0x20000,HDR_4x=0x40000,NDR_1x=0x100000,NDR_2x=0x200000,NDR_4x=0x400000,XDR_1x=0x1000000,XDR_2x=0x2000000,XDR_4x=0x4000000" descr="" />
+	<field name="ext_proto_ib"                    offset="0x0.0"    size="0x4.0" enum="SDR_1x=0x1,SDR_2x=0x2,SDR_4x=0x4,FDR_4x=0x1000,EDR_2x=0x4000,EDR_4x=0x8000,HDR_1x=0x10000,HDR_2x=0x20000,HDR_4x=0x40000,NDR_1x=0x100000,NDR_2x=0x200000,NDR_4x=0x400000,XDR_1x=0x1000000,XDR_2x=0x2000000,XDR_4x=0x4000000" access="RW" descr="" />
 </node>
 
 <node name="ptys_ext_proto_ib_cap_oper_ext"       size="0x4.0" descr="" >
-	<field name="ext_proto_ib"                    offset="0x0.0"    size="0x4.0" access="RO" enum="SDR_1x=0x1,SDR_2x=0x2,SDR_4x=0x4,FDR_4x=0x1000,EDR_2x=0x4000,EDR_4x=0x8000,HDR_1x=0x10000,HDR_2x=0x20000,HDR_4x=0x40000,NDR_1x=0x100000,NDR_2x=0x200000,NDR_4x=0x400000,XDR_1x=0x1000000,XDR_2x=0x2000000,XDR_4x=0x4000000" descr="" />
+	<field name="ext_proto_ib"                    offset="0x0.0"    size="0x4.0" enum="SDR_1x=0x1,SDR_2x=0x2,SDR_4x=0x4,FDR_4x=0x1000,EDR_2x=0x4000,EDR_4x=0x8000,HDR_1x=0x10000,HDR_2x=0x20000,HDR_4x=0x40000,NDR_1x=0x100000,NDR_2x=0x200000,NDR_4x=0x400000,XDR_1x=0x1000000,XDR_2x=0x2000000,XDR_4x=0x4000000" access="RO" descr="" />
 </node>
 
 <node name="ptys_ext_proto_nvlink_admin_ext"      size="0x4.0" descr="" >
@@ -7730,10 +7730,10 @@
 </node>
 
 <node name="ptys_reg_ext"                         size="0x44.0" descr="" >
-	<field name="proto_mask"                      offset="0x0.0"    size="0x0.3" access="INDEX" enum="InfiniBand=0x1,NVLink=0x2,Ethernet=0x4" descr="" />
-	<field name="transmit_allowed"                offset="0x0.3"    size="0x0.1" access="RW" enum="transmit_not_allowed=0x0,transmit_allowed=0x1" descr="" />
+	<field name="proto_mask"                      offset="0x0.0"    size="0x0.3" enum="InfiniBand=0x1,NVLink=0x2,Ethernet=0x4" access="INDEX" descr="" />
+	<field name="transmit_allowed"                offset="0x0.3"    size="0x0.1" enum="transmit_not_allowed=0x0,transmit_allowed=0x1" access="RW" descr="" />
 	<field name="plane_ind"                       offset="0x0.4"    size="0x0.4" access="INDEX" descr="" />
-	<field name="port_type"                       offset="0x0.8"    size="0x0.4" access="INDEX" enum="Network_Port=0x0,Near_End_Port=0x1,Internal_IC_Port=0x2,Far_End_Port=0x3" descr="" />
+	<field name="port_type"                       offset="0x0.8"    size="0x0.4" enum="Network_Port=0x0,Near_End_Port=0x1,Internal_IC_Port=0x2,Far_End_Port=0x3" access="INDEX" descr="" />
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="tx_ready_e"                      offset="0x0.26"   size="0x0.2" access="RW" descr="" />
@@ -7742,10 +7742,10 @@
 	<field name="an_disable_admin"                offset="0x0.30"   size="0x0.1" access="RW" descr="" />
 	<field name="data_rate_oper"                  offset="0x4.0"    size="0x0.16" access="RO" descr="" />
 	<field name="max_port_rate"                   offset="0x4.16"   size="0x0.12" access="RO" descr="" />
-	<field name="an_status"                       offset="0x4.28"   size="0x0.4" access="RO" enum="Status_is_unavailable=0x0,AN_completed_successfully=0x1,AN_performed_but_failed=0x2,AN_was_not_performed_link_is_up=0x3,AN_was_not_performed_link_is_down=0x4" descr="" />
+	<field name="an_status"                       offset="0x4.28"   size="0x0.4" enum="Status_is_unavailable=0x0,AN_completed_successfully=0x1,AN_performed_but_failed=0x2,AN_was_not_performed_link_is_up=0x3,AN_was_not_performed_link_is_down=0x4" access="RO" descr="" />
 	<field name="ext_eth_proto_capability"        offset="0x8.0"    size="0x4.0" access="RO" descr="" />
 	<field name="eth_proto_capability"            offset="0xc.0"    size="0x4.0" access="RO" descr="" />
-	<field name="ib_proto_capability"             offset="0x10.0"   size="0x0.16" access="RO" enum="SDR=0x1,DDR=0x2,QDR=0x4,FDR10=0x8,FDR=0x10,EDR=0x20,HDR=0x40,NDR=0x80,XDR=0x100" descr="" />
+	<field name="ib_proto_capability"             offset="0x10.0"   size="0x0.16" enum="SDR=0x1,DDR=0x2,QDR=0x4,FDR10=0x8,FDR=0x10,EDR=0x20,HDR=0x40,NDR=0x80,XDR=0x100" access="RO" descr="" />
 	<field name="ib_link_width_capability"        offset="0x10.16"  size="0x0.16" access="RO" descr="" />
 	<field name="ext_eth_proto_admin"             offset="0x14.0"   size="0x4.0" access="RW" descr="" />
 	<field name="eth_proto_admin"                 offset="0x18.0"   size="0x4.0" access="RW" descr="" />
@@ -7755,31 +7755,31 @@
 	<field name="eth_proto_oper"                  offset="0x24.0"   size="0x4.0" access="RO" descr="" />
 	<field name="ib_proto_oper"                   offset="0x28.0"   size="0x0.16" access="RO" descr="" />
 	<field name="ib_link_width_oper"              offset="0x28.16"  size="0x0.16" access="RO" descr="" />
-	<field name="connector_type"                  offset="0x2c.0"   size="0x0.4" access="RO" enum="No_connector_or_unknown=0x0,PORT_NONE=0x1,PORT_TP=0x2,PORT_AUI=0x3,PORT_BNC=0x4,PORT_MII=0x5,PORT_FIBRE=0x6,PORT_DA=0x7,PORT_OTHER=0x8" descr="" />
+	<field name="connector_type"                  offset="0x2c.0"   size="0x0.4" enum="No_connector_or_unknown=0x0,PORT_NONE=0x1,PORT_TP=0x2,PORT_AUI=0x3,PORT_BNC=0x4,PORT_MII=0x5,PORT_FIBRE=0x6,PORT_DA=0x7,PORT_OTHER=0x8" access="RO" descr="" />
 	<field name="lane_rate_oper"                  offset="0x2c.4"   size="0x0.20" access="RO" descr="" />
 	<field name="xdr_2x_slow_active"              offset="0x2c.24"  size="0x0.1" access="RO" descr="" />
 	<field name="xdr_2x_slow_admin"               offset="0x2c.25"  size="0x0.1" access="RW" descr="" />
 	<field name="force_lt_frames_admin"           offset="0x2c.28"  size="0x0.2" access="RW" descr="" />
 	<field name="force_lt_frames_cap"             offset="0x2c.30"  size="0x0.1" access="RO" descr="" />
 	<field name="xdr_2x_slow_cap"                 offset="0x2c.31"  size="0x0.1" access="RO" descr="" />
-	<field name="ext_ib_proto_cap"                offset="0x38.0"   size="0x4.0" subnode="ptys_reg_ext_ib_proto_cap_auto_ext" access="RO" union_selector="$(parent).proto_mask" descr="" />
-	<field name="ext_ib_proto_admin"              offset="0x3c.0"   size="0x4.0" subnode="ptys_reg_ext_ib_proto_admin_auto_ext" access="RW" union_selector="$(parent).proto_mask" descr="" />
-	<field name="ext_ib_proto_oper"               offset="0x40.0"   size="0x4.0" subnode="ptys_reg_ext_ib_proto_oper_auto_ext" access="RO" union_selector="$(parent).proto_mask" descr="" />
+	<field name="ext_ib_proto_cap"                offset="0x38.0"   size="0x4.0" subnode="ptys_reg_ext_ib_proto_cap_auto_ext" union_selector="$(parent).proto_mask" access="RO" descr="" />
+	<field name="ext_ib_proto_admin"              offset="0x3c.0"   size="0x4.0" subnode="ptys_reg_ext_ib_proto_admin_auto_ext" union_selector="$(parent).proto_mask" access="RW" descr="" />
+	<field name="ext_ib_proto_oper"               offset="0x40.0"   size="0x4.0" subnode="ptys_reg_ext_ib_proto_oper_auto_ext" union_selector="$(parent).proto_mask" access="RO" descr="" />
 </node>
 
 <node name="ptys_reg_ext_ib_proto_admin_auto_ext" size="0x4.0" attr_is_union="1" descr="" >
-	<field name="ptys_ext_proto_ib_admin_ext"     offset="0x0.0"    size="0x4.0" subnode="ptys_ext_proto_ib_admin_ext" access="RW" selected_by="InfiniBand" descr="" />
-	<field name="ptys_ext_proto_nvlink_admin_ext" offset="0x0.0"    size="0x4.0" subnode="ptys_ext_proto_nvlink_admin_ext" access="RW" selected_by="NVLink" descr="" />
+	<field name="ptys_ext_proto_ib_admin_ext"     offset="0x0.0"    size="0x4.0" subnode="ptys_ext_proto_ib_admin_ext" selected_by="InfiniBand" access="RW" descr="" />
+	<field name="ptys_ext_proto_nvlink_admin_ext" offset="0x0.0"    size="0x4.0" subnode="ptys_ext_proto_nvlink_admin_ext" selected_by="NVLink" access="RW" descr="" />
 </node>
 
 <node name="ptys_reg_ext_ib_proto_cap_auto_ext"   size="0x4.0" attr_is_union="1" descr="" >
-	<field name="ptys_ext_proto_ib_cap_oper_ext"  offset="0x0.0"    size="0x4.0" subnode="ptys_ext_proto_ib_cap_oper_ext" access="RW" selected_by="InfiniBand" descr="" />
-	<field name="ptys_ext_proto_nvlink_cap_oper_ext" offset="0x0.0" size="0x4.0" subnode="ptys_ext_proto_nvlink_cap_oper_ext" access="RW" selected_by="NVLink" descr="" />
+	<field name="ptys_ext_proto_ib_cap_oper_ext"  offset="0x0.0"    size="0x4.0" subnode="ptys_ext_proto_ib_cap_oper_ext" selected_by="InfiniBand" access="RW" descr="" />
+	<field name="ptys_ext_proto_nvlink_cap_oper_ext" offset="0x0.0" size="0x4.0" subnode="ptys_ext_proto_nvlink_cap_oper_ext" selected_by="NVLink" access="RW" descr="" />
 </node>
 
 <node name="ptys_reg_ext_ib_proto_oper_auto_ext"  size="0x4.0" attr_is_union="1" descr="" >
-	<field name="ptys_ext_proto_ib_cap_oper_ext"  offset="0x0.0"    size="0x4.0" subnode="ptys_ext_proto_ib_cap_oper_ext" access="RW" selected_by="InfiniBand" descr="" />
-	<field name="ptys_ext_proto_nvlink_cap_oper_ext" offset="0x0.0" size="0x4.0" subnode="ptys_ext_proto_nvlink_cap_oper_ext" access="RW" selected_by="NVLink" descr="" />
+	<field name="ptys_ext_proto_ib_cap_oper_ext"  offset="0x0.0"    size="0x4.0" subnode="ptys_ext_proto_ib_cap_oper_ext" selected_by="InfiniBand" access="RW" descr="" />
+	<field name="ptys_ext_proto_nvlink_cap_oper_ext" offset="0x0.0" size="0x4.0" subnode="ptys_ext_proto_nvlink_cap_oper_ext" selected_by="NVLink" access="RW" descr="" />
 </node>
 
 <node name="pude_reg_ext"                         size="0x10.0" descr="" >
@@ -7788,12 +7788,12 @@
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="swid"                            offset="0x0.24"   size="0x0.8" access="INDEX" descr="" />
-	<field name="nmx_adminstate_status"           offset="0x4.0"    size="0x0.3" access="RO" enum="NA=0x0,Up=0x1,Down=0x2,Diag=0x3" descr="" />
-	<field name="physical_state_status"           offset="0x4.4"    size="0x0.4" access="RO" enum="N_A=0x0,Sleep=0x1,Polling=0x2,Disabled=0x3,PortConfigurationTraining=0x4,LinkUp=0x5,LinkErrorRecovery=0x6" descr="" />
-	<field name="down_intent"                     offset="0x4.8"    size="0x0.4" access="RO" enum="Unknown=0x0,intentional=0x1,unintentional=0x2" descr="" />
+	<field name="nmx_adminstate_status"           offset="0x4.0"    size="0x0.3" enum="NA=0x0,Up=0x1,Down=0x2,Diag=0x3" access="RO" descr="" />
+	<field name="physical_state_status"           offset="0x4.4"    size="0x0.4" enum="N_A=0x0,Sleep=0x1,Polling=0x2,Disabled=0x3,PortConfigurationTraining=0x4,LinkUp=0x5,LinkErrorRecovery=0x6" access="RO" descr="" />
+	<field name="down_intent"                     offset="0x4.8"    size="0x0.4" enum="Unknown=0x0,intentional=0x1,unintentional=0x2" access="RO" descr="" />
 	<field name="logical_state_status"            offset="0x4.16"   size="0x0.3" access="RO" descr="" />
 	<field name="phy_force_linkup_mode"           offset="0x4.20"   size="0x0.1" access="RO" descr="" />
-	<field name="local_reason_opcode"             offset="0x4.24"   size="0x0.8" access="RO" enum="No_link_down_indication=0x0,Unknown_reason=0x1,Hi_BER=0x2,Block_Lock_loss=0x3,Alignment_loss=0x4,FEC_sync_loss=0x5,PLL_lock_loss=0x6,FIFO_overflow=0x7,false_SKIP_condition=0x8,Minor_Error_threshold_exceeded=0x9,Physical_layer_retransmission_timeout=0xa,Heartbeat_errors=0xb,Link_Layer_credit_monitoring_watchdog=0xc,Link_Layer_integrity_threshold_exceeded=0xd,Link_Layer_buffer_overrun=0xe,Down_by_outband_command_with_healthy_link=0xf,Down_by_outband_command_for_link_with_hi_ber=0x10,Down_by_inband_command_with_healthy_link=0x11,Down_by_inband_command_for_link_with_hi_ber=0x12,Down_by_verification_GW=0x13,Received_Remote_Fault=0x14,Received_TS1=0x15,Down_by_management_command=0x16,Cable_was_unplugged=0x17,Cable_access_issue=0x18,Cable_Thermal_shutdown=0x19,Current_issue=0x1a,Power_budget=0x1b,Fast_recovery_raw_ber=0x1c,Fast_recovery_effective_ber=0x1d,Fast_recovery_symbol_ber=0x1e,Fast_recovery_credit_watchdog=0x1f,Peer_side_down_to_sleep_state=0x20,Peer_side_down_to_disable_state=0x21,Peer_side_down_to_disable_and_port_lock=0x22,Peer_side_down_due_to_thermal_event=0x23,Peer_side_down_due_to_force_event=0x24,Peer_side_down_due_to_reset_event=0x25,Reset_no_power_cycle=0x26,Fast_recovery_tx_plr_trigger=0x27,Down_due_to_HW_force_event=0x28,Down_due_to_thermal_event=0x29,L1_exit_failure=0x2a,too_many_link_error_recoveries=0x2b,Down_due_to_contain_mode=0x2c,BW_loss_threshold_exceeded=0x2d,ELS_laser_fault=0x2e,Hi_SER=0x2f,down_by_nmx_adminstate_cmd=0x30,flua_ber_below_threshold_in_guard_time=0x31,Received_Local_Fault=0x32,Received_Link_Interruption=0x33,Manual_debug_mode=0x34,command_triggered_recovery=0x35,plr_tx_bw_loss_thr_exceeded=0x36,effective_ber_thr_exceeded=0x37,recovery_bw_loss_thr_exceeded=0x38,symbol_ber_thr_exceeded=0x39,Recovery_BW_loss_threshold_exceeded=0x3a,Peer_side_down_due_to_contain_mode=0x3b,module_unexpected_reset_or_low_power=0x3c,Down_due_to_contain_mode_rx=0x3d,Down_due_to_contain_mode_tx=0x3e,serdes_uphy_fatal_indication=0x40,serdes_ophy_fatal_indication=0x41,down_due_to_rs_fec_consec_bad_cw_threshold_exceeded=0x42,down_due_to_unexpected_recovery=0x43,raw_ber_thr_exceeded=0x44,plr_rx_bw_loss_thr_exceeded=0x45,port_total_bw_loss_thr_exceeded=0x46,link_down_count_thr_exceeded=0x47,symbol_error_count_thr_exceeded=0x48,Peer_side_down_due_to_phy_error_event=0x49" descr="" />
+	<field name="local_reason_opcode"             offset="0x4.24"   size="0x0.8" enum="No_link_down_indication=0x0,Unknown_reason=0x1,Hi_BER=0x2,Block_Lock_loss=0x3,Alignment_loss=0x4,FEC_sync_loss=0x5,PLL_lock_loss=0x6,FIFO_overflow=0x7,false_SKIP_condition=0x8,Minor_Error_threshold_exceeded=0x9,Physical_layer_retransmission_timeout=0xa,Heartbeat_errors=0xb,Link_Layer_credit_monitoring_watchdog=0xc,Link_Layer_integrity_threshold_exceeded=0xd,Link_Layer_buffer_overrun=0xe,Down_by_outband_command_with_healthy_link=0xf,Down_by_outband_command_for_link_with_hi_ber=0x10,Down_by_inband_command_with_healthy_link=0x11,Down_by_inband_command_for_link_with_hi_ber=0x12,Down_by_verification_GW=0x13,Received_Remote_Fault=0x14,Received_TS1=0x15,Down_by_management_command=0x16,Cable_was_unplugged=0x17,Cable_access_issue=0x18,Cable_Thermal_shutdown=0x19,Current_issue=0x1a,Power_budget=0x1b,Fast_recovery_raw_ber=0x1c,Fast_recovery_effective_ber=0x1d,Fast_recovery_symbol_ber=0x1e,Fast_recovery_credit_watchdog=0x1f,Peer_side_down_to_sleep_state=0x20,Peer_side_down_to_disable_state=0x21,Peer_side_down_to_disable_and_port_lock=0x22,Peer_side_down_due_to_thermal_event=0x23,Peer_side_down_due_to_force_event=0x24,Peer_side_down_due_to_reset_event=0x25,Reset_no_power_cycle=0x26,Fast_recovery_tx_plr_trigger=0x27,Down_due_to_HW_force_event=0x28,Down_due_to_thermal_event=0x29,L1_exit_failure=0x2a,too_many_link_error_recoveries=0x2b,Down_due_to_contain_mode=0x2c,BW_loss_threshold_exceeded=0x2d,ELS_laser_fault=0x2e,Hi_SER=0x2f,down_by_nmx_adminstate_cmd=0x30,flua_ber_below_threshold_in_guard_time=0x31,Received_Local_Fault=0x32,Received_Link_Interruption=0x33,Manual_debug_mode=0x34,command_triggered_recovery=0x35,plr_tx_bw_loss_thr_exceeded=0x36,effective_ber_thr_exceeded=0x37,recovery_bw_loss_thr_exceeded=0x38,symbol_ber_thr_exceeded=0x39,Recovery_BW_loss_threshold_exceeded=0x3a,Peer_side_down_due_to_contain_mode=0x3b,module_unexpected_reset_or_low_power=0x3c,Down_due_to_contain_mode_rx=0x3d,Down_due_to_contain_mode_tx=0x3e,serdes_uphy_fatal_indication=0x40,serdes_ophy_fatal_indication=0x41,down_due_to_rs_fec_consec_bad_cw_threshold_exceeded=0x42,down_due_to_unexpected_recovery=0x43,raw_ber_thr_exceeded=0x44,plr_rx_bw_loss_thr_exceeded=0x45,port_total_bw_loss_thr_exceeded=0x46,link_down_count_thr_exceeded=0x47,symbol_error_count_thr_exceeded=0x48,Peer_side_down_due_to_phy_error_event=0x49" access="RO" descr="" />
 </node>
 
 <node name="pvlc_reg_ext"                         size="0x10.0" descr="" >
@@ -7811,20 +7811,20 @@
 <node name="qcam_ext"                             size="0x48.0" descr="" >
 	<field name="access_reg_group"                offset="0x0.0"    size="0x0.8" access="INDEX" descr="" />
 	<field name="feature_group"                   offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
-	<field name="qos_access_reg_cap_mask"         offset="0x8.0"    size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
-	<field name="qos_feature_cap_mask"            offset="0x28.0"   size="0x10.0" access="RO" enum="QPTS_TRUST_BOTH=0x1,QEEC_MAX_PORT=0x2,QEEC_MAX_DWRR_TC=0x4,QEEC_MAX_TX=0x8,QETCR_QSHR_MAX_BW_VALUE_MSB=0x10,QETCR_TRAFFIC_PROFILE_DATA=0x20,QETCR_TRAFFIC_PROFILE_CONTROL=0x40,QETCR_TRAFFIC_PROFILE_DATA_LOW_LATENCY=0x80" high_bound="3" low_bound="0" descr="" />
+	<field name="qos_access_reg_cap_mask"         offset="0x8.0"    size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
+	<field name="qos_feature_cap_mask"            offset="0x28.0"   size="0x10.0" enum="QPTS_TRUST_BOTH=0x1,QEEC_MAX_PORT=0x2,QEEC_MAX_DWRR_TC=0x4,QEEC_MAX_TX=0x8,QETCR_QSHR_MAX_BW_VALUE_MSB=0x10,QETCR_TRAFFIC_PROFILE_DATA=0x20,QETCR_TRAFFIC_PROFILE_CONTROL=0x40,QETCR_TRAFFIC_PROFILE_DATA_LOW_LATENCY=0x80" low_bound="0" high_bound="3" access="RO" descr="" />
 </node>
 
 <node name="qeec_ext"                             size="0x20.0" descr="" >
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
-	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" enum="Local_port_number=0x0,Host_port_number=0x2" descr="" />
+	<field name="pnat"                            offset="0x0.14"   size="0x0.2" enum="Local_port_number=0x0,Host_port_number=0x2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="element_index"                   offset="0x4.0"    size="0x0.8" access="INDEX" descr="" />
-	<field name="element_hierarchy"               offset="0x4.16"   size="0x0.4" access="INDEX" enum="Port=0x0,Group=0x1,Sub_Group=0x2,Traffic_Class=0x3" descr="" />
+	<field name="element_hierarchy"               offset="0x4.16"   size="0x0.4" enum="Port=0x0,Group=0x1,Sub_Group=0x2,Traffic_Class=0x3" access="INDEX" descr="" />
 	<field name="next_element_index"              offset="0x8.0"    size="0x0.8" access="RW" descr="" />
-	<field name="pb"                              offset="0xc.28"   size="0x0.1" access="RW" enum="bytes=0x0,packets=0x1" descr="" />
+	<field name="pb"                              offset="0xc.28"   size="0x0.1" enum="bytes=0x0,packets=0x1" access="RW" descr="" />
 	<field name="max_shaper_rate"                 offset="0x10.0"   size="0x0.31" access="RW" descr="" />
-	<field name="mase"                            offset="0x10.31"  size="0x0.1" access="RW" enum="disable=0x0,enable=0x1" descr="" />
+	<field name="mase"                            offset="0x10.31"  size="0x0.1" enum="disable=0x0,enable=0x1" access="RW" descr="" />
 	<field name="dwrr_weight"                     offset="0x18.0"   size="0x0.8" access="RW" descr="" />
 	<field name="dwrr"                            offset="0x18.15"  size="0x0.1" access="RW" descr="" />
 	<field name="de"                              offset="0x18.31"  size="0x0.1" access="RW" descr="" />
@@ -7835,7 +7835,7 @@
 	<field name="cap_remote_admin"                offset="0x0.28"   size="0x0.1" access="RO" descr="" />
 	<field name="cap_local_admin"                 offset="0x0.29"   size="0x0.1" access="RO" descr="" />
 	<field name="operation_type"                  offset="0x0.30"   size="0x0.2" access="INDEX" descr="" />
-	<field name="tc_configuration"                offset="0x8.0"    size="0x40.0" subnode="ets_ext" access="RW" high_bound="7" low_bound="0" descr="" />
+	<field name="tc_configuration"                offset="0x8.0"    size="0x40.0" subnode="ets_ext" low_bound="0" high_bound="7" access="RW" descr="" />
 </node>
 
 <node name="qhll_ext"                             size="0xc.0" descr="" >
@@ -7851,13 +7851,13 @@
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="switch_prio"                     offset="0x4.0"    size="0x0.4" access="RW" descr="" />
-	<field name="color"                           offset="0x4.8"    size="0x0.2" access="RW" enum="GREEN=0x0,YELLOW=0x1,RED=0x2" descr="" />
+	<field name="color"                           offset="0x4.8"    size="0x0.2" enum="GREEN=0x0,YELLOW=0x1,RED=0x2" access="RW" descr="" />
 </node>
 
 <node name="qpdpm_ext"                            size="0x84.0" descr="" >
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
-	<field name="dscp"                            offset="0x4.16"   size="0x80.0" access="RW" high_bound="63" low_bound="0" descr="" />
+	<field name="dscp"                            offset="0x4.16"   size="0x80.0" low_bound="0" high_bound="63" access="RW" descr="" />
 </node>
 
 <node name="qprt_ext"                             size="0x8.0" descr="" >
@@ -7866,13 +7866,13 @@
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="rprio"                           offset="0x4.0"    size="0x0.4" access="RW" descr="" />
-	<field name="color"                           offset="0x4.8"    size="0x0.2" access="RW" enum="GREEN=0x0,YELLOW=0x1,RED=0x2" descr="" />
+	<field name="color"                           offset="0x4.8"    size="0x0.2" enum="GREEN=0x0,YELLOW=0x1,RED=0x2" access="RW" descr="" />
 </node>
 
 <node name="qpts_ext"                             size="0x8.0" descr="" >
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
-	<field name="trust_state"                     offset="0x4.0"    size="0x0.3" access="RW" enum="TRUST_PORT=0x0,TRUST_PCP=0x1,TRUST_DSCP=0x2,TRUST_BOTH=0x3" descr="" />
+	<field name="trust_state"                     offset="0x4.0"    size="0x0.3" enum="TRUST_PORT=0x0,TRUST_PCP=0x1,TRUST_DSCP=0x2,TRUST_BOTH=0x3" access="RW" descr="" />
 </node>
 
 <node name="qshr_ext"                             size="0x50.0" descr="" >
@@ -7901,7 +7901,7 @@
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="cap_remote_admin"                offset="0x0.28"   size="0x0.1" access="RO" descr="" />
 	<field name="cap_local_admin"                 offset="0x0.29"   size="0x0.1" access="RO" descr="" />
-	<field name="operation_type"                  offset="0x0.30"   size="0x0.2" access="INDEX" enum="local_operative_parameters=0x0,local_admin_parameters=0x1,remote_admin_parameters=0x2" descr="" />
+	<field name="operation_type"                  offset="0x0.30"   size="0x0.2" enum="local_operative_parameters=0x0,local_admin_parameters=0x1,remote_admin_parameters=0x2" access="INDEX" descr="" />
 	<field name="tclass"                          offset="0x4.0"    size="0x0.4" access="RW" descr="" />
 </node>
 
@@ -7911,7 +7911,7 @@
 </node>
 
 <node name="register_host_endianness_ext"         size="0x10.0" descr="" >
-	<field name="he"                              offset="0x0.31"   size="0x0.1" access="RW" enum="LITTLE_ENDIAN=0x0,BIG_ENDIAN=0x1" descr="" />
+	<field name="he"                              offset="0x0.31"   size="0x0.1" enum="LITTLE_ENDIAN=0x0,BIG_ENDIAN=0x1" access="RW" descr="" />
 </node>
 
 <node name="register_loopback_control_ext"        size="0x10.0" descr="" >
@@ -7978,7 +7978,7 @@
 	<field name="mkey"                            offset="0x20.0"   size="0x4.0" access="WO" descr="" />
 	<field name="size"                            offset="0x24.0"   size="0x4.0" access="RW" descr="" />
 	<field name="address"                         offset="0x28.0"   size="0x8.0" subnode="uint64" access="WO" descr="" />
-	<field name="inline_data"                     offset="0x30.0"   size="0xd0.0" access="RW" high_bound="51" low_bound="0" descr="" />
+	<field name="inline_data"                     offset="0x30.0"   size="0xd0.0" low_bound="0" high_bound="51" access="RW" descr="" />
 </node>
 
 <node name="roce_accl_reg_ext"                    size="0x80.0" descr="" >
@@ -8008,11 +8008,11 @@
 	<field name="cc_per_plane_en"                 offset="0x4.8"    size="0x0.1" access="RW" descr="" />
 	<field name="ack_dscp_force"                  offset="0x4.9"    size="0x0.1" access="RW" descr="" />
 	<field name="ack_dscp"                        offset="0x4.10"   size="0x0.6" access="RW" descr="" />
-	<field name="cc_burst_size"                   offset="0x4.24"   size="0x0.3" access="RW" enum="BURST_4KB=0x0,BURST_8KB=0x1,BURST_16KB=0x2,BURST_1_5KB=0x7" descr="" />
+	<field name="cc_burst_size"                   offset="0x4.24"   size="0x0.3" enum="BURST_4KB=0x0,BURST_8KB=0x1,BURST_16KB=0x2,BURST_1_5KB=0x7" access="RW" descr="" />
 	<field name="ifa2_turn_around_en"             offset="0x4.27"   size="0x0.1" access="RW" descr="" />
 	<field name="adp_retx_profile_id"             offset="0x4.28"   size="0x0.3" access="INDEX" descr="" />
 	<field name="adp_retx_base_timeout_min"       offset="0x8.0"    size="0x0.20" access="RO" descr="" />
-	<field name="cc_probe_mp_mode"                offset="0x8.20"   size="0x0.2" access="RW" enum="PROBE_ACCEPT=0x0,PROBE_DISCARD=0x1" descr="" />
+	<field name="cc_probe_mp_mode"                offset="0x8.20"   size="0x0.2" enum="PROBE_ACCEPT=0x0,PROBE_DISCARD=0x1" access="RW" descr="" />
 	<field name="adp_retx_profile_max_id"         offset="0x8.24"   size="0x0.3" access="RO" descr="" />
 	<field name="adp_retx_profile_max_range_num"  offset="0x8.28"   size="0x0.3" access="RO" descr="" />
 	<field name="adp_retx_default_profile_id"     offset="0xc.0"    size="0x0.3" access="RW" descr="" />
@@ -8028,8 +8028,8 @@
 <node name="sbcam_ext"                            size="0x4c.0" descr="" >
 	<field name="access_reg_group"                offset="0x0.0"    size="0x0.8" access="INDEX" descr="" />
 	<field name="feature_group"                   offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
-	<field name="sb_access_reg_cap_mask"          offset="0x8.0"    size="0x10.0" access="RO" high_bound="3" low_bound="0" descr="" />
-	<field name="sb_feature_cap_mask"             offset="0x28.0"   size="0x10.0" access="RO" enum="descriptors_cap=0x1,ext_buff_occupancy_cap=0x2,exclude_cap=0x4,sb_own_res=0x8,sb_global_res=0x10" high_bound="3" low_bound="0" descr="" />
+	<field name="sb_access_reg_cap_mask"          offset="0x8.0"    size="0x10.0" low_bound="0" high_bound="3" access="RO" descr="" />
+	<field name="sb_feature_cap_mask"             offset="0x28.0"   size="0x10.0" enum="descriptors_cap=0x1,ext_buff_occupancy_cap=0x2,exclude_cap=0x4,sb_own_res=0x8,sb_global_res=0x10" low_bound="0" high_bound="3" access="RO" descr="" />
 	<field name="cap_total_descriptors"           offset="0x3c.16"  size="0x0.16" access="RO" descr="" />
 	<field name="cap_total_buffer_size"           offset="0x40.0"   size="0x4.0" access="RO" descr="" />
 	<field name="cap_num_pool_supported"          offset="0x44.0"   size="0x0.8" access="RO" descr="" />
@@ -8044,7 +8044,7 @@
 	<field name="dir"                             offset="0x0.0"    size="0x0.2" access="INDEX" descr="" />
 	<field name="lp_msb"                          offset="0x0.4"    size="0x0.2" access="INDEX" descr="" />
 	<field name="pg_buff"                         offset="0x0.8"    size="0x0.6" access="INDEX" descr="" />
-	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" enum="Local_port_number=0x0,Host_port_number=0x2" descr="" />
+	<field name="pnat"                            offset="0x0.14"   size="0x0.2" enum="Local_port_number=0x0,Host_port_number=0x2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="snap"                            offset="0x0.30"   size="0x0.1" access="OP" descr="" />
 	<field name="exc"                             offset="0x4.0"    size="0x0.1" access="RW" descr="" />
@@ -8066,7 +8066,7 @@
 	<field name="dir"                             offset="0x0.0"    size="0x0.2" access="INDEX" descr="" />
 	<field name="pool"                            offset="0x0.8"    size="0x0.4" access="INDEX" descr="" />
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
-	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" enum="Local_port_number=0x0,Host_port_number=0x2" descr="" />
+	<field name="pnat"                            offset="0x0.14"   size="0x0.2" enum="Local_port_number=0x0,Host_port_number=0x2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
 	<field name="snap"                            offset="0x0.30"   size="0x0.1" access="OP" descr="" />
 	<field name="buff_occupancy"                  offset="0x10.0"   size="0x0.24" access="RO" descr="" />
@@ -8091,31 +8091,31 @@
 </node>
 
 <node name="sbsr_ext"                             size="0xfc.0" descr="" >
-	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" enum="Local_port_number=0x0,Host_port_number=0x2" descr="" />
+	<field name="pnat"                            offset="0x0.14"   size="0x0.2" enum="Local_port_number=0x0,Host_port_number=0x2" access="INDEX" descr="" />
 	<field name="snap"                            offset="0x0.30"   size="0x0.1" access="INDEX" descr="" />
 	<field name="clr"                             offset="0x0.31"   size="0x0.1" access="OP" descr="" />
 	<field name="port_page"                       offset="0x4.0"    size="0x0.4" access="INDEX" descr="" />
-	<field name="ingress_port_mask"               offset="0x10.0"   size="0x20.0" access="INDEX" high_bound="7" low_bound="0" descr="" />
+	<field name="ingress_port_mask"               offset="0x10.0"   size="0x20.0" low_bound="0" high_bound="7" access="INDEX" descr="" />
 	<field name="pg_buff_mask"                    offset="0x30.0"   size="0x0.10" access="INDEX" descr="" />
-	<field name="egress_port_mask"                offset="0x34.0"   size="0x20.0" access="INDEX" high_bound="7" low_bound="0" descr="" />
+	<field name="egress_port_mask"                offset="0x34.0"   size="0x20.0" low_bound="0" high_bound="7" access="INDEX" descr="" />
 	<field name="tclass_mask"                     offset="0x54.0"   size="0x8.0" subnode="uint64" access="INDEX" descr="" />
-	<field name="shared_buffer_status"            offset="0x5c.0"   size="0xa0.0" subnode="shared_buffer_status_ext" access="RO" high_bound="19" low_bound="0" descr="" />
+	<field name="shared_buffer_status"            offset="0x5c.0"   size="0xa0.0" subnode="shared_buffer_status_ext" low_bound="0" high_bound="19" access="RO" descr="" />
 </node>
 
 <node name="sbsrd_ext"                            size="0x450.0" descr="" >
-	<field name="type"                            offset="0x0.0"    size="0x0.8" access="INDEX" enum="rx_pg=0x1,tx_tclass=0x2,cpu_tx_tclass=0x3,rx_pool=0x4,tx_pool=0x5,mc_switch_prio=0x6,rx_per_pool=0x7,tx_per_pool=0x8" descr="" />
+	<field name="type"                            offset="0x0.0"    size="0x0.8" enum="rx_pg=0x1,tx_tclass=0x2,cpu_tx_tclass=0x3,rx_pool=0x4,tx_pool=0x5,mc_switch_prio=0x6,rx_per_pool=0x7,tx_per_pool=0x8" access="INDEX" descr="" />
 	<field name="snap"                            offset="0x0.30"   size="0x0.1" access="INDEX" descr="" />
 	<field name="clr"                             offset="0x0.31"   size="0x0.1" access="OP" descr="" />
 	<field name="num_rec"                         offset="0x4.0"    size="0x0.8" access="OP" descr="" />
 	<field name="first_local_port"                offset="0x8.0"    size="0x0.8" access="INDEX" descr="" />
 	<field name="first_lp_msb"                    offset="0x8.8"    size="0x0.2" access="INDEX" descr="" />
 	<field name="first_entry_index"               offset="0x8.16"   size="0x0.16" access="RO" descr="" />
-	<field name="shared_buffer_status"            offset="0x10.0"   size="0x400.0" subnode="shared_buffer_status_ext" access="RO" high_bound="127" low_bound="0" descr="" />
-	<field name="ext_occupancy_status"            offset="0x410.0"  size="0x40.0" subnode="ext_occu_stat_ext" access="RO" high_bound="15" low_bound="0" descr="" />
+	<field name="shared_buffer_status"            offset="0x10.0"   size="0x400.0" subnode="shared_buffer_status_ext" low_bound="0" high_bound="127" access="RO" descr="" />
+	<field name="ext_occupancy_status"            offset="0x410.0"  size="0x40.0" subnode="ext_occu_stat_ext" low_bound="0" high_bound="15" access="RO" descr="" />
 </node>
 
 <node name="set_node_in_ext"                      size="0x40.0" descr="" >
-	<field name="node_description"                offset="0x0.0"    size="0x40.0" access="RW" high_bound="15" low_bound="0" descr="" />
+	<field name="node_description"                offset="0x0.0"    size="0x40.0" low_bound="0" high_bound="15" access="RW" descr="" />
 </node>
 
 <node name="shared_buffer_status_ext"             size="0x8.0" descr="" >
@@ -8134,32 +8134,32 @@
 	<field name="c_db"                            offset="0x0.0"    size="0x0.1" access="OP" descr="" />
 	<field name="br_lanes"                        offset="0x0.1"    size="0x0.1" access="WO" descr="" />
 	<field name="br_lanes_cap"                    offset="0x0.2"    size="0x0.1" access="RO" descr="" />
-	<field name="port_type"                       offset="0x0.4"    size="0x0.4" access="INDEX" enum="Network_Port=0x0,NearEnd_Port=0x1,Internal_IC_LR_Port=0x2,FarEnd_Port=0x3,USR_Main=0x4,USR_Tile=0x5" descr="" />
+	<field name="port_type"                       offset="0x0.4"    size="0x0.4" enum="Network_Port=0x0,NearEnd_Port=0x1,Internal_IC_LR_Port=0x2,FarEnd_Port=0x3,USR_Main=0x4,USR_Tile=0x5" access="INDEX" descr="" />
 	<field name="lane"                            offset="0x0.8"    size="0x0.4" access="INDEX" descr="" />
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
-	<field name="version"                         offset="0x0.24"   size="0x0.4" access="RO" enum="prod_16nm=0x3,prod_7nm=0x4,prod_5nm=0x5,serdes_gen_8=0x6,prod_3nm_serdes_gen_7p5=0x7" descr="" />
+	<field name="version"                         offset="0x0.24"   size="0x0.4" enum="prod_16nm=0x3,prod_7nm=0x4,prod_5nm=0x5,serdes_gen_8=0x6,prod_3nm_serdes_gen_7p5=0x7" access="RO" descr="" />
 	<field name="status"                          offset="0x0.28"   size="0x0.4" access="RO" descr="" />
-	<field name="page_data"                       offset="0x4.0"    size="0x2c.0" subnode="sllm_reg_page_data_auto_ext" access="RO" condition="$(parent).port_type AND $(parent).version" descr="" />
+	<field name="page_data"                       offset="0x4.0"    size="0x2c.0" subnode="sllm_reg_page_data_auto_ext" condition="$(parent).port_type AND $(parent).version" access="RO" descr="" />
 </node>
 
 <node name="sllm_reg_page_data_auto_ext"          size="0x2c.0" attr_is_union="1" is_conditional="1" descr="" >
-	<field name="sllm_5nm_ext"                    offset="0x0.0"    size="0x2c.0" subnode="sllm_5nm_ext" access="RW" condition="(($(parent).port_type == Network_Port || $(parent).port_type == NearEnd_Port || $(parent).port_type == FarEnd_Port)) AND (($(parent).version == prod_5nm) OR $(parent).version == serdes_gen_8 OR $(parent).version == prod_3nm_serdes_gen_7p5)" descr="" />
+	<field name="sllm_5nm_ext"                    offset="0x0.0"    size="0x2c.0" subnode="sllm_5nm_ext" condition="(($(parent).port_type == Network_Port || $(parent).port_type == NearEnd_Port || $(parent).port_type == FarEnd_Port)) AND (($(parent).version == prod_5nm) OR $(parent).version == serdes_gen_8 OR $(parent).version == prod_3nm_serdes_gen_7p5)" access="RW" descr="" />
 </node>
 
 <node name="slmtrd_reg_ext"                       size="0x10.0" descr="" >
-	<field name="status"                          offset="0x0.0"    size="0x0.3" access="RO" enum="no_measurement_enabled=0x0,measurement_in_progress=0x1,measurement_done=0x2,measurement_error=0x3" descr="" />
+	<field name="status"                          offset="0x0.0"    size="0x0.3" enum="no_measurement_enabled=0x0,measurement_in_progress=0x1,measurement_done=0x2,measurement_error=0x3" access="RO" descr="" />
 	<field name="port_type"                       offset="0x0.4"    size="0x0.4" access="INDEX" descr="" />
 	<field name="lane"                            offset="0x0.8"    size="0x0.4" access="INDEX" descr="" />
 	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.10" access="INDEX" descr="" />
 	<field name="deallocate_memory"               offset="0x0.28"   size="0x0.1" access="WO" descr="" />
-	<field name="mode_b_idx"                      offset="0x0.29"   size="0x0.1" access="RO" enum="mode_a=0x0,mode_b=0x1" descr="" />
+	<field name="mode_b_idx"                      offset="0x0.29"   size="0x0.1" enum="mode_a=0x0,mode_b=0x1" access="RO" descr="" />
 	<field name="stop_measure"                    offset="0x0.30"   size="0x0.1" access="WO" descr="" />
 	<field name="start_measure"                   offset="0x0.31"   size="0x0.1" access="WO" descr="" />
-	<field name="trigger_type"                    offset="0x4.22"   size="0x0.5" access="INDEX" enum="SLPRR=0x0" descr="" />
-	<field name="version"                         offset="0x4.28"   size="0x0.4" access="RO" enum="prod_5nm=0x5,serdes_gen_8=0x6,prod_3nm_serdes_gen_7p5=0x7,serdes_gen_7p2=0x8" descr="" />
+	<field name="trigger_type"                    offset="0x4.22"   size="0x0.5" enum="SLPRR=0x0" access="INDEX" descr="" />
+	<field name="version"                         offset="0x4.28"   size="0x0.4" enum="prod_5nm=0x5,serdes_gen_8=0x6,prod_3nm_serdes_gen_7p5=0x7,serdes_gen_7p2=0x8" access="RO" descr="" />
 </node>
 
 <node name="slprr_Extended_read_7_1_ext"          size="0x58.0" descr="" >
@@ -8444,102 +8444,102 @@
 </node>
 
 <node name="slprr_data_read_0_ext"                size="0x140.0" descr="" >
-	<field name="dword_0"                         offset="0x0.0"    size="0x140.0" access="RO" high_bound="79" low_bound="0" descr="" />
+	<field name="dword_0"                         offset="0x0.0"    size="0x140.0" low_bound="0" high_bound="79" access="RO" descr="" />
 </node>
 
 <node name="slprr_data_read_10_ext"               size="0x140.0" descr="" >
-	<field name="dword_0"                         offset="0x0.0"    size="0x140.0" access="RO" high_bound="79" low_bound="0" descr="" />
+	<field name="dword_0"                         offset="0x0.0"    size="0x140.0" low_bound="0" high_bound="79" access="RO" descr="" />
 </node>
 
 <node name="slprr_data_read_11_ext"               size="0x140.0" descr="" >
-	<field name="dword_80"                        offset="0x0.0"    size="0x140.0" access="RO" high_bound="79" low_bound="0" descr="" />
+	<field name="dword_80"                        offset="0x0.0"    size="0x140.0" low_bound="0" high_bound="79" access="RO" descr="" />
 </node>
 
 <node name="slprr_data_read_12_ext"               size="0x140.0" descr="" >
-	<field name="dword_160"                       offset="0x0.0"    size="0x140.0" access="RO" high_bound="79" low_bound="0" descr="" />
+	<field name="dword_160"                       offset="0x0.0"    size="0x140.0" low_bound="0" high_bound="79" access="RO" descr="" />
 </node>
 
 <node name="slprr_data_read_13_ext"               size="0x140.0" descr="" >
-	<field name="dword_240"                       offset="0x0.0"    size="0x140.0" access="RO" high_bound="79" low_bound="0" descr="" />
+	<field name="dword_240"                       offset="0x0.0"    size="0x140.0" low_bound="0" high_bound="79" access="RO" descr="" />
 </node>
 
 <node name="slprr_data_read_14_ext"               size="0x140.0" descr="" >
-	<field name="dword_320"                       offset="0x0.0"    size="0x140.0" access="RO" high_bound="79" low_bound="0" descr="" />
+	<field name="dword_320"                       offset="0x0.0"    size="0x140.0" low_bound="0" high_bound="79" access="RO" descr="" />
 </node>
 
 <node name="slprr_data_read_15_ext"               size="0x140.0" descr="" >
-	<field name="dword_400"                       offset="0x0.0"    size="0x140.0" access="RO" high_bound="79" low_bound="0" descr="" />
+	<field name="dword_400"                       offset="0x0.0"    size="0x140.0" low_bound="0" high_bound="79" access="RO" descr="" />
 </node>
 
 <node name="slprr_data_read_16_ext"               size="0x80.0" descr="" >
-	<field name="dword_480"                       offset="0x0.0"    size="0x80.0" access="RO" high_bound="31" low_bound="0" descr="" />
+	<field name="dword_480"                       offset="0x0.0"    size="0x80.0" low_bound="0" high_bound="31" access="RO" descr="" />
 </node>
 
 <node name="slprr_data_read_1_ext"                size="0x140.0" descr="" >
-	<field name="dword_80"                        offset="0x0.0"    size="0x140.0" access="RO" high_bound="79" low_bound="0" descr="" />
+	<field name="dword_80"                        offset="0x0.0"    size="0x140.0" low_bound="0" high_bound="79" access="RO" descr="" />
 </node>
 
 <node name="slprr_data_read_2_ext"                size="0x140.0" descr="" >
-	<field name="dword_160"                       offset="0x0.0"    size="0x140.0" access="RO" high_bound="79" low_bound="0" descr="" />
+	<field name="dword_160"                       offset="0x0.0"    size="0x140.0" low_bound="0" high_bound="79" access="RO" descr="" />
 </node>
 
 <node name="slprr_data_read_3_ext"                size="0x140.0" descr="" >
-	<field name="dword_240"                       offset="0x0.0"    size="0x140.0" access="RO" high_bound="79" low_bound="0" descr="" />
+	<field name="dword_240"                       offset="0x0.0"    size="0x140.0" low_bound="0" high_bound="79" access="RO" descr="" />
 </node>
 
 <node name="slprr_data_read_4_ext"                size="0x140.0" descr="" >
-	<field name="dword_320"                       offset="0x0.0"    size="0x140.0" access="RO" high_bound="79" low_bound="0" descr="" />
+	<field name="dword_320"                       offset="0x0.0"    size="0x140.0" low_bound="0" high_bound="79" access="RO" descr="" />
 </node>
 
 <node name="slprr_data_read_5_ext"                size="0x140.0" descr="" >
-	<field name="dword_400"                       offset="0x0.0"    size="0x140.0" access="RO" high_bound="79" low_bound="0" descr="" />
+	<field name="dword_400"                       offset="0x0.0"    size="0x140.0" low_bound="0" high_bound="79" access="RO" descr="" />
 </node>
 
 <node name="slprr_data_read_6_ext"                size="0x80.0" descr="" >
-	<field name="dword_480"                       offset="0x0.0"    size="0x80.0" access="RO" high_bound="31" low_bound="0" descr="" />
+	<field name="dword_480"                       offset="0x0.0"    size="0x80.0" low_bound="0" high_bound="31" access="RO" descr="" />
 </node>
 
 <node name="slprr_reg_ext"                        size="0x150.0" descr="" >
-	<field name="status"                          offset="0x0.0"    size="0x0.3" access="RO" enum="no_measurement_enabled=0x0,measurement_in_progress=0x1,measurement_done=0x2,measurement_error=0x3" descr="" />
+	<field name="status"                          offset="0x0.0"    size="0x0.3" enum="no_measurement_enabled=0x0,measurement_in_progress=0x1,measurement_done=0x2,measurement_error=0x3" access="RO" descr="" />
 	<field name="port_type"                       offset="0x0.4"    size="0x0.4" access="INDEX" descr="" />
 	<field name="lane"                            offset="0x0.8"    size="0x0.4" access="INDEX" descr="" />
 	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.10" access="INDEX" descr="" />
 	<field name="deallocate_memory"               offset="0x0.28"   size="0x0.1" access="WO" descr="" />
-	<field name="mode_b_idx"                      offset="0x0.29"   size="0x0.1" access="RO" enum="mode_a=0x0,mode_b=0x1" descr="" />
+	<field name="mode_b_idx"                      offset="0x0.29"   size="0x0.1" enum="mode_a=0x0,mode_b=0x1" access="RO" descr="" />
 	<field name="stop_measure"                    offset="0x0.30"   size="0x0.1" access="WO" descr="" />
 	<field name="start_measure"                   offset="0x0.31"   size="0x0.1" access="WO" descr="" />
-	<field name="meas_type"                       offset="0x4.0"    size="0x0.8" access="INDEX" enum="Data_address_read_0=0x0,Data_address_read_1=0x1,Data_address_read_2=0x2,Data_address_read_3=0x3,Data_address_read_4=0x4,Data_address_read_5=0x5,Data_address_read_6=0x6,Extended_read_7=0x7,Extended_read_8=0x8,Data_address_read_10=0xa,Data_address_read_11=0xb,Data_address_read_12=0xc,Data_address_read_13=0xd,Data_address_read_14=0xe,Data_address_read_15=0xf,Data_address_read_16=0x10,Extended_read_7_5=0x11,Extended_read_7_1=0x12" descr="" />
+	<field name="meas_type"                       offset="0x4.0"    size="0x0.8" enum="Data_address_read_0=0x0,Data_address_read_1=0x1,Data_address_read_2=0x2,Data_address_read_3=0x3,Data_address_read_4=0x4,Data_address_read_5=0x5,Data_address_read_6=0x6,Extended_read_7=0x7,Extended_read_8=0x8,Data_address_read_10=0xa,Data_address_read_11=0xb,Data_address_read_12=0xc,Data_address_read_13=0xd,Data_address_read_14=0xe,Data_address_read_15=0xf,Data_address_read_16=0x10,Extended_read_7_5=0x11,Extended_read_7_1=0x12" access="INDEX" descr="" />
 	<field name="timestamp_0"                     offset="0x4.10"   size="0x0.16" access="RO" descr="" />
-	<field name="version"                         offset="0x4.28"   size="0x0.4" access="RO" enum="prod_5nm=0x5,serdes_gen_8=0x6,prod_3nm_serdes_gen_7p5=0x7,serdes_gen_7p2=0x8" descr="" />
+	<field name="version"                         offset="0x4.28"   size="0x0.4" enum="prod_5nm=0x5,serdes_gen_8=0x6,prod_3nm_serdes_gen_7p5=0x7,serdes_gen_7p2=0x8" access="RO" descr="" />
 	<field name="timestamp_1"                     offset="0x8.0"    size="0x0.16" access="RO" descr="" />
 	<field name="temperature"                     offset="0x8.22"   size="0x0.10" access="RO" descr="" />
 	<field name="start_offset"                    offset="0xc.0"    size="0x0.10" access="RO" descr="" />
 	<field name="end_offset"                      offset="0xc.12"   size="0x0.10" access="RO" descr="" />
 	<field name="meas_width"                      offset="0xc.24"   size="0x0.4" access="RW" descr="" />
 	<field name="width_cap"                       offset="0xc.28"   size="0x0.4" access="RO" descr="" />
-	<field name="meas_data"                       offset="0x10.0"   size="0x140.0" subnode="slprr_reg_meas_data_auto_ext" access="RW" union_selector="$(parent).meas_type" descr="" />
+	<field name="meas_data"                       offset="0x10.0"   size="0x140.0" subnode="slprr_reg_meas_data_auto_ext" union_selector="$(parent).meas_type" access="RW" descr="" />
 </node>
 
 <node name="slprr_reg_meas_data_auto_ext"         size="0x140.0" attr_is_union="1" descr="" >
-	<field name="slprr_Extended_read_7_1_ext"     offset="0x0.0"    size="0x58.0" subnode="slprr_Extended_read_7_1_ext" access="RW" selected_by="Extended_read_7_1" descr="" />
-	<field name="slprr_Extended_read_7_5_ext"     offset="0x0.0"    size="0x5c.0" subnode="slprr_Extended_read_7_5_ext" access="RW" selected_by="Extended_read_7_5" descr="" />
-	<field name="slprr_Extended_read_7_ext"       offset="0x0.0"    size="0x58.0" subnode="slprr_Extended_read_7_ext" access="RW" selected_by="Extended_read_7" descr="" />
-	<field name="slprr_Extended_read_8_ext"       offset="0x0.0"    size="0x10.0" subnode="slprr_Extended_read_8_ext" access="RW" selected_by="Extended_read_8" descr="" />
-	<field name="slprr_data_read_0_ext"           offset="0x0.0"    size="0x140.0" subnode="slprr_data_read_0_ext" access="RW" selected_by="Data_address_read_0" descr="" />
-	<field name="slprr_data_read_10_ext"          offset="0x0.0"    size="0x140.0" subnode="slprr_data_read_10_ext" access="RW" selected_by="Data_address_read_10" descr="" />
-	<field name="slprr_data_read_11_ext"          offset="0x0.0"    size="0x140.0" subnode="slprr_data_read_11_ext" access="RW" selected_by="Data_address_read_11" descr="" />
-	<field name="slprr_data_read_12_ext"          offset="0x0.0"    size="0x140.0" subnode="slprr_data_read_12_ext" access="RW" selected_by="Data_address_read_12" descr="" />
-	<field name="slprr_data_read_13_ext"          offset="0x0.0"    size="0x140.0" subnode="slprr_data_read_13_ext" access="RW" selected_by="Data_address_read_13" descr="" />
-	<field name="slprr_data_read_14_ext"          offset="0x0.0"    size="0x140.0" subnode="slprr_data_read_14_ext" access="RW" selected_by="Data_address_read_14" descr="" />
-	<field name="slprr_data_read_15_ext"          offset="0x0.0"    size="0x140.0" subnode="slprr_data_read_15_ext" access="RW" selected_by="Data_address_read_15" descr="" />
-	<field name="slprr_data_read_16_ext"          offset="0x0.0"    size="0x80.0" subnode="slprr_data_read_16_ext" access="RW" selected_by="Data_address_read_16" descr="" />
-	<field name="slprr_data_read_1_ext"           offset="0x0.0"    size="0x140.0" subnode="slprr_data_read_1_ext" access="RW" selected_by="Data_address_read_1" descr="" />
-	<field name="slprr_data_read_2_ext"           offset="0x0.0"    size="0x140.0" subnode="slprr_data_read_2_ext" access="RW" selected_by="Data_address_read_2" descr="" />
-	<field name="slprr_data_read_3_ext"           offset="0x0.0"    size="0x140.0" subnode="slprr_data_read_3_ext" access="RW" selected_by="Data_address_read_3" descr="" />
-	<field name="slprr_data_read_4_ext"           offset="0x0.0"    size="0x140.0" subnode="slprr_data_read_4_ext" access="RW" selected_by="Data_address_read_4" descr="" />
-	<field name="slprr_data_read_5_ext"           offset="0x0.0"    size="0x140.0" subnode="slprr_data_read_5_ext" access="RW" selected_by="Data_address_read_5" descr="" />
-	<field name="slprr_data_read_6_ext"           offset="0x0.0"    size="0x80.0" subnode="slprr_data_read_6_ext" access="RW" selected_by="Data_address_read_6" descr="" />
+	<field name="slprr_Extended_read_7_1_ext"     offset="0x0.0"    size="0x58.0" subnode="slprr_Extended_read_7_1_ext" selected_by="Extended_read_7_1" access="RW" descr="" />
+	<field name="slprr_Extended_read_7_5_ext"     offset="0x0.0"    size="0x5c.0" subnode="slprr_Extended_read_7_5_ext" selected_by="Extended_read_7_5" access="RW" descr="" />
+	<field name="slprr_Extended_read_7_ext"       offset="0x0.0"    size="0x58.0" subnode="slprr_Extended_read_7_ext" selected_by="Extended_read_7" access="RW" descr="" />
+	<field name="slprr_Extended_read_8_ext"       offset="0x0.0"    size="0x10.0" subnode="slprr_Extended_read_8_ext" selected_by="Extended_read_8" access="RW" descr="" />
+	<field name="slprr_data_read_0_ext"           offset="0x0.0"    size="0x140.0" subnode="slprr_data_read_0_ext" selected_by="Data_address_read_0" access="RW" descr="" />
+	<field name="slprr_data_read_10_ext"          offset="0x0.0"    size="0x140.0" subnode="slprr_data_read_10_ext" selected_by="Data_address_read_10" access="RW" descr="" />
+	<field name="slprr_data_read_11_ext"          offset="0x0.0"    size="0x140.0" subnode="slprr_data_read_11_ext" selected_by="Data_address_read_11" access="RW" descr="" />
+	<field name="slprr_data_read_12_ext"          offset="0x0.0"    size="0x140.0" subnode="slprr_data_read_12_ext" selected_by="Data_address_read_12" access="RW" descr="" />
+	<field name="slprr_data_read_13_ext"          offset="0x0.0"    size="0x140.0" subnode="slprr_data_read_13_ext" selected_by="Data_address_read_13" access="RW" descr="" />
+	<field name="slprr_data_read_14_ext"          offset="0x0.0"    size="0x140.0" subnode="slprr_data_read_14_ext" selected_by="Data_address_read_14" access="RW" descr="" />
+	<field name="slprr_data_read_15_ext"          offset="0x0.0"    size="0x140.0" subnode="slprr_data_read_15_ext" selected_by="Data_address_read_15" access="RW" descr="" />
+	<field name="slprr_data_read_16_ext"          offset="0x0.0"    size="0x80.0" subnode="slprr_data_read_16_ext" selected_by="Data_address_read_16" access="RW" descr="" />
+	<field name="slprr_data_read_1_ext"           offset="0x0.0"    size="0x140.0" subnode="slprr_data_read_1_ext" selected_by="Data_address_read_1" access="RW" descr="" />
+	<field name="slprr_data_read_2_ext"           offset="0x0.0"    size="0x140.0" subnode="slprr_data_read_2_ext" selected_by="Data_address_read_2" access="RW" descr="" />
+	<field name="slprr_data_read_3_ext"           offset="0x0.0"    size="0x140.0" subnode="slprr_data_read_3_ext" selected_by="Data_address_read_3" access="RW" descr="" />
+	<field name="slprr_data_read_4_ext"           offset="0x0.0"    size="0x140.0" subnode="slprr_data_read_4_ext" selected_by="Data_address_read_4" access="RW" descr="" />
+	<field name="slprr_data_read_5_ext"           offset="0x0.0"    size="0x140.0" subnode="slprr_data_read_5_ext" selected_by="Data_address_read_5" access="RW" descr="" />
+	<field name="slprr_data_read_6_ext"           offset="0x0.0"    size="0x80.0" subnode="slprr_data_read_6_ext" selected_by="Data_address_read_6" access="RW" descr="" />
 </node>
 
 <node name="slred_info_page_ext"                  size="0x24.0" descr="" >
@@ -8556,7 +8556,7 @@
 </node>
 
 <node name="slred_page_data_ext"                  size="0xa0.0" descr="" >
-	<field name="err_val"                         offset="0x0.28"   size="0xa0.0" access="RO" high_bound="319" low_bound="0" descr="" />
+	<field name="err_val"                         offset="0x0.28"   size="0xa0.0" low_bound="0" high_bound="319" access="RO" descr="" />
 </node>
 
 <node name="slred_reg_ext"                        size="0xa8.0" descr="" >
@@ -8609,7 +8609,7 @@
 <node name="slrg_3nm_serdes_gen_7p5_ext"          size="0x18.0" descr="" >
 	<field name="fom_measurement"                 offset="0x0.0"    size="0x0.4" access="OP" descr="" />
 	<field name="initial_fom"                     offset="0x4.0"    size="0x0.16" access="RO" descr="" />
-	<field name="fom_mode"                        offset="0x4.16"   size="0x0.4" access="RW" enum="FOM_MODE_EYE_OPEN=0x0,FOM_MODE_EYEO_SNR=0x1,FOM_MODE_NORM_SNR=0x2,FOM_MODE_EYE_LVLN=0x3,FOM_MODE_EYE_LVLP=0x4,FOM_MODE_THRES_NERR=0x5,FOM_MODE_CDR_NERR=0x6,FOM_MODE_CSDET_NERR=0x7,FOM_MODE_MLSE_NERR=0x8,FOM_MODE_SFEC_NERR=0x9,FOM_MODE_MLSD_NERR=0xa" descr="" />
+	<field name="fom_mode"                        offset="0x4.16"   size="0x0.4" enum="FOM_MODE_EYE_OPEN=0x0,FOM_MODE_EYEO_SNR=0x1,FOM_MODE_NORM_SNR=0x2,FOM_MODE_EYE_LVLN=0x3,FOM_MODE_EYE_LVLP=0x4,FOM_MODE_THRES_NERR=0x5,FOM_MODE_CDR_NERR=0x6,FOM_MODE_CSDET_NERR=0x7,FOM_MODE_MLSE_NERR=0x8,FOM_MODE_SFEC_NERR=0x9,FOM_MODE_MLSD_NERR=0xa" access="RW" descr="" />
 	<field name="fom_meas_type_read"              offset="0x4.31"   size="0x0.1" access="RO" descr="" />
 	<field name="upper_eye"                       offset="0x8.0"    size="0x0.16" access="RO" descr="" />
 	<field name="last_fom"                        offset="0x8.16"   size="0x0.16" access="RO" descr="" />
@@ -8631,7 +8631,7 @@
 <node name="slrg_5nm_ext"                         size="0x18.0" descr="" >
 	<field name="fom_measurement"                 offset="0x0.0"    size="0x0.4" access="OP" descr="" />
 	<field name="initial_fom"                     offset="0x4.0"    size="0x0.16" access="RO" descr="" />
-	<field name="fom_mode"                        offset="0x4.16"   size="0x0.4" access="RW" enum="FOM_MODE_EYE_OPEN=0x0,FOM_MODE_EYEO_SNR=0x1,FOM_MODE_NORM_SNR=0x2,FOM_MODE_EYE_LVLN=0x3,FOM_MODE_EYE_LVLP=0x4,FOM_MODE_THRES_NERR=0x5,FOM_MODE_CDR_NERR=0x6,FOM_MODE_CSDET_NERR=0x7,FOM_MODE_MLSE_NERR=0x8,FOM_MODE_SFEC_NERR=0x9,FOM_MODE_MLSD_NERR=0xa" descr="" />
+	<field name="fom_mode"                        offset="0x4.16"   size="0x0.4" enum="FOM_MODE_EYE_OPEN=0x0,FOM_MODE_EYEO_SNR=0x1,FOM_MODE_NORM_SNR=0x2,FOM_MODE_EYE_LVLN=0x3,FOM_MODE_EYE_LVLP=0x4,FOM_MODE_THRES_NERR=0x5,FOM_MODE_CDR_NERR=0x6,FOM_MODE_CSDET_NERR=0x7,FOM_MODE_MLSE_NERR=0x8,FOM_MODE_SFEC_NERR=0x9,FOM_MODE_MLSD_NERR=0xa" access="RW" descr="" />
 	<field name="fom_meas_type_read"              offset="0x4.31"   size="0x0.1" access="RO" descr="" />
 	<field name="upper_eye"                       offset="0x8.0"    size="0x0.16" access="RO" descr="" />
 	<field name="last_fom"                        offset="0x8.16"   size="0x0.16" access="RO" descr="" />
@@ -8642,7 +8642,7 @@
 <node name="slrg_7nm_ext"                         size="0x18.0" descr="" >
 	<field name="fom_measurement"                 offset="0x0.0"    size="0x0.4" access="OP" descr="" />
 	<field name="initial_fom"                     offset="0x4.0"    size="0x0.8" access="RO" descr="" />
-	<field name="fom_mode"                        offset="0x4.16"   size="0x0.3" access="RW" enum="FOM_MODE_EYEC=0x0,FOM_MODE_EYEO=0x1,FOM_MODE_EYEM=0x2,FOM_MODE_BER=0x3,FOM_MODE_EYEC_VN=0x4,FOM_MODE_EYEC_VP=0x5,FOM_MODE_EYEM_VN=0x6,FOM_MODE_EYEM_VP=0x7" descr="" />
+	<field name="fom_mode"                        offset="0x4.16"   size="0x0.3" enum="FOM_MODE_EYEC=0x0,FOM_MODE_EYEO=0x1,FOM_MODE_EYEM=0x2,FOM_MODE_BER=0x3,FOM_MODE_EYEC_VN=0x4,FOM_MODE_EYEC_VP=0x5,FOM_MODE_EYEM_VN=0x6,FOM_MODE_EYEM_VP=0x7" access="RW" descr="" />
 	<field name="fom_meas_type_read"              offset="0x4.31"   size="0x0.1" access="RO" descr="" />
 	<field name="lower_eye"                       offset="0x8.0"    size="0x0.8" access="RO" descr="" />
 	<field name="mid_eye"                         offset="0x8.8"    size="0x0.8" access="RO" descr="" />
@@ -8668,34 +8668,34 @@
 </node>
 
 <node name="slrg_reg_ext"                         size="0x28.0" descr="" >
-	<field name="all_lanes"                       offset="0x0.1"    size="0x0.1" access="INDEX" enum="per_lane_measurement=0x0,all_lane_measurement=0x1" descr="" />
-	<field name="measurements_thresholds"         offset="0x0.2"    size="0x0.1" access="INDEX" enum="measurements_page=0x0,measurements_threshold_page=0x1" descr="" />
-	<field name="port_type"                       offset="0x0.4"    size="0x0.4" access="INDEX" enum="Network_Port=0x0,NearEnd_Port=0x1,Internal_IC_LR_Port=0x2,FarEnd_Port=0x3,Main_Die_to_Die=0x4" descr="" />
+	<field name="all_lanes"                       offset="0x0.1"    size="0x0.1" enum="per_lane_measurement=0x0,all_lane_measurement=0x1" access="INDEX" descr="" />
+	<field name="measurements_thresholds"         offset="0x0.2"    size="0x0.1" enum="measurements_page=0x0,measurements_threshold_page=0x1" access="INDEX" descr="" />
+	<field name="port_type"                       offset="0x0.4"    size="0x0.4" enum="Network_Port=0x0,NearEnd_Port=0x1,Internal_IC_LR_Port=0x2,FarEnd_Port=0x3,Main_Die_to_Die=0x4" access="INDEX" descr="" />
 	<field name="lane"                            offset="0x0.8"    size="0x0.4" access="INDEX" descr="" />
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
-	<field name="version"                         offset="0x0.24"   size="0x0.4" access="RO" enum="prod_40nm=0x0,prod_28nm=0x1,prod_16nm=0x3,prod_7nm=0x4,prod_5nm=0x5,serdes_gen_8=0x6,prod_3nm_serdes_gen_7p5=0x7,serdes_gen_7p2=0x8" descr="" />
+	<field name="version"                         offset="0x0.24"   size="0x0.4" enum="prod_40nm=0x0,prod_28nm=0x1,prod_16nm=0x3,prod_7nm=0x4,prod_5nm=0x5,serdes_gen_8=0x6,prod_3nm_serdes_gen_7p5=0x7,serdes_gen_7p2=0x8" access="RO" descr="" />
 	<field name="status"                          offset="0x0.28"   size="0x0.4" access="RO" descr="" />
-	<field name="page_data"                       offset="0x4.0"    size="0x24.0" subnode="slrg_reg_page_data_auto_ext" access="RO" condition="$(parent).port_type AND $(parent).version AND $(parent).all_lanes AND $(parent).measurements_thresholds" descr="" />
+	<field name="page_data"                       offset="0x4.0"    size="0x24.0" subnode="slrg_reg_page_data_auto_ext" condition="$(parent).port_type AND $(parent).version AND $(parent).all_lanes AND $(parent).measurements_thresholds" access="RO" descr="" />
 </node>
 
 <node name="slrg_reg_page_data_auto_ext"          size="0x24.0" attr_is_union="1" is_conditional="1" descr="" >
-	<field name="slrg_16nm_ext"                   offset="0x0.0"    size="0x24.0" subnode="slrg_16nm_ext" access="RW" condition="($(parent).port_type == Network_Port AND ($(parent).version == prod_16nm))" descr="" />
-	<field name="slrg_3nm_serdes_gen_7p5_ext"     offset="0x0.0"    size="0x18.0" subnode="slrg_3nm_serdes_gen_7p5_ext" access="RW" condition="(($(parent).port_type == Network_Port | $(parent).port_type == Internal_IC_LR_Port  | $(parent).port_type == NearEnd_Port  | $(parent).port_type == FarEnd_Port) AND ($(parent).version == prod_3nm_serdes_gen_7p5 AND $(parent).all_lanes == per_lane_measurement AND $(parent).measurements_thresholds == measurements_page))" descr="" />
-	<field name="slrg_40nm_28nm_ext"              offset="0x0.0"    size="0x24.0" subnode="slrg_40nm_28nm_ext" access="RW" condition="($(parent).port_type == Network_Port AND ($(parent).version == prod_40nm | $(parent).version == prod_28nm))" descr="" />
-	<field name="slrg_5nm_ext"                    offset="0x0.0"    size="0x18.0" subnode="slrg_5nm_ext" access="RW" condition="(($(parent).port_type == Network_Port | $(parent).port_type == Internal_IC_LR_Port  | $(parent).port_type == NearEnd_Port  | $(parent).port_type == FarEnd_Port) AND ($(parent).version == prod_5nm AND $(parent).all_lanes == per_lane_measurement AND $(parent).measurements_thresholds == measurements_page))" descr="" />
-	<field name="slrg_7nm_ext"                    offset="0x0.0"    size="0x18.0" subnode="slrg_7nm_ext" access="RW" condition="(($(parent).port_type == Network_Port | $(parent).port_type == NearEnd_Port  | $(parent).port_type == FarEnd_Port) AND ($(parent).version == prod_7nm))" descr="" />
-	<field name="slrg_all_lanes_5nm_ext"          offset="0x0.0"    size="0x14.0" subnode="slrg_all_lanes_5nm_ext" access="RW" condition="(($(parent).port_type == Network_Port || $(parent).port_type == NearEnd_Port  || $(parent).port_type == FarEnd_Port) AND (($(parent).version == prod_5nm | $(parent).version == prod_3nm_serdes_gen_7p5) AND $(parent).all_lanes == all_lane_measurement AND $(parent).measurements_thresholds == measurements_page))" descr="" />
-	<field name="slrg_serdes_gen_7p2_ext"         offset="0x0.0"    size="0x18.0" subnode="slrg_serdes_gen_7p2_ext" access="RW" condition="(($(parent).port_type == Network_Port | $(parent).port_type == Internal_IC_LR_Port  | $(parent).port_type == NearEnd_Port  | $(parent).port_type == FarEnd_Port) AND ($(parent).version == serdes_gen_7p2 AND $(parent).all_lanes == per_lane_measurement AND $(parent).measurements_thresholds == measurements_page))" descr="" />
-	<field name="slrg_serdes_gen_8_ext"           offset="0x0.0"    size="0x18.0" subnode="slrg_serdes_gen_8_ext" access="RW" condition="(($(parent).port_type == Network_Port | $(parent).port_type == Internal_IC_LR_Port  | $(parent).port_type == NearEnd_Port  | $(parent).port_type == FarEnd_Port) AND ($(parent).version == serdes_gen_8))" descr="" />
-	<field name="slrg_thresholds_5nm_ext"         offset="0x0.0"    size="0x14.0" subnode="slrg_thresholds_5nm_ext" access="RW" condition="(($(parent).port_type == Network_Port || $(parent).port_type == NearEnd_Port  || $(parent).port_type == FarEnd_Port) AND (($(parent).version == prod_5nm | $(parent).version == prod_3nm_serdes_gen_7p5) AND $(parent).all_lanes == per_lane_measurement AND $(parent).measurements_thresholds == measurements_threshold_page))" descr="" />
+	<field name="slrg_16nm_ext"                   offset="0x0.0"    size="0x24.0" subnode="slrg_16nm_ext" condition="($(parent).port_type == Network_Port AND ($(parent).version == prod_16nm))" access="RW" descr="" />
+	<field name="slrg_3nm_serdes_gen_7p5_ext"     offset="0x0.0"    size="0x18.0" subnode="slrg_3nm_serdes_gen_7p5_ext" condition="(($(parent).port_type == Network_Port | $(parent).port_type == Internal_IC_LR_Port  | $(parent).port_type == NearEnd_Port  | $(parent).port_type == FarEnd_Port) AND ($(parent).version == prod_3nm_serdes_gen_7p5 AND $(parent).all_lanes == per_lane_measurement AND $(parent).measurements_thresholds == measurements_page))" access="RW" descr="" />
+	<field name="slrg_40nm_28nm_ext"              offset="0x0.0"    size="0x24.0" subnode="slrg_40nm_28nm_ext" condition="($(parent).port_type == Network_Port AND ($(parent).version == prod_40nm | $(parent).version == prod_28nm))" access="RW" descr="" />
+	<field name="slrg_5nm_ext"                    offset="0x0.0"    size="0x18.0" subnode="slrg_5nm_ext" condition="(($(parent).port_type == Network_Port | $(parent).port_type == Internal_IC_LR_Port  | $(parent).port_type == NearEnd_Port  | $(parent).port_type == FarEnd_Port) AND ($(parent).version == prod_5nm AND $(parent).all_lanes == per_lane_measurement AND $(parent).measurements_thresholds == measurements_page))" access="RW" descr="" />
+	<field name="slrg_7nm_ext"                    offset="0x0.0"    size="0x18.0" subnode="slrg_7nm_ext" condition="(($(parent).port_type == Network_Port | $(parent).port_type == NearEnd_Port  | $(parent).port_type == FarEnd_Port) AND ($(parent).version == prod_7nm))" access="RW" descr="" />
+	<field name="slrg_all_lanes_5nm_ext"          offset="0x0.0"    size="0x14.0" subnode="slrg_all_lanes_5nm_ext" condition="(($(parent).port_type == Network_Port || $(parent).port_type == NearEnd_Port  || $(parent).port_type == FarEnd_Port) AND (($(parent).version == prod_5nm | $(parent).version == prod_3nm_serdes_gen_7p5) AND $(parent).all_lanes == all_lane_measurement AND $(parent).measurements_thresholds == measurements_page))" access="RW" descr="" />
+	<field name="slrg_serdes_gen_7p2_ext"         offset="0x0.0"    size="0x18.0" subnode="slrg_serdes_gen_7p2_ext" condition="(($(parent).port_type == Network_Port | $(parent).port_type == Internal_IC_LR_Port  | $(parent).port_type == NearEnd_Port  | $(parent).port_type == FarEnd_Port) AND ($(parent).version == serdes_gen_7p2 AND $(parent).all_lanes == per_lane_measurement AND $(parent).measurements_thresholds == measurements_page))" access="RW" descr="" />
+	<field name="slrg_serdes_gen_8_ext"           offset="0x0.0"    size="0x18.0" subnode="slrg_serdes_gen_8_ext" condition="(($(parent).port_type == Network_Port | $(parent).port_type == Internal_IC_LR_Port  | $(parent).port_type == NearEnd_Port  | $(parent).port_type == FarEnd_Port) AND ($(parent).version == serdes_gen_8))" access="RW" descr="" />
+	<field name="slrg_thresholds_5nm_ext"         offset="0x0.0"    size="0x14.0" subnode="slrg_thresholds_5nm_ext" condition="(($(parent).port_type == Network_Port || $(parent).port_type == NearEnd_Port  || $(parent).port_type == FarEnd_Port) AND (($(parent).version == prod_5nm | $(parent).version == prod_3nm_serdes_gen_7p5) AND $(parent).all_lanes == per_lane_measurement AND $(parent).measurements_thresholds == measurements_threshold_page))" access="RW" descr="" />
 </node>
 
 <node name="slrg_serdes_gen_7p2_ext"              size="0x18.0" descr="" >
 	<field name="fom_measurement"                 offset="0x0.0"    size="0x0.4" access="OP" descr="" />
 	<field name="initial_fom"                     offset="0x4.0"    size="0x0.16" access="RO" descr="" />
-	<field name="fom_mode"                        offset="0x4.16"   size="0x0.4" access="RW" enum="FOM_MODE_EYE_OPEN=0x0,FOM_MODE_EYEO_SNR=0x1,FOM_MODE_NORM_SNR=0x2,FOM_MODE_EYE_LVLN=0x3,FOM_MODE_EYE_LVLP=0x4,FOM_MODE_THRES_NERR=0x5,FOM_MODE_CDR_NERR=0x6,FOM_MODE_CSDET_NERR=0x7,FOM_MODE_MLSD_NERR=0x8,FOM_MODE_SFEC_NERR=0x9,FOM_MODE_PCHK_NERR=0xa" descr="" />
+	<field name="fom_mode"                        offset="0x4.16"   size="0x0.4" enum="FOM_MODE_EYE_OPEN=0x0,FOM_MODE_EYEO_SNR=0x1,FOM_MODE_NORM_SNR=0x2,FOM_MODE_EYE_LVLN=0x3,FOM_MODE_EYE_LVLP=0x4,FOM_MODE_THRES_NERR=0x5,FOM_MODE_CDR_NERR=0x6,FOM_MODE_CSDET_NERR=0x7,FOM_MODE_MLSD_NERR=0x8,FOM_MODE_SFEC_NERR=0x9,FOM_MODE_PCHK_NERR=0xa" access="RW" descr="" />
 	<field name="fom_meas_type_read"              offset="0x4.31"   size="0x0.1" access="RO" descr="" />
 	<field name="upper_eye"                       offset="0x8.0"    size="0x0.16" access="RO" descr="" />
 	<field name="last_fom"                        offset="0x8.16"   size="0x0.16" access="RO" descr="" />
@@ -8706,7 +8706,7 @@
 <node name="slrg_serdes_gen_8_ext"                size="0x18.0" descr="" >
 	<field name="fom_measurement"                 offset="0x0.0"    size="0x0.4" access="OP" descr="" />
 	<field name="initial_fom"                     offset="0x4.0"    size="0x0.16" access="RO" descr="" />
-	<field name="fom_mode"                        offset="0x4.16"   size="0x0.4" access="RW" enum="FOM_MODE_EYE_OPEN=0x0,FOM_MODE_EYEO_SNR=0x1,FOM_MODE_NORM_SNR=0x2,FOM_MODE_EYE_LVLN=0x3,FOM_MODE_EYE_LVLP=0x4,FOM_MODE_THRES_NERR=0x5,FOM_MODE_CDR_NERR=0x6,FOM_MODE_CSDET_NERR=0x7,FOM_MODE_MLSE_NERR=0x8,FOM_MODE_SFEC_NERR=0x9" descr="" />
+	<field name="fom_mode"                        offset="0x4.16"   size="0x0.4" enum="FOM_MODE_EYE_OPEN=0x0,FOM_MODE_EYEO_SNR=0x1,FOM_MODE_NORM_SNR=0x2,FOM_MODE_EYE_LVLN=0x3,FOM_MODE_EYE_LVLP=0x4,FOM_MODE_THRES_NERR=0x5,FOM_MODE_CDR_NERR=0x6,FOM_MODE_CSDET_NERR=0x7,FOM_MODE_MLSE_NERR=0x8,FOM_MODE_SFEC_NERR=0x9" access="RW" descr="" />
 	<field name="fom_meas_type_read"              offset="0x4.31"   size="0x0.1" access="RO" descr="" />
 	<field name="upper_eye"                       offset="0x8.0"    size="0x0.16" access="RO" descr="" />
 	<field name="last_fom"                        offset="0x8.16"   size="0x0.16" access="RO" descr="" />
@@ -8715,7 +8715,7 @@
 </node>
 
 <node name="slrg_thresholds_5nm_ext"              size="0x14.0" descr="" >
-	<field name="snr_thresholds_valid"            offset="0x0.31"   size="0x0.1" access="RO" enum="not_valid=0x0,valid=0x1" descr="" />
+	<field name="snr_thresholds_valid"            offset="0x0.31"   size="0x0.1" enum="not_valid=0x0,valid=0x1" access="RO" descr="" />
 	<field name="snr_line_low_warning"            offset="0x4.0"    size="0x0.16" access="RO" descr="" />
 	<field name="snr_line_low_alarm"              offset="0x4.16"   size="0x0.16" access="RO" descr="" />
 	<field name="snr_host_low_warning"            offset="0x8.0"    size="0x0.16" access="RO" descr="" />
@@ -8754,16 +8754,16 @@
 	<field name="lp_msb"                          offset="0x0.12"   size="0x0.2" access="INDEX" descr="" />
 	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
-	<field name="version"                         offset="0x0.24"   size="0x0.4" access="RO" enum="prod_7nm=0x4,prod_5nm=0x5,serdes_gen_8=0x6,prod_3nm_serdes_gen_7p5=0x7,serdes_gen_7p2=0x8" descr="" />
+	<field name="version"                         offset="0x0.24"   size="0x0.4" enum="prod_7nm=0x4,prod_5nm=0x5,serdes_gen_8=0x6,prod_3nm_serdes_gen_7p5=0x7,serdes_gen_7p2=0x8" access="RO" descr="" />
 	<field name="status"                          offset="0x0.28"   size="0x0.4" access="RO" descr="" />
-	<field name="page_data"                       offset="0x4.0"    size="0x90.0" subnode="slsir_reg_page_data_auto_ext" access="RW" union_selector="$(parent).version" descr="" />
+	<field name="page_data"                       offset="0x4.0"    size="0x90.0" subnode="slsir_reg_page_data_auto_ext" union_selector="$(parent).version" access="RW" descr="" />
 </node>
 
 <node name="slsir_reg_page_data_auto_ext"         size="0x90.0" attr_is_union="1" descr="" >
-	<field name="slsir_3nm_serdes_gen_7p5_ext"    offset="0x0.0"    size="0x24.0" subnode="slsir_3nm_serdes_gen_7p5_ext" access="RW" selected_by="prod_3nm_serdes_gen_7p5" descr="" />
-	<field name="slsir_5nm_ext"                   offset="0x0.0"    size="0x24.0" subnode="slsir_5nm_ext" access="RW" selected_by="prod_5nm" descr="" />
-	<field name="slsir_7nm_ext"                   offset="0x0.0"    size="0x90.0" subnode="slsir_7nm_ext" access="RW" selected_by="prod_7nm" descr="" />
-	<field name="slsir_serdes_gen_8_ext"          offset="0x0.0"    size="0x24.0" subnode="slsir_serdes_gen_8_ext" access="RW" selected_by="serdes_gen_8" descr="" />
+	<field name="slsir_3nm_serdes_gen_7p5_ext"    offset="0x0.0"    size="0x24.0" subnode="slsir_3nm_serdes_gen_7p5_ext" selected_by="prod_3nm_serdes_gen_7p5" access="RW" descr="" />
+	<field name="slsir_5nm_ext"                   offset="0x0.0"    size="0x24.0" subnode="slsir_5nm_ext" selected_by="prod_5nm" access="RW" descr="" />
+	<field name="slsir_7nm_ext"                   offset="0x0.0"    size="0x90.0" subnode="slsir_7nm_ext" selected_by="prod_7nm" access="RW" descr="" />
+	<field name="slsir_serdes_gen_8_ext"          offset="0x0.0"    size="0x24.0" subnode="slsir_serdes_gen_8_ext" selected_by="serdes_gen_8" access="RW" descr="" />
 </node>
 
 <node name="slsir_serdes_gen_8_ext"               size="0x24.0" descr="" >
@@ -8783,7 +8783,7 @@
 	<field name="ob_alev_out"                     offset="0x8.0"    size="0x0.5" access="RW" descr="" />
 	<field name="ob_amp"                          offset="0x8.8"    size="0x0.7" access="RW" descr="" />
 	<field name="ob_m2lp"                         offset="0x8.25"   size="0x0.7" access="RW" descr="" />
-	<field name="ob_bad_stat"                     offset="0xc.16"   size="0x0.16" access="RO" enum="configuration_warning=0x0,Illegal_ob_combination=0xb,Illegal_ob_m2lp=0xc,Illegal_ob_amp=0xd,Illegal_ob_alev_out=0xe,Illegal_taps=0xf" descr="" />
+	<field name="ob_bad_stat"                     offset="0xc.16"   size="0x0.16" enum="configuration_warning=0x0,Illegal_ob_combination=0xb,Illegal_ob_m2lp=0xc,Illegal_ob_amp=0xd,Illegal_ob_alev_out=0xe,Illegal_taps=0xf" access="RO" descr="" />
 	<field name="regp_bfm1n"                      offset="0x10.0"   size="0x0.8" access="RW" descr="" />
 	<field name="regn_bfm1p"                      offset="0x10.8"   size="0x0.8" access="RW" descr="" />
 	<field name="obnlev"                          offset="0x10.16"  size="0x0.8" access="RW" descr="" />
@@ -8804,8 +8804,8 @@
 </node>
 
 <node name="sltp_5nm_ext"                         size="0x48.0" descr="" >
-	<field name="ob_bad_stat"                     offset="0x0.0"    size="0x0.16" access="RO" enum="tap0_is_out_of_range=0x1,tap1_is_out_of_range=0x2,tap2_is_out_of_range=0x4,tap3_is_out_of_range=0x8,tap4_is_out_of_range=0x10,tap5_is_out_of_range=0x20,tap6_is_out_of_range=0x40,tap7_is_out_of_range=0x80,tap8_is_out_of_range=0x100,tap9_is_out_of_range=0x200,tap10_is_out_of_range=0x400,tap11_is_out_of_range=0x800,sum_of_taps_is_out_of_range=0x1000" descr="" />
-	<field name="status_invalid_reason"           offset="0x0.16"   size="0x0.4" access="RO" enum="n_a=0x0,tx_disabled=0x1,pending_lt=0x2,non_linear_settings=0x3" descr="" />
+	<field name="ob_bad_stat"                     offset="0x0.0"    size="0x0.16" enum="tap0_is_out_of_range=0x1,tap1_is_out_of_range=0x2,tap2_is_out_of_range=0x4,tap3_is_out_of_range=0x8,tap4_is_out_of_range=0x10,tap5_is_out_of_range=0x20,tap6_is_out_of_range=0x40,tap7_is_out_of_range=0x80,tap8_is_out_of_range=0x100,tap9_is_out_of_range=0x200,tap10_is_out_of_range=0x400,tap11_is_out_of_range=0x800,sum_of_taps_is_out_of_range=0x1000" access="RO" descr="" />
+	<field name="status_invalid_reason"           offset="0x0.16"   size="0x0.4" enum="n_a=0x0,tx_disabled=0x1,pending_lt=0x2,non_linear_settings=0x3" access="RO" descr="" />
 	<field name="lt_preset_sel"                   offset="0x0.24"   size="0x0.3" access="RW" descr="" />
 	<field name="vs_peer_db"                      offset="0x0.28"   size="0x0.2" access="RW" descr="" />
 	<field name="lt_preset_sel_cap"               offset="0x0.30"   size="0x0.1" access="RO" descr="" />
@@ -8835,7 +8835,7 @@
 <node name="sltp_7nm_ext"                         size="0x48.0" descr="" >
 	<field name="fir_pre2"                        offset="0x0.0"    size="0x0.8" access="RW" descr="" />
 	<field name="fir_pre3"                        offset="0x0.8"    size="0x0.8" access="RW" descr="" />
-	<field name="ob_bad_stat"                     offset="0x0.16"   size="0x0.8" access="RO" enum="pre3_is_out_of_range=0x1,pre2_is_out_of_range=0x2,pre1_is_out_of_range=0x4,main_tap_is_out_of_range=0x8,post1_is_out_of_range=0x10,sum_of_taps_is_out_of_range=0x20,taps_not_alinged_with_speed=0x40" descr="" />
+	<field name="ob_bad_stat"                     offset="0x0.16"   size="0x0.8" enum="pre3_is_out_of_range=0x1,pre2_is_out_of_range=0x2,pre1_is_out_of_range=0x4,main_tap_is_out_of_range=0x8,post1_is_out_of_range=0x10,sum_of_taps_is_out_of_range=0x20,taps_not_alinged_with_speed=0x40" access="RO" descr="" />
 	<field name="drv_amp"                         offset="0x0.24"   size="0x0.6" access="RW" descr="" />
 	<field name="gen_speed"                       offset="0x4.0"    size="0x0.4" access="INDEX" descr="" />
 	<field name="fir_post1"                       offset="0x4.8"    size="0x0.8" access="RW" descr="" />
@@ -8850,7 +8850,7 @@
 <node name="sltp_lut_7nm_ext"                     size="0x48.0" descr="" >
 	<field name="fir_pre2"                        offset="0x0.0"    size="0x0.8" access="RW" descr="" />
 	<field name="fir_pre3"                        offset="0x0.8"    size="0x0.8" access="RW" descr="" />
-	<field name="ob_bad_stat"                     offset="0x0.16"   size="0x0.8" access="RO" enum="pre3_is_out_of_range=0x1,pre2_is_out_of_range=0x2,LUT_value_is_out_of_range=0x80" descr="" />
+	<field name="ob_bad_stat"                     offset="0x0.16"   size="0x0.8" enum="pre3_is_out_of_range=0x1,pre2_is_out_of_range=0x2,LUT_value_is_out_of_range=0x80" access="RO" descr="" />
 	<field name="drv_amp"                         offset="0x0.24"   size="0x0.6" access="RW" descr="" />
 	<field name="lut0"                            offset="0x8.0"    size="0x0.8" access="RW" descr="" />
 	<field name="lut1"                            offset="0x8.8"    size="0x0.8" access="RW" descr="" />
@@ -8920,34 +8920,34 @@
 
 <node name="sltp_reg_ext"                         size="0x4c.0" descr="" >
 	<field name="c_db"                            offset="0x0.0"    size="0x0.1" access="OP" descr="" />
-	<field name="port_type"                       offset="0x0.1"    size="0x0.3" access="INDEX" enum="Network_Port=0x0,NearEnd_Port=0x1,Internal_IC_LR_Port=0x2,FarEnd_Port=0x3" descr="" />
+	<field name="port_type"                       offset="0x0.1"    size="0x0.3" enum="Network_Port=0x0,NearEnd_Port=0x1,Internal_IC_LR_Port=0x2,FarEnd_Port=0x3" access="INDEX" descr="" />
 	<field name="lane_speed"                      offset="0x0.4"    size="0x0.4" access="RW" descr="" />
 	<field name="lane"                            offset="0x0.8"    size="0x0.4" access="INDEX" descr="" />
-	<field name="conf_mod"                        offset="0x0.12"   size="0x0.1" access="OP" enum="tx_linear=0x0,tx_lut=0x1" descr="" />
+	<field name="conf_mod"                        offset="0x0.12"   size="0x0.1" enum="tx_linear=0x0,tx_lut=0x1" access="OP" descr="" />
 	<field name="tx_policy"                       offset="0x0.13"   size="0x0.1" access="RW" descr="" />
 	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
-	<field name="version"                         offset="0x0.24"   size="0x0.4" access="RO" enum="prod_40nm=0x0,prod_28nm=0x1,prod_16nm=0x3,prod_7nm=0x4,prod_5nm=0x5,serdes_gen_8=0x6,prod_3nm_serdes_gen_7p5=0x7,serdes_gen_7p2=0x8" descr="" />
+	<field name="version"                         offset="0x0.24"   size="0x0.4" enum="prod_40nm=0x0,prod_28nm=0x1,prod_16nm=0x3,prod_7nm=0x4,prod_5nm=0x5,serdes_gen_8=0x6,prod_3nm_serdes_gen_7p5=0x7,serdes_gen_7p2=0x8" access="RO" descr="" />
 	<field name="status"                          offset="0x0.28"   size="0x0.1" access="RO" descr="" />
 	<field name="lp_msb"                          offset="0x0.30"   size="0x0.2" access="INDEX" descr="" />
-	<field name="page_data"                       offset="0x4.0"    size="0x48.0" subnode="sltp_reg_page_data_auto_ext" access="RW" condition="$(parent).port_type AND $(parent).version" descr="" />
+	<field name="page_data"                       offset="0x4.0"    size="0x48.0" subnode="sltp_reg_page_data_auto_ext" condition="$(parent).port_type AND $(parent).version" access="RW" descr="" />
 </node>
 
 <node name="sltp_reg_page_data_auto_ext"          size="0x48.0" attr_is_union="1" is_conditional="1" descr="" >
-	<field name="prod_3nm_serdes_gen_7p5_ext"     offset="0x0.0"    size="0x48.0" subnode="prod_3nm_serdes_gen_7p5_ext" access="RW" condition="($(parent).port_type == Network_Port | $(parent).port_type == Internal_IC_LR_Port  | $(parent).port_type == NearEnd_Port  | $(parent).port_type == FarEnd_Port) AND ($(parent).version == prod_3nm_serdes_gen_7p5)" descr="" />
-	<field name="sltp_16nm_ext"                   offset="0x0.0"    size="0x48.0" subnode="sltp_16nm_ext" access="RW" condition="($(parent).port_type == Network_Port | $(parent).port_type == Internal_IC_LR_Port) AND ($(parent).version == prod_16nm)" descr="" />
-	<field name="sltp_28nm_40nm_ext"              offset="0x0.0"    size="0x48.0" subnode="sltp_28nm_40nm_ext" access="RW" condition="($(parent).port_type == Network_Port) AND ($(parent).version == prod_40nm | $(parent).version == prod_28nm)" descr="" />
-	<field name="sltp_5nm_ext"                    offset="0x0.0"    size="0x48.0" subnode="sltp_5nm_ext" access="RW" condition="($(parent).port_type == Network_Port | $(parent).port_type == Internal_IC_LR_Port  | $(parent).port_type == NearEnd_Port  | $(parent).port_type == FarEnd_Port) AND ($(parent).version == prod_5nm)" descr="" />
-	<field name="sltp_7nm_ext"                    offset="0x0.0"    size="0x48.0" subnode="sltp_7nm_ext" access="RW" condition="($(parent).port_type == Network_Port | $(parent).port_type == Internal_IC_LR_Port) AND ($(parent).version == prod_7nm)" descr="" />
-	<field name="sltp_lut_7nm_ext"                offset="0x0.0"    size="0x48.0" subnode="sltp_lut_7nm_ext" access="RW" condition="($(parent).port_type == Network_Port | $(parent).port_type == Internal_IC_LR_Port) AND ($(parent).version == prod_7nm)" descr="" />
-	<field name="sltp_serdes_gen_7p2_ext"         offset="0x0.0"    size="0x48.0" subnode="sltp_serdes_gen_7p2_ext" access="RW" condition="($(parent).port_type == Network_Port | $(parent).port_type == Internal_IC_LR_Port  | $(parent).port_type == NearEnd_Port  | $(parent).port_type == FarEnd_Port) AND ($(parent).version == serdes_gen_7p2)" descr="" />
-	<field name="sltp_serdes_gen_8_ext"           offset="0x0.0"    size="0x48.0" subnode="sltp_serdes_gen_8_ext" access="RW" condition="($(parent).port_type == Network_Port | $(parent).port_type == Internal_IC_LR_Port) AND ($(parent).version ==serdes_gen_8)" descr="" />
+	<field name="prod_3nm_serdes_gen_7p5_ext"     offset="0x0.0"    size="0x48.0" subnode="prod_3nm_serdes_gen_7p5_ext" condition="($(parent).port_type == Network_Port | $(parent).port_type == Internal_IC_LR_Port  | $(parent).port_type == NearEnd_Port  | $(parent).port_type == FarEnd_Port) AND ($(parent).version == prod_3nm_serdes_gen_7p5)" access="RW" descr="" />
+	<field name="sltp_16nm_ext"                   offset="0x0.0"    size="0x48.0" subnode="sltp_16nm_ext" condition="($(parent).port_type == Network_Port | $(parent).port_type == Internal_IC_LR_Port) AND ($(parent).version == prod_16nm)" access="RW" descr="" />
+	<field name="sltp_28nm_40nm_ext"              offset="0x0.0"    size="0x48.0" subnode="sltp_28nm_40nm_ext" condition="($(parent).port_type == Network_Port) AND ($(parent).version == prod_40nm | $(parent).version == prod_28nm)" access="RW" descr="" />
+	<field name="sltp_5nm_ext"                    offset="0x0.0"    size="0x48.0" subnode="sltp_5nm_ext" condition="($(parent).port_type == Network_Port | $(parent).port_type == Internal_IC_LR_Port  | $(parent).port_type == NearEnd_Port  | $(parent).port_type == FarEnd_Port) AND ($(parent).version == prod_5nm)" access="RW" descr="" />
+	<field name="sltp_7nm_ext"                    offset="0x0.0"    size="0x48.0" subnode="sltp_7nm_ext" condition="($(parent).port_type == Network_Port | $(parent).port_type == Internal_IC_LR_Port) AND ($(parent).version == prod_7nm)" access="RW" descr="" />
+	<field name="sltp_lut_7nm_ext"                offset="0x0.0"    size="0x48.0" subnode="sltp_lut_7nm_ext" condition="($(parent).port_type == Network_Port | $(parent).port_type == Internal_IC_LR_Port) AND ($(parent).version == prod_7nm)" access="RW" descr="" />
+	<field name="sltp_serdes_gen_7p2_ext"         offset="0x0.0"    size="0x48.0" subnode="sltp_serdes_gen_7p2_ext" condition="($(parent).port_type == Network_Port | $(parent).port_type == Internal_IC_LR_Port  | $(parent).port_type == NearEnd_Port  | $(parent).port_type == FarEnd_Port) AND ($(parent).version == serdes_gen_7p2)" access="RW" descr="" />
+	<field name="sltp_serdes_gen_8_ext"           offset="0x0.0"    size="0x48.0" subnode="sltp_serdes_gen_8_ext" condition="($(parent).port_type == Network_Port | $(parent).port_type == Internal_IC_LR_Port) AND ($(parent).version ==serdes_gen_8)" access="RW" descr="" />
 </node>
 
 <node name="sltp_serdes_gen_7p2_ext"              size="0x48.0" descr="" >
-	<field name="ob_bad_stat"                     offset="0x0.0"    size="0x0.16" access="RO" enum="tap0_is_out_of_range=0x1,tap1_is_out_of_range=0x2,tap2_is_out_of_range=0x4,tap3_is_out_of_range=0x8,tap4_is_out_of_range=0x10,tap5_is_out_of_range=0x20,tap6_is_out_of_range=0x40,tap7_is_out_of_range=0x80,tap8_is_out_of_range=0x100,tap9_is_out_of_range=0x200,tap10_is_out_of_range=0x400,tap11_is_out_of_range=0x800,sum_of_taps_is_out_of_range=0x1000" descr="" />
-	<field name="status_invalid_reason"           offset="0x0.16"   size="0x0.4" access="RO" enum="n_a=0x0,tx_disabled=0x1,pending_lt=0x2,non_linear_settings=0x3" descr="" />
-	<field name="mode_b_idx"                      offset="0x0.23"   size="0x0.1" access="RO" enum="mode_a=0x0,mode_b=0x1" descr="" />
+	<field name="ob_bad_stat"                     offset="0x0.0"    size="0x0.16" enum="tap0_is_out_of_range=0x1,tap1_is_out_of_range=0x2,tap2_is_out_of_range=0x4,tap3_is_out_of_range=0x8,tap4_is_out_of_range=0x10,tap5_is_out_of_range=0x20,tap6_is_out_of_range=0x40,tap7_is_out_of_range=0x80,tap8_is_out_of_range=0x100,tap9_is_out_of_range=0x200,tap10_is_out_of_range=0x400,tap11_is_out_of_range=0x800,sum_of_taps_is_out_of_range=0x1000" access="RO" descr="" />
+	<field name="status_invalid_reason"           offset="0x0.16"   size="0x0.4" enum="n_a=0x0,tx_disabled=0x1,pending_lt=0x2,non_linear_settings=0x3" access="RO" descr="" />
+	<field name="mode_b_idx"                      offset="0x0.23"   size="0x0.1" enum="mode_a=0x0,mode_b=0x1" access="RO" descr="" />
 	<field name="lt_preset_sel"                   offset="0x0.24"   size="0x0.3" access="RW" descr="" />
 	<field name="vs_peer_db"                      offset="0x0.28"   size="0x0.2" access="RW" descr="" />
 	<field name="lt_preset_sel_cap"               offset="0x0.30"   size="0x0.1" access="RO" descr="" />
@@ -8961,8 +8961,8 @@
 </node>
 
 <node name="sltp_serdes_gen_8_ext"                size="0x48.0" descr="" >
-	<field name="ob_bad_stat"                     offset="0x0.0"    size="0x0.16" access="RO" enum="tap0_is_out_of_range=0x1,tap1_is_out_of_range=0x2,tap2_is_out_of_range=0x4,tap3_is_out_of_range=0x8,tap4_is_out_of_range=0x10,tap5_is_out_of_range=0x20,tap6_is_out_of_range=0x40,tap7_is_out_of_range=0x80,tap8_is_out_of_range=0x100,tap9_is_out_of_range=0x200,tap10_is_out_of_range=0x400,tap11_is_out_of_range=0x800,sum_of_taps_is_out_of_range=0x200" descr="" />
-	<field name="mode_b_idx"                      offset="0x0.23"   size="0x0.1" access="RO" enum="mode_a=0x0,mode_b=0x1" descr="" />
+	<field name="ob_bad_stat"                     offset="0x0.0"    size="0x0.16" enum="tap0_is_out_of_range=0x1,tap1_is_out_of_range=0x2,tap2_is_out_of_range=0x4,tap3_is_out_of_range=0x8,tap4_is_out_of_range=0x10,tap5_is_out_of_range=0x20,tap6_is_out_of_range=0x40,tap7_is_out_of_range=0x80,tap8_is_out_of_range=0x100,tap9_is_out_of_range=0x200,tap10_is_out_of_range=0x400,tap11_is_out_of_range=0x800,sum_of_taps_is_out_of_range=0x200" access="RO" descr="" />
+	<field name="mode_b_idx"                      offset="0x0.23"   size="0x0.1" enum="mode_a=0x0,mode_b=0x1" access="RO" descr="" />
 	<field name="lt_preset_sel"                   offset="0x0.24"   size="0x0.3" access="RW" descr="" />
 	<field name="vs_peer_db"                      offset="0x0.28"   size="0x0.2" access="RW" descr="" />
 	<field name="lt_preset_sel_cap"               offset="0x0.30"   size="0x0.1" access="RO" descr="" />
@@ -8983,61 +8983,61 @@
 </node>
 
 <node name="sltpv2_lut_5nm_ext"                   size="0x108.0" descr="" >
-	<field name="ob_bad_stat"                     offset="0x0.0"    size="0x0.16" access="RO" enum="LUT_value_is_out_of_range=0x1,delay_0_invalid=0x2,delay_1_invalid=0x4,delay_2_invalid=0x8" descr="" />
-	<field name="status_invalid_reason"           offset="0x0.16"   size="0x0.4" access="RO" enum="n_a=0x0,tx_disabled=0x1,pending_lt=0x2" descr="" />
-	<field name="lut_sel"                         offset="0x0.20"   size="0x0.4" access="INDEX" enum="LUT_1=0x0,LUT_2=0x1,LUT_3=0x2,LUT_4=0x3" descr="" />
-	<field name="tx_conf_mode"                    offset="0x0.24"   size="0x0.2" access="RO" enum="n_a=0x0,linear=0x1,non_linear=0x2" descr="" />
+	<field name="ob_bad_stat"                     offset="0x0.0"    size="0x0.16" enum="LUT_value_is_out_of_range=0x1,delay_0_invalid=0x2,delay_1_invalid=0x4,delay_2_invalid=0x8" access="RO" descr="" />
+	<field name="status_invalid_reason"           offset="0x0.16"   size="0x0.4" enum="n_a=0x0,tx_disabled=0x1,pending_lt=0x2" access="RO" descr="" />
+	<field name="lut_sel"                         offset="0x0.20"   size="0x0.4" enum="LUT_1=0x0,LUT_2=0x1,LUT_3=0x2,LUT_4=0x3" access="INDEX" descr="" />
+	<field name="tx_conf_mode"                    offset="0x0.24"   size="0x0.2" enum="n_a=0x0,linear=0x1,non_linear=0x2" access="RO" descr="" />
 	<field name="vs_peer_db"                      offset="0x0.28"   size="0x0.2" access="RW" descr="" />
 	<field name="no_db_set"                       offset="0x0.31"   size="0x0.1" access="RW" descr="" />
 	<field name="delay0"                          offset="0x4.0"    size="0x0.6" access="RW" descr="" />
 	<field name="delay1"                          offset="0x4.6"    size="0x0.6" access="RW" descr="" />
 	<field name="delay2"                          offset="0x4.12"   size="0x0.6" access="RW" descr="" />
-	<field name="lut"                             offset="0x8.24"   size="0x100.0" access="RW" high_bound="255" low_bound="0" descr="" />
+	<field name="lut"                             offset="0x8.24"   size="0x100.0" low_bound="0" high_bound="255" access="RW" descr="" />
 </node>
 
 <node name="sltpv2_reg_ext"                       size="0x10c.0" descr="" >
 	<field name="c_db"                            offset="0x0.0"    size="0x0.1" access="OP" descr="" />
-	<field name="port_type"                       offset="0x0.1"    size="0x0.3" access="INDEX" enum="Network_Port=0x0,NearEnd_Port=0x1,Internal_IC_LR_Port=0x2,FarEnd_Port=0x3" descr="" />
+	<field name="port_type"                       offset="0x0.1"    size="0x0.3" enum="Network_Port=0x0,NearEnd_Port=0x1,Internal_IC_LR_Port=0x2,FarEnd_Port=0x3" access="INDEX" descr="" />
 	<field name="lane_speed"                      offset="0x0.4"    size="0x0.4" access="RW" descr="" />
 	<field name="lane"                            offset="0x0.8"    size="0x0.4" access="INDEX" descr="" />
 	<field name="tx_policy"                       offset="0x0.13"   size="0x0.1" access="RW" descr="" />
 	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.8" access="INDEX" descr="" />
-	<field name="version"                         offset="0x0.24"   size="0x0.4" access="RO" enum="prod_5nm=0x5,serdes_gen_8=0x6,prod_3nm_serdes_gen_7p5=0x7,serdes_gen_7p2=0x8" descr="" />
+	<field name="version"                         offset="0x0.24"   size="0x0.4" enum="prod_5nm=0x5,serdes_gen_8=0x6,prod_3nm_serdes_gen_7p5=0x7,serdes_gen_7p2=0x8" access="RO" descr="" />
 	<field name="status"                          offset="0x0.28"   size="0x0.1" access="RO" descr="" />
 	<field name="lp_msb"                          offset="0x0.30"   size="0x0.2" access="INDEX" descr="" />
-	<field name="page_data"                       offset="0x4.0"    size="0x108.0" subnode="sltpv2_reg_page_data_auto_ext" access="RW" condition="$(parent).port_type AND $(parent).version" descr="" />
+	<field name="page_data"                       offset="0x4.0"    size="0x108.0" subnode="sltpv2_reg_page_data_auto_ext" condition="$(parent).port_type AND $(parent).version" access="RW" descr="" />
 </node>
 
 <node name="sltpv2_reg_page_data_auto_ext"        size="0x108.0" attr_is_union="1" is_conditional="1" descr="" >
-	<field name="sltpv2_lut_5nm_ext"              offset="0x0.0"    size="0x108.0" subnode="sltpv2_lut_5nm_ext" access="RW" condition="($(parent).port_type == Network_Port | $(parent).port_type == Internal_IC_LR_Port  | $(parent).port_type == NearEnd_Port  | $(parent).port_type == FarEnd_Port) AND ($(parent).version == prod_5nm | $(parent).version == prod_3nm_serdes_gen_7p5)" descr="" />
-	<field name="sltpv2_serdes_gen_7p2_ext"       offset="0x0.0"    size="0x108.0" subnode="sltpv2_serdes_gen_7p2_ext" access="RW" condition="($(parent).port_type == Network_Port | $(parent).port_type == Internal_IC_LR_Port  | $(parent).port_type == NearEnd_Port  | $(parent).port_type == FarEnd_Port) AND ($(parent).version == serdes_gen_7p2)" descr="" />
-	<field name="sltpv2_serdes_gen_8_ext"         offset="0x0.0"    size="0x108.0" subnode="sltpv2_serdes_gen_8_ext" access="RW" condition="($(parent).port_type == Network_Port | $(parent).port_type == Internal_IC_LR_Port  | $(parent).port_type == NearEnd_Port  | $(parent).port_type == FarEnd_Port) AND ($(parent).version == serdes_gen_8)" descr="" />
+	<field name="sltpv2_lut_5nm_ext"              offset="0x0.0"    size="0x108.0" subnode="sltpv2_lut_5nm_ext" condition="($(parent).port_type == Network_Port | $(parent).port_type == Internal_IC_LR_Port  | $(parent).port_type == NearEnd_Port  | $(parent).port_type == FarEnd_Port) AND ($(parent).version == prod_5nm | $(parent).version == prod_3nm_serdes_gen_7p5)" access="RW" descr="" />
+	<field name="sltpv2_serdes_gen_7p2_ext"       offset="0x0.0"    size="0x108.0" subnode="sltpv2_serdes_gen_7p2_ext" condition="($(parent).port_type == Network_Port | $(parent).port_type == Internal_IC_LR_Port  | $(parent).port_type == NearEnd_Port  | $(parent).port_type == FarEnd_Port) AND ($(parent).version == serdes_gen_7p2)" access="RW" descr="" />
+	<field name="sltpv2_serdes_gen_8_ext"         offset="0x0.0"    size="0x108.0" subnode="sltpv2_serdes_gen_8_ext" condition="($(parent).port_type == Network_Port | $(parent).port_type == Internal_IC_LR_Port  | $(parent).port_type == NearEnd_Port  | $(parent).port_type == FarEnd_Port) AND ($(parent).version == serdes_gen_8)" access="RW" descr="" />
 </node>
 
 <node name="sltpv2_serdes_gen_7p2_ext"            size="0x108.0" descr="" >
-	<field name="ob_bad_stat"                     offset="0x0.0"    size="0x0.16" access="RO" enum="LUT_value_is_out_of_range=0x1,delay_0_invalid=0x2,delay_1_invalid=0x4,delay_2_invalid=0x8" descr="" />
-	<field name="status_invalid_reason"           offset="0x0.16"   size="0x0.4" access="RO" enum="n_a=0x0,tx_disabled=0x1,pending_lt=0x2" descr="" />
-	<field name="lut_sel"                         offset="0x0.20"   size="0x0.4" access="INDEX" enum="LUT_1=0x0,LUT_2=0x1,LUT_3=0x2,LUT_4=0x3" descr="" />
-	<field name="tx_conf_mode"                    offset="0x0.24"   size="0x0.2" access="RO" enum="n_a=0x0,linear=0x1,non_linear=0x2" descr="" />
+	<field name="ob_bad_stat"                     offset="0x0.0"    size="0x0.16" enum="LUT_value_is_out_of_range=0x1,delay_0_invalid=0x2,delay_1_invalid=0x4,delay_2_invalid=0x8" access="RO" descr="" />
+	<field name="status_invalid_reason"           offset="0x0.16"   size="0x0.4" enum="n_a=0x0,tx_disabled=0x1,pending_lt=0x2" access="RO" descr="" />
+	<field name="lut_sel"                         offset="0x0.20"   size="0x0.4" enum="LUT_1=0x0,LUT_2=0x1,LUT_3=0x2,LUT_4=0x3" access="INDEX" descr="" />
+	<field name="tx_conf_mode"                    offset="0x0.24"   size="0x0.2" enum="n_a=0x0,linear=0x1,non_linear=0x2" access="RO" descr="" />
 	<field name="vs_peer_db"                      offset="0x0.28"   size="0x0.2" access="RW" descr="" />
 	<field name="no_db_set"                       offset="0x0.31"   size="0x0.1" access="RW" descr="" />
 	<field name="delay0"                          offset="0x4.0"    size="0x0.6" access="RW" descr="" />
 	<field name="delay1"                          offset="0x4.6"    size="0x0.6" access="RW" descr="" />
 	<field name="delay2"                          offset="0x4.12"   size="0x0.6" access="RW" descr="" />
-	<field name="lut"                             offset="0x8.24"   size="0x100.0" access="RW" high_bound="255" low_bound="0" descr="" />
+	<field name="lut"                             offset="0x8.24"   size="0x100.0" low_bound="0" high_bound="255" access="RW" descr="" />
 </node>
 
 <node name="sltpv2_serdes_gen_8_ext"              size="0x108.0" descr="" >
-	<field name="ob_bad_stat"                     offset="0x0.0"    size="0x0.16" access="RO" enum="LUT_value_is_out_of_range=0x1,delay_0_invalid=0x2,delay_1_invalid=0x4,delay_2_invalid=0x8" descr="" />
-	<field name="lut_sel"                         offset="0x0.20"   size="0x0.4" access="INDEX" enum="LUT_1=0x0,LUT_2=0x1,LUT_3=0x2,LUT_4=0x3" descr="" />
-	<field name="mode_b_idx"                      offset="0x0.27"   size="0x0.1" access="RO" enum="mode_a=0x0,mode_b=0x1" descr="" />
+	<field name="ob_bad_stat"                     offset="0x0.0"    size="0x0.16" enum="LUT_value_is_out_of_range=0x1,delay_0_invalid=0x2,delay_1_invalid=0x4,delay_2_invalid=0x8" access="RO" descr="" />
+	<field name="lut_sel"                         offset="0x0.20"   size="0x0.4" enum="LUT_1=0x0,LUT_2=0x1,LUT_3=0x2,LUT_4=0x3" access="INDEX" descr="" />
+	<field name="mode_b_idx"                      offset="0x0.27"   size="0x0.1" enum="mode_a=0x0,mode_b=0x1" access="RO" descr="" />
 	<field name="vs_peer_db"                      offset="0x0.28"   size="0x0.2" access="RW" descr="" />
 	<field name="no_db_set"                       offset="0x0.31"   size="0x0.1" access="RW" descr="" />
 	<field name="delay0"                          offset="0x4.0"    size="0x0.6" access="RW" descr="" />
 	<field name="delay1"                          offset="0x4.6"    size="0x0.6" access="RW" descr="" />
 	<field name="delay2"                          offset="0x4.12"   size="0x0.6" access="RW" descr="" />
-	<field name="lut"                             offset="0x8.24"   size="0x100.0" access="RW" high_bound="255" low_bound="0" descr="" />
+	<field name="lut"                             offset="0x8.24"   size="0x100.0" low_bound="0" high_bound="255" access="RW" descr="" />
 </node>
 
 <node name="sltr_cause_list_uphy7_2_dwords_ext"   size="0x10.0" descr="" >
@@ -9561,8 +9561,8 @@
 	<field name="ac_group3"                       offset="0x68.2"   size="0x0.7" access="RO" descr="" />
 	<field name="ac_group2"                       offset="0x68.9"   size="0x0.7" access="RO" descr="" />
 	<field name="g_group11"                       offset="0x68.16"  size="0x0.16" access="RO" descr="" />
-	<field name="ha_group"                        offset="0x6c.24"  size="0x10.0" access="RO" high_bound="15" low_bound="0" descr="" />
-	<field name="hb_group"                        offset="0x7c.24"  size="0x10.0" access="RO" high_bound="15" low_bound="0" descr="" />
+	<field name="ha_group"                        offset="0x6c.24"  size="0x10.0" low_bound="0" high_bound="15" access="RO" descr="" />
+	<field name="hb_group"                        offset="0x7c.24"  size="0x10.0" low_bound="0" high_bound="15" access="RO" descr="" />
 	<field name="t_group1"                        offset="0x8c.0"   size="0x0.16" access="RO" descr="" />
 	<field name="t_group0"                        offset="0x8c.16"  size="0x0.16" access="RO" descr="" />
 	<field name="t_group4"                        offset="0x90.0"   size="0x0.8" access="RO" descr="" />
@@ -9659,8 +9659,8 @@
 	<field name="s_group18"                       offset="0x4.21"   size="0x0.4" access="RO" descr="" />
 	<field name="s_group17"                       offset="0x4.25"   size="0x0.6" access="RO" descr="" />
 	<field name="s_group16"                       offset="0x4.31"   size="0x0.1" access="RO" descr="" />
-	<field name="e_group_prime"                   offset="0x8.0"    size="0x80.0" subnode="ef_sltr_afe_prime_v1_ext" access="RO" high_bound="15" low_bound="0" descr="" />
-	<field name="s_group"                         offset="0x88.28"  size="0x80.0" access="RO" high_bound="255" low_bound="0" descr="" />
+	<field name="e_group_prime"                   offset="0x8.0"    size="0x80.0" subnode="ef_sltr_afe_prime_v1_ext" low_bound="0" high_bound="15" access="RO" descr="" />
+	<field name="s_group"                         offset="0x88.28"  size="0x80.0" low_bound="0" high_bound="255" access="RO" descr="" />
 </node>
 
 <node name="sltr_periodic_non_destructive_7_5_ext" size="0xd8.0" descr="" >
@@ -9788,8 +9788,8 @@
 	<field name="u_group12"                       offset="0x88.16"  size="0x0.16" access="RO" descr="" />
 	<field name="u_group15"                       offset="0x8c.0"   size="0x0.16" access="RO" descr="" />
 	<field name="u_group14"                       offset="0x8c.16"  size="0x0.16" access="RO" descr="" />
-	<field name="ha_group"                        offset="0x90.24"  size="0x10.0" access="RO" high_bound="15" low_bound="0" descr="" />
-	<field name="hb_group"                        offset="0xa0.24"  size="0x10.0" access="RO" high_bound="15" low_bound="0" descr="" />
+	<field name="ha_group"                        offset="0x90.24"  size="0x10.0" low_bound="0" high_bound="15" access="RO" descr="" />
+	<field name="hb_group"                        offset="0xa0.24"  size="0x10.0" low_bound="0" high_bound="15" access="RO" descr="" />
 	<field name="t_group1"                        offset="0xb0.0"   size="0x0.16" access="RO" descr="" />
 	<field name="t_group0"                        offset="0xb0.16"  size="0x0.16" access="RO" descr="" />
 	<field name="t_group4"                        offset="0xb4.0"   size="0x0.8" access="RO" descr="" />
@@ -10182,8 +10182,8 @@
 	<field name="u_group12"                       offset="0x40.16"  size="0x0.16" access="RO" descr="" />
 	<field name="u_group15"                       offset="0x44.0"   size="0x0.16" access="RO" descr="" />
 	<field name="u_group14"                       offset="0x44.16"  size="0x0.16" access="RO" descr="" />
-	<field name="ha_group"                        offset="0x48.24"  size="0x10.0" access="RO" high_bound="15" low_bound="0" descr="" />
-	<field name="hb_group"                        offset="0x58.24"  size="0x10.0" access="RO" high_bound="15" low_bound="0" descr="" />
+	<field name="ha_group"                        offset="0x48.24"  size="0x10.0" low_bound="0" high_bound="15" access="RO" descr="" />
+	<field name="hb_group"                        offset="0x58.24"  size="0x10.0" low_bound="0" high_bound="15" access="RO" descr="" />
 	<field name="s_group1"                        offset="0x68.0"   size="0x0.16" access="RO" descr="" />
 	<field name="s_group0"                        offset="0x68.16"  size="0x0.16" access="RO" descr="" />
 	<field name="s_group3"                        offset="0x6c.0"   size="0x0.16" access="RO" descr="" />
@@ -10210,7 +10210,7 @@
 	<field name="g_group6"                        offset="0x94.16"  size="0x0.16" access="RO" descr="" />
 	<field name="g_group9"                        offset="0x98.0"   size="0x0.16" access="RO" descr="" />
 	<field name="g_group8"                        offset="0x98.16"  size="0x0.16" access="RO" descr="" />
-	<field name="ja_group"                        offset="0x9c.24"  size="0x1c.0" access="RO" high_bound="27" low_bound="0" descr="" />
+	<field name="ja_group"                        offset="0x9c.24"  size="0x1c.0" low_bound="0" high_bound="27" access="RO" descr="" />
 	<field name="jb_group2"                       offset="0xb8.0"   size="0x0.9" access="RO" descr="" />
 	<field name="jb_group1"                       offset="0xb8.11"  size="0x0.9" access="RO" descr="" />
 	<field name="jb_group0"                       offset="0xb8.23"  size="0x0.9" access="RO" descr="" />
@@ -10428,32 +10428,32 @@
 </node>
 
 <node name="sltr_reg_ext"                         size="0x138.0" descr="" >
-	<field name="meas_type"                       offset="0x0.0"    size="0x0.4" access="INDEX" enum="Periodic_non_destructive=0x0,Periodic_non_destructive_part2=0x1,non_periodic_non_destructive=0x2,cause_list=0x3,Periodic_non_destructive_part3=0x4,cause_list_dwords=0x5" descr="" />
+	<field name="meas_type"                       offset="0x0.0"    size="0x0.4" enum="Periodic_non_destructive=0x0,Periodic_non_destructive_part2=0x1,non_periodic_non_destructive=0x2,cause_list=0x3,Periodic_non_destructive_part3=0x4,cause_list_dwords=0x5" access="INDEX" descr="" />
 	<field name="port_type"                       offset="0x0.4"    size="0x0.4" access="INDEX" descr="" />
 	<field name="lane"                            offset="0x0.8"    size="0x0.4" access="INDEX" descr="" />
 	<field name="pnat"                            offset="0x0.14"   size="0x0.2" access="INDEX" descr="" />
 	<field name="local_port"                      offset="0x0.16"   size="0x0.10" access="INDEX" descr="" />
 	<field name="status"                          offset="0x0.28"   size="0x0.4" access="RO" descr="" />
 	<field name="group_cap_mask"                  offset="0x4.0"    size="0x0.9" access="RO" descr="" />
-	<field name="version"                         offset="0x4.24"   size="0x0.4" access="RO" enum="prod_5nm=0x5,serdes_gen_8=0x6,prod_3nm_serdes_gen_7p5=0x7,serdes_gen_7p2=0x8" descr="" />
+	<field name="version"                         offset="0x4.24"   size="0x0.4" enum="prod_5nm=0x5,serdes_gen_8=0x6,prod_3nm_serdes_gen_7p5=0x7,serdes_gen_7p2=0x8" access="RO" descr="" />
 	<field name="aux"                             offset="0x4.28"   size="0x0.3" access="RO" descr="" />
-	<field name="page_data"                       offset="0x8.0"    size="0x130.0" subnode="sltr_reg_page_data_auto_ext" access="RO" condition="$(parent).meas_type AND $(parent).version" descr="" />
+	<field name="page_data"                       offset="0x8.0"    size="0x130.0" subnode="sltr_reg_page_data_auto_ext" condition="$(parent).meas_type AND $(parent).version" access="RO" descr="" />
 </node>
 
 <node name="sltr_reg_page_data_auto_ext"          size="0x130.0" attr_is_union="1" is_conditional="1" descr="" >
-	<field name="sltr_cause_list_uphy7_2_dwords_ext" offset="0x0.0" size="0x10.0" subnode="sltr_cause_list_uphy7_2_dwords_ext" access="RW" condition="($(parent).meas_type == cause_list_dwords) AND ($(parent).version == serdes_gen_7p2)" descr="" />
-	<field name="sltr_cause_list_uphy7_5_ext"     offset="0x0.0"    size="0x14.0" subnode="sltr_cause_list_uphy7_5_ext" access="RW" condition="($(parent).meas_type == cause_list) AND ($(parent).version == prod_3nm_serdes_gen_7p5)" descr="" />
-	<field name="sltr_cause_list_uphy7_ext"       offset="0x0.0"    size="0x10.0" subnode="sltr_cause_list_uphy7_ext" access="RW" condition="($(parent).meas_type == cause_list) AND ($(parent).version == prod_5nm)" descr="" />
-	<field name="sltr_cause_list_uphy8_dwords_ext" offset="0x0.0"   size="0x14.0" subnode="sltr_cause_list_uphy8_dwords_ext" access="RW" condition="($(parent).meas_type == cause_list_dwords) AND ($(parent).version == serdes_gen_8)" descr="" />
-	<field name="sltr_cause_list_uphy8_ext"       offset="0x0.0"    size="0x14.0" subnode="sltr_cause_list_uphy8_ext" access="RW" condition="($(parent).meas_type == cause_list) AND ($(parent).version == serdes_gen_8)" descr="" />
-	<field name="sltr_non_periodic_non_destructive_7_5_ext" offset="0x0.0" size="0x10.0" subnode="sltr_non_periodic_non_destructive_7_5_ext" access="RW" condition="($(parent).meas_type == non_periodic_non_destructive) AND ($(parent).version == prod_3nm_serdes_gen_7p5)" descr="" />
-	<field name="sltr_non_periodic_non_destructive_ext" offset="0x0.0" size="0x18.0" subnode="sltr_non_periodic_non_destructive_ext" access="RW" condition="($(parent).meas_type == non_periodic_non_destructive) AND ($(parent).version == serdes_gen_8)" descr="" />
-	<field name="sltr_periodic_non_destructive_7_2_ext" offset="0x0.0" size="0xfc.0" subnode="sltr_periodic_non_destructive_7_2_ext" access="RW" condition="($(parent).meas_type == Periodic_non_destructive) AND ($(parent).version == serdes_gen_7p2)" descr="" />
-	<field name="sltr_periodic_non_destructive_7_2_part2_ext" offset="0x0.0" size="0x108.0" subnode="sltr_periodic_non_destructive_7_2_part2_ext" access="RW" condition="($(parent).meas_type == Periodic_non_destructive_part2) AND ($(parent).version == serdes_gen_7p2)" descr="" />
-	<field name="sltr_periodic_non_destructive_7_5_ext" offset="0x0.0" size="0xd8.0" subnode="sltr_periodic_non_destructive_7_5_ext" access="RW" condition="($(parent).meas_type == Periodic_non_destructive_part3) AND ($(parent).version == prod_3nm_serdes_gen_7p5)" descr="" />
-	<field name="sltr_periodic_non_destructive_ext" offset="0x0.0"  size="0x124.0" subnode="sltr_periodic_non_destructive_ext" access="RW" condition="($(parent).meas_type == Periodic_non_destructive) AND ($(parent).version == serdes_gen_8)" descr="" />
-	<field name="sltr_periodic_non_destructive_part2_ext" offset="0x0.0" size="0x130.0" subnode="sltr_periodic_non_destructive_part2_ext" access="RW" condition="($(parent).meas_type == Periodic_non_destructive_part2) AND ($(parent).version == serdes_gen_8)" descr="" />
-	<field name="sltr_periodic_non_destructive_part3_ext" offset="0x0.0" size="0xc4.0" subnode="sltr_periodic_non_destructive_part3_ext" access="RW" condition="($(parent).meas_type == Periodic_non_destructive) AND ($(parent).version == prod_3nm_serdes_gen_7p5)" descr="" />
+	<field name="sltr_cause_list_uphy7_2_dwords_ext" offset="0x0.0" size="0x10.0" subnode="sltr_cause_list_uphy7_2_dwords_ext" condition="($(parent).meas_type == cause_list_dwords) AND ($(parent).version == serdes_gen_7p2)" access="RW" descr="" />
+	<field name="sltr_cause_list_uphy7_5_ext"     offset="0x0.0"    size="0x14.0" subnode="sltr_cause_list_uphy7_5_ext" condition="($(parent).meas_type == cause_list) AND ($(parent).version == prod_3nm_serdes_gen_7p5)" access="RW" descr="" />
+	<field name="sltr_cause_list_uphy7_ext"       offset="0x0.0"    size="0x10.0" subnode="sltr_cause_list_uphy7_ext" condition="($(parent).meas_type == cause_list) AND ($(parent).version == prod_5nm)" access="RW" descr="" />
+	<field name="sltr_cause_list_uphy8_dwords_ext" offset="0x0.0"   size="0x14.0" subnode="sltr_cause_list_uphy8_dwords_ext" condition="($(parent).meas_type == cause_list_dwords) AND ($(parent).version == serdes_gen_8)" access="RW" descr="" />
+	<field name="sltr_cause_list_uphy8_ext"       offset="0x0.0"    size="0x14.0" subnode="sltr_cause_list_uphy8_ext" condition="($(parent).meas_type == cause_list) AND ($(parent).version == serdes_gen_8)" access="RW" descr="" />
+	<field name="sltr_non_periodic_non_destructive_7_5_ext" offset="0x0.0" size="0x10.0" subnode="sltr_non_periodic_non_destructive_7_5_ext" condition="($(parent).meas_type == non_periodic_non_destructive) AND ($(parent).version == prod_3nm_serdes_gen_7p5)" access="RW" descr="" />
+	<field name="sltr_non_periodic_non_destructive_ext" offset="0x0.0" size="0x18.0" subnode="sltr_non_periodic_non_destructive_ext" condition="($(parent).meas_type == non_periodic_non_destructive) AND ($(parent).version == serdes_gen_8)" access="RW" descr="" />
+	<field name="sltr_periodic_non_destructive_7_2_ext" offset="0x0.0" size="0xfc.0" subnode="sltr_periodic_non_destructive_7_2_ext" condition="($(parent).meas_type == Periodic_non_destructive) AND ($(parent).version == serdes_gen_7p2)" access="RW" descr="" />
+	<field name="sltr_periodic_non_destructive_7_2_part2_ext" offset="0x0.0" size="0x108.0" subnode="sltr_periodic_non_destructive_7_2_part2_ext" condition="($(parent).meas_type == Periodic_non_destructive_part2) AND ($(parent).version == serdes_gen_7p2)" access="RW" descr="" />
+	<field name="sltr_periodic_non_destructive_7_5_ext" offset="0x0.0" size="0xd8.0" subnode="sltr_periodic_non_destructive_7_5_ext" condition="($(parent).meas_type == Periodic_non_destructive_part3) AND ($(parent).version == prod_3nm_serdes_gen_7p5)" access="RW" descr="" />
+	<field name="sltr_periodic_non_destructive_ext" offset="0x0.0"  size="0x124.0" subnode="sltr_periodic_non_destructive_ext" condition="($(parent).meas_type == Periodic_non_destructive) AND ($(parent).version == serdes_gen_8)" access="RW" descr="" />
+	<field name="sltr_periodic_non_destructive_part2_ext" offset="0x0.0" size="0x130.0" subnode="sltr_periodic_non_destructive_part2_ext" condition="($(parent).meas_type == Periodic_non_destructive_part2) AND ($(parent).version == serdes_gen_8)" access="RW" descr="" />
+	<field name="sltr_periodic_non_destructive_part3_ext" offset="0x0.0" size="0xc4.0" subnode="sltr_periodic_non_destructive_part3_ext" condition="($(parent).meas_type == Periodic_non_destructive) AND ($(parent).version == prod_3nm_serdes_gen_7p5)" access="RW" descr="" />
 </node>
 
 <node name="stat_bufferx_reg_ext"                 size="0x8.0" descr="" >
@@ -10499,17 +10499,17 @@
 	<field name="vhca_id"                         offset="0x0.0"    size="0x0.16" access="INDEX" descr="" />
 	<field name="trust_level_vld"                 offset="0x0.30"   size="0x0.1" access="RW" descr="" />
 	<field name="all_vhca"                        offset="0x0.31"   size="0x0.1" access="INDEX" descr="" />
-	<field name="trust_level"                     offset="0x4.0"    size="0x4.0" access="RW" enum="FULL_TRUST=0x1" descr="" />
+	<field name="trust_level"                     offset="0x4.0"    size="0x4.0" enum="FULL_TRUST=0x1" access="RW" descr="" />
 	<field name="roce_packet_modify_restriction"  offset="0x8.23"   size="0x0.1" access="RW" descr="" />
 	<field name="roce_packet_modify_restriction_vld" offset="0x8.24" size="0x0.1" access="RW" descr="" />
 	<field name="sw_roce_monitor_vld"             offset="0x8.25"   size="0x0.1" access="RW" descr="" />
-	<field name="sw_roce_monitor_action"          offset="0x8.26"   size="0x0.2" access="RW" enum="DISABLED=0x0,MONITOR=0x1,BLOCK=0x2" descr="" />
-	<field name="sw_roce_monitor_classifier"      offset="0x8.28"   size="0x0.4" access="RW" enum="ROCE_V2=0x1" descr="" />
+	<field name="sw_roce_monitor_action"          offset="0x8.26"   size="0x0.2" enum="DISABLED=0x0,MONITOR=0x1,BLOCK=0x2" access="RW" descr="" />
+	<field name="sw_roce_monitor_classifier"      offset="0x8.28"   size="0x0.4" enum="ROCE_V2=0x1" access="RW" descr="" />
 </node>
 
 <node name="ztt_ext"                              size="0x10.0" descr="" >
-	<field name="operation"                       offset="0x0.0"    size="0x0.3" access="WO" enum="DISABLE=0x0,ENABLED=0x1,RESET=0x2" descr="" />
-	<field name="status"                          offset="0x0.8"    size="0x0.3" access="RO" enum="ZTT_DISABLED=0x0,ZTT_ENABLED=0x1,ZTT_ERROR=0x2" descr="" />
+	<field name="operation"                       offset="0x0.0"    size="0x0.3" enum="DISABLE=0x0,ENABLED=0x1,RESET=0x2" access="WO" descr="" />
+	<field name="status"                          offset="0x0.8"    size="0x0.3" enum="ZTT_DISABLED=0x0,ZTT_ENABLED=0x1,ZTT_ERROR=0x2" access="RO" descr="" />
 </node>
 
 <node name="root"                                 size="0x450.0" descr="" >
