@@ -119,13 +119,6 @@ using namespace std;
         for (u_int32_t ii = 0; ii < sizeof(*s) / sizeof(u_int32_t); ii++, p++) \
             *p = mft_be32_to_cpu(*p);                                          \
     } while (0)
-#define TOCPUn(s, n)                                \
-    do                                              \
-    {                                               \
-        u_int32_t* p = (u_int32_t*)(s);             \
-        for (u_int32_t ii = 0; ii < (n); ii++, p++) \
-            *p = mft_be32_to_cpu(*p);               \
-    } while (0)
 
 #define CPUTOn(s, n)                                \
     do                                              \

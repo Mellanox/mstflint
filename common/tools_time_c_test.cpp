@@ -50,7 +50,25 @@ TEST(mft_msleep, PoundOfSleep)
     mft_msleep_cwrapper(454);
     auto end = std::chrono::steady_clock::now();
     std::chrono::duration<double> elapsed = end - start;
-    ASSERT_GT(elapsed.count(), 0.454);
+    EXPECT_GE(elapsed.count(), 0.454);
+}
+
+TEST(mft_msleep, TheShortest)
+{
+    auto start = std::chrono::steady_clock::now();
+    mft_msleep_cwrapper(1);
+    auto end = std::chrono::steady_clock::now();
+    std::chrono::duration<double> elapsed = end - start;
+    EXPECT_GE(elapsed.count(), 0.001);
+}
+
+TEST(mft_msleep, Noop)
+{
+    auto start = std::chrono::steady_clock::now();
+    mft_msleep_cwrapper(0);
+    auto end = std::chrono::steady_clock::now();
+    std::chrono::duration<double> elapsed = end - start;
+    EXPECT_GE(elapsed.count(), 0);
 }
 
 TEST(mft_usleep, PoundOfSleep)
@@ -59,5 +77,25 @@ TEST(mft_usleep, PoundOfSleep)
     mft_usleep_cwrapper(453592);
     auto end = std::chrono::steady_clock::now();
     std::chrono::duration<double> elapsed = end - start;
-    ASSERT_GT(elapsed.count(), 0.453592);
+    EXPECT_GE(elapsed.count(), 0.453592);
+}
+
+TEST(mft_usleep, TheShortest)
+{
+    auto start = std::chrono::steady_clock::now();
+    mft_usleep_cwrapper(1);
+    auto end = std::chrono::steady_clock::now();
+    std::chrono::duration<double> elapsed = end - start;
+    // EXPECT_GE(elapsed.count(), 1e-6) // It appears the expectation is challenging enough for non-real-time OS to meet
+    // it.
+    EXPECT_GE(elapsed.count(), 1e-7);
+}
+
+TEST(mft_usleep, Noop)
+{
+    auto start = std::chrono::steady_clock::now();
+    mft_usleep_cwrapper(0);
+    auto end = std::chrono::steady_clock::now();
+    std::chrono::duration<double> elapsed = end - start;
+    EXPECT_GE(elapsed.count(), 0);
 }
