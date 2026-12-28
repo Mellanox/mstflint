@@ -81,12 +81,18 @@ int NvmlDevice::SendPRMRegister(unsigned char    * registerData,
                                 bool               isWrite)
 {
     int result = 0;
-    unsigned int tlvSize = 20; // OpTLV = 16 bytes + RegTlv = 4 bytes.
     nvmlPRMTLV_v1_t prmBuffer;
+
+    if (registerSize > NVML_PRM_DATA_MAX_SIZE)
+    {
+        throw NvmlException("PRM register size %u exceeds the NVML PRM mailbox size %u\n", registerSize,
+                            (unsigned int)NVML_PRM_DATA_MAX_SIZE);
+    }
+
     memset(&prmBuffer, 0, sizeof(prmBuffer));
 
-    prmBuffer.dataSize = registerSize + tlvSize;
-    memcpy(prmBuffer.inData, registerData, registerSize + tlvSize);
+    prmBuffer.dataSize = registerSize;
+    memcpy(prmBuffer.inData, registerData, registerSize);
 
     nvmlReturn_t nvmlStatus = _nvmlLibWrapper->nvmlDeviceReadWritePRM(_nvmlDevice, &prmBuffer);
     result = TranslateNvStatus(nvmlStatus);
@@ -96,7 +102,7 @@ int NvmlDevice::SendPRMRegister(unsigned char    * registerData,
                        _nvmlLibWrapper->nvmlErrorString(nvmlStatus));
     }
 
-    memcpy(registerData, prmBuffer.outData, registerSize + tlvSize);
+    memcpy(registerData, prmBuffer.outData, registerSize);
     registerStatus = prmBuffer.status;
     return result;
 }
