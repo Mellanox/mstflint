@@ -36,7 +36,7 @@
  
 
 /***
-         *** This file was generated at "2026-10-21 06:36:25"
+         *** This file was generated at "2026-12-23 14:17:12"
          *** by:
          ***    > [REDACTED]/adb2pack.py --input reg_access_switch.adb --file-prefix reg_access_switch --prefix reg_access_switch_ --no-adb-utils -o user/tools_layouts
          ***/
@@ -145,7 +145,7 @@ struct reg_access_switch_pddr_link_active_nvlink_ext {
 };
 
 struct reg_access_switch_pddr_monitor_opcode_ext {
-	/* access: RW */
+	/* access: RO */
 	u_int16_t monitor_opcode;
 };
 
@@ -353,11 +353,7 @@ struct reg_access_switch_MRFV_CVB_ext {
 	/* access: RO */
 	u_int8_t cvb_data_index;
 	/* access: RO */
-	u_int32_t cnt_out;
-	/* access: RO */
 	u_int8_t tav_cvb_voltage_msb;
-	/* access: RO */
-	u_int8_t selector_cause;
 	/* access: RO */
 	u_int8_t selector;
 	/* access: RO */
@@ -1137,6 +1133,8 @@ struct reg_access_switch_pddr_operation_info_page_ext {
 	/* access: INDEX */
 	u_int8_t resilink_fec_ind;
 	/* access: RO */
+	u_int8_t ib_speed_mask_override;
+	/* access: RO */
 	u_int8_t ib_phy_fsm_state;
 	/* access: RO */
 	u_int8_t eth_an_fsm_state;
@@ -1397,6 +1395,8 @@ struct reg_access_switch_pddr_phy_info_page_ext {
 	u_int8_t nv_link_generation;
 	/* access: RO */
 	u_int16_t plr_rtt_xdr_2x_ell_threshold;
+	/* access: RO */
+	u_int8_t logic_tx_polarity;
 	/* access: RO */
 	u_int8_t mode_b_fsm_state_lane_0;
 	/* access: RO */
@@ -1878,6 +1878,67 @@ struct reg_access_switch_mkdc_reg_ext {
 	u_int32_t next_keep_alive_counter;
 };
 
+struct reg_access_switch_mmctp_reg_ext {
+	/* access: RW */
+	u_int8_t op;
+	/* access: RW */
+	u_int8_t lock;
+	/* access: RW */
+	u_int8_t last;
+	/* access: RO */
+	u_int8_t snd_ready;
+	/* access: RO */
+	u_int8_t rcv_ready;
+	/* access: RW */
+	u_int8_t mctp_port_id;
+	/* access: RW */
+	u_int16_t byte_count;
+	/* access: RW */
+	u_int8_t mmctp_version;
+	/* access: RW */
+	u_int32_t session_handle;
+	/* access: RW */
+	u_int8_t msg_tag;
+	/* access: RW */
+	u_int8_t tag_owner;
+	/* access: RW */
+	u_int8_t pkt_seq_num;
+	/* access: RW */
+	u_int8_t eom;
+	/* access: RW */
+	u_int8_t som;
+	/* access: RW */
+	u_int8_t src_endpoint_id;
+	/* access: RW */
+	u_int8_t dest_endpoint_id;
+	/* access: RW */
+	u_int8_t header_version;
+	/* access: RW */
+	u_int8_t rsvd;
+	/* access: RW */
+	u_int8_t pldm_command_code;
+	/* access: RW */
+	u_int8_t pldm_type;
+	/* access: RW */
+	u_int8_t pldm_hdr_ver;
+	/* access: RW */
+	u_int8_t instance_id;
+	/* access: RW */
+	u_int8_t d;
+	/* access: RW */
+	u_int8_t rq;
+	/* access: RW */
+	u_int8_t message_type;
+	/* access: RW */
+	u_int8_t ic;
+	/* access: RW */
+	u_int32_t pldm_message_payload;
+	/* access: RW */
+	u_int8_t pldm_completion_code;
+	/* access: RW */
+	u_int32_t pldm_message_payload_cont[198];
+};
+
 struct reg_access_switch_mmta_reg_ext {
 	/* access: INDEX */
 	u_int8_t module;
@@ -2116,6 +2177,19 @@ struct reg_access_switch_mtsh_reg_ext {
 	u_int32_t thermal_state[8];
 };
 
+struct reg_access_switch_mtzcr_reg_ext {
+	/* access: INDEX */
+	u_int8_t zone_index;
+	/* access: RO */
+	u_int8_t max_zone_index;
+	/* access: RO */
+	u_int16_t zone_base_sensor_id;
+	/* access: RO */
+	u_int16_t total_zones_sensor_count;
+	/* access: RO */
+	u_int16_t zone_sensor_count;
+};
+
 struct reg_access_switch_pddr_reg_ext {
 	/* access: INDEX */
 	u_int8_t port_type;
@@ -2204,8 +2278,6 @@ struct reg_access_switch_pllp_reg_ext {
 	u_int8_t module_valid;
 	/* access: RO */
 	u_int8_t els_valid;
-	/* access: RO */
-	u_int8_t cartridge_lane_index;
 	/* access: RO */
 	u_int8_t module_msb;
 	/* access: RO */
@@ -2524,6 +2596,8 @@ union reg_access_switch_reg_access_switch_Nodes {
 	/* access: RW */
 	struct reg_access_switch_mkdc_reg_ext mkdc_reg_ext;
 	/* access: RW */
+	struct reg_access_switch_mmctp_reg_ext mmctp_reg_ext;
+	/* access: RW */
 	struct reg_access_switch_mmta_reg_ext mmta_reg_ext;
 	/* access: RW */
 	struct reg_access_switch_mord_v2_ext mord_v2_ext;
@@ -2543,6 +2617,8 @@ union reg_access_switch_reg_access_switch_Nodes {
 	struct reg_access_switch_mtecr_ext mtecr_ext;
 	/* access: RW */
 	struct reg_access_switch_mtsh_reg_ext mtsh_reg_ext;
+	/* access: RW */
+	struct reg_access_switch_mtzcr_reg_ext mtzcr_reg_ext;
 	/* access: RW */
 	struct reg_access_switch_pddr_reg_ext pddr_reg_ext;
 	/* access: RW */
@@ -3144,6 +3220,13 @@ void reg_access_switch_mkdc_reg_ext_print(const struct reg_access_switch_mkdc_re
 unsigned int reg_access_switch_mkdc_reg_ext_size(void);
 #define REG_ACCESS_SWITCH_MKDC_REG_EXT_SIZE    (0x2c)
 void reg_access_switch_mkdc_reg_ext_dump(const struct reg_access_switch_mkdc_reg_ext *ptr_struct, FILE *fd);
+/* mmctp_reg_ext */
+void reg_access_switch_mmctp_reg_ext_pack(const struct reg_access_switch_mmctp_reg_ext *ptr_struct, u_int8_t *ptr_buff);
+void reg_access_switch_mmctp_reg_ext_unpack(struct reg_access_switch_mmctp_reg_ext *ptr_struct, const u_int8_t *ptr_buff);
+void reg_access_switch_mmctp_reg_ext_print(const struct reg_access_switch_mmctp_reg_ext *ptr_struct, FILE *fd, int indent_level);
+unsigned int reg_access_switch_mmctp_reg_ext_size(void);
+#define REG_ACCESS_SWITCH_MMCTP_REG_EXT_SIZE    (0x32c)
+void reg_access_switch_mmctp_reg_ext_dump(const struct reg_access_switch_mmctp_reg_ext *ptr_struct, FILE *fd);
 /* mmta_reg_ext */
 void reg_access_switch_mmta_reg_ext_pack(const struct reg_access_switch_mmta_reg_ext *ptr_struct, u_int8_t *ptr_buff);
 void reg_access_switch_mmta_reg_ext_unpack(struct reg_access_switch_mmta_reg_ext *ptr_struct, const u_int8_t *ptr_buff);
@@ -3214,6 +3297,13 @@ void reg_access_switch_mtsh_reg_ext_print(const struct reg_access_switch_mtsh_re
 unsigned int reg_access_switch_mtsh_reg_ext_size(void);
 #define REG_ACCESS_SWITCH_MTSH_REG_EXT_SIZE    (0x30)
 void reg_access_switch_mtsh_reg_ext_dump(const struct reg_access_switch_mtsh_reg_ext *ptr_struct, FILE *fd);
+/* mtzcr_reg_ext */
+void reg_access_switch_mtzcr_reg_ext_pack(const struct reg_access_switch_mtzcr_reg_ext *ptr_struct, u_int8_t *ptr_buff);
+void reg_access_switch_mtzcr_reg_ext_unpack(struct reg_access_switch_mtzcr_reg_ext *ptr_struct, const u_int8_t *ptr_buff);
+void reg_access_switch_mtzcr_reg_ext_print(const struct reg_access_switch_mtzcr_reg_ext *ptr_struct, FILE *fd, int indent_level);
+unsigned int reg_access_switch_mtzcr_reg_ext_size(void);
+#define REG_ACCESS_SWITCH_MTZCR_REG_EXT_SIZE    (0x14)
+void reg_access_switch_mtzcr_reg_ext_dump(const struct reg_access_switch_mtzcr_reg_ext *ptr_struct, FILE *fd);
 /* pddr_reg_ext */
 void reg_access_switch_pddr_reg_ext_pack(const struct reg_access_switch_pddr_reg_ext *ptr_struct, u_int8_t *ptr_buff);
 void reg_access_switch_pddr_reg_ext_unpack(struct reg_access_switch_pddr_reg_ext *ptr_struct, const u_int8_t *ptr_buff);
