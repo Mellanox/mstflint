@@ -38,7 +38,8 @@
 // Flash and TLV register access definitions
 #define FLASH_REG_ACCESS 0x9001
 #define REG_ACCESS_STRING_TLV 0x9003
-#define ICMD_MAX_CMD_SIZE 0x340 // max mailbox size
+#define ICMD_MAX_CMD_SIZE 0x340    // max mailbox size
+#define RM_DRIVER_MAX_CMD_SIZE 496 // max mailbox size
 
 // Max register size definitions
 #define REGISTER_HEADERS_SIZE 20
@@ -50,6 +51,7 @@
 #define ICMD_MAX_REG_SIZE (ICMD_MAX_CMD_SIZE - REGISTER_HEADERS_SIZE)
 #define FWCTX_MAX_REG_SIZE        16
 #define TOOLS_HCR_MAX_REG_SIZE (TOOLS_HCR_MAX_MBOX - REGISTER_HEADERS_SIZE)
+#define RM_DRIVER_MAX_REG_SIZE (RM_DRIVER_MAX_CMD_SIZE - REGISTER_HEADERS_SIZE)
 
 
 enum {

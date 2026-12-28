@@ -5854,6 +5854,10 @@ int mget_max_reg_size_ul(mfile* mf, maccess_reg_method_t reg_method)
     {
         mf->acc_reg_params.max_reg_size[reg_method] = INBAND_MAX_REG_SIZE;
     }
+    else if (mf->tp == MST_NVML)
+    {
+        mf->acc_reg_params.max_reg_size[reg_method] = RM_DRIVER_MAX_REG_SIZE;
+    }
     else if (mf->flags & MDEVS_MLNX_OS)
     {
         mf->acc_reg_params.max_reg_size[reg_method] = INBAND_MAX_REG_SIZE;
