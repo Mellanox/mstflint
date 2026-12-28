@@ -138,6 +138,113 @@ void swap_pci_address_space(mfile* mf)
     MTCR_LOG_DEBUG("mf->address_space swapped to: %x", mf->address_space);
 }
 
+void pciconf_log_syndrome(mfile* mf, unsigned int offset, u_int32_t ctrl, u_int8_t syndrome_code)
+{
+    // ADDRESS_OUT_OF_RANGE is the normal signal to switch space. Any other code is unexpected, and the access still
+    // counts as done.
+    if (syndrome_code == ADDRESS_OUT_OF_RANGE)
+    {
+        MTCR_LOG_DEBUG(
+          "syndrome at offset 0x%x in address_space 0x%x: syndrome_code 0x%x (ADDRESS_OUT_OF_RANGE), ctrl 0x%08x",
+          offset, mf->address_space, syndrome_code, ctrl);
+    }
+    else
+    {
+        MTCR_LOG_WARNING("unexpected syndrome at offset 0x%x in address_space 0x%x: syndrome_code 0x%x, ctrl 0x%08x",
+                         offset, mf->address_space, syndrome_code, ctrl);
+    }
+}
+
+// Switches to the other of the CORE and PCI spaces after offset was rejected.
+// Returns -1 with errno set if the current space has no other space to switch to.
+static int pciconf_switch_space(mfile* mf, unsigned int offset)
+{
+    int space = mf->address_space;
+
+    swap_pci_address_space(mf);
+    if (mf->address_space == space)
+    {
+        MTCR_LOG_ERROR("offset 0x%x is out of range in address_space 0x%x, which has no other space to switch to",
+                       offset, space);
+        errno = EFAULT;
+        return -1;
+    }
+    MTCR_LOG_DEBUG("offset 0x%x is out of range in address_space 0x%x, switched to 0x%x", offset, space,
+                   mf->address_space);
+    return 0;
+}
+
+// Neither space accepts offset. Restores the space the access started in.
+static void pciconf_rejected_by_both(mfile* mf, unsigned int offset, int space)
+{
+    MTCR_LOG_ERROR("offset 0x%x is out of range in both address spaces", offset);
+    mf->address_space = space;
+    errno = EFAULT;
+}
+
+int pciconf_rw4_any_space(mfile* mf, unsigned int offset, u_int32_t* data, int rw)
+{
+    u_int8_t syndrome_code = 0;
+    int space = mf->address_space;
+    int rc = mtcr_pciconf_send_pci_cmd_int(mf, space, offset, data, rw, &syndrome_code);
+    if (!rc && syndrome_code == ADDRESS_OUT_OF_RANGE)
+    {
+        if (pciconf_switch_space(mf, offset))
+        {
+            return -1;
+        }
+        rc = mtcr_pciconf_send_pci_cmd_int(mf, mf->address_space, offset, data, rw, &syndrome_code);
+        if (!rc && syndrome_code == ADDRESS_OUT_OF_RANGE)
+        {
+            pciconf_rejected_by_both(mf, offset, space);
+            return -1;
+        }
+    }
+    if (rc)
+    {
+        MTCR_LOG_ERROR("access to offset 0x%x in address_space 0x%x failed, rc %d", offset, mf->address_space, rc);
+        return -1;
+    }
+    return 4;
+}
+
+int block_op_pciconf_any_space(mfile* mf, unsigned int offset, u_int32_t* data, int length, int rw)
+{
+    int done = 0;
+    int switched = 0;
+    int space = mf->address_space;
+
+    while (done < length)
+    {
+        int out_of_range = 0;
+        int bytes = block_op_pciconf(mf, offset + done, data + (done >> 2), length - done, rw, &out_of_range);
+        if (bytes < 0)
+        {
+            return done ? done : bytes;
+        }
+        done += bytes;
+        // The block ended, or stopped on an access error: nothing to switch for
+        if (!out_of_range)
+        {
+            break;
+        }
+        // The current space rejected the dword at offset + done. If that came right after a switch, both spaces did.
+        int rejected_by_both = switched && bytes == 0;
+        if (rejected_by_both)
+        {
+            pciconf_rejected_by_both(mf, offset + done, space);
+            break;
+        }
+        int rc = pciconf_switch_space(mf, offset + done);
+        if (rc)
+        {
+            break;
+        }
+        switched = 1;
+    }
+    return done;
+}
+
 const char* m_err2str(MError status)
 {
     switch (status) {
