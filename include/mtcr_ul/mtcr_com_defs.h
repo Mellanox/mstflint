@@ -478,6 +478,8 @@ typedef struct icmd_params_t
     int took_semaphore;
     int ctrl_addr;
     int cmd_addr;
+    int mailbox_addr_resolved;
+    u_int32_t cmd_ptr_addr;
     int cmd_ptr_bitlen;
     int version_addr;
     int version_bit_offset;

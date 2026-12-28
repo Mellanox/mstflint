@@ -674,6 +674,41 @@ static int check_msg_size(mfile* mf, int write_data_size, int read_data_size)
     return ME_OK;
 }
 
+static int icmd_resolve_mailbox_addr(mfile* mf)
+{
+    if (mf->icmd.mailbox_addr_resolved)
+    {
+        return ME_OK;
+    }
+
+    int icmd_ver = get_version(mf, mf->icmd.version_addr);
+    if (icmd_ver == ME_ICMD_STATUS_CR_FAIL)
+    {
+        MTCR_LOG_ERROR("unable to read ICMD version");
+        return ME_ICMD_STATUS_CR_FAIL;
+    }
+    if (icmd_ver != 1)
+    {
+        MTCR_LOG_ERROR("ICMD version %d unsupported", icmd_ver);
+        return ME_ICMD_UNSUPPORTED_ICMD_VERSION;
+    }
+
+    u_int32_t reg = 0x0;
+    if (MREAD4(mf, mf->icmd.cmd_ptr_addr, &reg))
+    {
+        MTCR_LOG_ERROR("unable to read cmd_ptr_addr 0x%x", mf->icmd.cmd_ptr_addr);
+        return ME_ICMD_STATUS_CR_FAIL;
+    }
+    mf->icmd.cmd_addr = EXTRACT(reg, CMD_PTR_BITOFF, mf->icmd.cmd_ptr_bitlen);
+    mf->icmd.ctrl_addr = mf->icmd.cmd_addr + CTRL_OFFSET;
+    mf->icmd.syndrome_addr = mf->icmd.cmd_addr + SYNDROME_OFFSET;
+    MTCR_LOG_DEBUG("iCMD command addr: 0x%x", mf->icmd.cmd_addr);
+    MTCR_LOG_DEBUG("iCMD ctrl addr: 0x%x", mf->icmd.ctrl_addr);
+    MTCR_LOG_DEBUG("iCMD syndrom addr: 0x%x", mf->icmd.syndrome_addr);
+    mf->icmd.mailbox_addr_resolved = 1;
+    return ME_OK;
+}
+
 static int icmd_send_command_com(mfile* mf, IN int opcode, INOUT void* data, IN int write_data_size, IN int read_data_size, IN int skip_write, IN int enhanced)
 {
     int ret;
@@ -687,6 +722,8 @@ static int icmd_send_command_com(mfile* mf, IN int opcode, INOUT void* data, IN 
     CHECK_RC(ret);
 
     ret = icmd_is_cmd_ifc_ready(mf, enhanced);
+    CHECK_RC(ret);
+    ret = icmd_resolve_mailbox_addr(mf);
     CHECK_RC(ret);
     if (!enhanced)
     {
@@ -817,10 +854,6 @@ int icmd_send_command_enhanced(mfile* mf, IN int opcode, INOUT void* data, IN in
 
 static int icmd_init_cr(mfile* mf)
 {
-    int icmd_ver;
-    u_int32_t hcr_address;
-    u_int32_t cmd_ptr_addr;
-    u_int32_t reg = 0x0;
     u_int32_t hw_id = 0x0;
     mf->icmd.syndrome = 0;
 
@@ -848,9 +881,8 @@ static int icmd_init_cr(mfile* mf)
         MTCR_LOG_DEBUG("icmd: device id 0x%x not in property catalog.", did);
         return ME_ICMD_NOT_SUPPORTED;
     }
-    cmd_ptr_addr = get_property_as_uint(did, PROP_CMD_PTR_ADDRESS);
-    /* hcr_address is the "version address" */
-    hcr_address = get_property_as_uint(did, PROP_VERSION_ADDRESS);
+    mf->icmd.cmd_ptr_addr = get_property_as_uint(did, PROP_CMD_PTR_ADDRESS);
+    mf->icmd.version_addr = get_property_as_uint(did, PROP_VERSION_ADDRESS);
     mf->icmd.cmd_ptr_bitlen = get_property_as_int(did, PROP_CMD_PTR_BITLEN);
     mf->icmd.version_bit_offset = get_property_as_int(did, PROP_VERSION_BIT_OFFSET);
     mf->icmd.version_bitlen = get_property_as_int(did, PROP_VERSION_BITLEN);
@@ -858,29 +890,8 @@ static int icmd_init_cr(mfile* mf)
     mf->icmd.static_cfg_not_done_addr = get_property_as_int(did, PROP_STATIC_CFG_NOT_DONE_ADDRESS);
     mf->icmd.static_cfg_not_done_offs = get_property_as_int(did, PROP_STATIC_CFG_NOT_DONE_OFFSET);
     mf->icmd.max_cmd_size = ICMD_MAX_CMD_SIZE;
-    icmd_ver = get_version(mf, hcr_address);
-    /* get command and control addresses */
-    switch (icmd_ver)
-    {
-        case 1:
-            if (MREAD4(mf, cmd_ptr_addr, &reg))
-            {
-                return ME_ICMD_STATUS_CR_FAIL;
-            }
-
-            mf->icmd.cmd_addr = EXTRACT(reg, CMD_PTR_BITOFF, mf->icmd.cmd_ptr_bitlen);
-            mf->icmd.ctrl_addr = mf->icmd.cmd_addr + CTRL_OFFSET;
-            mf->icmd.syndrome_addr = mf->icmd.cmd_addr + SYNDROME_OFFSET;
-            MTCR_LOG_DEBUG("iCMD syndrom addr: 0x%x", mf->icmd.syndrome_addr);
-            break;
-
-        case ME_ICMD_STATUS_CR_FAIL:
-            return ME_ICMD_STATUS_CR_FAIL;
-
-        default:
-            return ME_ICMD_UNSUPPORTED_ICMD_VERSION;
-    }
-        /* if IB check if we support locking via MAD */
+    mf->icmd.mailbox_addr_resolved = 0;
+    /* if IB check if we support locking via MAD */
 #ifndef __FreeBSD__
     if (mget_mdevs_flags(mf, &dev_type))
     {
@@ -933,6 +944,7 @@ static int icmd_init_vcr(mfile* mf)
     mf->icmd.ctrl_addr = VCR_CTRL_ADDR;
     mf->icmd.semaphore_addr = VCR_SEMAPHORE62;
     mf->icmd.syndrome_addr = VCR_SYNDROME_OFFSET;
+    mf->icmd.mailbox_addr_resolved = 1;
     mf->icmd.syndrome = 0;
     MTCR_LOG_DEBUG("Getting VCR_CMD_SIZE_ADDR");
 
