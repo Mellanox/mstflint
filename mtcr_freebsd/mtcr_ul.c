@@ -573,10 +573,11 @@ static int _vendor_specific_sem(mfile* mf, int state)
     return 0;
 }
 
-static int _wait_on_flag(mfile* mf, u_int8_t expected_val)
+/* addr_reg, when given, receives the ADDR register read that ended the wait, whose syndrome bit is already valid. */
+static int _wait_on_flag(mfile* mf, u_int8_t expected_val, uint32_t* addr_reg)
 {
     int retries = 0;
-    uint32_t flag;
+    uint32_t reg = 0;
 
     do
     {
@@ -585,37 +586,20 @@ static int _wait_on_flag(mfile* mf, u_int8_t expected_val)
             return -1;
         }
 
-        READ4_PCI(mf, &flag, mf->vsec_addr + PCI_ADDR_OFFSET, "read flag", return -1);
+        READ4_PCI(mf, &reg, mf->vsec_addr + PCI_ADDR_OFFSET, "read flag", return -1);
 
-        flag = EXTRACT(flag, PCI_FLAG_BIT_OFFS, 1);
         retries++;
         if ((retries & 0xf) == 0)
         {
             /* dont sleep always */
             /* usleep_range(1,5); */
         }
-    } while (flag != expected_val);
-    return 0;
-}
-
-int get_syndrome_code(mfile* mf, u_int8_t* syndrome_code)
-{
-    /* in case syndrome is set, if syndrome_code is 0x3 (address_out_of_range), we need to swap from CORE address_space */
-    /* to PCI address_space. */
-
-    u_int32_t syndrome = 0;
-
-    *syndrome_code = 0;
-    READ4_PCI(mf, &syndrome, mf->vsec_addr + PCI_ADDR_OFFSET, "read domain", return ME_PCI_READ_ERROR);
-
-    syndrome = EXTRACT(syndrome, PCI_SYNDROME_BIT_OFFSET, PCI_SYNDROME_BIT_LEN);
-    if (syndrome)
+    } while (EXTRACT(reg, PCI_FLAG_BIT_OFFS, 1) != expected_val);
+    if (addr_reg)
     {
-        u_int32_t syndrome_code_dword = 0;
-        READ4_PCI(mf, &syndrome_code_dword, mf->vsec_addr + PCI_CTRL_OFFSET, "read domain", return ME_PCI_READ_ERROR);
-        *syndrome_code = EXTRACT(syndrome_code_dword, PCI_SYNDROME_CODE_BIT_OFFSET, PCI_SYNDROME_CODE_BIT_LEN);
+        *addr_reg = reg;
     }
-    return ME_OK;
+    return 0;
 }
 
 static int _set_addr_space(mfile* mf, u_int16_t space)
@@ -645,10 +629,18 @@ static int _set_addr_space(mfile* mf, u_int16_t space)
     return 0;
 }
 
-static int _pciconf_rw(mfile* mf, unsigned int offset, uint32_t* data, int rw)
+/* syndrome_code, when given, gets this access's syndrome_code, 0 if none or on a device without the PCI spaces.
+ * Read before the caller releases the VSC semaphore, so no other access can clear it first. */
+static int _pciconf_rw(mfile* mf, unsigned int offset, uint32_t* data, int rw, u_int8_t* syndrome_code)
 {
     int ret = 0;
     uint32_t address = offset;
+    uint32_t addr_reg = 0;
+
+    if (syndrome_code)
+    {
+        *syndrome_code = 0;
+    }
 
     /* last 2 bits must be zero as we only allow 30 bits addresses */
     if (EXTRACT(address, 30, 2))
@@ -664,14 +656,14 @@ static int _pciconf_rw(mfile* mf, unsigned int offset, uint32_t* data, int rw)
         /* write address */
         WRITE4_PCI(mf, address, mf->vsec_addr + PCI_ADDR_OFFSET, "write offset", return -1);
         /* wait on flag */
-        ret = _wait_on_flag(mf, 0);
+        ret = _wait_on_flag(mf, 0, &addr_reg);
     }
     else
     {
         /* write address */
         WRITE4_PCI(mf, address, mf->vsec_addr + PCI_ADDR_OFFSET, "write offset", return -1);
         /* wait on flag */
-        ret = _wait_on_flag(mf, 1);
+        ret = _wait_on_flag(mf, 1, &addr_reg);
         if (ret == -1)
         {
             /* printf("MTCR: _pciconf_rw: _wait_on_falg failed !\n"); */
@@ -679,10 +671,24 @@ static int _pciconf_rw(mfile* mf, unsigned int offset, uint32_t* data, int rw)
         /* read data */
         READ4_PCI(mf, data, mf->vsec_addr + PCI_DATA_OFFSET, "read value", return -1);
     }
+
+    int has_syndrome = VSEC_PXIR_SUPPORT(mf) && EXTRACT(addr_reg, PCI_SYNDROME_BIT_OFFSET, PCI_SYNDROME_BIT_LEN);
+    if (syndrome_code && has_syndrome)
+    {
+        u_int32_t ctrl = 0;
+        READ4_PCI(mf, &ctrl, mf->vsec_addr + PCI_CTRL_OFFSET, "read syndrome code", return -1);
+        *syndrome_code = EXTRACT(ctrl, PCI_SYNDROME_CODE_BIT_OFFSET, PCI_SYNDROME_CODE_BIT_LEN);
+        pciconf_log_syndrome(mf, offset, ctrl, *syndrome_code);
+    }
     return ret;
 }
 
-static int _send_pci_cmd_int(mfile* mf, int space, unsigned int offset, uint32_t* data, int rw)
+int mtcr_pciconf_send_pci_cmd_int(mfile* mf,
+                                  int space,
+                                  unsigned int offset,
+                                  u_int32_t* data,
+                                  int rw,
+                                  u_int8_t* syndrome_code)
 {
     int ret = 0;
 
@@ -701,20 +707,21 @@ static int _send_pci_cmd_int(mfile* mf, int space, unsigned int offset, uint32_t
         goto cleanup;
     }
     /* read/write the data */
-    ret = _pciconf_rw(mf, offset, data, rw);
+    ret = _pciconf_rw(mf, offset, data, rw, syndrome_code);
 cleanup:
     /* clear semaphore */
     _vendor_specific_sem(mf, 0);
     return ret;
 }
 
-static int _block_op(mfile* mf, int space, unsigned int offset, int size, uint32_t* data, int rw)
+int block_op_pciconf(mfile* mf, unsigned int offset, u_int32_t* data, int length, int rw, int* out_of_range)
 {
     int i;
     int ret = 0;
-    int wrote_or_read = size;
+    int wrote_or_read = length;
 
-    if (size % 4)
+    *out_of_range = 0;
+    if (length % 4)
     {
         return -1;
     }
@@ -725,17 +732,25 @@ static int _block_op(mfile* mf, int space, unsigned int offset, int size, uint32
         return -1;
     }
     /* set address space */
-    ret = _set_addr_space(mf, space);
+    ret = _set_addr_space(mf, mf->address_space);
     if (ret)
     {
         wrote_or_read = -1;
         goto cleanup;
     }
 
-    for (i = 0; i < size; i += 4)
+    for (i = 0; i < length; i += 4)
     {
-        if (_pciconf_rw(mf, offset + i, &(data[(i >> 2)]), rw))
+        u_int8_t syndrome_code = 0;
+        ret = _pciconf_rw(mf, offset + i, &(data[(i >> 2)]), rw, &syndrome_code);
+        if (ret)
         {
+            wrote_or_read = i;
+            goto cleanup;
+        }
+        if (syndrome_code == ADDRESS_OUT_OF_RANGE)
+        {
+            *out_of_range = 1;
             wrote_or_read = i;
             goto cleanup;
         }
@@ -748,212 +763,22 @@ cleanup:
 
 static int mwrite4_new(mfile* mf, unsigned int offset, uint32_t data)
 {
-    int rc;
-
-    rc = _send_pci_cmd_int(mf, mf->address_space, offset, &data, WRITE_OP);
-
-    if (rc)
-    { /* OPERATIONAL error */
-        return -1;
-    }
-
-    /* Support PCI space */
-    if (VSEC_PXIR_SUPPORT(mf))
-    {
-        u_int8_t syndrome_code = 0;
-        if (get_syndrome_code(mf, &syndrome_code) == ME_PCI_READ_ERROR)
-        { /* OPERATIONAL failure before retry */
-            /* printf("Reading syndrome failed, aborting\n"); */
-            return -1;
-        }
-        else if (syndrome_code == ADDRESS_OUT_OF_RANGE)
-        { /* LOGICAL failure */
-            /* printf( */
-            /*   "mwrite4_new: mtcr_pciconf_send_pci_cmd_int failed (syndrome is set and syndrome_code is ADDRESS_OUT_OF_RANGE) when trying to access address_space: 0x%x at offset: 0x%x\n", */
-            /*   mf->address_space, offset); */
-
-            swap_pci_address_space(mf);
-            rc = _send_pci_cmd_int(mf, mf->address_space, offset, &data, WRITE_OP);
-
-            if (rc)
-            { /* OPERATIONAL failure after retry */
-                /* printf( */
-                /*   "mwrite4_new: mtcr_pciconf_send_pci_cmd_int failed (OPERATIONAL error), after retry, when trying to access address_space: 0x%x at offset: 0x%x\n", */
-                /*   mf->address_space, offset); */
-                return -1;
-            }
-            if (get_syndrome_code(mf, &syndrome_code) == ME_PCI_READ_ERROR)
-            { /* OPERATIONAL failure after retry */
-                /* printf("Reading syndrome failed, aborting\n"); */
-                return -1;
-            }
-            else if (syndrome_code == ADDRESS_OUT_OF_RANGE)
-            { /* LOGICAL failure after retry */
-                /* printf( */
-                /*   "mwrite4_new: mtcr_pciconf_send_pci_cmd_int failed (syndrome is set and syndrome_code is ADDRESS_OUT_OF_RANGE), after retry, when trying to access address_space: 0x%x at offset:
-                 * 0x%x\n", */
-                /*   mf->address_space, offset); */
-                return -1;
-            }
-            else
-            { /* LOGICAL and OPERATIONAL success after retry */
-                /* printf( */
-                /*   "mwrite4_new: mtcr_pciconf_send_pci_cmd_int, after retry, successfully accessed address_space: 0x%x at offset: 0x%x\n", */
-                /*   mf->address_space, offset); */
-                return 4;
-            }
-        }
-        else
-        { /* OPERATIONAL and LOGICAL success */
-            return 4;
-        }
-    }
-
-    return 4; /* OPERATIONAL and LOGICAL success (PCI VSC address_spaces not supported) */
+    return pciconf_rw4_any_space(mf, offset, &data, WRITE_OP);
 }
 
 static int mread4_new(mfile* mf, unsigned int offset, uint32_t* data)
 {
-    int rc;
-
-    rc = _send_pci_cmd_int(mf, mf->address_space, offset, data, READ_OP);
-
-    if (rc)
-    { /* OPERATIONAL error */
-        return -1;
-    }
-
-    /* Support PCI space */
-    if (VSEC_PXIR_SUPPORT(mf))
-    {
-        u_int8_t syndrome_code = 0;
-        if (get_syndrome_code(mf, &syndrome_code) == ME_PCI_READ_ERROR)
-        { /* OPERATIONAL failure before retry */
-            /* printf("Reading syndrome failed, aborting\n"); */
-            return -1;
-        }
-        else if (syndrome_code == ADDRESS_OUT_OF_RANGE)
-        { /* LOGICAL failure */
-            /* printf( */
-            /*   "mread4_new: mtcr_pciconf_send_pci_cmd_int failed (syndrome is set and syndrome_code is ADDRESS_OUT_OF_RANGE) when trying to access address_space: 0x%x at offset: 0x%x\n", */
-            /*   mf->address_space, offset); */
-
-            swap_pci_address_space(mf);
-            rc = _send_pci_cmd_int(mf, mf->address_space, offset, data, READ_OP);
-
-            if (rc)
-            { /* OPERATIONAL failure after retry */
-                /* printf( */
-                /*   "mread4_new: mtcr_pciconf_send_pci_cmd_int failed (OPERATIONAL error), after retry, when trying to access address_space: 0x%x at offset: 0x%x\n", */
-                /*   mf->address_space, offset); */
-                return -1;
-            }
-            if (get_syndrome_code(mf, &syndrome_code) == ME_PCI_READ_ERROR)
-            { /* OPERATIONAL failure after retry */
-                /* printf("Reading syndrome failed, aborting\n"); */
-                return -1;
-            }
-            else if (syndrome_code == ADDRESS_OUT_OF_RANGE)
-            { /* LOGICAL failure after retry */
-                /* printf( */
-                /*   "mread4_new: mtcr_pciconf_send_pci_cmd_int failed (syndrome is set and syndrome_code is ADDRESS_OUT_OF_RANGE), after retry, when trying to access address_space: 0x%x at offset:
-                 * 0x%x\n", */
-                /*   mf->address_space, offset); */
-                return -1;
-            }
-            else
-            { /* LOGICAL and OPERATIONAL success after retry */
-                /* printf( */
-                /*   "mread4_new: mtcr_pciconf_send_pci_cmd_int, after retry, successfully accessed address_space: 0x%x at offset: 0x%x\n", */
-                /*   mf->address_space, offset); */
-                return 4;
-            }
-        }
-        else
-        { /* OPERATIONAL and LOGICAL success */
-            return 4;
-        }
-    }
-
-    return 4; /* OPERATIONAL and LOGICAL success (PCI VSC address_spaces not supported) */
+    return pciconf_rw4_any_space(mf, offset, data, READ_OP);
 }
 
 static int mwrite4_block_new(mfile* mf, unsigned int offset, int size, uint32_t* data)
 {
-    int bytes_written = _block_op(mf, mf->address_space, offset, size, data, WRITE_OP);
-
-    /* Support PCI space */
-    if (VSEC_PXIR_SUPPORT(mf))
-    {
-        u_int8_t syndrome_code = 0;
-        if (get_syndrome_code(mf, &syndrome_code) == ME_PCI_READ_ERROR)
-        { /* OPERATIONAL failure before retry */
-            /* printf("Reading syndrome failed. bytes_written: 0x%x\n", bytes_written); */
-        }
-        else if (syndrome_code == ADDRESS_OUT_OF_RANGE)
-        { /* LOGICAL failure */
-            /* printf( */
-            /*   "mwrite4_block_new: block_op_pciconf failed (syndrome is set and syndrome_code is ADDRESS_OUT_OF_RANGE) when trying to access address_space: 0x%x at offset: 0x%x. bytes_written:
-             * 0x%x\n", */
-            /*   mf->address_space, offset, bytes_written); */
-
-            swap_pci_address_space(mf);
-            bytes_written = _block_op(mf, mf->address_space, offset, size, data, WRITE_OP);
-
-            if (get_syndrome_code(mf, &syndrome_code) == ME_PCI_READ_ERROR)
-            { /* OPERATIONAL failure after retry */
-                /* printf("Reading syndrome failed. bytes_written: 0x%x\n", bytes_written); */
-            }
-            else if (syndrome_code == ADDRESS_OUT_OF_RANGE)
-            { /* LOGICAL failure after retry */
-                /* printf( */
-                /*   "mwrite4_block_new: block_op_pciconf failed (syndrome is set and syndrome_code is ADDRESS_OUT_OF_RANGE) after retry. when trying to access address_space: 0x%x at offset: 0x%x.
-                 * bytes_written: 0x%x\n", */
-                /*   mf->address_space, offset, bytes_written); */
-            }
-        }
-    }
-
-    return bytes_written;
+    return block_op_pciconf_any_space(mf, offset, data, size, WRITE_OP);
 }
 
 static int mread4_block_new(mfile* mf, unsigned int offset, int size, uint32_t* data)
 {
-    int bytes_read = _block_op(mf, mf->address_space, offset, size, data, READ_OP);
-
-    /* Support PCI space */
-    if (VSEC_PXIR_SUPPORT(mf))
-    {
-        u_int8_t syndrome_code = 0;
-        if (get_syndrome_code(mf, &syndrome_code) == ME_PCI_READ_ERROR)
-        { /* OPERATIONAL failure before retry */
-            /* printf("Reading syndrome failed. bytes_read: 0x%x\n", bytes_read); */
-        }
-        else if (syndrome_code == ADDRESS_OUT_OF_RANGE)
-        { /* LOGICAL failure */
-            /* printf( */
-            /*   "mread4_block_new: block_op_pciconf failed (syndrome is set and syndrome_code is ADDRESS_OUT_OF_RANGE) when trying to access address_space: 0x%x at offset: 0x%x. bytes_read: 0x%x\n",
-             */
-            /*   mf->address_space, offset, bytes_read); */
-
-            swap_pci_address_space(mf);
-            bytes_read = _block_op(mf, mf->address_space, offset, size, data, READ_OP);
-
-            if (get_syndrome_code(mf, &syndrome_code) == ME_PCI_READ_ERROR)
-            { /* OPERATIONAL failure after retry */
-                /* printf("Reading syndrome failed. bytes_read: 0x%x\n", bytes_read); */
-            }
-            else if (syndrome_code == ADDRESS_OUT_OF_RANGE)
-            { /* LOGICAL failure after retry */
-                /* printf( */
-                /*   "mread4_block_new: block_op_pciconf failed (syndrome is set and syndrome_code is ADDRESS_OUT_OF_RANGE) after retry. when trying to access address_space: 0x%x at offset: 0x%x.
-                 * bytes_read: 0x%x\n", */
-                /*   mf->address_space, offset, bytes_read); */
-            }
-        }
-    }
-
-    return bytes_read;
+    return block_op_pciconf_any_space(mf, offset, data, size, READ_OP);
 }
 
 static int vsec_spaces_supported(mfile* mf)
