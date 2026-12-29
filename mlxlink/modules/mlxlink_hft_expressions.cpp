@@ -351,7 +351,7 @@ unique_ptr<FieldNode> Expression::_parseField()
     const size_t regIndex = regEntry->second.first;
 
     // An exact path, so a field in a union is always read from the branch the config names
-    const auto field = regEntry->second.second->getChildByPath(fieldName);
+    const mlxreg::MlxRegLib::LayoutItemRef field = regEntry->second.second->child_by_path(fieldName);
     if (!field)
     {
         _throwParserError("field '" + fieldName + "' not found, fields are given by their full path", &fieldToken);
@@ -368,26 +368,29 @@ unique_ptr<FieldNode> Expression::_parseField()
     return unique_ptr<FieldNode>(new FieldNode(fieldToken.text, isPrev, isSigned, field, regIndex));
 }
 
-// A configured field must lie within the register that is read into the sample buffer. Checks that each array
-// index on the field's path, times its element size, stays within the register, computed in 64 bits so an index that
-// wraps the parser's 32-bit offset is caught, and that the field ends within the register.
-bool Expression::_fitsInRegister(mlxreg::MlxRegLib::AdbInstance* field, mlxreg::MlxRegLib::AdbInstance* regRoot)
+// A path lookup takes any index on a dynamic array, since a layout has no buffer to bound it, so a configured field
+// can lie past the register that is read into the sample buffer. Checks that each array index on the field's path,
+// times its element size, stays within the register, computed in 64 bits so an index that wraps the parser's 32-bit
+// offset is caught, and that the field ends within the register.
+bool Expression::_fitsInRegister(const mlxreg::MlxRegLib::LayoutItemRef& field, mlxreg::MlxRegLib::AdbInstance* regRoot)
 {
     const u_int64_t regSize = regRoot->get_size();
-    for (mlxreg::MlxRegLib::AdbInstance* level = field; level && level != regRoot; level = level->parent)
+    for (mlxreg::MlxRegLib::LayoutItemRef level = field; level && level.get_item() != regRoot; level = level.parent())
     {
-        if (level->fieldDesc && level->fieldDesc->isArray() && (u_int64_t)level->arrIdx * level->get_size() >= regSize)
+        if (level->fieldDesc && level->fieldDesc->isArray() && (u_int64_t)level.arrIdx() * level->get_size() >= regSize)
         {
             return false;
         }
     }
-    const u_int64_t regOffset = regRoot->offset;
-    return (u_int64_t)field->offset >= regOffset && (u_int64_t)field->offset - regOffset + field->get_size() <= regSize;
+    const u_int64_t regOffset = mlxreg::MlxRegLib::LayoutItemRef(regRoot).get_offset();
+    return (u_int64_t)field.get_offset() >= regOffset &&
+           (u_int64_t)field.get_offset() - regOffset + field->get_size() <= regSize;
 }
 
 /*************************************************************/
 /* LEXER AND PARSER ERROR HANDLING */
 /*************************************************************/
+
 void Expression::_throwError(const string& reason, size_t position) const
 {
     throw HftConfigError("Error parsing expression: " + reason, "", nullptr, (int)position);
@@ -456,9 +459,9 @@ int64_t UnaryNode::evaluate(const HftSlot* slot, const HftSlot* prevSlot) const
 FieldNode::FieldNode(const string& field,
                      bool isPrev,
                      bool isSigned,
-                     mlxreg::MlxRegLib::AdbInstance* adbInstance,
+                     const mlxreg::MlxRegLib::LayoutItemRef& fieldRef,
                      size_t regIndex) :
-    _field(field), _isPrev(isPrev), _isSigned(isSigned), _adbInstance(adbInstance), _regIndex(regIndex)
+    _field(field), _isPrev(isPrev), _isSigned(isSigned), _fieldRef(fieldRef), _regIndex(regIndex)
 {
 }
 
@@ -475,15 +478,15 @@ int64_t FieldNode::evaluate(const HftSlot* slot, const HftSlot* prevSlot) const
     {
         throw ExpressionEvaluationError("the register of " + _field + " was not read in this sample");
     }
-    if ((u_int64_t)_adbInstance->offset + _adbInstance->get_size() > (u_int64_t)reg.data.size() * 32)
+    if ((u_int64_t)_fieldRef.get_offset() + _fieldRef->get_size() > (u_int64_t)reg.data.size() * 32)
     {
         throw ExpressionEvaluationError(_field + " lies outside the register read in this sample");
     }
-    u_int64_t value = _adbInstance->popBuf((u_int8_t*)reg.data.data());
+    u_int64_t value = _fieldRef.popBuf((const u_int8_t*)reg.data.data());
     if (_isSigned)
     {
         // extend sign bit to fill int64_t
-        const auto width = _adbInstance->get_size();
+        const auto width = _fieldRef->get_size();
         if (width > 0 && width < 64)
         {
             // Flipping the sign bit and subtracting it extends the sign without shifting into the sign bit
