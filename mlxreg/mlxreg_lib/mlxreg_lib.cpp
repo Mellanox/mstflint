@@ -110,7 +110,7 @@ void _MlxRegLib_abstract<dynamic>::init(mfile* mf, string extAdbFile, bool isExt
         // printf("getLastError() = %s \n", _adb->getLastError().c_str());
         throw MlxRegException("No supported access registers found");
     }
-    _regAccessUnionNode = _regAccessRootNode->getChildByPath(unionNode);
+    _regAccessUnionNode = _regAccessRootNode->child_by_path(unionNode);
     if (!_regAccessUnionNode)
     {
         throw MlxRegException("No supported access registers found");
@@ -223,7 +223,7 @@ typename _MlxRegLib_abstract<dynamic>::AdbInstance* _MlxRegLib_abstract<dynamic>
         throw MlxRegException("Can't find access register name: %s", name.c_str());
     }
 
-    auto found_node = _regAccessUnionNode->getUnionSelectedNodeName(name);
+    auto found_node = _regAccessUnionNode.union_selected(name);
     auto layout = _adb->createLayout(found_node->nodeDesc->name);
     _layoutCache[name] = layout;
     return layout;
@@ -237,7 +237,7 @@ typename _MlxRegLib_abstract<dynamic>::AdbInstance* _MlxRegLib_abstract<dynamic>
 {
     try
     {
-        auto found_node = _regAccessUnionNode->getUnionSelectedNodeName(id);
+        auto found_node = _regAccessUnionNode.union_selected(id);
         string name = found_node->nodeDesc->name;
         auto cacheIt = _layoutCache.find(name);
         if (cacheIt != _layoutCache.end())
@@ -405,7 +405,7 @@ string _MlxRegLib_abstract<dynamic>::getLastErrMsg()
 template<bool dynamic>
 bool _MlxRegLib_abstract<dynamic>::isRegSizeSupported(string regName)
 {
-    AdbInstance* adbNode = _regAccessUnionNode->getUnionSelectedNodeName(regName);
+    LayoutItemRef adbNode = _regAccessUnionNode.union_selected(regName);
     return (((adbNode->get_size() >> 3) <= (u_int32_t)mget_max_reg_size(_mf, MACCESS_REG_METHOD_SET)) ||
             ((adbNode->get_size() >> 3) <= (u_int32_t)mget_max_reg_size(_mf, MACCESS_REG_METHOD_GET)));
 }

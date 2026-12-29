@@ -1137,7 +1137,7 @@ template<bool dynamic>
 bool MlxRegUi::MlxRegUiImpl<dynamic>::SentField::on_traverse(const string& calculated_path,
                                                              uint64_t calculated_offset,
                                                              uint64_t calculated_value,
-                                                             AdbInstance* instance,
+                                                             const LayoutItemRef& instance,
                                                              void* context)
 {
     (void)calculated_offset;
@@ -1171,7 +1171,7 @@ template<bool dynamic>
 bool MlxRegUi::MlxRegUiImpl<dynamic>::QueryField::on_traverse(const string& calculated_path,
                                                               uint64_t calculated_offset,
                                                               uint64_t calculated_value,
-                                                              AdbInstance* instance,
+                                                              const LayoutItemRef& instance,
                                                               void* context)
 {
     (void)calculated_value;
@@ -1196,7 +1196,7 @@ bool MlxRegUi::MlxRegUiImpl<dynamic>::QueryField::on_traverse(const string& calc
     }
 
     // Extract description for advanced output
-    field.description = instance->getInstanceAttr("descr");
+    field.description = instance.getInstanceAttr("descr");
 
     // Determine parameter type based on access attribute
     if (field.access.find("INDEX") != std::string::npos)

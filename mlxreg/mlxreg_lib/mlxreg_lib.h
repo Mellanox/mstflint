@@ -60,6 +60,7 @@ public:
     // Type aliases based on dynamic template parameter
     using Adb = _Adb_impl<dynamic, uint32_t>;
     using AdbInstance = _AdbInstance_impl<dynamic, uint32_t>;
+    using LayoutItemRef = typename AdbInstance::Ref;
 
     virtual ~_MlxRegLib_abstract(); // Dto'r
     /* * * * * * * * * * * * * *
@@ -110,7 +111,7 @@ protected:
     static const int SLEEP_INTERVAL;
     Adb* _adb{nullptr};
     AdbInstance* _regAccessRootNode{nullptr};
-    AdbInstance* _regAccessUnionNode;
+    LayoutItemRef _regAccessUnionNode;
     std::map<string, u_int64_t> _regAccessMap;
     AdbInstance* _currentNode{nullptr};
     std::map<string, AdbInstance*> _layoutCache;
