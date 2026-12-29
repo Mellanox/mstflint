@@ -104,6 +104,7 @@ extern "C"
     u_int64_t db_field_value(adb_field_t* field, u_int8_t buf[]);
     void db_field_set_value(adb_field_t* field, u_int8_t buf[], u_int64_t value);
     int db_field_enum(adb_field_t* field, u_int64_t value, char enum_str[]);
+    int db_field_is_reserved(adb_field_t* field);
 
     // For debug only
     void db_print_nodes(adb_db_t* db);
