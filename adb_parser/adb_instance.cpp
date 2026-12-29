@@ -1607,7 +1607,7 @@ bool _AdbInstance_impl<e, O>::isConditionValid(map<string, string>* valuesMap)
  * Function: _AdbInstance_impl::getLeafFields
  **/
 template<bool e, typename O>
-vector<_AdbInstance_impl<e, O>*> _AdbInstance_impl<e, O>::getLeafFields(bool extendenName)
+vector<_AdbInstance_impl<e, O>*> _AdbInstance_impl<e, O>::getLeafFields()
 {
     vector<_AdbInstance_impl<e, O>*> fields;
 
@@ -1615,26 +1615,11 @@ vector<_AdbInstance_impl<e, O>*> _AdbInstance_impl<e, O>::getLeafFields(bool ext
     {
         if (subItems[i]->isNode())
         {
-            vector<_AdbInstance_impl<e, O>*> subFields = subItems[i]->getLeafFields(extendenName);
+            vector<_AdbInstance_impl<e, O>*> subFields = subItems[i]->getLeafFields();
             fields.insert(fields.end(), subFields.begin(), subFields.end());
         }
         else
         {
-            if (extendenName && !subItems[i]->inst_props.is_name_extended)
-            {
-                if (subItems[i]->parent->fieldDesc && subItems[i]->parent->fieldDesc->subNode == "uint64")
-                {
-                    subItems[i]->set_field_name(subItems[i]->parent->get_field_name() + "_" +
-                                                subItems[i]->get_field_name());
-                }
-                else
-                {
-                    subItems[i]->set_field_name(
-                      subItems[i]->get_field_name() +
-                      _AdbInstance_impl<e, O>::addPathSuffixForArraySupport(subItems[i]->fullName()));
-                }
-                subItems[i]->inst_props.is_name_extended = true;
-            }
             fields.push_back(subItems[i]);
         }
     }
@@ -1648,7 +1633,7 @@ template<bool e, typename O>
 vector<typename _AdbInstance_impl<e, O>::Ref> _AdbInstance_impl<e, O>::leaf_items()
 {
     vector<Ref> leaves;
-    for (_AdbInstance_impl<e, O>* leaf : getLeafFields(false))
+    for (_AdbInstance_impl<e, O>* leaf : getLeafFields())
     {
         leaves.emplace_back(leaf);
     }

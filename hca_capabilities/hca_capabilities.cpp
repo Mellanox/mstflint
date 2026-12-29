@@ -63,14 +63,14 @@ std::string toHexString(int value)
 bool _getHcaCapFieldsCallback(const std::string& calculated_path,
                               uint64_t calculated_offset,
                               uint64_t calculated_value,
-                              AdbInstanceAdvLegacy* instance,
+                              const LayoutItemRefAdvLegacy& instance,
                               void* context)
 {
     (void)calculated_path;
     (void)calculated_offset;
     (void)calculated_value;
 
-    vector<AdbInstanceAdvLegacy*>* fields = (vector<AdbInstanceAdvLegacy*>*)context;
+    vector<LayoutItemRefAdvLegacy>* fields = (vector<LayoutItemRefAdvLegacy>*)context;
     fields->push_back(instance);
 
     return false; // continue traversal
@@ -104,15 +104,15 @@ MstPrmAccessType convertHcaCapAccessType(const std::string& access)
     }
 }
 
-void HcaCapabilities::fillHcaCapabilityFieldMetadata(AdbInstanceAdvLegacy* adbField,
+void HcaCapabilities::fillHcaCapabilityFieldMetadata(const LayoutItemRefAdvLegacy& adbField,
                                                      MstHcaCapabilityFieldMetadata* metadataField,
                                                      const char* capabilityType)
 {
     std::string field_name = getCapabilityName(adbField, capabilityType);
     strncpy(metadataField->name, field_name.c_str(), sizeof(metadataField->name) - 1);
     metadataField->name[sizeof(metadataField->name) - 1] = '\0';
-    metadataField->address = (adbField->offset >> 3) & ~0x3;
-    metadataField->bitOffset = adbField->startBit();
+    metadataField->address = (adbField.get_offset() >> 3) & ~0x3;
+    metadataField->bitOffset = adbField.startBit();
     metadataField->bitSize = (unsigned int)adbField->fieldDesc->eSize();
     metadataField->accessType = convertHcaCapAccessType(mlxreg::RegAccessParser::getAccess(adbField));
 }
@@ -258,19 +258,19 @@ uint16_t HcaCapabilities::convertCapabilityTypeToOpMod(const char* capabilityTyp
     }
 }
 
-AdbInstanceAdvLegacy* HcaCapabilities::getCapabilityTypeLayout(const char* capabilityType)
+LayoutItemRefAdvLegacy HcaCapabilities::getCapabilityTypeLayout(const char* capabilityType)
 {
     if (_capabilityTypeLayoutCache.find(capabilityType) != _capabilityTypeLayoutCache.end())
     {
         return _capabilityTypeLayoutCache[capabilityType];
     }
-    std::vector<AdbInstanceAdvLegacy*> capabilityTypeLayoutVector =
-      _hcaCapabilitiesNode->findChild(capabilityType, false);
+    std::vector<LayoutItemRefAdvLegacy> capabilityTypeLayoutVector =
+      _hcaCapabilitiesNode->find_children(capabilityType, false);
     if (capabilityTypeLayoutVector.empty())
     {
         throw HcaCapabilitiesException("Invalid capability type: " + std::string(capabilityType));
     }
-    AdbInstanceAdvLegacy* capabilityTypeLayout = capabilityTypeLayoutVector[0];
+    LayoutItemRefAdvLegacy capabilityTypeLayout = capabilityTypeLayoutVector[0];
     _capabilityTypeLayoutCache[capabilityType] = capabilityTypeLayout;
     return capabilityTypeLayout;
 }
@@ -325,27 +325,29 @@ void HcaCapabilities::fwctlSetHcaCapability(uint8_t* capabilityBuffer,
     }
 }
 
-const std::vector<AdbInstanceAdvLegacy*>& HcaCapabilities::getCapabilityFields(AdbInstanceAdvLegacy* capabilityTypeLayout)
+const std::vector<LayoutItemRefAdvLegacy>&
+  HcaCapabilities::getCapabilityFields(const LayoutItemRefAdvLegacy& capabilityTypeLayout)
 {
-    std::vector<AdbInstanceAdvLegacy*>& walked = _layoutFieldsCache[capabilityTypeLayout];
+    std::vector<LayoutItemRefAdvLegacy>& walked = _layoutFieldsCache[capabilityTypeLayout.get_item()];
     if (walked.empty())
     {
-        std::vector<AdbInstanceAdvLegacy*> capabilities;
+        std::vector<LayoutItemRefAdvLegacy> capabilities;
         capabilityTypeLayout->traverse_layout("", 0, nullptr, 0, _getHcaCapFieldsCallback, &capabilities, false, false);
         walked.swap(capabilities); // keeps only a whole walk
     }
     return walked;
 }
 
-const std::string& HcaCapabilities::getCapabilityName(AdbInstanceAdvLegacy* capability, const char* capabilityType)
+const std::string& HcaCapabilities::getCapabilityName(const LayoutItemRefAdvLegacy& capability,
+                                                      const char* capabilityType)
 {
-    std::string& known = _fieldNameCache[capabilityType][capability];
+    std::string& known = _fieldNameCache[capabilityType][{capability.get_item(), capability.get_offset()}];
     if (!known.empty())
     {
         return known;
     }
     // remove capabilityType from the beginning of the capability name
-    std::string capabilityName = capability->fullName(1);
+    std::string capabilityName = capability.fullName(1);
     std::string prefix = capabilityType + std::string(".");
     if (capabilityName.find(prefix) == 0)
     {
@@ -356,7 +358,7 @@ const std::string& HcaCapabilities::getCapabilityName(AdbInstanceAdvLegacy* capa
 
 void HcaCapabilities::updateCapabilityMap(MstHcaCapabilityMap* capabilityMap,
                                           const char* capabilityType,
-                                          std::vector<AdbInstanceAdvLegacy*> capabilities,
+                                          std::vector<LayoutItemRefAdvLegacy> capabilities,
                                           uint8_t* capabilityBuffer)
 {
     strncpy(capabilityMap->capabilityType, capabilityType, sizeof(capabilityMap->capabilityType) - 1);
@@ -388,7 +390,7 @@ void HcaCapabilities::updateCapabilityMap(MstHcaCapabilityMap* capabilityMap,
         capabilityMap->capabilities[i].capabilityName[sizeof(capabilityMap->capabilities[i].capabilityName) - 1] = '\0';
         if (capabilityBuffer)
         {
-            capabilityMap->capabilities[i].value = capabilities[i]->popBuf(capabilityBuffer);
+            capabilityMap->capabilities[i].value = capabilities[i].popBuf(capabilityBuffer);
         }
         if (typeIndex.empty())
         {
@@ -409,8 +411,8 @@ MstHcaCapabilityMap* HcaCapabilities::initHcaCapabilityMap(const char* capabilit
         throw HcaCapabilitiesException("Capability type is not valid");
     }
     memset(capabilityMap, 0, sizeof(MstHcaCapabilityMap));
-    AdbInstanceAdvLegacy* capabilityTypeLayout = getCapabilityTypeLayout(capabilityType);
-    std::vector<AdbInstanceAdvLegacy*> capabilities = getCapabilityFields(capabilityTypeLayout);
+    LayoutItemRefAdvLegacy capabilityTypeLayout = getCapabilityTypeLayout(capabilityType);
+    std::vector<LayoutItemRefAdvLegacy> capabilities = getCapabilityFields(capabilityTypeLayout);
     updateCapabilityMap(capabilityMap, capabilityType, capabilities, nullptr);
     return capabilityMap;
 }
@@ -422,11 +424,11 @@ void HcaCapabilities::queryHcaCapability(const char* capabilityType,
                                          MstFunctionIdType functionIdType,
                                          MstOtherFunction otherFunction)
 {
-    AdbInstanceAdvLegacy* capabilityTypeLayout = getCapabilityTypeLayout(capabilityType);
+    LayoutItemRefAdvLegacy capabilityTypeLayout = getCapabilityTypeLayout(capabilityType);
     unsigned int capabilityByteSize = capabilityTypeLayout->get_size() / 8;
     std::unique_ptr<uint8_t[]> capabilityBuffer = fwctlQueryHcaCapability(
       capabilityByteSize, capabilityType, capabilityMode, functionId, functionIdType, otherFunction);
-    std::vector<AdbInstanceAdvLegacy*> capabilities = getCapabilityFields(capabilityTypeLayout);
+    std::vector<LayoutItemRefAdvLegacy> capabilities = getCapabilityFields(capabilityTypeLayout);
     updateCapabilityMap(capabilityMap, capabilityType, capabilities, capabilityBuffer.get());
 }
 
@@ -437,18 +439,18 @@ void HcaCapabilities::setHcaCapability(const char* capabilityType,
                                        MstFunctionIdType functionIdType,
                                        MstOtherFunction otherFunction)
 {
-    AdbInstanceAdvLegacy* capabilityTypeLayout = getCapabilityTypeLayout(capabilityType);
+    LayoutItemRefAdvLegacy capabilityTypeLayout = getCapabilityTypeLayout(capabilityType);
     unsigned int capabilityByteSize = capabilityTypeLayout->get_size() / 8;
     std::unique_ptr<uint8_t[]> capabilityBuffer = fwctlQueryHcaCapability(
       capabilityByteSize, capabilityType, capabilityMode, functionId, functionIdType, otherFunction);
-    std::vector<AdbInstanceAdvLegacy*> capabilities = getCapabilityFields(capabilityTypeLayout);
+    std::vector<LayoutItemRefAdvLegacy> capabilities = getCapabilityFields(capabilityTypeLayout);
     // The map's count bounds its array, not the layout: a caller may hand in fewer entries.
     const size_t entries = std::min<size_t>(capabilities.size(), capabilityMap->numberOfCapabilities);
     for (unsigned int i = 0; i < entries; i++)
     {
         if (capabilityMap->capabilities[i].set)
         {
-            capabilities[i]->pushBuf(capabilityBuffer.get(), capabilityMap->capabilities[i].value);
+            capabilities[i].pushBuf(capabilityBuffer.get(), capabilityMap->capabilities[i].value);
         }
     }
     fwctlSetHcaCapability(capabilityBuffer.get(), capabilityByteSize, capabilityType, capabilityMode, functionId,
@@ -486,8 +488,8 @@ void HcaCapabilities::setCapabilityValue(MstHcaCapabilityMap* capabilityMap, con
 
 void HcaCapabilities::fillCapabilitiesMetadata(const char* capabilityType, MstHcaCapabilityMetadata* capabilityMetadata)
 {
-    AdbInstanceAdvLegacy* capabilityTypeLayout = getCapabilityTypeLayout(capabilityType);
-    std::vector<AdbInstanceAdvLegacy*> capabilities = getCapabilityFields(capabilityTypeLayout);
+    LayoutItemRefAdvLegacy capabilityTypeLayout = getCapabilityTypeLayout(capabilityType);
+    std::vector<LayoutItemRefAdvLegacy> capabilities = getCapabilityFields(capabilityTypeLayout);
     strncpy(capabilityMetadata->capabilityName, capabilityType, sizeof(capabilityMetadata->capabilityName) - 1);
     capabilityMetadata->capabilityName[sizeof(capabilityMetadata->capabilityName) - 1] = '\0';
     capabilityMetadata->numberOfFields = capabilities.size();

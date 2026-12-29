@@ -395,7 +395,7 @@ string MlxlinkRegParser::getAscii(const string& name, u_int32_t size)
 
 string MlxlinkRegParser::getFieldDescription(const string& fieldName)
 {
-    auto* instance = RegAccessParser::getField(fieldName);
+    auto instance = RegAccessParser::getField(fieldName);
     if (instance && instance->fieldDesc && !instance->fieldDesc->desc.empty())
     {
         return instance->fieldDesc->desc;

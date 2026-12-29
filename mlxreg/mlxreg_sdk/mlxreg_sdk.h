@@ -95,9 +95,13 @@ extern "C"
      *                      access_type::GET to read access register state
      *                      access_type::SET to write access register (other fields will be zero)
      *                      access_type::SET_READ_MODIFY_WRITE to write access register with the current fields values
-     * params:          Access register parameters to send with the request, e.g "local_port=1,pnat=0"
+     * params:          Access register parameters to send with the request, e.g "local_port=1,pnat=0".
+     *                  A field is named by its full path, e.g "profile[1].min" or "stamp.hi", or by any
+     *                  '.'-separated suffix of it, e.g "min"; a suffix names the first field in the layout that
+     *                  ends with it.
      *
-     * response_outbox: Access register response, returned in a RegisterMap struct
+     * response_outbox: Access register response, returned in a RegisterMap struct, its fields named by their full
+     *                  paths
      * returns:         0 if access register request succeed, ERR_CODE if access register failed
      */
     int32_t send_prm_access_reg(const char* mst_dev,
@@ -105,6 +109,21 @@ extern "C"
                                 const access_type method,
                                 const char* params,
                                 RegisterMap* response_outbox);
+
+    /*
+     * Function: send_prm_access_reg_legacy
+     * ----------------------------
+     * Send an access register request, naming fields by their legacy names
+     *
+     * Same as send_prm_access_reg, except that the fields in params and in response_outbox are named by their
+     * legacy names: a leaf inside array elements gets the element indexes as suffixes, e.g "profile[1].min_1",
+     * and a half of a 64-bit field is named after the field, e.g "stamp_hi".
+     */
+    int32_t send_prm_access_reg_legacy(const char* mst_dev,
+                                       const char* reg_name,
+                                       const access_type method,
+                                       const char* params,
+                                       RegisterMap* response_outbox);
 
     /*
      * Function: send_raw_access_reg
@@ -131,7 +150,7 @@ extern "C"
     /*
      * Function: init_prm_access_manager
      * ----------------------------
-     * Initialize the PRM access manager
+     * Initialize the PRM access manager. Its requests name fields by their full paths, as send_prm_access_reg does.
      *
      * mst_dev:         mst device name.
      * opaque:          Handle to the PRM access manager
@@ -139,6 +158,19 @@ extern "C"
      * failed
      */
     int32_t init_prm_access_manager(const char* mst_dev, void** opaque);
+
+    /*
+     * Function: init_prm_access_manager_legacy
+     * ----------------------------
+     * Initialize a PRM access manager whose requests name fields by their legacy names, as
+     * send_prm_access_reg_legacy does. Freed with free_prm_access_manager.
+     *
+     * mst_dev:         mst device name.
+     * opaque:          Handle to the PRM access manager
+     * returns:         0 if PRM access manager initialized successfully, ERR_CODE if PRM access manager initialization
+     * failed
+     */
+    int32_t init_prm_access_manager_legacy(const char* mst_dev, void** opaque);
 
     /*
      * Function: free_prm_access_manager

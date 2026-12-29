@@ -164,8 +164,7 @@ class _AdbInstance_impl
 
     struct InstancePropertiesMask
     {
-        unsigned char is_semaphore : 1, access_r : 1, access_w : 1, valid_array_index : 1, is_name_extended : 1,
-          is_index : 1, is_op : 1;
+        unsigned char is_semaphore : 1, access_r : 1, access_w : 1, valid_array_index : 1, is_index : 1, is_op : 1;
 
         InstancePropertiesMask()
         {
@@ -173,7 +172,6 @@ class _AdbInstance_impl
             access_r = 1;
             access_w = 1;
             valid_array_index = 1;
-            is_name_extended = 0;
             is_index = 0;
             is_op = 0;
         }
@@ -312,7 +310,7 @@ public:
     typename enable_if<!U, AdbCondition*>::type getArraySizeCondition();
 
     // TODO(#5385215): removed once the consumers use leaf_items()
-    vector<_AdbInstance_impl<eval_expr, T_OFFSET>*> getLeafFields(bool extendedName); // Get all leaf fields
+    vector<_AdbInstance_impl<eval_expr, T_OFFSET>*> getLeafFields(); // Get all leaf fields
     [[nodiscard]] vector<Ref> leaf_items();
     // TODO(#5385215): the buffer accessors are removed once the consumers use the LayoutItemRef ones
     void pushBuf(uint8_t* buf, uint64_t value);

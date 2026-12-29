@@ -63,9 +63,13 @@ void free_register_map(MstPrmRegisterMap* registerMap);
 class PrmRegSdk
 {
 public:
-    PrmRegSdk(const char* mst_dev, const char* reg_name, const uint32_t method, const char* params);
-    PrmRegSdk(const char* mst_dev, uint16_t reg_id, const uint32_t method);
-    PrmRegSdk(const char* mst_dev);
+    PrmRegSdk(const char* mst_dev,
+              const char* reg_name,
+              const uint32_t method,
+              const char* params,
+              bool fullPath = true);
+    PrmRegSdk(const char* mst_dev, uint16_t reg_id, const uint32_t method, bool fullPath = true);
+    PrmRegSdk(const char* mst_dev, bool fullPath = true);
     virtual ~PrmRegSdk();
 
     virtual void initPrmCommand(const char* reg_name, const uint32_t method, const char* params);
@@ -77,7 +81,7 @@ public:
     virtual uint32_t getField(const std::string& fieldName, uint32_t* value, void* responseOutboxMap);
     virtual int32_t showAllRegisters(std::vector<std::string>& registers);
     virtual int32_t getRegisterFields(const std::string& regName, void* responseOutboxMap);
-    virtual int32_t getRegisterMetadata(const std::string& regName, void* responseOutboxMap, bool fullPath = true);
+    virtual int32_t getRegisterMetadata(const std::string& regName, void* responseOutboxMap, bool withParents = true);
     virtual int32_t getRegisterExpandedMetadata(const std::string& regName, void* responseOutboxMap);
     virtual int32_t initRegLib();
     virtual std::string getErrorMessage();
@@ -89,6 +93,20 @@ protected:
     bool _isExternal;
 
 private:
+    struct NodeField
+    {
+        LayoutItemRefAdvLegacy field;
+        std::string path;
+    };
+
+    struct ParamsFill
+    {
+        const PrmRegSdk* sdk;
+        std::map<std::string, uint32_t> params;
+        std::vector<uint32_t>* buffer;
+        bool indexesOnly;
+    };
+
     // Defined in prm_reg_sdk_lib.cpp; another build can link its own definition that creates a derived library.
     mlxreg::MlxRegLib* newRegLib(mfile* mf, const std::string& adbFile);
     // Helper functions
@@ -99,17 +117,27 @@ private:
     static std::map<std::string, uint32_t> parseRegParams(void* registerMap);
     static void updateBuffer(uint32_t offset, uint32_t size, uint32_t val, std::vector<uint32_t>& buffer);
     uint32_t extractFromBuffer(uint32_t offset, uint32_t size, std::vector<uint32_t>& buffer, bool small_entry_array);
-    static bool checkFieldWithPath(void* adbInstanceField, uint32_t idx, std::vector<std::string>& fieldsChain);
+    static bool collectNodeField(const std::string& calculated_path,
+                                 uint64_t calculated_offset,
+                                 uint64_t calculated_value,
+                                 const LayoutItemRefAdvLegacy& instance,
+                                 void* context);
+    static bool fillParam(const std::string& calculated_path,
+                          uint64_t calculated_offset,
+                          uint64_t calculated_value,
+                          const LayoutItemRefAdvLegacy& instance,
+                          void* context);
+    static bool isInPath(const std::string& partial, const std::string& full);
     uint32_t getNodeFields(AdbInstanceAdvLegacy* regNode,
-                           std::vector<AdbInstanceAdvLegacy*>& fields,
+                           std::vector<NodeField>& fields,
                            const uint8_t* buffer,
                            uint32_t buffer_size);
-    static void* getField(const std::string& name, void* regNode);
-    static std::string getAccess(const void* field);
-    static int fillBuffWithParams(void* regNode,
-                                  std::map<std::string, uint32_t>& params,
-                                  std::vector<uint32_t>& buffer,
-                                  bool fillIndexesOnly);
+    std::string listedName(const NodeField& nodeField, bool withParents) const;
+    static std::string getAccess(const LayoutItemRefAdvLegacy& field);
+    int fillBuffWithParams(AdbInstanceAdvLegacy* regNode,
+                           std::map<std::string, uint32_t>& params,
+                           std::vector<uint32_t>& buffer,
+                           bool fillIndexesOnly);
     static std::vector<uint32_t> genarateBuffer(void* regNode, uint32_t size = 0);
     uint32_t getFieldIndexAndMap(const std::string& fieldName, uint32_t& fieldIndex, MstPrmRegisterMap* reqMap);
     int32_t ensureRegLibInitialized();
@@ -125,10 +153,10 @@ private:
                                           std::vector<uint32_t>& bufferOfSet,
                                           F** fields_ptr,
                                           uint32_t* number_of_fields);
-    void fillRegisterMetadataBasicField(AdbInstanceAdvLegacy* adbField, void* metadataFieldVoidPtr, bool fullPath);
-    void fillRegisterMetadataExpandedField(AdbInstanceAdvLegacy* adbField, void* metadataFieldVoidPtr);
+    void fillRegisterMetadataBasicField(const NodeField& nodeField, void* metadataFieldVoidPtr, bool withParents);
+    void fillRegisterMetadataExpandedField(const NodeField& nodeField, void* metadataFieldVoidPtr);
     template<typename Metadata, typename Field>
-    int32_t getRegisterMetadataInt(std::string regName, void* responseOutboxMap, bool expanded, bool fullPath);
+    int32_t getRegisterMetadataInt(std::string regName, void* responseOutboxMap, bool expanded, bool withParents);
 
     mlxreg::MlxRegLib* _mlxRegLib;
     mfile* _mf;
@@ -139,5 +167,6 @@ private:
     bool _response_box_used;
     uint32_t _method;
     uint16_t _regId;
+    bool _fullPath;
 };
 #endif /* PRM_REG_SDK_H_ */

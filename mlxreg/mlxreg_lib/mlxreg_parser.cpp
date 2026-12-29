@@ -226,14 +226,14 @@ template<bool dynamic>
 bool _RegAccessParser_impl<dynamic>::_on_traverse_update_buffer(const string& calculated_path,
                                                                 uint64_t calculated_offset,
                                                                 uint64_t calculated_value,
-                                                                AdbInstance* instance,
+                                                                const LayoutItemRef& instance,
                                                                 void* context)
 {
     (void)context;
     (void)calculated_value;
 
     _RegAccessParser_impl<dynamic>* parser = (_RegAccessParser_impl<dynamic>*)context;
-    string path_to_compare = parser->_full_path ? calculated_path : get_legacy_path(*instance);
+    string path_to_compare = parser->_full_path ? calculated_path : get_legacy_path(instance);
 
     for (const auto& entry : parser->_params_map)
     {
@@ -242,15 +242,15 @@ bool _RegAccessParser_impl<dynamic>::_on_traverse_update_buffer(const string& ca
         const uint32_t value = entry.second.value;
         if (is_in_path(key, path_to_compare))
         {
-            if (param_type == ParamType::INDEX && !instance->is_index())
+            if (param_type == ParamType::INDEX && !instance.is_index())
             {
                 throw MlxRegException("Field: %s is not an INDEX.", calculated_path.c_str());
             }
-            else if (param_type == ParamType::OP && !instance->is_op())
+            else if (param_type == ParamType::OP && !instance.is_op())
             {
                 throw MlxRegException("Field: %s is not an OP.", calculated_path.c_str());
             }
-            else if (param_type == ParamType::DATA && !parser->_ignore_ro && instance->is_ro())
+            else if (param_type == ParamType::DATA && !parser->_ignore_ro && instance.is_ro())
             {
                 throw MlxRegException("Field: %s is ReadOnly", calculated_path.c_str());
             }
@@ -471,7 +471,7 @@ template<bool dynamic>
 bool _RegAccessParser_impl<dynamic>::on_traverse_get_field(const string& calculated_path,
                                                            uint64_t calculated_offset,
                                                            uint64_t calculated_value,
-                                                           AdbInstance* instance,
+                                                           const LayoutItemRef& instance,
                                                            void* context)
 {
     (void)calculated_value;
@@ -497,13 +497,13 @@ bool _RegAccessParser_impl<dynamic>::on_traverse_get_field(const string& calcula
  * Function: getField
  ************************************/
 template<bool dynamic>
-typename _RegAccessParser_impl<dynamic>::AdbInstance* _RegAccessParser_impl<dynamic>::getField(string name,
-                                                                                               u_int32_t size,
-                                                                                               u_int32_t offset,
-                                                                                               bool offsetSpecified,
-                                                                                               bool is_buffer_full)
+typename _RegAccessParser_impl<dynamic>::LayoutItemRef _RegAccessParser_impl<dynamic>::getField(string name,
+                                                                                                u_int32_t size,
+                                                                                                u_int32_t offset,
+                                                                                                bool offsetSpecified,
+                                                                                                bool is_buffer_full)
 {
-    FieldSearchContext search_context = {name, size, offset, offsetSpecified, nullptr};
+    FieldSearchContext search_context = {name, size, offset, offsetSpecified, LayoutItemRef()};
     uint32_t buffer_size = is_buffer_full ? _buffer.size() * sizeof(uint32_t) : _regNode->get_size() / 8;
     _regNode->traverse_layout("",
                               0,
@@ -522,15 +522,16 @@ typename _RegAccessParser_impl<dynamic>::AdbInstance* _RegAccessParser_impl<dyna
 }
 
 template<bool dynamic>
-string _RegAccessParser_impl<dynamic>::getAccess(const AdbInstance* field)
+string _RegAccessParser_impl<dynamic>::getAccess(const LayoutItemRef& field)
 {
-    string access = field->getInstanceAttr("access");
+    string access = field.getInstanceAttr("access");
     if (access.empty())
     {
         access = "N/A";
-        if (field->parent)
+        LayoutItemRef parent = field.parent();
+        if (parent)
         {
-            access = getAccess(field->parent);
+            access = getAccess(parent);
         }
     }
     return access;
@@ -539,8 +540,8 @@ string _RegAccessParser_impl<dynamic>::getAccess(const AdbInstance* field)
 template<bool dynamic>
 void _RegAccessParser_impl<dynamic>::updateField(string field_name, u_int32_t value)
 {
-    AdbInstance* field = getField(field_name);
-    updateBuffer(field->offset, field->get_size(), value);
+    LayoutItemRef field = getField(field_name);
+    updateBuffer(field.get_offset(), field->get_size(), value);
 }
 
 template<bool dynamic>
@@ -551,29 +552,30 @@ u_int32_t _RegAccessParser_impl<dynamic>::getFieldValue(string field_name,
                                                         bool offsetSpecified,
                                                         bool is_buffer_full)
 {
-    AdbInstance* field = getField(field_name, size, offset, offsetSpecified, is_buffer_full);
-    return (u_int32_t)field->popBuf((u_int8_t*)&buff[0]);
+    LayoutItemRef field = getField(field_name, size, offset, offsetSpecified, is_buffer_full);
+    return (u_int32_t)field.popBuf((u_int8_t*)&buff[0]);
 }
 
 /************************************
  * Function: get_legacy_path
  ************************************/
 template<bool dynamic>
-string _RegAccessParser_impl<dynamic>::get_legacy_path(AdbInstance& instance)
+string _RegAccessParser_impl<dynamic>::get_legacy_path(const LayoutItemRef& instance)
 {
     string path = instance.fullName(1);
     size_t last_dot = path.rfind('.');
     string parent_path = (last_dot != string::npos) ? path.substr(0, last_dot) : "";
 
-    if (instance.parent->fieldDesc && instance.parent->fieldDesc->subNode == "uint64")
+    LayoutItemRef parent = instance.parent();
+    if (parent->fieldDesc && parent->fieldDesc->subNode == "uint64")
     {
-        path = parent_path + "_" + instance.fieldDesc->name;
+        path = parent_path + "_" + instance->fieldDesc->name;
     }
     else
     {
         if (path[path.length() - 1] != ']')
         {
-            path = parent_path + "." + instance.fieldDesc->name +
+            path = parent_path + "." + instance->fieldDesc->name +
                    _AdbInstance_impl<true, uint32_t>::addPathSuffixForArraySupport(path);
         }
     }

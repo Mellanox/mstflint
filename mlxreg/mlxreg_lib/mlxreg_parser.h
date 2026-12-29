@@ -62,14 +62,15 @@ class _RegAccessParser_impl
 {
     // Type aliases based on dynamic template parameter
     using AdbInstance = _AdbInstance_impl<dynamic, uint32_t>;
+    using LayoutItemRef = typename AdbInstance::Ref;
 
     struct FieldSearchContext
     {
-        string& name;          // reference to the field name being searched for
-        u_int32_t size;        // size of the field TODO: remove this after fixing in mlxlink
-        u_int32_t offset;      // offset of the field TODO: remove this after fixing in mlxlink
-        bool offsetSpecified;  // true if the offset is specified TODO: remove this after fixing in mlxlink
-        AdbInstance* instance; // the found instance
+        string& name;           // reference to the field name being searched for
+        u_int32_t size;         // size of the field TODO: remove this after fixing in mlxlink
+        u_int32_t offset;       // offset of the field TODO: remove this after fixing in mlxlink
+        bool offsetSpecified;   // true if the offset is specified TODO: remove this after fixing in mlxlink
+        LayoutItemRef instance; // the found instance
     };
 
     struct ParamDetails
@@ -98,8 +99,8 @@ public:
     std::vector<u_int32_t> genBuff();
     u_int32_t getDataLen() { return _len; };
     static void strToUint32(char* str, u_int32_t& uint);
-    static string getAccess(const AdbInstance* field);
-    static string get_legacy_path(AdbInstance& instance);
+    static string getAccess(const LayoutItemRef& field);
+    static string get_legacy_path(const LayoutItemRef& instance);
     static bool is_in_path(const string& partial, const string& full);
 
 protected:
@@ -118,22 +119,22 @@ protected:
     static bool _on_traverse_update_buffer(const string& calculated_path,
                                            uint64_t calculated_offset,
                                            uint64_t calculated_value,
-                                           AdbInstance* instance,
+                                           const LayoutItemRef& instance,
                                            void* context);
     static bool on_traverse_get_field(const string& calculated_path,
                                       uint64_t calculated_offset,
                                       uint64_t calculated_value,
-                                      AdbInstance* instance,
+                                      const LayoutItemRef& instance,
                                       void* context);
     std::vector<u_int32_t> genBuffUnknown();
     std::vector<u_int32_t> genBuffKnown();
     void parse_register_params(const string& data, ParamType param_type);
     void parseUnknown();
-    AdbInstance* getField(string name,
-                          u_int32_t size = 0,
-                          u_int32_t offset = 0,
-                          bool offsetSpecified = false,
-                          bool is_buffer_full = false);
+    LayoutItemRef getField(string name,
+                           u_int32_t size = 0,
+                           u_int32_t offset = 0,
+                           bool offsetSpecified = false,
+                           bool is_buffer_full = false);
     std::vector<string> strSplit(string str, char delimiter, bool forcePairs);
     void updateBuffer(u_int32_t offset, u_int32_t size, u_int32_t val);
     void updateBufferUnknwon(std::vector<string> fieldTokens);

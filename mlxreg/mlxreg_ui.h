@@ -86,6 +86,7 @@ protected:
         using MlxRegLib = _MlxRegLib_abstract<dynamic>;
         using RegAccessParser = _RegAccessParser_impl<dynamic>;
         using AdbInstance = typename MlxRegLib::AdbInstance;
+        using LayoutItemRef = typename MlxRegLib::LayoutItemRef;
 
         struct FieldBase
         {
@@ -93,7 +94,7 @@ protected:
             static bool on_traverse(const string& calculated_path,
                                     uint64_t calculated_offset,
                                     uint64_t calculated_value,
-                                    AdbInstance* instance,
+                                    const LayoutItemRef& instance,
                                     void* context) = delete;
         };
 
@@ -109,7 +110,7 @@ protected:
             static bool on_traverse(const string& calculated_path,
                                     uint64_t calculated_offset,
                                     uint64_t calculated_value,
-                                    AdbInstance* instance,
+                                    const LayoutItemRef& instance,
                                     void* context);
         };
 
@@ -131,7 +132,7 @@ protected:
             static bool on_traverse(const string& calculated_path,
                                     uint64_t calculated_offset,
                                     uint64_t calculated_value,
-                                    AdbInstance* instance,
+                                    const LayoutItemRef& instance,
                                     void* context);
         };
 

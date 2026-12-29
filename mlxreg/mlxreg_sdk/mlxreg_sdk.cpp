@@ -36,6 +36,34 @@
 #include "mlxreg_sdk.h"
 #include "prm_reg_sdk.h"
 
+static int32_t send_prm_access_reg(const char* mst_dev,
+                                   const char* reg_name,
+                                   const access_type method,
+                                   const char* params,
+                                   RegisterMap* response_outbox,
+                                   bool fullPath)
+{
+    PrmRegSdk sdk_inst(mst_dev, reg_name, (uint32_t)method, params, fullPath);
+
+    return sdk_inst.performRegRequest((void*)response_outbox);
+}
+
+static int32_t init_prm_access_manager(const char* mst_dev, void** opaque, bool fullPath)
+{
+    PrmRegSdk* sdk = new PrmRegSdk(mst_dev, fullPath);
+    uint32_t rc = sdk->initRegLib();
+    if (rc != 0)
+    {
+        delete sdk;
+    }
+    else
+    {
+        *opaque = (void*)sdk;
+        MLXREG_SDK_LOG_INFO("PRM access manager opened for device '%s'", mst_dev);
+    }
+    return rc;
+}
+
 /*
  * Function: send_prm_access_reg
  * ----------------------------
@@ -58,9 +86,16 @@ int32_t send_prm_access_reg(const char* mst_dev,
                             const char* params,
                             RegisterMap* response_outbox)
 {
-    PrmRegSdk sdk_inst(mst_dev, reg_name, (uint32_t)method, params);
+    return send_prm_access_reg(mst_dev, reg_name, method, params, response_outbox, true);
+}
 
-    return sdk_inst.performRegRequest((void*)response_outbox);
+int32_t send_prm_access_reg_legacy(const char* mst_dev,
+                                   const char* reg_name,
+                                   const access_type method,
+                                   const char* params,
+                                   RegisterMap* response_outbox)
+{
+    return send_prm_access_reg(mst_dev, reg_name, method, params, response_outbox, false);
 }
 
 int32_t send_raw_access_reg(const char* mst_dev,
@@ -76,18 +111,12 @@ int32_t send_raw_access_reg(const char* mst_dev,
 
 int32_t init_prm_access_manager(const char* mst_dev, void** opaque)
 {
-    PrmRegSdk* sdk = new PrmRegSdk(mst_dev);
-    uint32_t rc = sdk->initRegLib();
-    if (rc != 0)
-    {
-        delete sdk;
-    }
-    else
-    {
-        *opaque = (void*)sdk;
-        MLXREG_SDK_LOG_INFO("PRM access manager opened for device '%s'", mst_dev);
-    }
-    return rc;
+    return init_prm_access_manager(mst_dev, opaque, true);
+}
+
+int32_t init_prm_access_manager_legacy(const char* mst_dev, void** opaque)
+{
+    return init_prm_access_manager(mst_dev, opaque, false);
 }
 
 void free_prm_access_manager(void* opaque)
