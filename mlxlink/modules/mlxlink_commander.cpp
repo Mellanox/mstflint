@@ -4000,6 +4000,7 @@ void MlxlinkCommander::showBer()
         }
         if (_userInput._pcie)
         {
+            showMpcntTimers(_dpn);
             showMpcntPerformance(_dpn);
             return;
         }
@@ -4170,6 +4171,25 @@ void MlxlinkCommander::showMpcntPerformance(DPN& dpn)
     }
 
     printOutput(_mpcntPerfInfCmd);
+}
+
+void MlxlinkCommander::showMpcntTimers(DPN& dpn)
+{
+    try
+    {
+        sendPrmReg(ACCESS_REG_MPCNT, REG_GET, "depth=%d,pcie_index=%d,node=%d,grp=%d", dpn.depth, dpn.pcieIndex,
+                   dpn.node, MPCNT_TIMERS_GROUPS);
+
+        setPrintTitle(_mpcntTimerInfCmd, "Management PCIe Timers Counters Info", MPCNT_TIMER_INFO_LAST);
+        setPrintVal(_mpcntTimerInfCmd, "dl down", getFieldStr("dl_down"));
+
+        printOutput(_mpcntTimerInfCmd);
+    }
+    catch (const std::exception& exc)
+    {
+        _allUnhandledErrors +=
+          string("Showing PCIe timers via MPCNT raised the following exception: ") + string(exc.what()) + string("\n");
+    }
 }
 
 void MlxlinkCommander::checkPCIeValidity()
