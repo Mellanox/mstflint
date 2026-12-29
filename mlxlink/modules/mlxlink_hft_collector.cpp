@@ -337,7 +337,7 @@ void MlxlinkHftCollector::_loadRegister(const Json::Value& registerNode, HftRegM
     vector<pair<string, uint32_t>> extraInputs = {{"module", _module}, {"slot_index", _slotIndex}};
     for (const auto& input : extraInputs)
     {
-        if (layoutRoot->getChildByPath(input.first))
+        if (layoutRoot->child_by_path(input.first))
         {
             inputs += input.first + "=" + to_string(input.second) + ",";
         }
@@ -346,7 +346,7 @@ void MlxlinkHftCollector::_loadRegister(const Json::Value& registerNode, HftRegM
     {
         // The parser would reject it too, but without saying which input it was
         const string field = inputNode["field"].asString();
-        AdbInstance* fieldNode = layoutRoot->getChildByPath(field);
+        LayoutItemRef fieldNode = layoutRoot->child_by_path(field);
         if (!fieldNode)
         {
             throw HftConfigError("Field '" + field + "' not found in register '" + name + "'", "", &inputNode["field"]);

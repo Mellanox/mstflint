@@ -160,7 +160,7 @@ public:
     FieldNode(const string& field,
               bool isPrev,
               bool isSigned,
-              mlxreg::MlxRegLib::AdbInstance* adbInstance,
+              const mlxreg::MlxRegLib::LayoutItemRef& fieldRef,
               size_t regIndex);
     int64_t evaluate(const HftSlot* slot, const HftSlot* prevSlot) const override;
 
@@ -168,7 +168,7 @@ private:
     string _field;
     bool _isPrev;
     bool _isSigned;
-    mlxreg::MlxRegLib::AdbInstance* _adbInstance;
+    mlxreg::MlxRegLib::LayoutItemRef _fieldRef;
     size_t _regIndex;
 };
 
@@ -197,7 +197,7 @@ private:
     void _throwError(const string& reason, size_t position) const;
     void _throwLexerError(const string& reason) const;
     void _throwParserError(const string& reason, const Token* token = nullptr) const;
-    static bool _fitsInRegister(mlxreg::MlxRegLib::AdbInstance* field, mlxreg::MlxRegLib::AdbInstance* regRoot);
+    static bool _fitsInRegister(const mlxreg::MlxRegLib::LayoutItemRef& field, mlxreg::MlxRegLib::AdbInstance* regRoot);
     void _assertParserIdx() const;
     const Token& _consumeToken(HftTokenType type, const string& expected);
 
