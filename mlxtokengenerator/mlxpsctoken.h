@@ -52,7 +52,9 @@ enum class DeviceType
     CX7 = 0x4,
     NIC = 0x6,
     SOC = 0x7,
-    EthSwitch = 0x9
+    Arcus = 0x8,
+    EthSwitch = 0x9,
+    LinkX = 0xC
 };
 
 enum class TlvType
@@ -125,6 +127,7 @@ private:
     void SetTokenConfigFromMap(const std::string& tokenConfig);
     void SetDeviceUniqueFromMap(const std::map<std::string, std::string>& tokenData);
     void SetKeypairUUIDFromMap(const std::string& keypairUUID);
+    void SetRatchetFromMap(const std::string& ratchet);
 
     // Getters
     static u_int32_t GetTLVLength(TlvType typeTLV);

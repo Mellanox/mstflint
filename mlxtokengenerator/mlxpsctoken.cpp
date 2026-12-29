@@ -131,9 +131,17 @@ DeviceType MlxPSCtoken::StrToDeviceType(const std::string& deviceType)
     {
         return DeviceType::NIC;
     }
+    else if (deviceType == "Arcus")
+    {
+        return DeviceType::Arcus;
+    }
     else if (deviceType == "EthSwitch")
     {
         return DeviceType::EthSwitch;
+    }
+    else if (deviceType == "LinkX")
+    {
+        return DeviceType::LinkX;
     }
     else
     {
@@ -248,8 +256,14 @@ std::string MlxPSCtoken::GetDeviceTypeString() const
         case DeviceType::NIC:
             return "NIC";
 
+        case DeviceType::Arcus:
+            return "Arcus";
+
         case DeviceType::EthSwitch:
             return "EthSwitch";
+
+        case DeviceType::LinkX:
+            return "LinkX";
 
         default:
             return "Unknown";
@@ -315,7 +329,8 @@ std::string MlxPSCtoken::GetPSIDString() const
 std::string MlxPSCtoken::GetFWVersionString() const
 {
     int major, minor, subminor;
-    if (_deviceType == DeviceType::NIC || _deviceType == DeviceType::CX7 || _deviceType == DeviceType::SOC)
+    if (_deviceType == DeviceType::NIC || _deviceType == DeviceType::CX7 || _deviceType == DeviceType::Arcus ||
+        _deviceType == DeviceType::SOC || _deviceType == DeviceType::LinkX)
     {
         u_int32_t fw = _token.fw_version[0];
         major = (fw >> 24) & 0xFF;
@@ -704,7 +719,8 @@ void MlxPSCtoken::SetFWVersionFromMap(const string& fwVersion)
     {
         return;
     }
-    if (_deviceType == DeviceType::NIC || _deviceType == DeviceType::CX7 || _deviceType == DeviceType::SOC)
+    if (_deviceType == DeviceType::NIC || _deviceType == DeviceType::CX7 || _deviceType == DeviceType::Arcus ||
+        _deviceType == DeviceType::SOC || _deviceType == DeviceType::LinkX)
     {
         _token.fw_version[0] = ((u_int32_t)(major & 0xFF) << 24) | ((u_int32_t)(minor & 0xFF) << 16) | (patch & 0xFFFF);
         _token.fw_version[1] = 0;
@@ -735,6 +751,16 @@ void MlxPSCtoken::SetTokenConfigFromMap(const string& tokenConfig)
 {
     // Parse as hexadecimal (without 0x prefix)
     _token.token_config = std::stoul(tokenConfig, nullptr, 16);
+}
+
+void MlxPSCtoken::SetRatchetFromMap(const string& ratchet)
+{
+    if (ratchet.length() != 16 ||
+        !std::all_of(ratchet.begin(), ratchet.end(), [](unsigned char c) { return std::isxdigit(c) != 0; }))
+    {
+        throw MlxTknGeneratorException("Invalid ratchet value '%s', expected 16 hex digits.", ratchet.c_str());
+    }
+    SetRatchet(std::stoull(ratchet, nullptr, 16));
 }
 
 string MlxPSCtoken::FindValueInDeviceUnique(const string& value, const string& key)
@@ -957,6 +983,12 @@ void MlxPSCtoken::LoadParamsFromMap(const std::map<std::string, std::string>& to
                 break;
             case TlvType::KEYPAIR_UUID:
                 SetKeypairUUIDFromMap(value);
+                break;
+            case TlvType::RATCHET:
+                if (_deviceType == DeviceType::Arcus || _deviceType == DeviceType::LinkX)
+                {
+                    SetRatchetFromMap(value);
+                }
                 break;
             default:
                 break;
