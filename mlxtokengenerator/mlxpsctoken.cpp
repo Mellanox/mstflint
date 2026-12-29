@@ -37,9 +37,12 @@
 #include <fstream>
 #include <iostream>
 #include <algorithm>
+#include <cctype>
 #include <sstream>
 #include <iomanip>
 #include <cstring>
+#include <cstdlib>
+#include <limits>
 #include "mlxpsctoken.h"
 #include "mlxtkngenerator_utils.h"
 #include "dev_mgt/tools_dev_types.h"
@@ -747,6 +750,26 @@ string MlxPSCtoken::FindValueInDeviceUnique(const string& value, const string& k
     return result;
 }
 
+// Accepts surrounding whitespace, a leading '+' and leading zeros, but not trailing text or a value
+// strtoul would silently change, such as a negative number or one that overflows.
+static bool ParseUnsignedField(const string& str, int base, unsigned long maxValue, unsigned long& value)
+{
+    if (str.find('-') != string::npos)
+    {
+        return false;
+    }
+    const char* begin = str.c_str();
+    char* end = nullptr;
+    value = std::strtoul(begin, &end, base);
+    if (end == begin)
+    {
+        return false;
+    }
+    bool onlySpaceLeft = std::all_of(static_cast<const char*>(end), begin + str.length(),
+                                     [](unsigned char c) { return std::isspace(c) != 0; });
+    return onlySpaceLeft && value <= maxValue;
+}
+
 void MlxPSCtoken::SetDeviceUniqueFromMap(const map<string, string>& tokenData)
 {
     auto it = tokenData.find(TlvTypeToStr(TlvType::DEVICE_UNIQUE));
@@ -757,14 +780,31 @@ void MlxPSCtoken::SetDeviceUniqueFromMap(const map<string, string>& tokenData)
 
     string nonceVer = FindValueInDeviceUnique(value, NONCE_VERSION_KEY);
     if (!nonceVer.empty())
-        _nonceVersion = std::stoul(nonceVer, nullptr, 0);
+    {
+        const unsigned long maxNonceVersion = std::numeric_limits<u_int8_t>::max();
+        unsigned long parsed = 0;
+        if (!ParseUnsignedField(nonceVer, 0, maxNonceVersion, parsed))
+        {
+            throw MlxTknGeneratorException("Invalid %s value %s, must be between 0 and %lu.", NONCE_VERSION_KEY,
+                                           nonceVer.c_str(), maxNonceVersion);
+        }
+        _nonceVersion = static_cast<u_int8_t>(parsed);
+    }
 
     string validEntriesStr = FindValueInDeviceUnique(value, VALID_ENTRIES_KEY);
-    _validEntries = validEntriesStr.empty() ? 1 : std::stoi(validEntriesStr);
-    if (_validEntries < 0 || _validEntries > MAX_DEVICE_UNIQUE_ENTRIES)
+    if (validEntriesStr.empty())
     {
-        throw MlxTknGeneratorException("Invalid %s value %d, must be between 0 and %d.", VALID_ENTRIES_KEY,
-                                       _validEntries, MAX_DEVICE_UNIQUE_ENTRIES);
+        _validEntries = 1;
+    }
+    else
+    {
+        unsigned long parsed = 0;
+        if (!ParseUnsignedField(validEntriesStr, 10, MAX_DEVICE_UNIQUE_ENTRIES, parsed))
+        {
+            throw MlxTknGeneratorException("Invalid %s value %s, must be between 0 and %d.", VALID_ENTRIES_KEY,
+                                           validEntriesStr.c_str(), MAX_DEVICE_UNIQUE_ENTRIES);
+        }
+        _validEntries = static_cast<int>(parsed);
     }
 
     for (int i = 0; i < _validEntries; i++)
