@@ -64,6 +64,12 @@
 # (-I. -I$(srcdir), i.e. the top directory only) is switched off.
 DEFAULT_INCLUDES =
 
+# `make -j' without a number has no job limit. The walk over SUBDIRS used to hold
+# it back, one directory at a time; here it would start every compile of the tree
+# at once and use up a small machine's memory. So when -j has no number, the
+# sub-make that does the work gets one job per CPU. `make -jN' is left alone.
+AM_MAKEFLAGS = $(if $(filter -j,$(MAKEFLAGS)),$(if $(findstring jobserver,$(MAKEFLAGS)),,-j$(shell nproc 2>/dev/null || getconf _NPROCESSORS_ONLN)))
+
 bin_PROGRAMS =
 noinst_PROGRAMS =
 bin_SCRIPTS =
