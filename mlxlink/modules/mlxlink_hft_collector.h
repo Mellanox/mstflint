@@ -44,8 +44,8 @@
 class MlxlinkHftCollector : public MlxlinkRegParser
 {
 public:
+    using AdbLayoutTree = MlxRegLib::AdbLayoutTree;
     using AdbInstance = MlxRegLib::AdbInstance;
-    using LayoutItemRef = MlxRegLib::LayoutItemRef;
 
     // The port fields of MlxlinkRegParser are set by the caller before init(), as MlxlinkCommander does for its helpers
     MlxlinkHftCollector(mfile* mf, const string& extAdbFile);

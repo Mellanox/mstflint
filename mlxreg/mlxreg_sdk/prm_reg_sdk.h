@@ -95,7 +95,7 @@ protected:
 private:
     struct NodeField
     {
-        LayoutItemRefAdvLegacy field;
+        AdbInstanceAdvLegacy field;
         std::string path;
     };
 
@@ -120,35 +120,35 @@ private:
     static bool collectNodeField(const std::string& calculated_path,
                                  uint64_t calculated_offset,
                                  uint64_t calculated_value,
-                                 const LayoutItemRefAdvLegacy& instance,
+                                 const AdbInstanceAdvLegacy& instance,
                                  void* context);
     static bool fillParam(const std::string& calculated_path,
                           uint64_t calculated_offset,
                           uint64_t calculated_value,
-                          const LayoutItemRefAdvLegacy& instance,
+                          const AdbInstanceAdvLegacy& instance,
                           void* context);
     static bool isInPath(const std::string& partial, const std::string& full);
-    uint32_t getNodeFields(AdbInstanceAdvLegacy* regNode,
+    uint32_t getNodeFields(AdbLayoutTreeAdvLegacy* regNode,
                            std::vector<NodeField>& fields,
                            const uint8_t* buffer,
                            uint32_t buffer_size);
     std::string listedName(const NodeField& nodeField, bool withParents) const;
-    static std::string getAccess(const LayoutItemRefAdvLegacy& field);
-    int fillBuffWithParams(AdbInstanceAdvLegacy* regNode,
+    static std::string getAccess(const AdbInstanceAdvLegacy& field);
+    int fillBuffWithParams(AdbLayoutTreeAdvLegacy* regNode,
                            std::map<std::string, uint32_t>& params,
                            std::vector<uint32_t>& buffer,
                            bool fillIndexesOnly);
     static std::vector<uint32_t> genarateBuffer(void* regNode, uint32_t size = 0);
     uint32_t getFieldIndexAndMap(const std::string& fieldName, uint32_t& fieldIndex, MstPrmRegisterMap* reqMap);
     int32_t ensureRegLibInitialized();
-    int32_t processRegisterMethod(AdbInstanceAdvLegacy* regNode,
+    int32_t processRegisterMethod(AdbLayoutTreeAdvLegacy* regNode,
                                   const std::string& regName,
                                   std::map<std::string, uint32_t>& params,
                                   std::vector<uint32_t>& buffer,
                                   std::vector<uint32_t>& bufferOfSet);
     template<typename F>
     int32_t sendRegisterAndPopulateFields(const std::string& regName,
-                                          AdbInstanceAdvLegacy* regNode,
+                                          AdbLayoutTreeAdvLegacy* regNode,
                                           std::vector<uint32_t>& buffer,
                                           std::vector<uint32_t>& bufferOfSet,
                                           F** fields_ptr,

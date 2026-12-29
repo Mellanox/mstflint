@@ -210,7 +210,7 @@ void _MlxRegLib_impl<dynamic>::loadEmbeddedAdb(PrmAdbType)
  * Function: findAdbNode
  ************************************/
 template<bool dynamic>
-typename _MlxRegLib_abstract<dynamic>::AdbInstance* _MlxRegLib_abstract<dynamic>::findAdbNode(string name)
+typename _MlxRegLib_abstract<dynamic>::AdbLayoutTree* _MlxRegLib_abstract<dynamic>::findAdbNode(string name)
 {
     auto cacheIt = _layoutCache.find(name);
     if (cacheIt != _layoutCache.end())
@@ -233,7 +233,7 @@ typename _MlxRegLib_abstract<dynamic>::AdbInstance* _MlxRegLib_abstract<dynamic>
  * Function: findAdbNode
  ************************************/
 template<bool dynamic>
-typename _MlxRegLib_abstract<dynamic>::AdbInstance* _MlxRegLib_abstract<dynamic>::findAdbNode(uint64_t id)
+typename _MlxRegLib_abstract<dynamic>::AdbLayoutTree* _MlxRegLib_abstract<dynamic>::findAdbNode(uint64_t id)
 {
     try
     {
@@ -405,7 +405,7 @@ string _MlxRegLib_abstract<dynamic>::getLastErrMsg()
 template<bool dynamic>
 bool _MlxRegLib_abstract<dynamic>::isRegSizeSupported(string regName)
 {
-    LayoutItemRef adbNode = _regAccessUnionNode.union_selected(regName);
+    AdbInstance adbNode = _regAccessUnionNode.union_selected(regName);
     return (((adbNode->get_size() >> 3) <= (u_int32_t)mget_max_reg_size(_mf, MACCESS_REG_METHOD_SET)) ||
             ((adbNode->get_size() >> 3) <= (u_int32_t)mget_max_reg_size(_mf, MACCESS_REG_METHOD_GET)));
 }

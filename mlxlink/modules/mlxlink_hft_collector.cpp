@@ -322,7 +322,7 @@ void MlxlinkHftCollector::_loadRegister(const Json::Value& registerNode, HftRegM
     }
     toLowerCase(alias);
 
-    AdbInstance* layoutRoot = nullptr;
+    AdbLayoutTree* layoutRoot = nullptr;
     try
     {
         layoutRoot = _regLib->findAdbNode(name);
@@ -346,7 +346,7 @@ void MlxlinkHftCollector::_loadRegister(const Json::Value& registerNode, HftRegM
     {
         // The parser would reject it too, but without saying which input it was
         const string field = inputNode["field"].asString();
-        LayoutItemRef fieldNode = layoutRoot->child_by_path(field);
+        AdbInstance fieldNode = layoutRoot->child_by_path(field);
         if (!fieldNode)
         {
             throw HftConfigError("Field '" + field + "' not found in register '" + name + "'", "", &inputNode["field"]);

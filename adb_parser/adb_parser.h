@@ -114,7 +114,7 @@ class _Adb_impl
 public:
     using AdbField = AdbField_impl<T_OFFSET>;
     using AdbNode = AdbNode_impl<T_OFFSET>;
-    using AdbInstance = _AdbInstance_impl<eval_expr, T_OFFSET>;
+    using AdbLayoutTree = _AdbLayoutTree_impl<eval_expr, T_OFFSET>;
 
     using AdbFieldLarge = AdbFieldLarge_impl<T_OFFSET>;
     using AdbNodeLarge = AdbNodeLarge_impl<T_OFFSET>;
@@ -186,19 +186,19 @@ private:
 
 public:
     void addMissingNodes(int depth, bool allowMultipleExceptions);
-    AdbInstance* createLayout(string rootNodeName,
-                              int depth = -1, /* -1 means instantiate full tree */
-                              bool ignoreMissingNodes = false,
-                              bool getAllExceptions = false,
-                              bool optimize_time = false,
-                              T_OFFSET root_offset = 0,
-                              string root_display_name = "",
-                              PartitionTree* partition_tree = nullptr,
-                              AdbField* rootField = nullptr,
-                              string ancestor_path = "",
-                              bool array_path_wildcards = false,
-                              bool strict_instance_ops = true,
-                              bool enable_parse_missing_sons = false);
+    AdbLayoutTree* createLayout(string rootNodeName,
+                                int depth = -1, /* -1 means instantiate full tree */
+                                bool ignoreMissingNodes = false,
+                                bool getAllExceptions = false,
+                                bool optimize_time = false,
+                                T_OFFSET root_offset = 0,
+                                string root_display_name = "",
+                                PartitionTree* partition_tree = nullptr,
+                                AdbField* rootField = nullptr,
+                                string ancestor_path = "",
+                                bool array_path_wildcards = false,
+                                bool strict_instance_ops = true,
+                                bool enable_parse_missing_sons = false);
     vector<string> getNodeDeps(string nodeName);
     void add_include(string fileName, string filePath, string included_from, int lineNumber);
     string getLastError();
@@ -217,10 +217,10 @@ private:
     typename enable_if<U>::type updateLayoutConditions(bool useConditionalArrays);
 
     template<bool U = eval_expr>
-    typename enable_if<!U>::type updateConditionsLists(AdbInstance* inst);
+    typename enable_if<!U>::type updateConditionsLists(AdbLayoutTree* inst);
 
     template<bool U = eval_expr>
-    typename enable_if<U>::type updateConditionsLists(AdbInstance* inst);
+    typename enable_if<U>::type updateConditionsLists(AdbLayoutTree* inst);
 
 public:
     // Members
@@ -245,8 +245,8 @@ public:
     vector<string> warnings;
 
 private:
-    using Ref = typename AdbInstance::Ref;
-    using ExclusionRule = typename AdbInstance::ExclusionRule;
+    using AdbLayoutItem = typename AdbLayoutTree::AdbLayoutItem;
+    using ExclusionRule = typename AdbLayoutTree::ExclusionRule;
 
     struct MissingSonPath
     {
@@ -255,7 +255,7 @@ private:
     };
 
     bool createInstance(AdbField* fieldDesc,
-                        AdbInstance* parent,
+                        AdbLayoutTree* parent,
                         map<string, string> vars,
                         int depth,
                         bool ignoreMissingNodes = false,
@@ -285,14 +285,14 @@ private:
     bool _enforceGuiChecks;
     bool _force_dword_align;
     bool _cd_mode;
-    list<AdbInstance*> _unionSelectorEvalDeffered;
-    list<AdbInstance*> _conditionInstances;
-    list<AdbInstance*> _conditionalArrays;
-    void checkInstanceOffsetValidity(AdbInstance* inst,
-                                     AdbInstance* parent,
+    list<AdbLayoutTree*> _unionSelectorEvalDeffered;
+    list<AdbLayoutTree*> _conditionInstances;
+    list<AdbLayoutTree*> _conditionalArrays;
+    void checkInstanceOffsetValidity(AdbLayoutTree* inst,
+                                     AdbLayoutTree* parent,
                                      bool allowMultipleExceptions,
                                      bool array_path_wildcards);
-    void checkChildrenOverlaps(AdbInstance* inst, bool allowMultipleExceptions, bool array_path_wildcards);
+    void checkChildrenOverlaps(AdbLayoutTree* inst, bool allowMultipleExceptions, bool array_path_wildcards);
     void throwExeption(bool allowMultipleExceptions, string exceptionTxt, string addedMsgMultiExp);
 };
 

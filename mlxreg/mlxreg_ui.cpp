@@ -1118,7 +1118,7 @@ size_t MlxRegUi::MlxRegUiImpl<dynamic>::getLongestNodeLen(const std::vector<T>& 
 }
 
 template<bool dynamic>
-void MlxRegUi::MlxRegUiImpl<dynamic>::printRegFields(AdbInstance* node)
+void MlxRegUi::MlxRegUiImpl<dynamic>::printRegFields(AdbLayoutTree* node)
 {
     _query_fields.clear();
     node->traverse_layout("", 0, nullptr, 0, QueryField::on_traverse, (void*)this, false, false, _ui->_full_path);
@@ -1137,7 +1137,7 @@ template<bool dynamic>
 bool MlxRegUi::MlxRegUiImpl<dynamic>::SentField::on_traverse(const string& calculated_path,
                                                              uint64_t calculated_offset,
                                                              uint64_t calculated_value,
-                                                             const LayoutItemRef& instance,
+                                                             const AdbInstance& instance,
                                                              void* context)
 {
     (void)calculated_offset;
@@ -1171,7 +1171,7 @@ template<bool dynamic>
 bool MlxRegUi::MlxRegUiImpl<dynamic>::QueryField::on_traverse(const string& calculated_path,
                                                               uint64_t calculated_offset,
                                                               uint64_t calculated_value,
-                                                              const LayoutItemRef& instance,
+                                                              const AdbInstance& instance,
                                                               void* context)
 {
     (void)calculated_value;
@@ -1219,7 +1219,7 @@ bool MlxRegUi::MlxRegUiImpl<dynamic>::QueryField::on_traverse(const string& calc
 
 // printAdbContext implementation
 template<bool dynamic>
-void MlxRegUi::MlxRegUiImpl<dynamic>::printAdbContext(AdbInstance* node, const std::vector<u_int32_t>& buff)
+void MlxRegUi::MlxRegUiImpl<dynamic>::printAdbContext(AdbLayoutTree* node, const std::vector<u_int32_t>& buff)
 {
     _parsed_fields.clear();
     node->traverse_layout("", 0, (uint8_t*)&buff[0], buff.size() * sizeof(u_int32_t), SentField::on_traverse,
@@ -1281,9 +1281,9 @@ void MlxRegUi::MlxRegUiImpl<dynamic>::run()
         _ui->newRegLib(_mlxRegLib, NULL, deviceType);
     }
 
-    std::vector<typename MlxRegUiImpl<dynamic>::AdbInstance*> regFields;
+    std::vector<typename MlxRegUiImpl<dynamic>::AdbLayoutTree*> regFields;
     std::vector<string> regs;
-    typename MlxRegUiImpl<dynamic>::AdbInstance* regNode = NULL;
+    typename MlxRegUiImpl<dynamic>::AdbLayoutTree* regNode = NULL;
     std::vector<u_int32_t> buff;
     u_int32_t max_reg_size = _ui->_mf != NULL ? mget_max_reg_size(_ui->_mf, MACCESS_REG_METHOD_GET) : ICMD_MAX_REG_SIZE;
 

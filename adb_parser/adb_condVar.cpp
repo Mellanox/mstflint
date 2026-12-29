@@ -73,7 +73,7 @@ bool _AdbCondVar_impl<T_OFFSET>::is_name_modified() const
     return !this->_original_name.empty();
 }
 template<typename T_OFFSET>
-void _AdbCondVar_impl<T_OFFSET>::set_instance(AdbInstance* instance,
+void _AdbCondVar_impl<T_OFFSET>::set_instance(AdbLayoutTree* instance,
                                               const LayoutIndexPath& indices,
                                               uint32_t shared_levels)
 {
@@ -97,7 +97,7 @@ const string& _AdbCondVar_impl<T_OFFSET>::get_original_name() const
 }
 
 template<typename T_OFFSET>
-typename _AdbCondVar_impl<T_OFFSET>::AdbInstance* _AdbCondVar_impl<T_OFFSET>::get_instance() const
+typename _AdbCondVar_impl<T_OFFSET>::AdbLayoutTree* _AdbCondVar_impl<T_OFFSET>::get_instance() const
 {
     return this->_instance;
 }
@@ -118,7 +118,7 @@ void _AdbCondVar_impl<T_OFFSET>::evaluate(uint8_t* buffer, const LayoutIndexPath
         indices.push_back(level < this->_shared_levels && level < context.size() ? context[level] :
                                                                                    this->_indices[level]);
     }
-    typename AdbInstance::Ref variable(this->_instance, indices);
+    typename AdbLayoutTree::AdbLayoutItem variable(this->_instance, indices);
     set_value(static_cast<int>(pop_from_buf(buffer, variable.get_offset() + offset_shift, this->_instance->get_size())));
 }
 template class _AdbCondVar_impl<uint32_t>;

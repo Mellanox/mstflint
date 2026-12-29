@@ -351,7 +351,7 @@ unique_ptr<FieldNode> Expression::_parseField()
     const size_t regIndex = regEntry->second.first;
 
     // An exact path, so a field in a union is always read from the branch the config names
-    const mlxreg::MlxRegLib::LayoutItemRef field = regEntry->second.second->child_by_path(fieldName);
+    const mlxreg::MlxRegLib::AdbInstance field = regEntry->second.second->child_by_path(fieldName);
     if (!field)
     {
         _throwParserError("field '" + fieldName + "' not found, fields are given by their full path", &fieldToken);
@@ -372,17 +372,17 @@ unique_ptr<FieldNode> Expression::_parseField()
 // can lie past the register that is read into the sample buffer. Checks that each array index on the field's path,
 // times its element size, stays within the register, computed in 64 bits so an index that wraps the parser's 32-bit
 // offset is caught, and that the field ends within the register.
-bool Expression::_fitsInRegister(const mlxreg::MlxRegLib::LayoutItemRef& field, mlxreg::MlxRegLib::AdbInstance* regRoot)
+bool Expression::_fitsInRegister(const mlxreg::MlxRegLib::AdbInstance& field, mlxreg::MlxRegLib::AdbLayoutTree* regRoot)
 {
     const u_int64_t regSize = regRoot->get_size();
-    for (mlxreg::MlxRegLib::LayoutItemRef level = field; level && level.get_item() != regRoot; level = level.parent())
+    for (mlxreg::MlxRegLib::AdbInstance level = field; level && level.get_item() != regRoot; level = level.parent())
     {
         if (level->fieldDesc && level->fieldDesc->isArray() && (u_int64_t)level.arrIdx() * level->get_size() >= regSize)
         {
             return false;
         }
     }
-    const u_int64_t regOffset = mlxreg::MlxRegLib::LayoutItemRef(regRoot).get_offset();
+    const u_int64_t regOffset = mlxreg::MlxRegLib::AdbInstance(regRoot).get_offset();
     return (u_int64_t)field.get_offset() >= regOffset &&
            (u_int64_t)field.get_offset() - regOffset + field->get_size() <= regSize;
 }
@@ -459,7 +459,7 @@ int64_t UnaryNode::evaluate(const HftSlot* slot, const HftSlot* prevSlot) const
 FieldNode::FieldNode(const string& field,
                      bool isPrev,
                      bool isSigned,
-                     const mlxreg::MlxRegLib::LayoutItemRef& fieldRef,
+                     const mlxreg::MlxRegLib::AdbInstance& fieldRef,
                      size_t regIndex) :
     _field(field), _isPrev(isPrev), _isSigned(isSigned), _fieldRef(fieldRef), _regIndex(regIndex)
 {

@@ -69,8 +69,8 @@ string xmlCreator::formatAddr(u_int32_t offs, u_int32_t size)
     return str;
 }
 
-/*template <class _AdbInstance_impl>
-bool xmlCreator::compareFieldsPtr(_AdbInstance_impl *f1, _AdbInstance_impl *f2)
+/*template <class _AdbLayoutTree_impl>
+bool xmlCreator::compareFieldsPtr(_AdbLayoutTree_impl *f1, _AdbLayoutTree_impl *f2)
 {
   return (*f1) < (*f2);
 }*/
