@@ -234,7 +234,7 @@ void _AdbCondition_impl<T_OFFSET>::update_enum(const string& var_name)
                 auto it2 = _vars_map.find(found_name);
                 if (it2 != _vars_map.end())
                 {
-                    it2->second.set_value(enum_it->second);
+                    it2->second.set_constant(enum_it->second);
                 }
             }
         }

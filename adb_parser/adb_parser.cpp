@@ -1070,7 +1070,7 @@ typename enable_if<U>::type _Adb_impl<eval_expr, O>::updateLayoutConditions(bool
             map<string, string>::iterator currentDefine = defines_map.find(currentName);
             if (currentDefine != defines_map.end())
             {
-                currentVar->set_value(std::stoi(currentDefine->second));
+                currentVar->set_constant(std::stoi(currentDefine->second));
             }
             else // if it's a conditional variable
             {

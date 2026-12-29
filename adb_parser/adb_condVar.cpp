@@ -55,6 +55,13 @@ void _AdbCondVar_impl<T_OFFSET>::set_value(int value)
 }
 
 template<typename T_OFFSET>
+void _AdbCondVar_impl<T_OFFSET>::set_constant(int value)
+{
+    set_value(value);
+    this->_constant = true;
+}
+
+template<typename T_OFFSET>
 bool _AdbCondVar_impl<T_OFFSET>::is_evaluated() const
 {
     return this->_evaluated;
@@ -89,17 +96,14 @@ typename _AdbCondVar_impl<T_OFFSET>::AdbInstance* _AdbCondVar_impl<T_OFFSET>::ge
 template<typename T_OFFSET>
 void _AdbCondVar_impl<T_OFFSET>::evaluate(uint8_t* buffer, T_OFFSET offset_shift)
 {
-    if (!is_evaluated())
+    if (this->_instance && !this->_constant)
     {
-        if (this->_instance)
-        {
-            uint64_t value = pop_from_buf(buffer, this->_instance->offset + offset_shift, this->_instance->get_size());
-            set_value(static_cast<int>(value));
-        }
-        else
-        {
-            throw AdbException("Variable has no instance and cannot be evaluated");
-        }
+        uint64_t value = pop_from_buf(buffer, this->_instance->offset + offset_shift, this->_instance->get_size());
+        set_value(static_cast<int>(value));
+    }
+    else if (!is_evaluated())
+    {
+        throw AdbException("Variable has no instance and cannot be evaluated");
     }
 }
 template class _AdbCondVar_impl<uint32_t>;
