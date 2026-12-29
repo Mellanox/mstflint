@@ -3056,7 +3056,6 @@ ParseStatus MlxlinkUi::HandleOption(string name, string value)
     }
     else if (name == HFT_CONFIG_FLAG)
     {
-        validateNonEmptyValue(value, "--" HFT_CONFIG_FLAG);
         _userInput._hftConfigPath = value;
         return PARSE_OK;
     }
@@ -3090,7 +3089,6 @@ ParseStatus MlxlinkUi::HandleOption(string name, string value)
     }
     else if (name == HFT_OUTPUT_DIR_FLAG)
     {
-        validateNonEmptyValue(value, "--" HFT_OUTPUT_DIR_FLAG);
         _userInput._hftOutputDir = value;
         return PARSE_OK;
     }
