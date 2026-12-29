@@ -51,10 +51,6 @@
 #include <tools_layouts/reg_access_switch_layouts.h>
 #include <tools_layouts/tokens_layout_layouts.h>
 
-#ifdef ENABLE_MST_DEV_I2C
-#include "mtcr_ul/mtcr_ul_com.h"
-#endif
-
 #include <dirent.h>
 #include "common/tools_endianness.h"
 
@@ -696,12 +692,10 @@ void MlxTknGenerator::GenerateLegacyTokenXML()
 
 void MlxTknGenerator::SetI2CSecondaryAddr()
 {
-#ifdef ENABLE_MST_DEV_I2C
-    if (_i2cSecondaryAddr != -1)
+    if (_i2cSecondaryAddr != 0)
     {
         set_force_i2c_address(_i2cSecondaryAddr);
     }
-#endif
 }
 
 void MlxTknGenerator::SetTokenDataToToken(shared_ptr<MlxPSCtoken> token)
