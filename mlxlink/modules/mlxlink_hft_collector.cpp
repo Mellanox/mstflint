@@ -53,7 +53,7 @@
 #define HFT_CONFIG_SCHEMA_FILENAME "mlxlink_hft_config_schema.json"
 MlxlinkHftCollector::MlxlinkHftCollector(mfile* mf, const string& extAdbFile) :
     // Need our own copy of the mlxreglib since profiles always use external PRM
-    _extRegLib(new mlxreg::MlxRegLib(mf, extAdbFile, true))
+    _extRegLib(new mlxreg::_MlxRegLib_impl<true>(mf, extAdbFile, true))
 {
     _mf = mf;
     _regLib = _extRegLib.get();
