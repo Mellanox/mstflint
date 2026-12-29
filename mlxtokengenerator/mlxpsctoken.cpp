@@ -59,6 +59,9 @@
 #define TOKENS_LAYOUT_PSC_TOKEN_HEADER_SIZE \
     0x20 // header identifier + header version + structure size + reserved header
 
+static const int MAX_DEVICE_UNIQUE_ENTRIES =
+  sizeof(tokens_layout_psc_debug_token::device_unique) / sizeof(tokens_layout_psc_debug_token_device_unique_entry);
+
 TlvType MlxPSCtoken::StrToTlvType(const std::string& tlvName)
 {
     if (tlvName == "TOKEN_IDENTIFIER")
@@ -334,7 +337,7 @@ int MlxPSCtoken::GetValidEntries() const
 {
     int validEntries = 0;
 
-    for (int i = 0; i < 32; i++)
+    for (int i = 0; i < MAX_DEVICE_UNIQUE_ENTRIES; i++)
     {
         if (_token.device_unique[i].serial_number[0] != 0 || _token.device_unique[i].serial_number[1] != 0)
         {
@@ -758,6 +761,11 @@ void MlxPSCtoken::SetDeviceUniqueFromMap(const map<string, string>& tokenData)
 
     string validEntriesStr = FindValueInDeviceUnique(value, VALID_ENTRIES_KEY);
     _validEntries = validEntriesStr.empty() ? 1 : std::stoi(validEntriesStr);
+    if (_validEntries < 0 || _validEntries > MAX_DEVICE_UNIQUE_ENTRIES)
+    {
+        throw MlxTknGeneratorException("Invalid %s value %d, must be between 0 and %d.", VALID_ENTRIES_KEY,
+                                       _validEntries, MAX_DEVICE_UNIQUE_ENTRIES);
+    }
 
     for (int i = 0; i < _validEntries; i++)
     {
@@ -863,6 +871,12 @@ void MlxPSCtoken::ValidateValidEntries(const MlxPSCtoken& token)
 void MlxPSCtoken::Aggregate(const MlxPSCtoken& token)
 {
     ValidateValidEntries(token);
+    if (_validEntries >= MAX_DEVICE_UNIQUE_ENTRIES)
+    {
+        throw MlxTknGeneratorException(MlxTknGeneratorErrorCode::AggregatedTokenFull,
+                                       "Aggregated token is full, it holds up to %d device unique entries.",
+                                       MAX_DEVICE_UNIQUE_ENTRIES);
+    }
     AddDeviceUnique(token.GetDeviceUnique());
     AddNonce(token.GetNonce());
     UpdateValidEntries();
