@@ -48,6 +48,8 @@ using namespace std;
 template<typename T_OFFSET>
 class _AdbCondVar_impl;
 
+class LayoutIndexPath;
+
 template<typename T_OFFSET>
 class _AdbCondition_impl
 {
@@ -60,6 +62,7 @@ public:
     const std::string& get_condition() const;
     void update_enum(const std::string& var_name);
     uint64_t evaluate(uint8_t* buffer, T_OFFSET offset_shift = 0);
+    uint64_t evaluate(uint8_t* buffer, const LayoutIndexPath& context, T_OFFSET offset_shift = 0);
 
 private:
     void init_variables();

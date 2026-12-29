@@ -698,46 +698,59 @@ vector<typename _Adb_impl<e, O>::SplittedPath> _Adb_impl<e, O>::parse_missing_so
 }
 
 template<bool e, typename O>
-bool _Adb_impl<e, O>::skip_or_get_child_missing_sons(vector<SplittedPath>& missing_sons,
-                                                     AdbField& child_field,
-                                                     uint32_t array_idx)
+bool _Adb_impl<e, O>::split_missing_sons(const vector<MissingSonPath>& missing_sons,
+                                         AdbField& child_field,
+                                         uint32_t child_level,
+                                         bool array_path_wildcards,
+                                         vector<ExclusionRule>& exclusion_rules,
+                                         vector<MissingSonPath>& child_missing_sons)
 {
-    vector<SplittedPath> child_missing_sons;
-    for (auto missing_son_list : missing_sons)
+    bool per_element = child_field.isArray() && child_field.array_type < AdbField::ArrayType::unlimited;
+    uint32_t elements = per_element && !array_path_wildcards ? child_field.arrayLen() : 1;
+    for (const MissingSonPath& missing_son : missing_sons)
     {
-        size_t missing_son_list_depth = missing_son_list.size();
-        if (missing_son_list_depth > 0)
+        if (missing_son.parts.empty() || child_field.name != missing_son.parts[0].first)
         {
-            if (child_field.name == missing_son_list[0].first)
+            continue;
+        }
+        const vector<uint32_t>& indices = missing_son.parts[0].second;
+        bool has_index_zero = find(indices.begin(), indices.end(), 0) != indices.end();
+        if (!indices.empty() && !per_element && !has_index_zero)
+        {
+            continue;
+        }
+        bool constrains_own_level = per_element && !indices.empty();
+        if (missing_son.parts.size() == 1)
+        {
+            ExclusionRule rule;
+            rule.level_indices = missing_son.level_indices;
+            if (constrains_own_level)
             {
-                if (missing_son_list_depth == 1)
-                {
-                    if (missing_son_list[0].second.size() == 0)
-                    {
-                        return true;
-                    }
-                    else
-                    {
-                        if (find(missing_son_list[0].second.begin(), missing_son_list[0].second.end(), array_idx) !=
-                            missing_son_list[0].second.end())
-                        {
-                            return true;
-                        }
-                    }
-                }
-                else
-                {
-                    if (missing_son_list[0].second.empty() ||
-                        find(missing_son_list[0].second.begin(), missing_son_list[0].second.end(), array_idx) !=
-                          missing_son_list[0].second.end())
-                    {
-                        child_missing_sons.push_back(SplittedPath(missing_son_list.begin() + 1, missing_son_list.end()));
-                    }
-                }
+                rule.own_indices = indices;
             }
+            bool every_element = true;
+            for (uint32_t i = 0; every_element && !rule.own_indices.empty() && i < elements; i++)
+            {
+                every_element = find(rule.own_indices.begin(), rule.own_indices.end(), i) != rule.own_indices.end();
+            }
+            if (rule.level_indices.empty() && every_element)
+            {
+                return true;
+            }
+            exclusion_rules.push_back(std::move(rule));
+        }
+        else
+        {
+            MissingSonPath child_missing_son;
+            child_missing_son.parts.assign(missing_son.parts.begin() + 1, missing_son.parts.end());
+            child_missing_son.level_indices = missing_son.level_indices;
+            if (constrains_own_level)
+            {
+                child_missing_son.level_indices.emplace_back(child_level, indices);
+            }
+            child_missing_sons.push_back(std::move(child_missing_son));
         }
     }
-    missing_sons = child_missing_sons;
     return false;
 }
 
@@ -795,8 +808,14 @@ typename _Adb_impl<eval_expr, T_OFFSET>::AdbInstance*
             addMissingNodes(depth, allowMultipleExceptions);
         }
 
-        vector<SplittedPath> missing_sons =
-          enable_parse_missing_sons ? parse_missing_sons(*nodeDesc, allowMultipleExceptions) : vector<SplittedPath>();
+        vector<MissingSonPath> missing_sons;
+        if (enable_parse_missing_sons)
+        {
+            for (const SplittedPath& missing_son : parse_missing_sons(*nodeDesc, allowMultipleExceptions))
+            {
+                missing_sons.push_back(MissingSonPath{missing_son, {}});
+            }
+        }
 
         for (size_t i = 0; (depth == -1 || depth > 0) && i < nodeDesc->fields.size(); i++)
         {
@@ -854,7 +873,7 @@ typename _Adb_impl<eval_expr, T_OFFSET>::AdbInstance*
                     }
                 }
 
-                AdbInstance* inst = rootItem->getChildByPath(path);
+                Ref inst = Ref(rootItem).child_by_path(path);
                 if (!inst)
                 {
                     if (strict_instance_ops)
@@ -876,7 +895,7 @@ typename _Adb_impl<eval_expr, T_OFFSET>::AdbInstance*
                     {
                         break;
                     }
-                    inst->setInstanceAttr(it2->first, it2->second);
+                    inst.setInstanceAttr(it2->first, it2->second);
                 }
             }
         }
@@ -889,7 +908,7 @@ typename _Adb_impl<eval_expr, T_OFFSET>::AdbInstance*
             bool foundSelector = true;
             vector<string> path;
             AdbInstance* inst = *it;
-            AdbInstance* curInst = inst;
+            Ref curInst(inst);
             const string splitVal = inst->getInstanceAttr("union_selector");
             Algorithm::split(path, splitVal, Algorithm::is_any_of("."));
             for (size_t i = 0; i < path.size(); i++)
@@ -897,8 +916,8 @@ typename _Adb_impl<eval_expr, T_OFFSET>::AdbInstance*
                 // TODO: The code below is shady, looks buggy
                 if (path[i] == "#(parent)" || path[i] == "$(parent)")
                 {
-                    curInst = curInst->parent;
-                    if (curInst == NULL || i == path.size() - 1)
+                    curInst = curInst.parent();
+                    if (!curInst || i == path.size() - 1)
                     {
                         foundSelector = false;
                         if (rootNodeName == rootNode)
@@ -915,37 +934,33 @@ typename _Adb_impl<eval_expr, T_OFFSET>::AdbInstance*
                 }
                 else
                 {
-                    size_t j;
-                    bool inPath = false;
-                    for (j = 0; j < curInst->subItems.size(); j++)
-                    {
-                        if (curInst->subItems[j]->get_field_name() == path[i])
-                        {
-                            curInst = curInst->subItems[j];
-                            inPath = true;
-                            break;
-                        }
-                    }
-
-                    if (j == curInst->subItems.size() && !inPath)
+                    Ref selector = curInst.child_named(path[i], true);
+                    if (!selector)
                     {
                         foundSelector = false;
                         if (rootNodeName == rootNode)
                         { // give this warning only if this root instantiation
                             error_message = "Failed to find union selector for union (" + inst->fullName() +
-                                            ") Can't find field (" + path[i] + ") under (" + curInst->fullName() + ")";
+                                            ") Can't find field (" + path[i] + ") under (" + curInst.fullName() + ")";
                             ExceptionHolder::handle_exception(allowMultipleExceptions, error_message,
                                                               ExceptionHolder::ERROR_EXCEPTION);
                         }
                         break;
                     }
+                    curInst = selector;
                 }
             }
 
             if (foundSelector)
             {
                 string selector_val;
-                inst->unionSelector = curInst;
+                inst->unionSelector = curInst.get_item();
+                inst->_selector_shared_levels =
+                  static_cast<uint8_t>(AdbInstance::shared_array_levels(inst, curInst.get_item()));
+                if (!curInst.indices().all_zero())
+                {
+                    inst->rare_data().selector_indices = curInst.indices();
+                }
 
                 // Validate the union selector: must be an enum, must have unique
                 // values (otherwise selection is ambiguous), and every subitem's
@@ -1077,10 +1092,12 @@ typename enable_if<U>::type _Adb_impl<eval_expr, O>::updateLayoutConditions(bool
             {
                 auto& search_path = currentVar->is_name_modified() ? currentVar->get_original_name() : currentName;
 
-                AdbInstance* reffered_layout_item = (*it)->get_layout_item_by_path(search_path);
+                uint32_t shared_levels = 0;
+                Ref reffered_layout_item = (*it)->resolve_item_path(search_path, shared_levels);
                 if (reffered_layout_item)
                 {
-                    currentVar->set_instance(reffered_layout_item);
+                    currentVar->set_instance(reffered_layout_item.get_item(), reffered_layout_item.indices(),
+                                             shared_levels);
 
                     if (reffered_layout_item->isEnumExists())
                     {
@@ -1166,7 +1183,7 @@ bool _Adb_impl<eval_expr, O>::createInstance(AdbField* field,
                                              int depth,
                                              bool ignoreMissingNodes,
                                              bool enable_parse_missing_sons,
-                                             vector<SplittedPath> parent_missing_sons,
+                                             vector<MissingSonPath> parent_missing_sons,
                                              bool allowMultipleExceptions,
                                              bool optimize_time,
                                              PartitionTree* partition_tree,
@@ -1220,135 +1237,127 @@ bool _Adb_impl<eval_expr, O>::createInstance(AdbField* field,
         field->build_element_names();
     }
 
-    for (uint32_t i = 0; i < field->arrayLen(); i++)
+    vector<ExclusionRule> exclusion_rules;
+    vector<MissingSonPath> next_missing_sons;
+    if (enable_parse_missing_sons)
     {
-        vector<SplittedPath> next_missing_sons = parent_missing_sons;
-        if (enable_parse_missing_sons && skip_or_get_child_missing_sons(next_missing_sons, *field, i))
+        if (split_missing_sons(parent_missing_sons, *field, parent->_array_depth, array_path_wildcards, exclusion_rules,
+                               next_missing_sons))
         {
-            continue;
+            return true;
         }
-        next_missing_sons.insert(next_missing_sons.end(), missing_sons.begin(), missing_sons.end());
+        for (const SplittedPath& missing_son : missing_sons)
+        {
+            next_missing_sons.push_back(MissingSonPath{missing_son, {}});
+        }
+    }
 
-        AdbInstance* inst{nullptr};
-        string attr_val;
-        bool found_attr;
-        LayoutItemAttrsMap::iterator found_it;
-        try
+    AdbInstance* inst{nullptr};
+    string attr_val;
+    bool found_attr;
+    try
+    {
+        inst = new AdbInstance(field, node, parent, vars, stoi(version), optimize_time, stop_on_partition_tree,
+                               partition_tree, array_path_wildcards);
+    }
+    catch (AdbException& exp)
+    {
+        delete inst;
+        if (allowMultipleExceptions)
         {
-            inst = new AdbInstance(field, node, i, parent, vars, stoi(version), optimize_time, stop_on_partition_tree,
-                                   partition_tree, array_path_wildcards);
+            ExceptionHolder::insertNewException(ExceptionHolder::ERROR_EXCEPTION, exp.what());
+            return false;
         }
-        catch (AdbException& exp)
+        else
         {
-            delete inst;
-            if (allowMultipleExceptions)
+            throw exp;
+        }
+    }
+    for (ExclusionRule& rule : exclusion_rules)
+    {
+        inst->add_exclusion_rule(std::move(rule));
+    }
+
+    checkInstanceOffsetValidity(inst, parent, allowMultipleExceptions, array_path_wildcards);
+
+    if (!stop_on_partition_tree)
+    {
+        /* if union and uses selecotr field add it to _unionSelectorEvalDeffered in order to defferred evaluation */
+        found_attr = inst->getInstanceAttr("union_selector", attr_val);
+        if (inst->isUnion() && found_attr)
+        {
+            _unionSelectorEvalDeffered.push_back(inst);
+        }
+
+        updateConditionsLists(inst);
+
+        if (field->isStruct() && inst->nodeDesc && !inst->nodeDesc->fields.empty() && (depth == -1 || depth > 0))
+        {
+            if (inst->nodeDesc->inLayout)
             {
-                ExceptionHolder::insertNewException(ExceptionHolder::ERROR_EXCEPTION, exp.what());
-                return false;
+                delete inst;
+                inst = nullptr; // Set inst to nullptr to avoid dangling pointer
+                error_message = "Cyclic definition of nodes, node: " + field->name + " was already added to the layout";
+                ExceptionHolder::handle_exception(false, error_message, ExceptionHolder::ERROR_EXCEPTION);
             }
             else
             {
-                throw exp;
-            }
-        }
-
-        checkInstanceOffsetValidity(inst, parent, allowMultipleExceptions);
-
-        if (!stop_on_partition_tree)
-        {
-            /* if union and uses selecotr field add it to _unionSelectorEvalDeffered in order to defferred evaluation */
-            found_attr = inst->getInstanceAttr("union_selector", attr_val);
-            if (inst->isUnion() && found_attr)
-            {
-                _unionSelectorEvalDeffered.push_back(inst);
+                inst->nodeDesc->inLayout = true && depth == -1;
             }
 
-            updateConditionsLists(inst);
+            // // validation 2 TODO: move validation to adbXMLParser
+            // if (inst->size != inst->nodeDesc->size)
+            // {
+            //     inst->nodeDesc->size = inst->size;
+            //     /*throw AdbException("Node +(" + inst->name + ") size (" + to_string(inst->size)) +
+            //      " isn't the same as its instance (" + inst->nodeDesc->name +
+            //      ") (" +  to_string(inst->nodeDesc->size) + ")";*/
+            // }
 
-            if (field->isStruct() && inst->nodeDesc && !inst->nodeDesc->fields.empty() && (depth == -1 || depth > 0))
+            for (auto it = inst->nodeDesc->fields.begin(); it != inst->nodeDesc->fields.end(); it++)
             {
-                if (inst->nodeDesc->inLayout)
+                PartitionTree* next_partition_tree = nullptr;
+                if (partition_tree)
                 {
-                    delete inst;
-                    inst = nullptr; // Set inst to nullptr to avoid dangling pointer
-                    error_message =
-                      "Cyclic definition of nodes, node: " + field->name + " was already added to the layout";
-                    ExceptionHolder::handle_exception(false, error_message, ExceptionHolder::ERROR_EXCEPTION);
-                }
-                else
-                {
-                    inst->nodeDesc->inLayout = true && depth == -1;
-                }
-
-                // // validation 2 TODO: move validation to adbXMLParser
-                // if (inst->size != inst->nodeDesc->size)
-                // {
-                //     inst->nodeDesc->size = inst->size;
-                //     /*throw AdbException("Node +(" + inst->name + ") size (" + to_string(inst->size)) +
-                //      " isn't the same as its instance (" + inst->nodeDesc->name +
-                //      ") (" +  to_string(inst->nodeDesc->size) + ")";*/
-                // }
-
-                for (auto it = inst->nodeDesc->fields.begin(); it != inst->nodeDesc->fields.end(); it++)
-                {
-                    PartitionTree* next_partition_tree = nullptr;
-                    if (partition_tree)
+                    auto found_partition_tree =
+                      find_if(partition_tree->sub_items.begin(), partition_tree->sub_items.end(),
+                              [&it](PartitionTree* si) { return si->name == (*it)->name; });
+                    if (found_partition_tree != partition_tree->sub_items.end())
                     {
-                        auto found_partition_tree =
-                          find_if(partition_tree->sub_items.begin(), partition_tree->sub_items.end(),
-                                  [&it](PartitionTree* si) { return si->name == (*it)->name; });
-                        if (found_partition_tree != partition_tree->sub_items.end())
-                        {
-                            next_partition_tree = *found_partition_tree;
-                        }
-                    }
-                    createInstance(*it, inst, vars, depth == -1 ? -1 : depth - 1, ignoreMissingNodes,
-                                   enable_parse_missing_sons, next_missing_sons, allowMultipleExceptions, optimize_time,
-                                   next_partition_tree, array_path_wildcards, ds_align_forced);
-                }
-                inst->nodeDesc->inLayout = false;
-
-                if ((_checkDsAlign || ds_align_forced) && inst->get_max_leaf_size() != 0 &&
-                    inst->get_size() % inst->get_max_leaf_size() != 0)
-                {
-                    error_message = "Node: " + inst->nodeDesc->name + " size(" + to_string(inst->get_size()) +
-                                    ") is not aligned with largest leaf(" + to_string(inst->get_max_leaf_size()) + ")";
-                    ExceptionHolder::handle_exception(allowMultipleExceptions, error_message,
-                                                      ExceptionHolder::ERROR_EXCEPTION);
-                }
-
-                if (!inst->isUnion() && inst->subItems.size() > 0)
-                {
-                    stable_sort(inst->subItems.begin(), inst->subItems.end(),
-                                compareFieldsPtr<AdbInstance>); // TODO: try to remove this shit
-
-                    for (size_t j = 0; j < inst->subItems.size() - 1; j++)
-                    {
-                        if (inst->subItems[j + 1]->offset < inst->subItems[j]->offset + inst->subItems[j]->get_size())
-                        {
-                            error_message =
-                              "Field (" + inst->subItems[j + 1]->get_field_name() + ") (" +
-                              formatAddr(inst->subItems[j + 1]->offset, inst->subItems[j + 1]->get_size()).c_str() +
-                              ") overlaps with (" + inst->subItems[j]->get_field_name() + ") (" +
-                              formatAddr(inst->subItems[j]->offset, inst->subItems[j]->get_size()).c_str() + ")";
-                            ExceptionHolder::handle_exception(allowMultipleExceptions, error_message,
-                                                              ExceptionHolder::ERROR_EXCEPTION);
-                        }
+                        next_partition_tree = *found_partition_tree;
                     }
                 }
+                createInstance(*it, inst, vars, depth == -1 ? -1 : depth - 1, ignoreMissingNodes,
+                               enable_parse_missing_sons, next_missing_sons, allowMultipleExceptions, optimize_time,
+                               next_partition_tree, array_path_wildcards, ds_align_forced);
+            }
+            inst->nodeDesc->inLayout = false;
 
-                if (!_checkDsAlign && ds_align_forced)
-                {
-                    inst->nodeDesc->_ds_align_checked = true;
-                }
+            if ((_checkDsAlign || ds_align_forced) && inst->get_max_leaf_size() != 0 &&
+                inst->get_size() % inst->get_max_leaf_size() != 0)
+            {
+                error_message = "Node: " + inst->nodeDesc->name + " size(" + to_string(inst->get_size()) +
+                                ") is not aligned with largest leaf(" + to_string(inst->get_max_leaf_size()) + ")";
+                ExceptionHolder::handle_exception(allowMultipleExceptions, error_message,
+                                                  ExceptionHolder::ERROR_EXCEPTION);
             }
 
-            inst->update_max_leaf();
+            if (!inst->isUnion() && inst->subItems.size() > 0)
+            {
+                checkChildrenOverlaps(inst, allowMultipleExceptions, array_path_wildcards);
+            }
+
+            if (!_checkDsAlign && ds_align_forced)
+            {
+                inst->nodeDesc->_ds_align_checked = true;
+            }
         }
-        if (parent)
-        {
-            parent->subItems.push_back(inst);
-        }
+
+        inst->update_max_leaf();
+    }
+    if (parent)
+    {
+        parent->subItems.push_back(inst);
     }
     return true;
 }
@@ -1359,13 +1368,103 @@ bool _Adb_impl<eval_expr, O>::createInstance(AdbField* field,
 template<bool e, typename O>
 void _Adb_impl<e, O>::checkInstanceOffsetValidity(AdbInstance* inst,
                                                   _Adb_impl<e, O>::AdbInstance* parent,
-                                                  bool allowMultipleExceptions)
+                                                  bool allowMultipleExceptions,
+                                                  bool array_path_wildcards)
 {
-    if (inst->offset + inst->get_size() > parent->offset + parent->get_size())
+    O parent_end = parent->offset + parent->get_size();
+    uint32_t elements = array_path_wildcards ? 1 : inst->static_length();
+    Ref parent_ref(parent);
+    Ref last = parent_ref.child(inst, elements - 1);
+    bool linear = !(inst->is_static_array() && inst->fieldDesc->array_type == AdbField::ArrayType::definite &&
+                    bigEndianArr && inst->fieldDesc->eSize() < 32);
+    if (linear && !inst->is_excluded(last.indices()) && last.get_offset() + inst->get_size() <= parent_end)
     {
-        string error_message = "Field (" + inst->get_field_name() + ") " + formatAddr(inst->offset, inst->get_size()) +
-                               " crosses its parent node (" + parent->get_field_name() + ") " +
-                               formatAddr(parent->offset, parent->get_size()) + " boundaries";
+        return;
+    }
+    for (uint32_t i = 0; i < elements; i++)
+    {
+        Ref element = parent_ref.child(inst, i);
+        if (!inst->is_excluded(element.indices()) && element.get_offset() + inst->get_size() > parent_end)
+        {
+            string error_message = "Field (" + element.get_field_name() + ") " +
+                                   formatAddr(element.get_offset(), inst->get_size()) + " crosses its parent node (" +
+                                   parent->get_field_name() + ") " + formatAddr(parent->offset, parent->get_size()) +
+                                   " boundaries";
+            ExceptionHolder::handle_exception(allowMultipleExceptions, error_message, ExceptionHolder::ERROR_EXCEPTION);
+            return;
+        }
+    }
+}
+
+/**
+ * Function: _Adb_impl::checkChildrenOverlaps
+ **/
+template<bool e, typename O>
+void _Adb_impl<e, O>::checkChildrenOverlaps(AdbInstance* inst, bool allowMultipleExceptions, bool array_path_wildcards)
+{
+    vector<AdbInstance*> creation_order = inst->subItems;
+    stable_sort(inst->subItems.begin(), inst->subItems.end(),
+                compareFieldsPtr<AdbInstance>); // TODO: try to remove this shit
+    inst->update_children_order();
+
+    vector<Ref> elements;
+    if (array_path_wildcards)
+    {
+        for (AdbInstance* sub_item : inst->subItems)
+        {
+            Ref element(sub_item);
+            if (!sub_item->is_excluded(element.indices()))
+            {
+                elements.push_back(element);
+            }
+        }
+    }
+    else
+    {
+        bool disjoint = !(inst->_layout_flags & AdbInstance::SORT_EXPANDED_CHILDREN);
+        for (size_t j = 0; disjoint && j + 1 < inst->subItems.size(); j++)
+        {
+            AdbInstance* sub_item = inst->subItems[j];
+            disjoint =
+              inst->subItems[j + 1]->offset >= sub_item->offset + sub_item->static_length() * sub_item->get_size();
+        }
+        if (disjoint)
+        {
+            return;
+        }
+        Ref parent_ref(inst);
+        for (AdbInstance* sub_item : creation_order)
+        {
+            for (uint32_t i = 0; i < sub_item->static_length(); i++)
+            {
+                Ref element = parent_ref.child(sub_item, i);
+                if (!sub_item->is_excluded(element.indices()))
+                {
+                    elements.push_back(element);
+                }
+            }
+        }
+        stable_sort(elements.begin(), elements.end(),
+                    [](const Ref& first, const Ref& second) { return first.get_offset() < second.get_offset(); });
+    }
+
+    set<AdbInstance*> reported_arrays;
+    for (size_t j = 0; j + 1 < elements.size(); j++)
+    {
+        const Ref& previous = elements[j];
+        const Ref& next = elements[j + 1];
+        if (next.get_offset() >= previous.get_offset() + previous->get_size())
+        {
+            continue;
+        }
+        if (next->is_static_array() && !reported_arrays.insert(next.get_item()).second)
+        {
+            continue;
+        }
+        string error_message = "Field (" + next.get_field_name() + ") (" +
+                               formatAddr(next.get_offset(), next->get_size()).c_str() + ") overlaps with (" +
+                               previous.get_field_name() + ") (" +
+                               formatAddr(previous.get_offset(), previous->get_size()).c_str() + ")";
         ExceptionHolder::handle_exception(allowMultipleExceptions, error_message, ExceptionHolder::ERROR_EXCEPTION);
     }
 }
