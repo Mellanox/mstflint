@@ -52,6 +52,7 @@ public:
     _AdbCondVar_impl(string original_name);
 
     void set_value(int);
+    void set_constant(int);
     void set_instance(AdbInstance*);
     bool is_evaluated() const;
     bool is_name_modified() const;
@@ -62,6 +63,7 @@ public:
 
 private:
     bool _evaluated{false};
+    bool _constant{false};
     int _value{};
     AdbInstance* _instance{nullptr};
     string _original_name;
