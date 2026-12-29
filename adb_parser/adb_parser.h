@@ -245,13 +245,22 @@ public:
     vector<string> warnings;
 
 private:
+    using Ref = typename AdbInstance::Ref;
+    using ExclusionRule = typename AdbInstance::ExclusionRule;
+
+    struct MissingSonPath
+    {
+        SplittedPath parts{};
+        vector<pair<uint32_t, vector<uint32_t>>> level_indices{};
+    };
+
     bool createInstance(AdbField* fieldDesc,
                         AdbInstance* parent,
                         map<string, string> vars,
                         int depth,
                         bool ignoreMissingNodes = false,
                         bool enable_parse_missing_sons = false,
-                        vector<SplittedPath> missing_sons = vector<SplittedPath>(),
+                        vector<MissingSonPath> missing_sons = vector<MissingSonPath>(),
                         bool getAllExceptions = false,
                         bool optimize_time = false,
                         PartitionTree* partition_tree = nullptr,
@@ -259,8 +268,12 @@ private:
                         bool force_ds_align = false);
     bool checkInstSizeConsistency(bool getAllExceptions = false);
     static PartitionTree* prune_up(PartitionTree* partition_tree);
-    static bool
-      skip_or_get_child_missing_sons(vector<SplittedPath>& missing_sons, AdbField& child_field, uint32_t array_idx);
+    static bool split_missing_sons(const vector<MissingSonPath>& missing_sons,
+                                   AdbField& child_field,
+                                   uint32_t child_level,
+                                   bool array_path_wildcards,
+                                   vector<ExclusionRule>& exclusion_rules,
+                                   vector<MissingSonPath>& child_missing_sons);
     vector<SplittedPath> parse_missing_sons(AdbNode& node, bool allowMultipleExceptions);
     PathPart parse_missing_son_part(const string& part, const string& ranges, bool allowMultipleExceptions);
 
@@ -275,7 +288,11 @@ private:
     list<AdbInstance*> _unionSelectorEvalDeffered;
     list<AdbInstance*> _conditionInstances;
     list<AdbInstance*> _conditionalArrays;
-    void checkInstanceOffsetValidity(AdbInstance* inst, AdbInstance* parent, bool allowMultipleExceptions);
+    void checkInstanceOffsetValidity(AdbInstance* inst,
+                                     AdbInstance* parent,
+                                     bool allowMultipleExceptions,
+                                     bool array_path_wildcards);
+    void checkChildrenOverlaps(AdbInstance* inst, bool allowMultipleExceptions, bool array_path_wildcards);
     void throwExeption(bool allowMultipleExceptions, string exceptionTxt, string addedMsgMultiExp);
 };
 

@@ -243,13 +243,18 @@ void _AdbCondition_impl<T_OFFSET>::update_enum(const string& var_name)
 template<typename T_OFFSET>
 uint64_t _AdbCondition_impl<T_OFFSET>::evaluate(uint8_t* buffer, T_OFFSET offset_shift)
 {
+    return evaluate(buffer, LayoutIndexPath(), offset_shift);
+}
+template<typename T_OFFSET>
+uint64_t _AdbCondition_impl<T_OFFSET>::evaluate(uint8_t* buffer, const LayoutIndexPath& context, T_OFFSET offset_shift)
+{
     for (auto& pair : _vars_map)
     {
         const string& var_name = pair.first;
         auto& cond_var = pair.second;
         try
         {
-            cond_var.evaluate(buffer, offset_shift);
+            cond_var.evaluate(buffer, context, offset_shift);
         }
         catch (const AdbException& e)
         {

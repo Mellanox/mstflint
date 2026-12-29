@@ -73,9 +73,17 @@ bool _AdbCondVar_impl<T_OFFSET>::is_name_modified() const
     return !this->_original_name.empty();
 }
 template<typename T_OFFSET>
-void _AdbCondVar_impl<T_OFFSET>::set_instance(AdbInstance* instance)
+void _AdbCondVar_impl<T_OFFSET>::set_instance(AdbInstance* instance,
+                                              const LayoutIndexPath& indices,
+                                              uint32_t shared_levels)
 {
     this->_instance = instance;
+    this->_indices.clear();
+    for (uint32_t level = 0; level < indices.size(); level++)
+    {
+        this->_indices.push_back(indices[level]);
+    }
+    this->_shared_levels = shared_levels;
 }
 template<typename T_OFFSET>
 int _AdbCondVar_impl<T_OFFSET>::get_value() const
@@ -94,17 +102,24 @@ typename _AdbCondVar_impl<T_OFFSET>::AdbInstance* _AdbCondVar_impl<T_OFFSET>::ge
     return this->_instance;
 }
 template<typename T_OFFSET>
-void _AdbCondVar_impl<T_OFFSET>::evaluate(uint8_t* buffer, T_OFFSET offset_shift)
+void _AdbCondVar_impl<T_OFFSET>::evaluate(uint8_t* buffer, const LayoutIndexPath& context, T_OFFSET offset_shift)
 {
-    if (this->_instance && !this->_constant)
+    if (!this->_instance || this->_constant)
     {
-        uint64_t value = pop_from_buf(buffer, this->_instance->offset + offset_shift, this->_instance->get_size());
-        set_value(static_cast<int>(value));
+        if (!is_evaluated())
+        {
+            throw AdbException("Variable has no instance and cannot be evaluated");
+        }
+        return;
     }
-    else if (!is_evaluated())
+    LayoutIndexPath indices;
+    for (uint32_t level = 0; level < this->_indices.size(); level++)
     {
-        throw AdbException("Variable has no instance and cannot be evaluated");
+        indices.push_back(level < this->_shared_levels && level < context.size() ? context[level] :
+                                                                                   this->_indices[level]);
     }
+    typename AdbInstance::Ref variable(this->_instance, indices);
+    set_value(static_cast<int>(pop_from_buf(buffer, variable.get_offset() + offset_shift, this->_instance->get_size())));
 }
 template class _AdbCondVar_impl<uint32_t>;
 template class _AdbCondVar_impl<uint64_t>;

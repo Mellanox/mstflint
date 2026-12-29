@@ -37,6 +37,7 @@
 #define ADB_FIELD_H
 
 #include "adb_xmlCreator.h"
+#include <deque>
 #include <map>
 #include <memory>
 #include <string>
@@ -100,11 +101,11 @@ public:
     void build_element_names();
     const string& element_name(uint32_t index) const
     {
-        if (!_element_names.names || index >= _element_names.names->size())
+        if (!_element_names.names || index >= _element_names.names->bounded.size())
         {
-            throw_missing_element_name(index);
+            return unbounded_element_name(index);
         }
-        return (*_element_names.names)[index];
+        return _element_names.names->bounded[index];
     }
 
     virtual address_t get_size() const;
@@ -121,25 +122,37 @@ public:
     void print(int indent = 0);
 
 private:
+    struct ElementNames
+    {
+        ElementNames() = default;
+        ElementNames(const ElementNames& other) :
+            bounded{other.bounded}, unbounded{other.unbounded ? new deque<string>(*other.unbounded) : nullptr}
+        {
+        }
+
+        vector<string> bounded{};
+        unique_ptr<deque<string>> unbounded{};
+    };
+
     struct ElementNameTable
     {
         ElementNameTable() = default;
-        ElementNameTable(const ElementNameTable& other) :
-            names{other.names ? new vector<string>(*other.names) : nullptr}
+        ElementNameTable(const ElementNameTable& other) : names{other.names ? new ElementNames(*other.names) : nullptr}
         {
         }
         ElementNameTable& operator=(const ElementNameTable& other)
         {
-            names.reset(other.names ? new vector<string>(*other.names) : nullptr);
+            names.reset(other.names ? new ElementNames(*other.names) : nullptr);
             return *this;
         }
 
-        unique_ptr<vector<string>> names{};
+        unique_ptr<ElementNames> names{};
     };
 
     static const string SUB_NODE_UINT64;
-    ElementNameTable _element_names{};
+    mutable ElementNameTable _element_names{};
 
+    const string& unbounded_element_name(uint32_t index) const;
     [[noreturn]] void throw_missing_element_name(uint32_t index) const;
 
 protected:

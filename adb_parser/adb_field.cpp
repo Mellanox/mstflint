@@ -162,17 +162,38 @@ void AdbField_impl<T_OFFSET>::build_element_names()
         return;
     }
     uint32_t count = arrayLen();
-    unique_ptr<vector<string>> names(new vector<string>());
-    names->reserve(count);
+    unique_ptr<ElementNames> names(new ElementNames());
+    names->bounded.reserve(count);
     for (uint32_t i = 0; i < count; ++i)
     {
         string index = to_string(i + lowBound);
         string entry;
         entry.reserve(name.size() + index.size() + 2);
         entry.append(name).append(1, '[').append(index).append(1, ']');
-        names->push_back(std::move(entry));
+        names->bounded.push_back(std::move(entry));
     }
     _element_names.names = std::move(names);
+}
+
+template<typename T_OFFSET>
+const string& AdbField_impl<T_OFFSET>::unbounded_element_name(uint32_t index) const
+{
+    if (array_type < ArrayType::unlimited || !_element_names.names)
+    {
+        throw_missing_element_name(index);
+    }
+    ElementNames& table = *_element_names.names;
+    size_t bounded = table.bounded.size();
+    if (!table.unbounded)
+    {
+        table.unbounded.reset(new deque<string>());
+    }
+    deque<string>& names = *table.unbounded;
+    while (bounded + names.size() <= index)
+    {
+        names.push_back(name + "[" + to_string(bounded + names.size() + lowBound) + "]");
+    }
+    return names[index - bounded];
 }
 
 template<typename T_OFFSET>
