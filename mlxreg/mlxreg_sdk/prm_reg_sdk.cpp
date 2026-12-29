@@ -89,7 +89,7 @@ MstPrmAccessType convertRegisterAccessType(const std::string& access)
 bool PrmRegSdk::collectNodeField(const std::string& calculated_path,
                                  uint64_t calculated_offset,
                                  uint64_t calculated_value,
-                                 const LayoutItemRefAdvLegacy& instance,
+                                 const AdbInstanceAdvLegacy& instance,
                                  void* context)
 {
     (void)calculated_offset;
@@ -274,7 +274,7 @@ std::string PrmRegSdk::listedName(const NodeField& nodeField, bool withParents) 
         size_t lastDot = name.rfind('.');
         std::string parentPath = lastDot != std::string::npos ? name.substr(0, lastDot) : "";
         const std::string& leafName = nodeField.field->fieldDesc->name;
-        LayoutItemRefAdvLegacy parent = nodeField.field.parent();
+        AdbInstanceAdvLegacy parent = nodeField.field.parent();
         if (parent && parent->fieldDesc && parent->fieldDesc->subNode == "uint64")
         {
             name = parentPath + "_" + leafName;
@@ -282,7 +282,7 @@ std::string PrmRegSdk::listedName(const NodeField& nodeField, bool withParents) 
         else if (name.back() != ']')
         {
             name = (parentPath.empty() ? "" : parentPath + ".") + leafName +
-                   AdbInstanceAdvLegacy::addPathSuffixForArraySupport(name);
+                   AdbLayoutTreeAdvLegacy::addPathSuffixForArraySupport(name);
         }
     }
     if (!withParents)
@@ -299,7 +299,7 @@ std::string PrmRegSdk::listedName(const NodeField& nodeField, bool withParents) 
 bool PrmRegSdk::fillParam(const std::string& calculated_path,
                           uint64_t calculated_offset,
                           uint64_t calculated_value,
-                          const LayoutItemRefAdvLegacy& instance,
+                          const AdbInstanceAdvLegacy& instance,
                           void* context)
 {
     (void)calculated_value;
@@ -322,13 +322,13 @@ bool PrmRegSdk::fillParam(const std::string& calculated_path,
     return fill->params.empty();
 }
 
-std::string PrmRegSdk::getAccess(const LayoutItemRefAdvLegacy& field)
+std::string PrmRegSdk::getAccess(const AdbInstanceAdvLegacy& field)
 {
     std::string access = field.getInstanceAttr("access");
     if (access.empty())
     {
         access = "N/A";
-        LayoutItemRefAdvLegacy parent = field.parent();
+        AdbInstanceAdvLegacy parent = field.parent();
         if (parent)
         {
             access = getAccess(parent);
@@ -337,7 +337,7 @@ std::string PrmRegSdk::getAccess(const LayoutItemRefAdvLegacy& field)
     return access;
 }
 
-uint32_t PrmRegSdk::getNodeFields(AdbInstanceAdvLegacy* regNode,
+uint32_t PrmRegSdk::getNodeFields(AdbLayoutTreeAdvLegacy* regNode,
                                   std::vector<NodeField>& fields,
                                   const uint8_t* buffer = nullptr,
                                   uint32_t buffer_size = 0)
@@ -364,7 +364,7 @@ uint32_t PrmRegSdk::getNodeFields(AdbInstanceAdvLegacy* regNode,
     return rc;
 }
 
-int PrmRegSdk::fillBuffWithParams(AdbInstanceAdvLegacy* regNode,
+int PrmRegSdk::fillBuffWithParams(AdbLayoutTreeAdvLegacy* regNode,
                                   std::map<std::string, uint32_t>& params,
                                   std::vector<uint32_t>& buffer,
                                   bool fillIndexesOnly)
@@ -407,7 +407,7 @@ std::vector<uint32_t> PrmRegSdk::genarateBuffer(void* regNode, uint32_t size)
 {
     std::vector<uint32_t> buffer;
 
-    uint32_t len = size != 0 ? size >> 2 : (static_cast<AdbInstanceAdvLegacy*>(regNode)->get_size()) >> 5;
+    uint32_t len = size != 0 ? size >> 2 : (static_cast<AdbLayoutTreeAdvLegacy*>(regNode)->get_size()) >> 5;
     buffer.resize(len);
 
     for (std::vector<uint32_t>::size_type j = 0; j < len; j++)
@@ -465,7 +465,7 @@ int32_t PrmRegSdk::ensureRegLibInitialized()
     return 0;
 }
 
-int32_t PrmRegSdk::processRegisterMethod(AdbInstanceAdvLegacy* regNode,
+int32_t PrmRegSdk::processRegisterMethod(AdbLayoutTreeAdvLegacy* regNode,
                                          const std::string& regName,
                                          std::map<std::string, uint32_t>& params,
                                          std::vector<uint32_t>& buffer,
@@ -513,7 +513,7 @@ int32_t PrmRegSdk::processRegisterMethod(AdbInstanceAdvLegacy* regNode,
 
 template<typename F>
 int32_t PrmRegSdk::sendRegisterAndPopulateFields(const std::string& regName,
-                                                 AdbInstanceAdvLegacy* regNode,
+                                                 AdbLayoutTreeAdvLegacy* regNode,
                                                  std::vector<uint32_t>& buffer,
                                                  std::vector<uint32_t>& bufferOfSet,
                                                  F** fields_ptr,
@@ -563,14 +563,14 @@ int32_t PrmRegSdk::sendRegisterAndPopulateFields(const std::string& regName,
 }
 
 template int32_t PrmRegSdk::sendRegisterAndPopulateFields<Field>(const std::string& regName,
-                                                                 AdbInstanceAdvLegacy* regNode,
+                                                                 AdbLayoutTreeAdvLegacy* regNode,
                                                                  std::vector<uint32_t>& buffer,
                                                                  std::vector<uint32_t>& bufferOfSet,
                                                                  Field** fields_ptr,
                                                                  uint32_t* number_of_fields);
 
 template int32_t PrmRegSdk::sendRegisterAndPopulateFields<MstPrmRegisterField>(const std::string& regName,
-                                                                               AdbInstanceAdvLegacy* regNode,
+                                                                               AdbLayoutTreeAdvLegacy* regNode,
                                                                                std::vector<uint32_t>& buffer,
                                                                                std::vector<uint32_t>& bufferOfSet,
                                                                                MstPrmRegisterField** fields_ptr,
@@ -581,7 +581,7 @@ int32_t PrmRegSdk::performRegRequest(void* responseOutboxMap)
     MLXREG_SDK_LOG_DEBUG("Register request on device '%s': register '%s', method %u, params '%s'", _mstDevStr.c_str(),
                          _regName.c_str(), _method, _paramsStr.c_str());
     int32_t rc = ensureRegLibInitialized();
-    AdbInstanceAdvLegacy* regNode = nullptr;
+    AdbLayoutTreeAdvLegacy* regNode = nullptr;
 
     if (rc == 0)
     {
@@ -661,7 +661,7 @@ int32_t PrmRegSdk::showAllRegisters(std::vector<std::string>& registers)
 
 void PrmRegSdk::fillRegisterMetadataBasicField(const NodeField& nodeField, void* metadataFieldVoidPtr, bool withParents)
 {
-    const LayoutItemRefAdvLegacy& adbField = nodeField.field;
+    const AdbInstanceAdvLegacy& adbField = nodeField.field;
     MstPrmRegisterFieldMetadata* metadataField = static_cast<MstPrmRegisterFieldMetadata*>(metadataFieldVoidPtr);
     std::string field_name = listedName(nodeField, withParents);
     strncpy(metadataField->name, field_name.c_str(), sizeof(metadataField->name) - 1);
@@ -674,7 +674,7 @@ void PrmRegSdk::fillRegisterMetadataBasicField(const NodeField& nodeField, void*
 
 void PrmRegSdk::fillRegisterMetadataExpandedField(const NodeField& nodeField, void* metadataFieldVoidPtr)
 {
-    const LayoutItemRefAdvLegacy& adbField = nodeField.field;
+    const AdbInstanceAdvLegacy& adbField = nodeField.field;
     MstPrmRegisterFieldExpandedMetadata* expandedField =
       static_cast<MstPrmRegisterFieldExpandedMetadata*>(metadataFieldVoidPtr);
     strncpy(expandedField->description, adbField->fieldDesc->desc.c_str(), sizeof(expandedField->description) - 1);
@@ -857,15 +857,15 @@ uint32_t PrmRegSdk::getField(const std::string& fieldName, uint32_t* value, void
 bool _on_traverse_get_fields(const std::string& calculated_path,
                              uint64_t calculated_offset,
                              uint64_t calculated_value,
-                             const LayoutItemRefAdvLegacy& instance,
+                             const AdbInstanceAdvLegacy& instance,
                              void* context)
 {
     (void)context;
     (void)calculated_value;
     (void)calculated_path;
 
-    vector<tuple<LayoutItemRefAdvLegacy, uint32_t>>* fields_offsets =
-      (vector<tuple<LayoutItemRefAdvLegacy, uint32_t>>*)context;
+    vector<tuple<AdbInstanceAdvLegacy, uint32_t>>* fields_offsets =
+      (vector<tuple<AdbInstanceAdvLegacy, uint32_t>>*)context;
     fields_offsets->push_back(make_tuple(instance, calculated_offset));
 
     return false; // continue traversal
@@ -875,9 +875,9 @@ int32_t PrmRegSdk::performRawRegRequest(void* buffer, const uint32_t size)
 {
     int32_t rc = 0;
     mlxreg::MlxRegLibStatus reg_status = mlxreg::MRLS_SUCCESS;
-    AdbInstanceAdvLegacy* regNode = nullptr;
+    AdbLayoutTreeAdvLegacy* regNode = nullptr;
     vector<uint32_t> outBuffer;
-    vector<tuple<LayoutItemRefAdvLegacy, uint32_t>> fields_offsets;
+    vector<tuple<AdbInstanceAdvLegacy, uint32_t>> fields_offsets;
 
     MLXREG_SDK_LOG_DEBUG("Raw register request on device '%s': register id 0x%x, method %u, buffer size %u",
                          _mstDevStr.c_str(), (unsigned int)_regId, _method, size);
@@ -993,7 +993,7 @@ int32_t PrmRegSdk::performRegRequestUsingMap(void* registerMap)
     MLXREG_SDK_LOG_DEBUG("Register request via map on device '%s': register '%s', method %u", _mstDevStr.c_str(),
                          regName.c_str(), _method);
     int32_t rc = ensureRegLibInitialized();
-    AdbInstanceAdvLegacy* regNode = nullptr;
+    AdbLayoutTreeAdvLegacy* regNode = nullptr;
 
     if (rc == 0)
     {

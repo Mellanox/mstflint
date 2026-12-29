@@ -85,8 +85,8 @@ protected:
         // Type aliases for this template instantiation
         using MlxRegLib = _MlxRegLib_abstract<dynamic>;
         using RegAccessParser = _RegAccessParser_impl<dynamic>;
+        using AdbLayoutTree = typename MlxRegLib::AdbLayoutTree;
         using AdbInstance = typename MlxRegLib::AdbInstance;
-        using LayoutItemRef = typename MlxRegLib::LayoutItemRef;
 
         struct FieldBase
         {
@@ -94,7 +94,7 @@ protected:
             static bool on_traverse(const string& calculated_path,
                                     uint64_t calculated_offset,
                                     uint64_t calculated_value,
-                                    const LayoutItemRef& instance,
+                                    const AdbInstance& instance,
                                     void* context) = delete;
         };
 
@@ -110,7 +110,7 @@ protected:
             static bool on_traverse(const string& calculated_path,
                                     uint64_t calculated_offset,
                                     uint64_t calculated_value,
-                                    const LayoutItemRef& instance,
+                                    const AdbInstance& instance,
                                     void* context);
         };
 
@@ -132,7 +132,7 @@ protected:
             static bool on_traverse(const string& calculated_path,
                                     uint64_t calculated_offset,
                                     uint64_t calculated_value,
-                                    const LayoutItemRef& instance,
+                                    const AdbInstance& instance,
                                     void* context);
         };
 
@@ -176,8 +176,8 @@ protected:
 
         template<typename T, typename = typename std::enable_if<std::is_base_of<FieldBase, T>::value>::type>
         size_t getLongestNodeLen(const std::vector<T>& parsed_fields) const;
-        void printRegFields(AdbInstance* node);
-        void printAdbContext(AdbInstance* node, const std::vector<u_int32_t>& buff);
+        void printRegFields(AdbLayoutTree* node);
+        void printAdbContext(AdbLayoutTree* node, const std::vector<u_int32_t>& buff);
         void sendCmdBasedOnFileIo(maccess_reg_method_t cmd, int reg_size);
         void run();
     };

@@ -109,8 +109,8 @@ private:
     void openDevice(const std::string& mstDeviceName);
     void parseAdbFile();
     void initCapabilityTypesMap();
-    LayoutItemRefAdvLegacy getCapabilityTypeLayout(const char* capabilityType);
-    const std::string& getCapabilityName(const LayoutItemRefAdvLegacy& capability, const char* capabilityType);
+    AdbInstanceAdvLegacy getCapabilityTypeLayout(const char* capabilityType);
+    const std::string& getCapabilityName(const AdbInstanceAdvLegacy& capability, const char* capabilityType);
     std::unique_ptr<uint8_t[]> fwctlQueryHcaCapability(unsigned int capabilityByteSize,
                                                        const char* capabilityType,
                                                        MstCapabilityMode capabilityMode,
@@ -124,13 +124,13 @@ private:
                                uint16_t functionId,
                                uint8_t functionIdType,
                                uint8_t otherFunction);
-    const std::vector<LayoutItemRefAdvLegacy>& getCapabilityFields(const LayoutItemRefAdvLegacy& capabilityTypeLayout);
-    void fillHcaCapabilityFieldMetadata(const LayoutItemRefAdvLegacy& adbField,
+    const std::vector<AdbInstanceAdvLegacy>& getCapabilityFields(const AdbInstanceAdvLegacy& capabilityTypeLayout);
+    void fillHcaCapabilityFieldMetadata(const AdbInstanceAdvLegacy& adbField,
                                         MstHcaCapabilityFieldMetadata* metadataField,
                                         const char* capabilityType);
     void updateCapabilityMap(MstHcaCapabilityMap* capabilityMap,
                              const char* capabilityType,
-                             std::vector<LayoutItemRefAdvLegacy> capabilities,
+                             std::vector<AdbInstanceAdvLegacy> capabilities,
                              uint8_t* capabilityBuffer);
     uint32_t getCapabilityIndex(MstHcaCapabilityMap* capabilityMap, const char* capabilityName);
     uint16_t convertCapabilityTypeToOpMod(const char* capabilityType);
@@ -138,14 +138,14 @@ private:
 
     mfile* _mf;
     std::unique_ptr<AdbAdvLegacy> _adb;
-    std::unique_ptr<AdbInstanceAdvLegacy> _hcaCapabilitiesNode;
+    std::unique_ptr<AdbLayoutTreeAdvLegacy> _hcaCapabilitiesNode;
     std::map<std::string, uint16_t> _capabilityTypesMap;
-    std::map<std::string, LayoutItemRefAdvLegacy> _capabilityTypeLayoutCache;
+    std::map<std::string, AdbInstanceAdvLegacy> _capabilityTypeLayoutCache;
     std::map<std::string, std::map<std::string, uint32_t>> _capabilitiesIndexCache;
     // Filled on first use, like the caches above: a backend serves one handle, whose calls never overlap.
-    std::map<AdbInstanceAdvLegacy*, std::vector<LayoutItemRefAdvLegacy>> _layoutFieldsCache;
+    std::map<AdbLayoutTreeAdvLegacy*, std::vector<AdbInstanceAdvLegacy>> _layoutFieldsCache;
     // Keyed by item and offset, as the elements of an array share their item.
-    std::map<std::string, std::map<std::pair<AdbInstanceAdvLegacy*, uint32_t>, std::string>> _fieldNameCache;
+    std::map<std::string, std::map<std::pair<AdbLayoutTreeAdvLegacy*, uint32_t>, std::string>> _fieldNameCache;
 };
 
 class HcaCapabilitiesException : public std::runtime_error

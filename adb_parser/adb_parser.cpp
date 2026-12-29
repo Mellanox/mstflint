@@ -86,8 +86,8 @@ int main()
     {
         //adb.printx(0);
         cout << "Root node: " << adb.rootNode << endl;
-        _AdbInstance_impl<> *root = adb.createLayout(adb.rootNode, false, NULL);
-        _AdbInstance_impl<> *child = root->getChildByPath("packetA.x");
+        _AdbLayoutTree_impl<> *root = adb.createLayout(adb.rootNode, false, NULL);
+        _AdbLayoutTree_impl<> *child = root->getChildByPath("packetA.x");
         if (!child) {
             printf("can't find packetA.x\n");
             return 1;
@@ -758,7 +758,7 @@ bool _Adb_impl<e, O>::split_missing_sons(const vector<MissingSonPath>& missing_s
  * Function: _Adb_impl::createLayout
  **/
 template<bool eval_expr, typename T_OFFSET>
-typename _Adb_impl<eval_expr, T_OFFSET>::AdbInstance*
+typename _Adb_impl<eval_expr, T_OFFSET>::AdbLayoutTree*
   _Adb_impl<eval_expr, T_OFFSET>::createLayout(string rootNodeName,
                                                int depth,
                                                bool ignoreMissingNodes,
@@ -786,14 +786,14 @@ typename _Adb_impl<eval_expr, T_OFFSET>::AdbInstance*
 
         AdbNode* nodeDesc = it->second;
         nodeDesc->inLayout = true && depth == -1;
-        AdbInstance* rootItem = new AdbInstance();
+        AdbLayoutTree* rootItem = new AdbLayoutTree();
         rootItem->fieldDesc = rootField;
         rootItem->nodeDesc = nodeDesc;
         rootItem->parent = nullptr;
         rootItem->init_root_name(root_display_name.empty() ? nodeDesc->name : root_display_name, optimize_time);
         rootItem->offset = root_offset;
         rootItem->initInstOps();
-        AdbInstance::set_big_endian_arr(bigEndianArr);
+        AdbLayoutTree::set_big_endian_arr(bigEndianArr);
 
         map<string, string> emptyVars;
         _unionSelectorEvalDeffered.clear();
@@ -873,7 +873,7 @@ typename _Adb_impl<eval_expr, T_OFFSET>::AdbInstance*
                     }
                 }
 
-                Ref inst = Ref(rootItem).child_by_path(path);
+                AdbLayoutItem inst = AdbLayoutItem(rootItem).child_by_path(path);
                 if (!inst)
                 {
                     if (strict_instance_ops)
@@ -901,14 +901,14 @@ typename _Adb_impl<eval_expr, T_OFFSET>::AdbInstance*
         }
 
         /* Evaluate unions selector fields*/
-        for (typename list<AdbInstance*>::iterator it = _unionSelectorEvalDeffered.begin();
+        for (typename list<AdbLayoutTree*>::iterator it = _unionSelectorEvalDeffered.begin();
              it != _unionSelectorEvalDeffered.end();
              it++)
         {
             bool foundSelector = true;
             vector<string> path;
-            AdbInstance* inst = *it;
-            Ref curInst(inst);
+            AdbLayoutTree* inst = *it;
+            AdbLayoutItem curInst(inst);
             const string splitVal = inst->getInstanceAttr("union_selector");
             Algorithm::split(path, splitVal, Algorithm::is_any_of("."));
             for (size_t i = 0; i < path.size(); i++)
@@ -934,7 +934,7 @@ typename _Adb_impl<eval_expr, T_OFFSET>::AdbInstance*
                 }
                 else
                 {
-                    Ref selector = curInst.child_named(path[i], true);
+                    AdbLayoutItem selector = curInst.child_named(path[i], true);
                     if (!selector)
                     {
                         foundSelector = false;
@@ -956,7 +956,7 @@ typename _Adb_impl<eval_expr, T_OFFSET>::AdbInstance*
                 string selector_val;
                 inst->unionSelector = curInst.get_item();
                 inst->_selector_shared_levels =
-                  static_cast<uint8_t>(AdbInstance::shared_array_levels(inst, curInst.get_item()));
+                  static_cast<uint8_t>(AdbLayoutTree::shared_array_levels(inst, curInst.get_item()));
                 if (!curInst.indices().all_zero())
                 {
                     inst->rare_data().selector_indices = curInst.indices();
@@ -1067,9 +1067,9 @@ template<bool U>
 typename enable_if<U>::type _Adb_impl<eval_expr, O>::updateLayoutConditions(bool useConditionalArrays)
 {
     // Choose which list to iterate based on the flag
-    const list<AdbInstance*>& instances = useConditionalArrays ? _conditionalArrays : _conditionInstances;
+    const list<AdbLayoutTree*>& instances = useConditionalArrays ? _conditionalArrays : _conditionInstances;
 
-    for (typename list<AdbInstance*>::const_iterator it = instances.begin(); it != instances.end(); it++)
+    for (typename list<AdbLayoutTree*>::const_iterator it = instances.begin(); it != instances.end(); it++)
     {
         // Choose which condition object to use based on the flag
         map<string, AdbCondVar>& variables = useConditionalArrays ?
@@ -1093,7 +1093,7 @@ typename enable_if<U>::type _Adb_impl<eval_expr, O>::updateLayoutConditions(bool
                 auto& search_path = currentVar->is_name_modified() ? currentVar->get_original_name() : currentName;
 
                 uint32_t shared_levels = 0;
-                Ref reffered_layout_item = (*it)->resolve_item_path(search_path, shared_levels);
+                AdbLayoutItem reffered_layout_item = (*it)->resolve_item_path(search_path, shared_levels);
                 if (reffered_layout_item)
                 {
                     currentVar->set_instance(reffered_layout_item.get_item(), reffered_layout_item.indices(),
@@ -1119,7 +1119,7 @@ typename enable_if<!U>::type _Adb_impl<eval_expr, O>::updateLayoutConditions(boo
 
 template<bool eval_expr, typename O>
 template<bool U>
-typename enable_if<U>::type _Adb_impl<eval_expr, O>::updateConditionsLists(AdbInstance* inst)
+typename enable_if<U>::type _Adb_impl<eval_expr, O>::updateConditionsLists(AdbLayoutTree* inst)
 {
     // if the field has a condition attribute
     if (!inst->inst_ops_props.condition.get_condition().empty())
@@ -1137,7 +1137,7 @@ typename enable_if<U>::type _Adb_impl<eval_expr, O>::updateConditionsLists(AdbIn
 
 template<bool eval_expr, typename O>
 template<bool U>
-typename enable_if<!U>::type _Adb_impl<eval_expr, O>::updateConditionsLists(AdbInstance* inst)
+typename enable_if<!U>::type _Adb_impl<eval_expr, O>::updateConditionsLists(AdbLayoutTree* inst)
 {
     (void)inst;
     return;
@@ -1178,7 +1178,7 @@ vector<string> _Adb_impl<e, O>::getNodeDeps(string nodeName)
  **/
 template<bool eval_expr, typename O>
 bool _Adb_impl<eval_expr, O>::createInstance(AdbField* field,
-                                             AdbInstance* parent,
+                                             AdbLayoutTree* parent,
                                              map<string, string> vars,
                                              int depth,
                                              bool ignoreMissingNodes,
@@ -1252,13 +1252,13 @@ bool _Adb_impl<eval_expr, O>::createInstance(AdbField* field,
         }
     }
 
-    AdbInstance* inst{nullptr};
+    AdbLayoutTree* inst{nullptr};
     string attr_val;
     bool found_attr;
     try
     {
-        inst = new AdbInstance(field, node, parent, vars, stoi(version), optimize_time, stop_on_partition_tree,
-                               partition_tree, array_path_wildcards);
+        inst = new AdbLayoutTree(field, node, parent, vars, stoi(version), optimize_time, stop_on_partition_tree,
+                                 partition_tree, array_path_wildcards);
     }
     catch (AdbException& exp)
     {
@@ -1366,15 +1366,15 @@ bool _Adb_impl<eval_expr, O>::createInstance(AdbField* field,
  * Function: _Adb_impl::checkInstanceOffsetValidity
  **/
 template<bool e, typename O>
-void _Adb_impl<e, O>::checkInstanceOffsetValidity(AdbInstance* inst,
-                                                  _Adb_impl<e, O>::AdbInstance* parent,
+void _Adb_impl<e, O>::checkInstanceOffsetValidity(AdbLayoutTree* inst,
+                                                  _Adb_impl<e, O>::AdbLayoutTree* parent,
                                                   bool allowMultipleExceptions,
                                                   bool array_path_wildcards)
 {
     O parent_end = parent->offset + parent->get_size();
     uint32_t elements = array_path_wildcards ? 1 : inst->static_length();
-    Ref parent_ref(parent);
-    Ref last = parent_ref.child(inst, elements - 1);
+    AdbLayoutItem parent_ref(parent);
+    AdbLayoutItem last = parent_ref.child(inst, elements - 1);
     bool linear = !(inst->is_static_array() && inst->fieldDesc->array_type == AdbField::ArrayType::definite &&
                     bigEndianArr && inst->fieldDesc->eSize() < 32);
     if (linear && !inst->is_excluded(last.indices()) && last.get_offset() + inst->get_size() <= parent_end)
@@ -1383,7 +1383,7 @@ void _Adb_impl<e, O>::checkInstanceOffsetValidity(AdbInstance* inst,
     }
     for (uint32_t i = 0; i < elements; i++)
     {
-        Ref element = parent_ref.child(inst, i);
+        AdbLayoutItem element = parent_ref.child(inst, i);
         if (!inst->is_excluded(element.indices()) && element.get_offset() + inst->get_size() > parent_end)
         {
             string error_message = "Field (" + element.get_field_name() + ") " +
@@ -1400,19 +1400,19 @@ void _Adb_impl<e, O>::checkInstanceOffsetValidity(AdbInstance* inst,
  * Function: _Adb_impl::checkChildrenOverlaps
  **/
 template<bool e, typename O>
-void _Adb_impl<e, O>::checkChildrenOverlaps(AdbInstance* inst, bool allowMultipleExceptions, bool array_path_wildcards)
+void _Adb_impl<e, O>::checkChildrenOverlaps(AdbLayoutTree* inst, bool allowMultipleExceptions, bool array_path_wildcards)
 {
-    vector<AdbInstance*> creation_order = inst->subItems;
+    vector<AdbLayoutTree*> creation_order = inst->subItems;
     stable_sort(inst->subItems.begin(), inst->subItems.end(),
-                compareFieldsPtr<AdbInstance>); // TODO: try to remove this shit
+                compareFieldsPtr<AdbLayoutTree>); // TODO: try to remove this shit
     inst->update_children_order();
 
-    vector<Ref> elements;
+    vector<AdbLayoutItem> elements;
     if (array_path_wildcards)
     {
-        for (AdbInstance* sub_item : inst->subItems)
+        for (AdbLayoutTree* sub_item : inst->subItems)
         {
-            Ref element(sub_item);
+            AdbLayoutItem element(sub_item);
             if (!sub_item->is_excluded(element.indices()))
             {
                 elements.push_back(element);
@@ -1421,10 +1421,10 @@ void _Adb_impl<e, O>::checkChildrenOverlaps(AdbInstance* inst, bool allowMultipl
     }
     else
     {
-        bool disjoint = !(inst->_layout_flags & AdbInstance::SORT_EXPANDED_CHILDREN);
+        bool disjoint = !(inst->_layout_flags & AdbLayoutTree::SORT_EXPANDED_CHILDREN);
         for (size_t j = 0; disjoint && j + 1 < inst->subItems.size(); j++)
         {
-            AdbInstance* sub_item = inst->subItems[j];
+            AdbLayoutTree* sub_item = inst->subItems[j];
             disjoint =
               inst->subItems[j + 1]->offset >= sub_item->offset + sub_item->static_length() * sub_item->get_size();
         }
@@ -1432,12 +1432,12 @@ void _Adb_impl<e, O>::checkChildrenOverlaps(AdbInstance* inst, bool allowMultipl
         {
             return;
         }
-        Ref parent_ref(inst);
-        for (AdbInstance* sub_item : creation_order)
+        AdbLayoutItem parent_ref(inst);
+        for (AdbLayoutTree* sub_item : creation_order)
         {
             for (uint32_t i = 0; i < sub_item->static_length(); i++)
             {
-                Ref element = parent_ref.child(sub_item, i);
+                AdbLayoutItem element = parent_ref.child(sub_item, i);
                 if (!sub_item->is_excluded(element.indices()))
                 {
                     elements.push_back(element);
@@ -1445,14 +1445,15 @@ void _Adb_impl<e, O>::checkChildrenOverlaps(AdbInstance* inst, bool allowMultipl
             }
         }
         stable_sort(elements.begin(), elements.end(),
-                    [](const Ref& first, const Ref& second) { return first.get_offset() < second.get_offset(); });
+                    [](const AdbLayoutItem& first, const AdbLayoutItem& second)
+                    { return first.get_offset() < second.get_offset(); });
     }
 
-    set<AdbInstance*> reported_arrays;
+    set<AdbLayoutTree*> reported_arrays;
     for (size_t j = 0; j + 1 < elements.size(); j++)
     {
-        const Ref& previous = elements[j];
-        const Ref& next = elements[j + 1];
+        const AdbLayoutItem& previous = elements[j];
+        const AdbLayoutItem& next = elements[j + 1];
         if (next.get_offset() >= previous.get_offset() + previous->get_size())
         {
             continue;

@@ -56,20 +56,20 @@ namespace Algorithm = mstflint::common::algorithm;
 
 struct node_wrapper
 {
-    AdbInstance* node;
-    vector<LayoutItemRef>* fields;
+    AdbLayoutTree* node;
+    vector<AdbLayoutItem>* fields;
 };
 
 static char err[1024] = {0};
 
-static const LayoutItemRef& field_ref(adb_field_t* field)
+static const AdbLayoutItem& field_ref(adb_field_t* field)
 {
-    return *static_cast<const LayoutItemRef*>(field);
+    return *static_cast<const AdbLayoutItem*>(field);
 }
 
 static uint64_t node_offset(const struct node_wrapper* node_w)
 {
-    return LayoutItemRef(node_w->node).get_offset();
+    return AdbLayoutItem(node_w->node).get_offset();
 }
 
 /**
@@ -171,7 +171,7 @@ void db_destroy_limits_map(adb_limits_map_t* limits)
 adb_node_t* db_get_node(adb_db_t* db, const char* node_name)
 {
     Adb* adb = (Adb*)db;
-    AdbInstance* node = adb->createLayout(node_name);
+    AdbLayoutTree* node = adb->createLayout(node_name);
     if (!node)
     {
         sprintf(err, "Failed to create node %s: %s", node_name, adb->getLastError().c_str());
@@ -186,7 +186,7 @@ adb_node_t* db_get_node(adb_db_t* db, const char* node_name)
     }
     memset(node_w, 0, sizeof(*node_w));
     node_w->node = node;
-    node_w->fields = new vector<LayoutItemRef>(node->leaf_items());
+    node_w->fields = new vector<AdbLayoutItem>(node->leaf_items());
     return node_w;
 }
 
@@ -216,7 +216,7 @@ void db_node_destroy(adb_node_t* node)
 void db_node_name(adb_node_t* node, char name[])
 {
     struct node_wrapper* node_w = (struct node_wrapper*)node;
-    strcpy(name, LayoutItemRef(node_w->node).get_field_name().c_str());
+    strcpy(name, AdbLayoutItem(node_w->node).get_field_name().c_str());
 }
 
 /**
@@ -348,10 +348,10 @@ bool db_node_conditional_range_dump(adb_node_t* node,
     u_int32_t offset;
     u_int32_t size;
     struct node_wrapper* node_w = (struct node_wrapper*)node;
-    vector<LayoutItemRef> children;
+    vector<AdbLayoutItem> children;
     if (node_w->node->isConditionalNode() && values_map != NULL)
     {
-        children = LayoutItemRef(node_w->node).sub_items();
+        children = AdbLayoutItem(node_w->node).sub_items();
     }
     if (values_map)
     {
@@ -404,7 +404,7 @@ bool db_node_conditional_range_dump(adb_node_t* node,
         {
             try
             {
-                const LayoutItemRef& parentField = children[i];
+                const AdbLayoutItem& parentField = children[i];
                 if (!parentField->isConditionValid(((map<string, string>*)values_map)))
                 {
                     ((map<string, string>*)values_map)->erase(name);

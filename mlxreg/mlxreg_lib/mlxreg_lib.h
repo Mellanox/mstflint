@@ -59,17 +59,17 @@ class _MlxRegLib_abstract : public ErrMsg
 public:
     // Type aliases based on dynamic template parameter
     using Adb = _Adb_impl<dynamic, uint32_t>;
+    using AdbLayoutTree = _AdbLayoutTree_impl<dynamic, uint32_t>;
     using AdbInstance = _AdbInstance_impl<dynamic, uint32_t>;
-    using LayoutItemRef = typename AdbInstance::Ref;
 
     virtual ~_MlxRegLib_abstract(); // Dto'r
     /* * * * * * * * * * * * * *
      * library Getters/Setters *
      * * * * * * * * * * * * * */
-    AdbInstance* findAdbNode(string name);
-    AdbInstance* findAdbNode(uint64_t id);
-    AdbInstance* getAdbTable() { return _regAccessRootNode; };
-    AdbInstance* get_current_node() { return _currentNode; };
+    AdbLayoutTree* findAdbNode(string name);
+    AdbLayoutTree* findAdbNode(uint64_t id);
+    AdbLayoutTree* getAdbTable() { return _regAccessRootNode; };
+    AdbLayoutTree* get_current_node() { return _currentNode; };
     void set_current_node(string name) { _currentNode = findAdbNode(name); }
     /* * * * * * * *
      * library API *
@@ -110,11 +110,11 @@ protected:
     static const int RETRIES_COUNT;
     static const int SLEEP_INTERVAL;
     Adb* _adb{nullptr};
-    AdbInstance* _regAccessRootNode{nullptr};
-    LayoutItemRef _regAccessUnionNode;
+    AdbLayoutTree* _regAccessRootNode{nullptr};
+    AdbInstance _regAccessUnionNode;
     std::map<string, u_int64_t> _regAccessMap;
-    AdbInstance* _currentNode{nullptr};
-    std::map<string, AdbInstance*> _layoutCache;
+    AdbLayoutTree* _currentNode{nullptr};
+    std::map<string, AdbLayoutTree*> _layoutCache;
     bool _isExternal;
 };
 

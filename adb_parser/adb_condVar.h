@@ -42,12 +42,12 @@
 #include <vector>
 using namespace std;
 template<bool eval_expr, typename T_OFFSET>
-class _AdbInstance_impl;
+class _AdbLayoutTree_impl;
 class LayoutIndexPath;
 template<typename T_OFFSET = uint32_t>
 class _AdbCondVar_impl
 {
-    using AdbInstance = _AdbInstance_impl<true, T_OFFSET>;
+    using AdbLayoutTree = _AdbLayoutTree_impl<true, T_OFFSET>;
 public:
     _AdbCondVar_impl() = default;
     ~_AdbCondVar_impl() = default;
@@ -55,11 +55,11 @@ public:
 
     void set_value(int);
     void set_constant(int);
-    void set_instance(AdbInstance* instance, const LayoutIndexPath& indices, uint32_t shared_levels);
+    void set_instance(AdbLayoutTree* instance, const LayoutIndexPath& indices, uint32_t shared_levels);
     bool is_evaluated() const;
     bool is_name_modified() const;
     int get_value() const;
-    AdbInstance* get_instance() const;
+    AdbLayoutTree* get_instance() const;
     const string& get_original_name() const;
     void evaluate(uint8_t* buffer, const LayoutIndexPath& context, T_OFFSET offset_shift = 0);
 
@@ -67,7 +67,7 @@ private:
     bool _evaluated{false};
     bool _constant{false};
     int _value{};
-    AdbInstance* _instance{nullptr};
+    AdbLayoutTree* _instance{nullptr};
     vector<uint32_t> _indices{};
     uint32_t _shared_levels{0};
     string _original_name;
