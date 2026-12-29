@@ -467,6 +467,12 @@ void _AdbInstance_impl<e, O>::set_field_name(const string& name)
 }
 
 template<bool e, typename O>
+void _AdbInstance_impl<e, O>::set_offset(O new_offset)
+{
+    offset = new_offset;
+}
+
+template<bool e, typename O>
 void _AdbInstance_impl<e, O>::init_root_name(const string& name, bool store_full_path)
 {
     if (store_full_path)
@@ -2199,6 +2205,13 @@ bool _LayoutItemRef_impl<e, T_OFFSET>::getInstanceAttr(const string& attrName, s
     return _item->getInstanceAttr(attrName, value);
 }
 
+// TODO(#5385215): stores an override for this element on the shared item once a static array becomes one item
+template<bool e, typename T_OFFSET>
+void _LayoutItemRef_impl<e, T_OFFSET>::setInstanceAttr(const string& attrName, const string& attrValue) const
+{
+    _item->setInstanceAttr(attrName, attrValue);
+}
+
 template<bool e, typename T_OFFSET>
 _LayoutItemRef_impl<e, T_OFFSET> _LayoutItemRef_impl<e, T_OFFSET>::parent() const
 {
@@ -2225,12 +2238,37 @@ vector<_LayoutItemRef_impl<e, T_OFFSET>> _LayoutItemRef_impl<e, T_OFFSET>::sub_i
     return items;
 }
 
+// TODO(#5385215): the delegation to getLeafFields() is removed with getLeafFields(), as in AdbInstance::leaf_items()
+template<bool e, typename T_OFFSET>
+vector<_LayoutItemRef_impl<e, T_OFFSET>> _LayoutItemRef_impl<e, T_OFFSET>::leaf_items() const
+{
+    vector<_LayoutItemRef_impl> leaves;
+    for (AdbInstance* leaf : _item->getLeafFields())
+    {
+        leaves.push_back(shifted(leaf));
+    }
+    return leaves;
+}
+
 template<bool e, typename T_OFFSET>
 _LayoutItemRef_impl<e, T_OFFSET> _LayoutItemRef_impl<e, T_OFFSET>::child_by_path(const string& path,
                                                                                  bool isCaseSensitive) const
 {
     AdbInstance* found = _item->getChildByPath(path, isCaseSensitive);
     return found ? shifted(found) : _LayoutItemRef_impl();
+}
+
+// TODO(#5385215): the delegation to findChild() is removed with findChild(), as in AdbInstance::find_children()
+template<bool e, typename T_OFFSET>
+vector<_LayoutItemRef_impl<e, T_OFFSET>>
+  _LayoutItemRef_impl<e, T_OFFSET>::find_children(const string& name, bool isCaseSensitive, bool by_inst_name) const
+{
+    vector<_LayoutItemRef_impl> found;
+    for (AdbInstance* child : _item->findChild(name, isCaseSensitive, by_inst_name))
+    {
+        found.push_back(shifted(child));
+    }
+    return found;
 }
 
 template<bool e, typename T_OFFSET>

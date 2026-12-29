@@ -43,24 +43,34 @@
 
 namespace Algorithm = mstflint::common::algorithm;
 
-#define CHECK_FIELD(field, node_w)                                                  \
-    if (((AdbInstance*)field)->isReserved())                                        \
-    {                                                                               \
-        continue;                                                                   \
-    }                                                                               \
-    offset = db_field_offset(field);                                                \
-    if (offset - node_w->node->offset < from || offset - node_w->node->offset > to) \
-    {                                                                               \
-        continue;                                                                   \
+#define CHECK_FIELD(field, node_w)                                                \
+    if (db_field_is_reserved(field))                                              \
+    {                                                                             \
+        continue;                                                                 \
+    }                                                                             \
+    offset = db_field_offset(field);                                              \
+    if (offset - node_offset(node_w) < from || offset - node_offset(node_w) > to) \
+    {                                                                             \
+        continue;                                                                 \
     }
 
 struct node_wrapper
 {
     AdbInstance* node;
-    vector<AdbInstance*>* fields;
+    vector<LayoutItemRef>* fields;
 };
 
 static char err[1024] = {0};
+
+static const LayoutItemRef& field_ref(adb_field_t* field)
+{
+    return *static_cast<const LayoutItemRef*>(field);
+}
+
+static uint64_t node_offset(const struct node_wrapper* node_w)
+{
+    return LayoutItemRef(node_w->node).get_offset();
+}
 
 /**
  * db_create
@@ -176,8 +186,7 @@ adb_node_t* db_get_node(adb_db_t* db, const char* node_name)
     }
     memset(node_w, 0, sizeof(*node_w));
     node_w->node = node;
-    node_w->fields = new vector<AdbInstance*>;
-    *node_w->fields = node->getLeafFields();
+    node_w->fields = new vector<LayoutItemRef>(node->leaf_items());
     return node_w;
 }
 
@@ -207,7 +216,7 @@ void db_node_destroy(adb_node_t* node)
 void db_node_name(adb_node_t* node, char name[])
 {
     struct node_wrapper* node_w = (struct node_wrapper*)node;
-    strcpy(name, node_w->node->get_field_name().c_str());
+    strcpy(name, LayoutItemRef(node_w->node).get_field_name().c_str());
 }
 
 /**
@@ -240,7 +249,7 @@ adb_field_t* db_node_get_field(adb_node_t* node, int field_idx)
     }
 
     struct node_wrapper* node_w = (struct node_wrapper*)node;
-    return node_w->fields->at(field_idx);
+    return &node_w->fields->at(field_idx);
 }
 
 /**
@@ -259,19 +268,19 @@ adb_field_t* db_node_get_field_by_path(adb_node_t* node, const char* path, int i
     {
         if (is_case_sensitive)
         {
-            if (node_w->fields->at(i)->fullName(1) == fullPath)
+            if (node_w->fields->at(i).fullName(1) == fullPath)
             {
-                return node_w->fields->at(i);
+                return &node_w->fields->at(i);
             }
         }
         else
         {
-            string field_name_lower = Algorithm::to_lower_copy(node_w->fields->at(i)->fullName(1));
+            string field_name_lower = Algorithm::to_lower_copy(node_w->fields->at(i).fullName(1));
             string path_lower = Algorithm::to_lower_copy(fullPath);
 
             if (path_lower == field_name_lower)
             {
-                return node_w->fields->at(i);
+                return &node_w->fields->at(i);
             }
         }
     }
@@ -339,6 +348,11 @@ bool db_node_conditional_range_dump(adb_node_t* node,
     u_int32_t offset;
     u_int32_t size;
     struct node_wrapper* node_w = (struct node_wrapper*)node;
+    vector<LayoutItemRef> children;
+    if (node_w->node->isConditionalNode() && values_map != NULL)
+    {
+        children = LayoutItemRef(node_w->node).sub_items();
+    }
     if (values_map)
     {
         // Fill values map for conditions
@@ -390,7 +404,7 @@ bool db_node_conditional_range_dump(adb_node_t* node,
         {
             try
             {
-                AdbInstance* parentField = node_w->node->subItems[i];
+                const LayoutItemRef& parentField = children[i];
                 if (!parentField->isConditionValid(((map<string, string>*)values_map)))
                 {
                     ((map<string, string>*)values_map)->erase(name);
@@ -432,7 +446,7 @@ bool db_node_conditional_range_dump(adb_node_t* node,
  */
 void db_field_name(adb_field_t* field, char name[])
 {
-    strcpy(name, ((AdbInstance*)field)->get_field_name().c_str());
+    strcpy(name, field_ref(field).get_field_name().c_str());
 }
 
 /**
@@ -440,7 +454,7 @@ void db_field_name(adb_field_t* field, char name[])
  */
 void db_field_full_name(adb_field_t* field, int skip_level, char name[])
 {
-    strcpy(name, ((AdbInstance*)field)->fullName(skip_level + 1).c_str());
+    strcpy(name, field_ref(field).fullName(skip_level + 1).c_str());
 }
 
 /**
@@ -448,7 +462,7 @@ void db_field_full_name(adb_field_t* field, int skip_level, char name[])
  */
 int db_field_offset(adb_field_t* field)
 {
-    return ((AdbInstance*)field)->offset;
+    return field_ref(field).get_offset();
 }
 
 /**
@@ -456,7 +470,7 @@ int db_field_offset(adb_field_t* field)
  */
 int db_field_size(adb_field_t* field)
 {
-    return ((AdbInstance*)field)->get_size();
+    return field_ref(field)->get_size();
 }
 
 /**
@@ -464,11 +478,7 @@ int db_field_size(adb_field_t* field)
  */
 u_int64_t db_field_value(adb_field_t* field, u_int8_t buf[])
 {
-    //    cout << ((AdbInstance*)field)->offset / 8 << endl;
-    //    for (unsigned i = 0; i < ((AdbInstance*)field)->offset / 8; i++) {
-    //        printf ("%02x ", buf[i]);
-    //    }
-    return ((AdbInstance*)field)->popBuf(buf);
+    return field_ref(field).popBuf(buf);
 }
 
 /**
@@ -476,7 +486,7 @@ u_int64_t db_field_value(adb_field_t* field, u_int8_t buf[])
  */
 void db_field_set_value(adb_field_t* field, u_int8_t buf[], u_int64_t value)
 {
-    ((AdbInstance*)field)->pushBuf(buf, value);
+    field_ref(field).pushBuf(buf, value);
 }
 
 /**
@@ -485,7 +495,7 @@ void db_field_set_value(adb_field_t* field, u_int8_t buf[], u_int64_t value)
 int db_field_enum(adb_field_t* field, u_int64_t value, char enum_str[])
 {
     string s;
-    if (((AdbInstance*)field)->intToEnum(value, s))
+    if (field_ref(field)->intToEnum(value, s))
     {
         strcpy(enum_str, s.c_str());
         return 1;
@@ -495,6 +505,14 @@ int db_field_enum(adb_field_t* field, u_int64_t value, char enum_str[])
         strcpy(enum_str, "");
         return 0;
     }
+}
+
+/**
+ * db_field_is_reserved
+ */
+int db_field_is_reserved(adb_field_t* field)
+{
+    return field_ref(field)->isReserved();
 }
 
 /**

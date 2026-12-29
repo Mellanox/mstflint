@@ -229,6 +229,7 @@ public:
     // TODO(#5385215): leaves the public API once the consumers use LayoutItemRef::get_field_name()
     const string& get_field_name() const;
     void set_field_name(const string& name);
+    void set_offset(T_OFFSET new_offset);
     void init_root_name(const string& name, bool store_full_path);
     bool isLeaf();
     bool isUnion();
@@ -439,9 +440,13 @@ public:
     uint64_t popBufLE(const uint8_t* buf) const;
     string getInstanceAttr(const string& attrName) const;
     bool getInstanceAttr(const string& attrName, string& value) const;
+    void setInstanceAttr(const string& attrName, const string& attrValue) const;
     [[nodiscard]] _LayoutItemRef_impl parent() const;
     [[nodiscard]] vector<_LayoutItemRef_impl> sub_items() const;
+    [[nodiscard]] vector<_LayoutItemRef_impl> leaf_items() const;
     [[nodiscard]] _LayoutItemRef_impl child_by_path(const string& path, bool isCaseSensitive = true) const;
+    [[nodiscard]] vector<_LayoutItemRef_impl>
+      find_children(const string& name, bool isCaseSensitive = true, bool by_inst_name = false) const;
     [[nodiscard]] _LayoutItemRef_impl union_selected(const uint64_t& selectorVal) const;
     [[nodiscard]] _LayoutItemRef_impl union_selected(const string& selectorEnum) const;
 
