@@ -77,6 +77,7 @@ protected:
     virtual void validateLinkTrainingParams();
     virtual void validatePeriodicEqParams();
     virtual void validateMultiPortInfoParams();
+    virtual void validateHftParams();
     virtual void validateBkvParams();
     virtual void validatePrrParams();
     virtual void validatePlrParams();

@@ -332,6 +332,7 @@ MlxlinkCommander::MlxlinkCommander() : _userInput(), _interaction(NULL)
     _errInjector = NULL;
     _portInfo = NULL;
     _amberCollector = NULL;
+    _hftCollector = NULL;
     _groupOpcode = MONITOR_OPCODE;
     _loopbackMode = 0;
     _fomStr = "";
@@ -382,6 +383,10 @@ MlxlinkCommander::~MlxlinkCommander()
     if (_amberCollector)
     {
         delete _amberCollector;
+    }
+    if (_hftCollector)
+    {
+        delete _hftCollector;
     }
     if (_gvmiAddress)
     {
@@ -9289,6 +9294,38 @@ void MlxlinkCommander::runAmberCollection(AmberOutput output)
     {
         throw MlxRegException("%s", _allUnhandledErrors.substr(errorsBefore).c_str());
     }
+}
+
+void MlxlinkCommander::setHftCollectorFields()
+{
+    _hftCollector->_userConfigPath = _userInput._hftConfigPath;
+    _hftCollector->_totalSamples = _userInput._hftTotalSamples;
+    _hftCollector->_sampleInterval = _userInput._hftFrequency;
+    _hftCollector->_numSamplesAfterTrigger = _userInput._hftSamplesAfterTrigger;
+    _hftCollector->_numTriggerRounds = _userInput._hftTriggerRounds;
+    _hftCollector->_runIndefinitely = (_userInput._hftTriggerRounds == 0);
+    _hftCollector->_outputDir = _userInput._hftOutputDir;
+    _hftCollector->_outputOnInterrupt = _userInput._hftOutputOnInterrupt;
+    _hftCollector->_validateConfigOnly = _userInput._hftValidateConfig;
+
+    _hftCollector->_gvmiAddress = _gvmiAddress;
+    _hftCollector->_portType = _portType;
+    _hftCollector->_planeInd = _planeInd;
+    _hftCollector->_isHCA = _isHCA;
+    _hftCollector->_isDPNvSupported = _isDPNvSupported;
+    _hftCollector->_originalModuleIndexType = _originalModuleIndexType;
+    _hftCollector->_localPort = _localPort;
+    _hftCollector->_pnat = _pnat;
+    _hftCollector->_module = _moduleNumber;
+    _hftCollector->_slotIndex = _slotIndex;
+}
+
+void MlxlinkCommander::runHft()
+{
+    _hftCollector = new MlxlinkHftCollector(_mf, _extAdbFile);
+    setHftCollectorFields();
+    _hftCollector->init();
+    _hftCollector->runHft();
 }
 
 void MlxlinkCommander::prepareJsonOut()

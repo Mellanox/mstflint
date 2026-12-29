@@ -63,6 +63,10 @@ public:
     void sendPrmReg(const string& regName, maccess_reg_method_t method);
     void sendPrmRegWithoutReset(const string& regName, maccess_reg_method_t method, const char* fields, ...);
     void sendPrmRegWithoutResetFullPath(const string& regName, maccess_reg_method_t method, const char* fields, ...);
+    // Builds the request as sendPrmReg does, without sending it; the returned buffer is in wire order
+    vector<u_int32_t> preparePrmRegFullPath(const string& regName, const char* fields, ...);
+    // Sends a buffer built by preparePrmRegFullPath; the response replaces its contents, also in wire order
+    void sendPreparedPrmReg(const string& regName, maccess_reg_method_t method, vector<u_int32_t>& buffer);
     virtual u_int32_t
       getFieldValue(string field_name,
                     u_int32_t size = 0,
@@ -86,6 +90,7 @@ private:
                           va_list args,
                           bool reset,
                           bool force_full_path);
+    void prepareRequestVaList(const string& regName, const char* fields, va_list args, bool reset, bool force_full_path);
 
 public:                          
     u_int32_t _gvmiAddress;

@@ -49,6 +49,10 @@ AM_CPPFLAGS += $(JSON_CFLAGS)
 
 AM_CXXFLAGS = -Wall -W -g -MP -MD -pipe $(COMPILER_FPIC)
 
+# Must match mlxlink/modules/Makefile.am: mft_sdk_class.hpp reaches the HFT
+# headers through mlxlink_commander.h, and through them spdlog's bundled fmt
+AM_CPPFLAGS += -isystem $(top_srcdir)/ext_libs/spdlog/include -DFMT_HEADER_ONLY
+
 EXTRA_DIST = README.md libmstflint_sdk.map
 
 # Optional, flag-gated dependencies. The SDK source gates its use of these

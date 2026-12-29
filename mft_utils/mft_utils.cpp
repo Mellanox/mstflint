@@ -139,6 +139,25 @@ string trim_copy(string str, const string& chars)
     return str;
 }
 
+string csvEscape(const string& field)
+{
+    if (field.find_first_of(",\"\r\n") == string::npos)
+    {
+        return field;
+    }
+    string escaped = "\"";
+    for (char c : field)
+    {
+        if (c == '"')
+        {
+            escaped += '"';
+        }
+        escaped += c;
+    }
+    escaped += '"';
+    return escaped;
+}
+
 void to_lowercase(string& str)
 {
     for (string::size_type i = 0; i < str.length(); ++i)
@@ -466,6 +485,15 @@ int IsDirectory(const string& path)
     }
 
     return (S_ISDIR(st.st_mode));
+}
+
+bool HasDirectoryWritePermission(const string& dirPath)
+{
+#ifdef __WIN__
+    return _access(dirPath.c_str(), W_OK) == 0;
+#else
+    return access(dirPath.c_str(), W_OK | X_OK) == 0;
+#endif
 }
 
 int IsRegularFile(const string& path)

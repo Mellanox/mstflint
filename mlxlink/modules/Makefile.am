@@ -44,14 +44,22 @@ AM_CPPFLAGS = \
     -I$(top_srcdir) \
     -I$(top_srcdir)/${MTCR_CONF_DIR} \
     -I$(top_srcdir)/include/mtcr_ul \
+    -I$(top_srcdir)/common \
     -I$(top_srcdir)/mft_utils \
     -I$(top_srcdir)/mlxlink \
     -I$(top_srcdir)/mlxreg
 
 AM_CPPFLAGS += $(JSON_CFLAGS)
 
+# spdlog's bundled fmt and valijson are header-only and third party: -isystem
+# keeps their warnings out. mlxlink_commander.h pulls the HFT headers into every
+# file here.
+AM_CPPFLAGS += \
+    -isystem $(top_srcdir)/ext_libs/spdlog/include -DFMT_HEADER_ONLY \
+    -isystem $(top_srcdir)/ext_libs/valijson/include -DVALIJSON_USE_EXCEPTIONS=1
+
 AM_CFLAGS = -Wall -W -g -MP -MD -pipe  $(COMPILER_FPIC) -DDATA_PATH=\"$(pkgdatadir)\"
-AM_CXXFLAGS = -Wall -W -g -MP -MD -pipe #$(COMPILER_FPIC)
+AM_CXXFLAGS = -Wall -W -g -MP -MD -pipe -DDATA_PATH=\"$(pkgdatadir)\" #$(COMPILER_FPIC)
 
 noinst_LTLIBRARIES = libmodules_lib.la
 
@@ -75,6 +83,14 @@ libmodules_lib_la_SOURCES = \
     mlxlink_err_inj_commander.h \
     mlxlink_eye_opener.cpp \
     mlxlink_eye_opener.h \
+    mlxlink_hft_collector.cpp \
+    mlxlink_hft_collector.h \
+    mlxlink_hft_config_error.h \
+    mlxlink_hft_expressions.cpp \
+    mlxlink_hft_expressions.h \
+    mlxlink_hft_reporter.cpp \
+    mlxlink_hft_reporter.h \
+    mlxlink_hft_structs.h \
     mlxlink_ltx.cpp \
     mlxlink_ltx.h \
     mlxlink_maps.cpp \
@@ -95,3 +111,6 @@ libmodules_lib_la_SOURCES = \
 libmodules_lib_la_LIBADD = \
     $(top_builddir)/mlxlink/modules/printutil/libprint_util_lib.la \
     $(JSON_LIBS)
+
+mstlinkdatadir = $(pkgdatadir)/mlxlink
+dist_mstlinkdata_DATA = $(srcdir)/mlxlink_hft_config_schema.json

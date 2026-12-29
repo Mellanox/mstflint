@@ -192,6 +192,16 @@ void MlxlinkRegParser::sendPrmRegVaList(const string& regName,
                                         bool reset,
                                         bool force_full_path)
 {
+    prepareRequestVaList(regName, fields, args, reset, force_full_path);
+    genBuffSendRegister(regName, method);
+}
+
+void MlxlinkRegParser::prepareRequestVaList(const string& regName,
+                                            const char* fields,
+                                            va_list args,
+                                            bool reset,
+                                            bool force_full_path)
+{
     char fieldsCstr[MAX_FIELDS_BUFFER];
     vsnprintf(fieldsCstr, MAX_FIELDS_BUFFER, fields, args);
 
@@ -230,8 +240,6 @@ void MlxlinkRegParser::sendPrmRegVaList(const string& regName,
             updateField(fieldName, fieldValue);
         }
         setDefaultFields(regName, fieldsStr);
-
-        genBuffSendRegister(regName, method);
     }
     catch (...)
     {
@@ -261,6 +269,30 @@ void MlxlinkRegParser::sendPrmRegWithoutResetFullPath(const string& regName,
     va_start(args, fields);
     sendPrmRegVaList(regName, method, fields, args, false, true);
     va_end(args);
+}
+
+vector<u_int32_t> MlxlinkRegParser::preparePrmRegFullPath(const string& regName, const char* fields, ...)
+{
+    va_list args;
+    va_start(args, fields);
+    prepareRequestVaList(regName, fields, args, true, true);
+    va_end(args);
+
+    return genBuffUnknown();
+}
+
+void MlxlinkRegParser::sendPreparedPrmReg(const string& regName, maccess_reg_method_t method, vector<u_int32_t>& buffer)
+{
+    if (_gvmiAddress)
+    {
+        writeGvmi(1);
+    }
+    _regLib->sendRegister(regName, method, buffer);
+
+    if (_gvmiAddress)
+    {
+        writeGvmi(0);
+    }
 }
 
 void MlxlinkRegParser::sendPrmReg(const string& regName, maccess_reg_method_t method, const char* fields, ...)

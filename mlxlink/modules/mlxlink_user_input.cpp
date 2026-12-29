@@ -219,4 +219,18 @@ UserInput::UserInput()
     _showModuleCap = false;
 
     amberRewrite = false;
+
+    _hft = false;
+    _hftConfigPath = "";
+    _hftTotalSamples = 0;
+    _hftFrequency = 10;
+    _hftSamplesAfterTrigger = 0;
+    _hftTriggerRounds = 0;
+    _hftOutputDir = "";
+    _hftOutputOnInterrupt = false;
+    _hftValidateConfig = false;
+    _hftTotalSamplesProvided = false;
+    _hftFrequencyProvided = false;
+    _hftSamplesAfterTriggerProvided = false;
+    _hftTriggerRoundsProvided = false;
 }
