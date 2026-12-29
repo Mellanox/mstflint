@@ -571,7 +571,7 @@ std::vector<std::string> MlxPSCtoken::SplitByComma(const std::string& tokenConfi
 
 void MlxPSCtoken::SetTokenConfig(const string& tokenConfig)
 {
-    if (_tokenType == McTokenTypeCRDT)
+    if (_tokenType != McTokenTypeCRCS)
     {
         std::vector<std::string> tokenConfigVector = SplitByComma(tokenConfig);
         _token.token_config = 0x0000;

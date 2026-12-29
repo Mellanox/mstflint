@@ -76,6 +76,7 @@ class MlxPSCtoken
 {
 public:
     MlxPSCtoken(DeviceType deviceType, MlxCfgTokenType tokenType);
+    virtual ~MlxPSCtoken() {}
 
     // Initialization
     void InitToken();
@@ -108,7 +109,7 @@ public:
 
     friend class MlxTknGenerator;
 
-private:
+protected:
     void InitTlvValue(TlvType typeTLV);
     static void InitTlvHeader(tokens_layout_psc_debug_token_tlv_header& tlvHeader, TlvType typeTLV);
     void InitTLV(TlvType typeTLV);
@@ -118,7 +119,7 @@ private:
     void SetPSID(const u_int32_t* psid);
     void SetFWVersion(u_int32_t fwVersion31_0, u_int32_t fwVersion39_32);
     void SetDeviceUnique(u_int64_t baseMac, const u_int32_t* challenge);
-    void SetTokenConfig(const std::string& tokenConfig);
+    virtual void SetTokenConfig(const std::string& tokenConfig);
     void SetRatchet(u_int64_t ratchet);
 
     // Setters from map data

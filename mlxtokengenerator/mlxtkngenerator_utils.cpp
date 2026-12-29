@@ -80,8 +80,8 @@ string GetSafePsid(const string& psid)
 DebugFwFileData GetDebugFwFileData(const string& filePath)
 {
     char errBuff[1024];
-    fw_info_t fwQueryResult;
-    DebugFwFileData debugFwFileData;
+    DebugFwFileData debugFwFileData = {};
+    fw_info_t& fwQueryResult = debugFwFileData.fwInfo;
     debugFwFileData.filename = filePath;
 
     unique_ptr<FwOperations> ops = unique_ptr<FwOperations>(
