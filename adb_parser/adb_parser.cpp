@@ -780,6 +780,7 @@ typename _Adb_impl<eval_expr, T_OFFSET>::AdbInstance*
         rootItem->init_root_name(root_display_name.empty() ? nodeDesc->name : root_display_name, optimize_time);
         rootItem->offset = root_offset;
         rootItem->initInstOps();
+        AdbInstance::set_big_endian_arr(bigEndianArr);
 
         map<string, string> emptyVars;
         _unionSelectorEvalDeffered.clear();
@@ -1234,8 +1235,8 @@ bool _Adb_impl<eval_expr, O>::createInstance(AdbField* field,
         LayoutItemAttrsMap::iterator found_it;
         try
         {
-            inst = new AdbInstance(field, node, i, parent, vars, bigEndianArr, stoi(version), optimize_time,
-                                   stop_on_partition_tree, partition_tree, array_path_wildcards);
+            inst = new AdbInstance(field, node, i, parent, vars, stoi(version), optimize_time, stop_on_partition_tree,
+                                   partition_tree, array_path_wildcards);
         }
         catch (AdbException& exp)
         {

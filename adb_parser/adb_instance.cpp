@@ -60,13 +60,12 @@ _AdbInstance_impl<e, T_OFFSET>::_AdbInstance_impl(AdbField* i_fieldDesc,
                                                   uint32_t i_arrIdx,
                                                   _AdbInstance_impl<e, T_OFFSET>* i_parent,
                                                   map<string, string> vars,
-                                                  bool bigEndianArr,
                                                   unsigned char adabe_version,
                                                   bool optimize_time,
                                                   bool stop_on_partition,
                                                   PartitionTree* next_partition_tree,
                                                   bool path_array_wildcards) :
-    fieldDesc(i_fieldDesc), nodeDesc(i_nodeDesc), parent(i_parent), arrIdx(i_arrIdx), offset(calcArrOffset(bigEndianArr))
+    fieldDesc(i_fieldDesc), nodeDesc(i_nodeDesc), parent(i_parent), arrIdx(i_arrIdx), offset(calcArrOffset())
 {
     // Re-initializations due to packing efficiency
     if (optimize_time)
@@ -147,9 +146,8 @@ _AdbInstance_impl<e, T_OFFSET>::_AdbInstance_impl(AdbField* i_fieldDesc,
 // }
 
 template<bool e, typename T_OFFSET>
-T_OFFSET _AdbInstance_impl<e, T_OFFSET>::calcArrOffset(bool bigEndianArr, uint8_t align)
+T_OFFSET _AdbInstance_impl<e, T_OFFSET>::calcArrOffset(uint8_t align)
 {
-    T_OFFSET element_offset;
     T_OFFSET parent_offset = parent ? parent->offset : 0;
     if (fieldDesc->eSize() >= 32)
     {
@@ -159,24 +157,66 @@ T_OFFSET _AdbInstance_impl<e, T_OFFSET>::calcArrOffset(bool bigEndianArr, uint8_
             throw AdbException("Field " + fieldDesc->name + " isn't dword aligned");
         }
     }
+    return array_element_offset(parent_offset, arrIdx, align);
+}
 
-    if (fieldDesc->eSize() >= 32 || !bigEndianArr || fieldDesc->array_type == AdbField::ArrayType::none ||
+template<bool e, typename T_OFFSET>
+void _AdbInstance_impl<e, T_OFFSET>::set_big_endian_arr(bool big_endian_arr)
+{
+    _big_endian_arr = big_endian_arr;
+}
+
+template<bool e, typename T_OFFSET>
+T_OFFSET _AdbInstance_impl<e, T_OFFSET>::element_offset(uint32_t index) const
+{
+    if (fieldDesc->array_type < AdbField::ArrayType::unlimited && index >= fieldDesc->arrayLen())
+    {
+        throw AdbException("No element offset for index " + to_string(index) + " of field " + fieldDesc->name);
+    }
+    return array_element_offset(parent ? parent->offset : 0, index, 32);
+}
+
+template<bool e, typename T_OFFSET>
+T_OFFSET
+  _AdbInstance_impl<e, T_OFFSET>::array_element_offset(T_OFFSET parent_offset, uint32_t index, uint8_t align) const
+{
+    T_OFFSET element_size = fieldDesc->eSize();
+    if (element_size >= 32 || !_big_endian_arr || fieldDesc->array_type == AdbField::ArrayType::none ||
         fieldDesc->array_type == AdbField::ArrayType::single_entry)
     {
-        element_offset = parent_offset + fieldDesc->offset + fieldDesc->eSize() * arrIdx;
+        return parent_offset + fieldDesc->offset + element_size * index;
     }
-    else // be arrays, small elements
-    {
-        T_OFFSET array_offset = parent_offset + fieldDesc->offset;
-        T_OFFSET element_size = fieldDesc->eSize();
-        T_OFFSET array_dword_offset = array_offset / align * align;
-        T_OFFSET element_dword_offset =
-          (align - array_offset % align + ((T_OFFSET)arrIdx - 1) * element_size) / align * align;
-        T_OFFSET element_bit_offset = (array_offset + (align - (T_OFFSET)arrIdx * element_size) % align) % align;
+    // be arrays, small elements
+    T_OFFSET array_offset = parent_offset + fieldDesc->offset;
+    T_OFFSET array_dword_offset = array_offset / align * align;
+    T_OFFSET element_dword_offset =
+      (align - array_offset % align + ((T_OFFSET)index - 1) * element_size) / align * align;
+    T_OFFSET element_bit_offset = (array_offset + (align - (T_OFFSET)index * element_size) % align) % align;
+    return array_dword_offset + element_dword_offset + element_bit_offset;
+}
 
-        element_offset = array_dword_offset + element_dword_offset + element_bit_offset;
+template<bool e, typename O>
+const string& _AdbInstance_impl<e, O>::element_name(uint32_t index) const
+{
+    return fieldDesc->element_name(index);
+}
+
+template<bool e, typename O>
+bool _AdbInstance_impl<e, O>::is_valid_index(uint32_t index) const
+{
+    string fiVal = getInstanceAttr("valid_first_index");
+    string strideVal = getInstanceAttr("valid_stride");
+    if (fiVal.empty() || strideVal.empty())
+    {
+        return true;
     }
-    return element_offset;
+    uint32_t fi = stoul(fiVal);
+    int stride = stoi(strideVal);
+    if (stride <= 0)
+    {
+        return index == fi;
+    }
+    return index >= fi && (index - fi) % static_cast<uint32_t>(stride) == 0;
 }
 
 template<bool e, typename O>
@@ -654,20 +694,9 @@ void _AdbInstance_impl<e, O>::init_props(unsigned char adabe_version)
         }
     }
 
-    if (isPartOfArray())
+    if (isPartOfArray() && !is_valid_index(arrIdx))
     {
-        string fiVal = getInstanceAttr("valid_first_index");
-        string strideVal = getInstanceAttr("valid_stride");
-
-        if (!fiVal.empty() && !strideVal.empty())
-        {
-            uint32_t fi = stoul(fiVal);
-            int stride = stoi(strideVal);
-            if (arrIdx < fi || (arrIdx - fi) % stride != 0)
-            {
-                inst_props.valid_array_index = 0;
-            }
-        }
+        inst_props.valid_array_index = 0;
     }
 
     string access_type;
@@ -898,6 +927,36 @@ vector<_AdbInstance_impl<e, O>*>
     }
 
     return childList;
+}
+
+// TODO(#5385215): the delegation to getChildByPath() is removed when a static array becomes one item; the lookup then
+// parses the element indices itself
+template<bool e, typename O>
+typename _AdbInstance_impl<e, O>::Ref _AdbInstance_impl<e, O>::child_by_path(const string& path, bool isCaseSensitive)
+{
+    return Ref(getChildByPath(path, isCaseSensitive));
+}
+
+// TODO(#5385215): the delegation to get_layout_item_by_path() is removed when a static array becomes one item; the
+// lookup then resolves the element indices itself
+template<bool e, typename O>
+typename _AdbInstance_impl<e, O>::Ref _AdbInstance_impl<e, O>::item_by_path(const string& path)
+{
+    return Ref(get_layout_item_by_path(path));
+}
+
+// TODO(#5385215): the delegation to findChild() is removed with findChild(); the search then expands the arrays into
+// element references itself
+template<bool e, typename O>
+vector<typename _AdbInstance_impl<e, O>::Ref>
+  _AdbInstance_impl<e, O>::find_children(const string& name, bool isCaseSensitive, bool by_inst_name)
+{
+    vector<Ref> found;
+    for (_AdbInstance_impl<e, O>* child : findChild(name, isCaseSensitive, by_inst_name))
+    {
+        found.emplace_back(child);
+    }
+    return found;
 }
 
 /**
@@ -1583,6 +1642,19 @@ vector<_AdbInstance_impl<e, O>*> _AdbInstance_impl<e, O>::getLeafFields(bool ext
     return fields;
 }
 
+// TODO(#5385215): the delegation to getLeafFields() is removed with getLeafFields(); the walk then expands the arrays
+// into element references itself
+template<bool e, typename O>
+vector<typename _AdbInstance_impl<e, O>::Ref> _AdbInstance_impl<e, O>::leaf_items()
+{
+    vector<Ref> leaves;
+    for (_AdbInstance_impl<e, O>* leaf : getLeafFields(false))
+    {
+        leaves.emplace_back(leaf);
+    }
+    return leaves;
+}
+
 /**
  * Function: _AdbInstance_impl::pushBuf
  **/
@@ -1648,6 +1720,28 @@ _AdbInstance_impl<e, O>::LayoutPartitionProps::LayoutPartitionProps(PartitionTre
 
 namespace
 {
+// TODO(#5385215): RefTraversal and trvrs_call_with_ref are removed with the AdbInstance* callback overload of
+// traverse_layout()
+template<bool eval_expr, typename T_OFFSET>
+struct RefTraversal
+{
+    bool (*func)(const string&, uint64_t, uint64_t, const _LayoutItemRef_impl<eval_expr, T_OFFSET>&, void*);
+    void* context;
+};
+
+template<bool eval_expr, typename T_OFFSET>
+bool trvrs_call_with_ref(const string& path,
+                         uint64_t offset,
+                         uint64_t value,
+                         _AdbInstance_impl<eval_expr, T_OFFSET>* instance,
+                         void* context)
+{
+    auto* traversal = static_cast<RefTraversal<eval_expr, T_OFFSET>*>(context);
+    return traversal->func(path, offset, value,
+                           _LayoutItemRef_impl<eval_expr, T_OFFSET>(instance, static_cast<T_OFFSET>(offset)),
+                           traversal->context);
+}
+
 template<bool eval_expr, typename T_OFFSET>
 uint64_t trvrs_calc_cond_num_elements(_AdbInstance_impl<eval_expr, T_OFFSET>* instance,
                                       T_OFFSET offset_shift,
@@ -1780,6 +1874,29 @@ void _AdbInstance_impl<eval_expr, T_OFFSET>::traverse_layout(
     bool stop = false;
     traverse_layout(path, offset_shift, buffer, buffer_size, func, context, suffix, stop, evaluate_conditions,
                     handle_enums, full_path, allow_multiple_exceptions);
+}
+
+template<bool eval_expr, typename T_OFFSET>
+void _AdbInstance_impl<eval_expr, T_OFFSET>::traverse_layout(
+  const string& path,
+  T_OFFSET offset_shift,
+  const uint8_t* buffer,
+  uint32_t buffer_size,
+  bool (*func)(const string&, uint64_t, uint64_t, const Ref&, void*),
+  void* context,
+  bool evaluate_conditions,
+  bool handle_enums,
+  bool full_path,
+  bool allow_multiple_exceptions)
+{
+    if (!func)
+    {
+        return;
+    }
+    // TODO(#5385215): calls the recursion directly once the AdbInstance* callback overload is removed
+    RefTraversal<eval_expr, T_OFFSET> traversal{func, context};
+    traverse_layout(path, offset_shift, buffer, buffer_size, trvrs_call_with_ref<eval_expr, T_OFFSET>, &traversal,
+                    evaluate_conditions, handle_enums, full_path, allow_multiple_exceptions);
 }
 
 template<bool eval_expr, typename T_OFFSET>
@@ -1944,6 +2061,215 @@ void _AdbInstance_impl<eval_expr, T_OFFSET>::traverse_layout(
         }
     }
 }
+
+/*************************** _LayoutItemRef_impl ***************************/
+
+template<bool e, typename T_OFFSET>
+_LayoutItemRef_impl<e, T_OFFSET>::_LayoutItemRef_impl(AdbInstance* item) : _item(item), _offset(item ? item->offset : 0)
+{
+}
+
+template<bool e, typename T_OFFSET>
+_LayoutItemRef_impl<e, T_OFFSET>::_LayoutItemRef_impl(AdbInstance* item, T_OFFSET offset) : _item(item), _offset(offset)
+{
+}
+
+template<bool e, typename T_OFFSET>
+_LayoutItemRef_impl<e, T_OFFSET>::operator bool() const
+{
+    return _item != nullptr;
+}
+
+template<bool e, typename T_OFFSET>
+bool _LayoutItemRef_impl<e, T_OFFSET>::operator==(const _LayoutItemRef_impl& other) const
+{
+    return _item == other._item && _offset == other._offset;
+}
+
+template<bool e, typename T_OFFSET>
+bool _LayoutItemRef_impl<e, T_OFFSET>::operator!=(const _LayoutItemRef_impl& other) const
+{
+    return !(*this == other);
+}
+
+template<bool e, typename T_OFFSET>
+_AdbInstance_impl<e, T_OFFSET>* _LayoutItemRef_impl<e, T_OFFSET>::get_item() const
+{
+    return _item;
+}
+
+template<bool e, typename T_OFFSET>
+_AdbInstance_impl<e, T_OFFSET>* _LayoutItemRef_impl<e, T_OFFSET>::operator->() const
+{
+    return _item;
+}
+
+template<bool e, typename T_OFFSET>
+T_OFFSET _LayoutItemRef_impl<e, T_OFFSET>::get_offset() const
+{
+    return _offset;
+}
+
+template<bool e, typename T_OFFSET>
+const string& _LayoutItemRef_impl<e, T_OFFSET>::get_field_name() const
+{
+    return _item->get_field_name();
+}
+
+template<bool e, typename T_OFFSET>
+string _LayoutItemRef_impl<e, T_OFFSET>::fullName(size_t skipLevel) const
+{
+    return _item->fullName(skipLevel);
+}
+
+template<bool e, typename T_OFFSET>
+uint32_t _LayoutItemRef_impl<e, T_OFFSET>::arrIdx() const
+{
+    return _item->arrIdx;
+}
+
+template<bool e, typename T_OFFSET>
+bool _LayoutItemRef_impl<e, T_OFFSET>::is_valid_array_index() const
+{
+    return _item->is_valid_array_index();
+}
+
+template<bool e, typename T_OFFSET>
+bool _LayoutItemRef_impl<e, T_OFFSET>::is_semaphore() const
+{
+    return _item->is_semaphore();
+}
+
+template<bool e, typename T_OFFSET>
+bool _LayoutItemRef_impl<e, T_OFFSET>::is_ro() const
+{
+    return _item->is_ro();
+}
+
+template<bool e, typename T_OFFSET>
+bool _LayoutItemRef_impl<e, T_OFFSET>::is_wo() const
+{
+    return _item->is_wo();
+}
+
+template<bool e, typename T_OFFSET>
+bool _LayoutItemRef_impl<e, T_OFFSET>::is_index() const
+{
+    return _item->is_index();
+}
+
+template<bool e, typename T_OFFSET>
+bool _LayoutItemRef_impl<e, T_OFFSET>::is_op() const
+{
+    return _item->is_op();
+}
+
+template<bool e, typename T_OFFSET>
+T_OFFSET _LayoutItemRef_impl<e, T_OFFSET>::dwordAddr(uint8_t alignment) const
+{
+    return (_offset / alignment) << 2;
+}
+
+template<bool e, typename T_OFFSET>
+uint32_t _LayoutItemRef_impl<e, T_OFFSET>::startBit(uint8_t alignment) const
+{
+    return _offset % alignment;
+}
+
+template<bool e, typename T_OFFSET>
+void _LayoutItemRef_impl<e, T_OFFSET>::pushBuf(uint8_t* buf, uint64_t value) const
+{
+    push_to_buf(buf, static_cast<uint32_t>(_offset), static_cast<uint32_t>(_item->get_size()), value);
+}
+
+template<bool e, typename T_OFFSET>
+void _LayoutItemRef_impl<e, T_OFFSET>::pushBufLE(uint8_t* buf, uint64_t value) const
+{
+    push_to_buf_le(buf, static_cast<uint32_t>(_offset), static_cast<uint32_t>(_item->get_size()), value);
+}
+
+template<bool e, typename T_OFFSET>
+uint64_t _LayoutItemRef_impl<e, T_OFFSET>::popBuf(const uint8_t* buf) const
+{
+    return pop_from_buf(buf, static_cast<uint32_t>(_offset), static_cast<uint32_t>(_item->get_size()));
+}
+
+template<bool e, typename T_OFFSET>
+uint64_t _LayoutItemRef_impl<e, T_OFFSET>::popBufLE(const uint8_t* buf) const
+{
+    bool small_entry_array = _item->get_size() != 32 && _item->isPartOfArray();
+    return pop_from_buf_le(buf, static_cast<uint32_t>(_offset), static_cast<uint32_t>(_item->get_size()),
+                           small_entry_array);
+}
+
+template<bool e, typename T_OFFSET>
+string _LayoutItemRef_impl<e, T_OFFSET>::getInstanceAttr(const string& attrName) const
+{
+    return _item->getInstanceAttr(attrName);
+}
+
+template<bool e, typename T_OFFSET>
+bool _LayoutItemRef_impl<e, T_OFFSET>::getInstanceAttr(const string& attrName, string& value) const
+{
+    return _item->getInstanceAttr(attrName, value);
+}
+
+template<bool e, typename T_OFFSET>
+_LayoutItemRef_impl<e, T_OFFSET> _LayoutItemRef_impl<e, T_OFFSET>::parent() const
+{
+    AdbInstance* parent_item = _item->parent;
+    if (!parent_item)
+    {
+        return _LayoutItemRef_impl();
+    }
+    // TODO(#5385215): the dynamic array case is removed when a static array becomes one item; the parent's offset then
+    // comes from the index path
+    bool shifted_by_own_array = _item->fieldDesc && _item->fieldDesc->isDynamicArr();
+    return shifted_by_own_array ? _LayoutItemRef_impl(parent_item) : shifted(parent_item);
+}
+
+template<bool e, typename T_OFFSET>
+vector<_LayoutItemRef_impl<e, T_OFFSET>> _LayoutItemRef_impl<e, T_OFFSET>::sub_items() const
+{
+    vector<_LayoutItemRef_impl> items;
+    items.reserve(_item->subItems.size());
+    for (AdbInstance* sub_item : _item->subItems)
+    {
+        items.push_back(shifted(sub_item));
+    }
+    return items;
+}
+
+template<bool e, typename T_OFFSET>
+_LayoutItemRef_impl<e, T_OFFSET> _LayoutItemRef_impl<e, T_OFFSET>::child_by_path(const string& path,
+                                                                                 bool isCaseSensitive) const
+{
+    AdbInstance* found = _item->getChildByPath(path, isCaseSensitive);
+    return found ? shifted(found) : _LayoutItemRef_impl();
+}
+
+template<bool e, typename T_OFFSET>
+_LayoutItemRef_impl<e, T_OFFSET> _LayoutItemRef_impl<e, T_OFFSET>::union_selected(const uint64_t& selectorVal) const
+{
+    return shifted(_item->getUnionSelectedNodeName(selectorVal));
+}
+
+template<bool e, typename T_OFFSET>
+_LayoutItemRef_impl<e, T_OFFSET> _LayoutItemRef_impl<e, T_OFFSET>::union_selected(const string& selectorEnum) const
+{
+    return shifted(_item->getUnionSelectedNodeName(selectorEnum));
+}
+
+template<bool e, typename T_OFFSET>
+_LayoutItemRef_impl<e, T_OFFSET> _LayoutItemRef_impl<e, T_OFFSET>::shifted(AdbInstance* item) const
+{
+    return _LayoutItemRef_impl(item, item->offset + (_offset - _item->offset));
+}
+
+template class _LayoutItemRef_impl<false, uint32_t>;
+template class _LayoutItemRef_impl<true, uint32_t>;
+template class _LayoutItemRef_impl<false, uint64_t>;
+template class _LayoutItemRef_impl<true, uint64_t>;
 
 template class _AdbInstance_impl<false, uint32_t>;
 template class _AdbInstance_impl<true, uint32_t>;

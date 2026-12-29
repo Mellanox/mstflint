@@ -68,6 +68,9 @@ class AdbNodeLarge_impl;
 
 struct PartitionTree;
 
+template<bool eval_expr, typename T_OFFSET>
+class _LayoutItemRef_impl;
+
 class LayoutItemAttrsMap
 {
 public:
@@ -190,6 +193,8 @@ class _AdbInstance_impl
     };
 
 public:
+    using Ref = _LayoutItemRef_impl<eval_expr, T_OFFSET>;
+
     // Methods
     _AdbInstance_impl() = default;
     _AdbInstance_impl(AdbField* i_fieldDesc,
@@ -197,7 +202,6 @@ public:
                       u_int32_t i_arrIdx,
                       _AdbInstance_impl<eval_expr, T_OFFSET>* i_parent,
                       map<string, string> vars,
-                      bool bigEndianArr,
                       unsigned char adabe_version = 1,
                       bool optimize_time = false,
                       bool stop_on_partition = false,
@@ -210,7 +214,10 @@ public:
     T_OFFSET get_max_leaf_size() const;
     void update_max_leaf();
 
-    T_OFFSET calcArrOffset(bool bigEndianArr, uint8_t align = 32);
+    static void set_big_endian_arr(bool big_endian_arr);
+    T_OFFSET element_offset(uint32_t index) const;
+    const string& element_name(uint32_t index) const;
+    bool is_valid_index(uint32_t index) const;
     bool stop_on_partition() const;
 
     template<bool U = eval_expr>
@@ -221,6 +228,7 @@ public:
 
     static string evalExpr(string expr, AttrsMap* vars);
     static string addPathSuffixForArraySupport(string path);
+    // TODO(#5385215): leaves the public API once the consumers use LayoutItemRef::get_field_name()
     const string& get_field_name() const;
     void set_field_name(const string& name);
     void init_root_name(const string& name, bool store_full_path);
@@ -230,8 +238,10 @@ public:
     bool isNode();
     T_OFFSET get_array_size();
     bool isPartOfArray();
+    // TODO(#5385215): leaves the public API once the consumers use LayoutItemRef::fullName()
     string fullName(size_t skipLevel = 0);
     bool isReserved();
+    // TODO(#5385215): the validity and access flags leave the public API once the consumers use the LayoutItemRef ones
     bool is_valid_array_index() const;
     bool is_semaphore() const;
     bool is_ro() const;
@@ -239,12 +249,15 @@ public:
     bool is_index() const;
     bool is_op() const;
     bool isEnumExists();
+    // TODO(#5385215): dwordAddr() and startBit() are removed once the consumers use the LayoutItemRef ones
     T_OFFSET dwordAddr(uint8_t alignment = 32);
     uint32_t startBit(uint8_t alignment = 32);
     bool enumToInt(const string& name, uint64_t& val); // false means no enum value found
     bool intToEnum(uint64_t val, string& valName);     // false means no enum name found
     map<string, uint64_t> getEnumMap();
     vector<uint64_t> getEnumValues();
+    // TODO(#5385215): both leave the public API once the consumers use LayoutItemRef::union_selected(); the traversal
+    // keeps them
     _AdbInstance_impl<eval_expr, T_OFFSET>* getUnionSelectedNodeName(const uint64_t& selectorVal);
     _AdbInstance_impl<eval_expr, T_OFFSET>* getUnionSelectedNodeName(const string& selectorEnum);
     bool operator<(const _AdbInstance_impl<eval_expr, T_OFFSET>& other);
@@ -252,10 +265,16 @@ public:
     bool containsDynamicArray();
     bool isConditionValid(map<string, string>* valuesMap);
     // DB like access methods
+    // TODO(#5385215): leaves the public API once the consumers use child_by_path(); createLayout keeps it
     _AdbInstance_impl<eval_expr, T_OFFSET>* getChildByPath(const string& path, bool isCaseSensitive = true);
+    // TODO(#5385215): leaves the public API once the consumers use item_by_path(); condition binding keeps it
     _AdbInstance_impl<eval_expr, T_OFFSET>* get_layout_item_by_path(const std::string& path);
+    // TODO(#5385215): removed once the consumers use find_children()
     vector<_AdbInstance_impl<eval_expr, T_OFFSET>*>
       findChild(const string& name, bool isCaseSensitive = true, bool by_inst_name = false);
+    [[nodiscard]] Ref child_by_path(const string& path, bool isCaseSensitive = true);
+    [[nodiscard]] Ref item_by_path(const string& path);
+    [[nodiscard]] vector<Ref> find_children(const string& name, bool isCaseSensitive = true, bool by_inst_name = false);
     _AdbInstance_impl<eval_expr, T_OFFSET>* get_root();
     string getInstanceAttr(const string& attrName) const;
     bool getInstanceAttr(const string& attrName, string& value);
@@ -292,17 +311,32 @@ public:
     template<bool U = eval_expr>
     typename enable_if<!U, AdbCondition*>::type getArraySizeCondition();
 
+    // TODO(#5385215): removed once the consumers use leaf_items()
     vector<_AdbInstance_impl<eval_expr, T_OFFSET>*> getLeafFields(bool extendedName); // Get all leaf fields
+    [[nodiscard]] vector<Ref> leaf_items();
+    // TODO(#5385215): the buffer accessors are removed once the consumers use the LayoutItemRef ones
     void pushBuf(uint8_t* buf, uint64_t value);
     void pushBufLE(uint8_t* buf, uint64_t value);
     uint64_t popBuf(uint8_t* buf);
     uint64_t popBufLE(uint8_t* buf);
 
+    // TODO(#5385215): removed once the callers use the LayoutItemRef overload below
     void traverse_layout(const string& path,
                          T_OFFSET offset_shift,
                          const uint8_t* buffer,
                          uint32_t buffer_size,
                          bool (*func)(const string&, uint64_t, uint64_t, _AdbInstance_impl<eval_expr, T_OFFSET>*, void*),
+                         void* context,
+                         bool evaluate_conditions = true,
+                         bool handle_enums = false,
+                         bool full_path = true,
+                         bool allow_multiple_exceptions = false);
+
+    void traverse_layout(const string& path,
+                         T_OFFSET offset_shift,
+                         const uint8_t* buffer,
+                         uint32_t buffer_size,
+                         bool (*func)(const string&, uint64_t, uint64_t, const Ref&, void*),
                          void* context,
                          bool evaluate_conditions = true,
                          bool handle_enums = false,
@@ -341,18 +375,24 @@ private:
     unique_ptr<InstanceStrings> _strings{};
 
 public:
+    // TODO(#5385215): removed when a static array becomes one item; LayoutItemRef::arrIdx() gives the index
     uint32_t arrIdx{0};
     InstancePropertiesMask inst_props{};
+    // TODO(#5385215): becomes private once the consumers use LayoutItemRef::get_offset()
     T_OFFSET offset{0xffffffff}; // Global offset in bits (Relative to 0) todo: put static cast
 
 private:
     static const string EMPTY_NAME;
+    static bool _big_endian_arr;
 
+    T_OFFSET calcArrOffset(uint8_t align = 32);
     const string& stored_full_path() const;
+    T_OFFSET array_element_offset(T_OFFSET parent_offset, uint32_t index, uint8_t align) const;
     _AdbInstance_impl<eval_expr, T_OFFSET>* find_layout_item_dfs(const std::string& path);
     string walk_full_name(size_t skipLevel) const;
     void append_walked_path(string& out, size_t levels) const;
 
+    // TODO(#5385215): takes the LayoutItemRef callback directly once the AdbInstance* overload is removed
     void traverse_layout(const string& path,
                          T_OFFSET offset_shift,
                          const uint8_t* buffer,
@@ -365,6 +405,54 @@ private:
                          bool handle_enums = false,
                          bool full_path = true,
                          bool allow_multiple_exceptions = false);
+};
+
+template<bool eval_expr, typename T_OFFSET>
+class _LayoutItemRef_impl
+{
+    using AdbInstance = _AdbInstance_impl<eval_expr, T_OFFSET>;
+
+public:
+    _LayoutItemRef_impl() = default;
+    explicit _LayoutItemRef_impl(AdbInstance* item);
+    _LayoutItemRef_impl(AdbInstance* item, T_OFFSET offset);
+
+    explicit operator bool() const;
+    bool operator==(const _LayoutItemRef_impl& other) const;
+    bool operator!=(const _LayoutItemRef_impl& other) const;
+    AdbInstance* get_item() const;
+    AdbInstance* operator->() const;
+
+    T_OFFSET get_offset() const;
+    const string& get_field_name() const;
+    string fullName(size_t skipLevel = 0) const;
+    uint32_t arrIdx() const;
+    bool is_valid_array_index() const;
+    bool is_semaphore() const;
+    bool is_ro() const;
+    bool is_wo() const;
+    bool is_index() const;
+    bool is_op() const;
+    T_OFFSET dwordAddr(uint8_t alignment = 32) const;
+    uint32_t startBit(uint8_t alignment = 32) const;
+    void pushBuf(uint8_t* buf, uint64_t value) const;
+    void pushBufLE(uint8_t* buf, uint64_t value) const;
+    uint64_t popBuf(const uint8_t* buf) const;
+    uint64_t popBufLE(const uint8_t* buf) const;
+    string getInstanceAttr(const string& attrName) const;
+    bool getInstanceAttr(const string& attrName, string& value) const;
+    [[nodiscard]] _LayoutItemRef_impl parent() const;
+    [[nodiscard]] vector<_LayoutItemRef_impl> sub_items() const;
+    [[nodiscard]] _LayoutItemRef_impl child_by_path(const string& path, bool isCaseSensitive = true) const;
+    [[nodiscard]] _LayoutItemRef_impl union_selected(const uint64_t& selectorVal) const;
+    [[nodiscard]] _LayoutItemRef_impl union_selected(const string& selectorEnum) const;
+
+private:
+    // TODO(#5385215): removed when a static array becomes one item; offsets then come from the index path
+    _LayoutItemRef_impl shifted(AdbInstance* item) const;
+
+    AdbInstance* _item{nullptr};
+    T_OFFSET _offset{0};
 };
 
 // TODO: try to move the function definition below to the cpp file, currently fails linkage
@@ -406,6 +494,11 @@ using AdbInstanceAdv = _AdbInstance_impl<true, uint64_t>;
 // using AdbInstanceNew = _AdbInstance_impl<false, uint64_t>;
 // using AdbInstanceAdvNew = _AdbInstance_impl<true, uint64_t>;
 
+using LayoutItemRefLegacy = _LayoutItemRef_impl<false, uint32_t>;
+using LayoutItemRefAdvLegacy = _LayoutItemRef_impl<true, uint32_t>;
+using LayoutItemRef = _LayoutItemRef_impl<false, uint64_t>;
+using LayoutItemRefAdv = _LayoutItemRef_impl<true, uint64_t>;
+
 // Constants Definitions
 template<bool e, typename O>
 const char _AdbInstance_impl<e, O>::path_seperator{'.'};
@@ -419,5 +512,7 @@ template<bool e, typename O>
 const mstflint::common::regex::regex _AdbInstance_impl<e, O>::VAR_IN_EXPR_PATTERN{"[a-zA-Z_][a-zA-Z0-9_]*"};
 template<bool e, typename O>
 const string _AdbInstance_impl<e, O>::EMPTY_NAME{};
+template<bool e, typename O>
+bool _AdbInstance_impl<e, O>::_big_endian_arr{false};
 
 #endif
