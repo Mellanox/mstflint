@@ -80,7 +80,7 @@ class LtssmFormatter(SegmentFormatter):
     Fields = LtssmEntry.Fields
 
     LOG_RESOURCE_NAME = "PCIE_PCI_LOG"
-    LOG_RESOURCE_ID = 0x5050
+    LOG_RESOURCE_ID = 0x1801
     LTSSM_LOGGER_TYPE = 0x0
 
     LOG_SIZE_FIELD = "log_size"

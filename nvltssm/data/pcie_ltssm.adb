@@ -1,12 +1,12 @@
 <NodesDefinition version="2">
-    <node name="pcie_ltssm_control" size="0x8.0" segment_id="0x5051">
+    <node name="pcie_ltssm_control" size="0x8.0" segment_id="0x1802">
         <field name="log_size" offset="0x0.0" size="0x0.8" />
         <field name="current_index" offset="0x0.8" size="0x0.8" />
         <field name="ltssm_version" offset="0x0.27" size="0x0.5" enum="PXP=0x0,XPL=0x1" />
         <field name="current_state" subnode="pcie_ltssm_xpl_entry" offset="0x4.0" size="0x4.0" />
     </node>
 
-    <node name="pcie_ltssm_data" size="0x4.0" segment_id="0x5052">
+    <node name="pcie_ltssm_data" size="0x4.0" segment_id="0x1803">
         <field name="entry" subnode="pcie_ltssm_xpl_entry" low_bound="0" high_bound="VARIABLE" offset="0x0.0" size="0x4.0" />
     </node>
 
