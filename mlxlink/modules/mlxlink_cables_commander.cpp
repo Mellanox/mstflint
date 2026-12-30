@@ -566,8 +566,11 @@ void MlxlinkCablesCommander::readCableDDMInfo()
         case IDENTIFIER_QSFP_PLUS:
         case IDENTIFIER_QSFP_SPLIT_CABLE:
             prepareQSFPDdmInfo();
-            loadEEPRMPage(PAGE_03, UPPER_PAGE_OFFSET, thresholdPage);
-            prepareThresholdInfo(thresholdPage);
+            if (!_passiveQsfp)
+            {
+                loadEEPRMPage(PAGE_03, UPPER_PAGE_OFFSET, thresholdPage);
+                prepareThresholdInfo(thresholdPage);
+            }
             break;
         case IDENTIFIER_SFP:
         case IDENTIFIER_QSA:
