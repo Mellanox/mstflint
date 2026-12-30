@@ -69,6 +69,7 @@
 #define REG_ID_MCC 0x9062
 #define REG_ID_MCDA 0x9063
 #define REG_ID_MSEM 0x906f
+#define REG_ID_MDIR 0x911a
 
 
 #endif

@@ -116,6 +116,12 @@ public:
         ULT_LOT_MIN_LEN = 6
     };
 
+    // The MDIR register.
+    enum
+    {
+        MDIR_DWORDS = 8
+    };
+
     // The flag that the operation does not accept, or NULL if all are accepted. --output_file is not for the
     // operations that burn.
     static const char* flagNotForOperation(const std::string& operation, bool hasOutputFile);
@@ -132,10 +138,12 @@ public:
 
     // Finds the identifier of the device.
     // - A type with a key: the key is used as it is, and nothing is read from the device.
-    // - A type without a key: the identifier is read from the device, with no fallback. The SN cannot be read,
-    //   and the MDIR_DEVID is not available in this build.
-    // - No choice: the ULT. The MDIR_DEVID, its fallback, is not available in this build.
+    // - A type without a key: the identifier is read from the device, with no fallback. The SN cannot be read.
+    // - No choice: ULT is the default, with MDIR_DEVID as the fallback.
     bool identify(mfile* mf, const L4IdChoice& choice, L4Identity& identity);
+
+    // Reads the MDIR_DEVID of the device: the 8 dwords of the MDIR register as 64 uppercase hex characters.
+    bool readMdir(mfile* mf, std::string& mdirDevId);
 
     // Reads the ULT of the device from MRFV (fuse_id 1). It is valid only if the read succeeds, the valid
     // bit is set, and the fuse mismatch bits are clear.
@@ -161,8 +169,21 @@ public:
     // and identical. The result tells each copy apart, for the files and the messages of the command.
     bool dumpCopies(mfile* mf, L4DumpResult& result);
 
-    // The identifier file written by identify: {"identifier_type": ..., "identifier": ...}.
+    // The identifier file written by identify and read by fetch: {"identifier_type": ..., "identifier": ...}.
+    // On reading, "value" is accepted as the name of the identifier too.
     static std::string identityToJson(const L4Identity& identity);
+    bool identityFromJson(const std::string& text, L4Identity& identity);
+
+    // The certificate file written by fetch: the identifier that was used and the certificate in base64.
+    bool certificateToJson(const L4Identity& identity, const std::vector<u_int8_t>& der, std::string& json);
+
+    // The certificate in the bytes of a file given to burn: the JSON written by fetch, or a raw DER.
+    // Both are accepted: fetch writes the JSON and dump writes a raw DER, so a
+    // dumped copy can be burned back.
+    bool certificateFromFile(const std::vector<u_int8_t>& file, std::vector<u_int8_t>& der);
+
+    // The 8 dwords of the MDIR register, each as 8 uppercase hex characters, in order.
+    static std::string mdirText(const u_int32_t deviceId[MDIR_DWORDS]);
 
     // Builds the text of the ULT from the fields of the register: the lot characters, then the wafer, x and y in
     // decimal, separated by "_" (like UKX853_12_3_13), as in the database. The fixed last field of the loading

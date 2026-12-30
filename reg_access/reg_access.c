@@ -117,6 +117,7 @@
 #define REG_ID_MRSV  0x9164
 #define REG_ID_MISOC 0x9026
 #define REG_ID_MPEIN 0x9050
+#define REG_ID_MDIR  0x911a
 
 
 /* For mstdump oob feature: */
@@ -932,6 +933,14 @@ reg_access_status_t reg_access_mrsv(mfile* mf, reg_access_method_t method, struc
 reg_access_status_t reg_access_misoc(mfile* mf, reg_access_method_t method, struct reg_access_hca_misoc_reg_ext* misoc)
 {
     REG_ACCCESS(mf, method, REG_ID_MISOC, misoc, misoc_reg_ext, reg_access_hca);
+}
+
+/************************************
+* Function: reg_access_mdir
+************************************/
+reg_access_status_t reg_access_mdir(mfile* mf, reg_access_method_t method, struct reg_access_hca_mdir_reg_ext* mdir)
+{
+    REG_ACCCESS(mf, method, REG_ID_MDIR, mdir, mdir_reg_ext, reg_access_hca);
 }
 
 reg_access_status_t reg_access_mpein(mfile* mf, reg_access_method_t method, struct reg_access_hca_mpein_reg_ext* mpein)

@@ -236,7 +236,11 @@ FlagMetaData::FlagMetaData()
     _flags.push_back(new Flag("", "downstream_device_id_start_index", 1));
     _flags.push_back(new Flag("", "level", 1));
     _flags.push_back(new Flag("", "identifier", 1));
+    _flags.push_back(new Flag("", "identifier_file", 1));
     _flags.push_back(new Flag("", "cert_file", 1));
+    _flags.push_back(new Flag("", "client_id", 1));
+    _flags.push_back(new Flag("", "client_secret", 1));
+    _flags.push_back(new Flag("", "cn_access_token", 1));
     _flags.push_back(new Flag("", "num_of_downstream_devices", 1));
     _flags.push_back(new Flag("", "linkx_auto_update", 0));
     _flags.push_back(new Flag("", "no_stop_on_error", 0));
@@ -359,7 +363,7 @@ bool verifyNumOfArgs(string name, string value)
     {
         return true;
     }
-    if (name == "output_file")
+    if (name == "output_file" || name == "client_id" || name == "client_secret" || name == "cn_access_token")
     {
         return true;
     }
@@ -875,15 +879,50 @@ void Flint::initCmdParser()
 
     AddOptions("identifier",
                ' ',
-               "ULT",
-               "The device identifier. Only the type ULT is supported: the ULT is read "
-               "from the device. Without this flag the tool reads the ULT.\n"
+               "<type> [<string>]",
+               "The device identifier: the type (ULT, MDIR_DEVID or SN) and, optionally, "
+               "its string. With the type only, the identifier is read from the device. "
+               "The SN must be given with its string. Without this flag the tool "
+               "chooses the identifier.\n"
+               "Commands affected: cert");
+
+    AddOptions("identifier_file",
+               ' ',
+               "<file>",
+               "The cert fetch command reads the identifier from this JSON file, "
+               "which the cert identify command wrote with --output_file.\n"
                "Commands affected: cert");
 
     AddOptions("cert_file",
                ' ',
                "<file>",
-               "The certificate file that the cert burn command reads: a raw DER file.\n"
+               "The certificate file that the cert burn command reads: the "
+               "JSON of cert fetch, or a raw DER file.\n"
+               "Commands affected: cert");
+
+    AddOptions("client_id",
+               ' ',
+               "<id>",
+               "The client ID of the certificate service. The environment "
+               "variable CN_CLIENT_ID is the fallback, and the flag wins. The "
+               "credentials are needed only when there is no valid token. A "
+               "secret on the command line can show in the process list and "
+               "in the shell history.\n"
+               "Commands affected: cert");
+
+    AddOptions("client_secret",
+               ' ',
+               "<secret>",
+               "The client secret of the certificate service. The environment "
+               "variable CN_CLIENT_SECRET is the fallback, and the flag wins.\n"
+               "Commands affected: cert");
+
+    AddOptions("cn_access_token",
+               ' ',
+               "<token>",
+               "A token of the certificate service, used as it is and never "
+               "cached. The environment variable CN_ACCESS_TOKEN is the "
+               "fallback, and the flag wins.\n"
                "Commands affected: cert");
 
     AddOptions("downstream_device_id_start_index",
@@ -971,7 +1010,7 @@ void Flint::initCmdParser()
                ' ',
                "<string>",
                "output file name for exporting the public key from PEM/BIN. "
-               "For the cert command: the file that identify writes, "
+               "For the cert command: the file that identify and fetch write, "
                "and the base name of the files that dump writes.");
     AddOptions("user_password", ' ', "<string>", "the HSM user password string in order to work with HSM device");
     AddOptions("module_password", ' ', "<string>", "the module password to enable locked operations.");
@@ -1424,9 +1463,25 @@ ParseStatus Flint::HandleOption(string name, string value)
             _flintParams.l4_identifier_key = value.substr(comma + 1);
         }
     }
+    else if (name == "identifier_file")
+    {
+        _flintParams.l4_identifier_file = value;
+    }
     else if (name == "cert_file")
     {
         _flintParams.l4_cert_file = value;
+    }
+    else if (name == "client_id")
+    {
+        _flintParams.l4_client_id = value;
+    }
+    else if (name == "client_secret")
+    {
+        _flintParams.l4_client_secret = value;
+    }
+    else if (name == "cn_access_token")
+    {
+        _flintParams.l4_access_token = value;
     }
     else if (name == "downstream_device_id_start_index")
     {
@@ -1611,6 +1666,14 @@ ParseStatus Flint::HandleOption(string name, string value)
 
 #define IS_NUM(cha) (((cha) >= '0') && ((cha) <= '9'))
 
+// The credentials take exactly one word. The parser joins all the words after a flag
+// with commas, so an extra word would silently become part of the credential.
+static bool isCredentialFlag(const char* flag)
+{
+    return strcmp(flag, "--client_id") == 0 || strcmp(flag, "--client_secret") == 0 ||
+           strcmp(flag, "--cn_access_token") == 0;
+}
+
 ParseStatus Flint::parseCmdLine(int argc, char* argv[])
 {
     // Step1 separate between option section and cmd section
@@ -1675,6 +1738,15 @@ ParseStatus Flint::parseCmdLine(int argc, char* argv[])
             {
                 argsSize += strlen(argvOpt[argEnd]) + 1; // for the comma
                 argEnd++;
+            }
+            const bool credential = argStart > 1 && isCredentialFlag(argvOpt[argStart - 1]);
+            if (credential && argEnd - argStart > 1)
+            {
+                cout << "-E- The flag " << argvOpt[argStart - 1] << " takes one value, but " << (argEnd - argStart)
+                     << " were given. A value with a space needs quotes." << endl;
+                newArgc = j;
+                rc = PARSE_ERROR;
+                goto clean_up;
             }
             i = argEnd;
             // concatenate all the args with comma between them to a single string

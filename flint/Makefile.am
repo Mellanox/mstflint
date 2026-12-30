@@ -53,6 +53,10 @@ mstflint_SOURCES = \
     flint_params.h \
     l4_cert/l4_cert.cpp \
     l4_cert/l4_cert.h \
+    l4_cert/l4_cert_service.cpp \
+    l4_cert/l4_cert_service.h \
+    l4_cert/l4_cert_curl.cpp \
+    l4_cert/l4_cert_curl.h \
     subcommands.cpp \
     subcommands.h \
     subcommands_linkx.cpp
@@ -115,8 +119,9 @@ mstflint_CXXFLAGS += -DNO_OPEN_SSL
 endif
 
 if ENABLE_FWMGR
-AM_CPPFLAGS += $(liblzma_CFLAGS)
-LDADD_mstflint += $(liblzma_LIBS) -lm
+AM_CPPFLAGS += $(liblzma_CFLAGS) $(libcurl_CFLAGS)
+LDADD_mstflint += $(liblzma_LIBS) $(libcurl_LIBS) -lm
+mstflint_CXXFLAGS += -DUSE_CURL -DCURL_STATICLIB
 mstflint_DEPENDENCIES += \
     $(top_builddir)/libmfa/libmfa.la \
     $(top_builddir)/mlxsign_lib/libmlxsign.la \

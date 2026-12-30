@@ -821,11 +821,14 @@ public:
 
 private:
     bool checkL4Params();
+    bool identityNeedsDevice() const;
     mfile* deviceHandle();
     FlintStatus stageFailed(L4CertOps& ops);
     bool getIdentity(mfile* mf, L4CertOps& ops, L4Identity& identity);
+    bool fetchCertificate(const L4Identity& identity, std::vector<u_int8_t>& der);
     FlintStatus burnStages(mfile* mf, L4CertOps& ops, const std::vector<u_int8_t>& der);
     FlintStatus identifyOperation();
+    FlintStatus fetchOperation();
     FlintStatus burnOperation();
     FlintStatus dumpOperation();
 

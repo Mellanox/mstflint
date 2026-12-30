@@ -293,6 +293,9 @@ struct reg_access_hca_misoc_reg_ext;
 reg_access_status_t reg_access_misoc(mfile* mf, reg_access_method_t method,
                                      struct reg_access_hca_misoc_reg_ext* misoc);
 
+struct reg_access_hca_mdir_reg_ext;
+reg_access_status_t reg_access_mdir(mfile* mf, reg_access_method_t method, struct reg_access_hca_mdir_reg_ext* mdir);
+
 struct reg_access_hca_mpein_reg_ext;
 reg_access_status_t
 reg_access_mpein(mfile* mf, reg_access_method_t method, struct reg_access_hca_mpein_reg_ext* mpein);
