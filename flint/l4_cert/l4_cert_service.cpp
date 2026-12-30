@@ -196,7 +196,7 @@ std::string httpStatusMessage(long status)
         case 401:
             return "the token is missing or expired, or it is from the other environment (dev or prod)";
         case 403:
-            return "the token has no read scope for this product family (for example read:CX9), or this machine is not allowed to use the service";
+            return "the token has no read scope for this product family (for example read:CX9 or read:BF4U), or this machine is not allowed to use the service";
         case 404:
             return "no such device, or no certificate matches";
         case 406:
@@ -247,20 +247,14 @@ std::string CertServiceProvider::cachePath() const
     return _config.cacheDir + "/" + _config.bucket + name;
 }
 
-#ifdef _WIN32
-// A token is not used in the last minutes of its life, so it cannot expire
-// during the lookup.
+// A token is not used in the last minutes of its life, so it cannot expire during the lookup.
 static const long TOKEN_MARGIN_SECONDS = 300;
 
-// The cache folder (%LOCALAPPDATA%\mft) is private to the user, so the
-// owner-only checks of the other systems are not needed here.
-bool CertServiceProvider::readCachedToken(std::string& token) const
+// Reads the token of a cache file. A file that cannot be read, has no token, belongs to another client (when the
+// client ID is known) or has expired gives no token.
+static bool parseCacheFile(const std::string& path, const std::string& clientId, long nowSeconds, std::string& token)
 {
-    if (_config.cacheDir.empty())
-    {
-        return false;
-    }
-    std::ifstream in(cachePath().c_str());
+    std::ifstream in(path.c_str());
     if (!in)
     {
         return false;
@@ -274,16 +268,28 @@ bool CertServiceProvider::readCachedToken(std::string& token) const
         return false;
     }
     jsonGetString(content.str(), "client_id", cachedClient);
-    if (!_config.clientId.empty() && cachedClient != _config.clientId)
+    if (!clientId.empty() && cachedClient != clientId)
     {
         return false;
     }
-    if (atol(expiresAt.c_str()) <= now())
+    if (atol(expiresAt.c_str()) <= nowSeconds)
     {
         return false;
     }
     token = cached;
     return true;
+}
+
+#ifdef _WIN32
+// The cache folder (%LOCALAPPDATA%\mft) is private to the user, so the
+// owner-only checks of the other systems are not needed here.
+bool CertServiceProvider::readCachedToken(std::string& token) const
+{
+    if (_config.cacheDir.empty())
+    {
+        return false;
+    }
+    return parseCacheFile(cachePath(), _config.clientId, now(), token);
 }
 
 // A folder that exists is not an error; a folder that cannot be made shows
@@ -348,9 +354,6 @@ void CertServiceProvider::removeCachedToken() const
     }
 }
 #else
-// A token is not used in the last minutes of its life, so it cannot expire during the lookup.
-static const long TOKEN_MARGIN_SECONDS = 300;
-
 bool CertServiceProvider::readCachedToken(std::string& token) const
 {
     if (_config.cacheDir.empty())
@@ -364,26 +367,7 @@ bool CertServiceProvider::readCachedToken(std::string& token) const
     {
         return false;
     }
-    std::ifstream in(path.c_str());
-    std::stringstream content;
-    content << in.rdbuf();
-    std::string cached, expiresAt, cachedClient;
-    if (!jsonGetString(content.str(), "access_token", cached) || cached.empty() ||
-        !jsonGetString(content.str(), "expires_at", expiresAt))
-    {
-        return false;
-    }
-    jsonGetString(content.str(), "client_id", cachedClient);
-    if (!_config.clientId.empty() && cachedClient != _config.clientId)
-    {
-        return false;
-    }
-    if (atol(expiresAt.c_str()) <= now())
-    {
-        return false;
-    }
-    token = cached;
-    return true;
+    return parseCacheFile(path, _config.clientId, now(), token);
 }
 
 static bool makeDirectories(const std::string& dir)
@@ -606,6 +590,12 @@ bool CertServiceProvider::fetch(const L4Identity& identity,
 
 bool CertServiceProvider::doFetch(const L4Identity& identity, std::vector<u_int8_t>& der, std::string& error)
 {
+    if (_config.bucket != L4_FAMILY_CX9 && _config.bucket != L4_FAMILY_BF4U)
+    {
+        error = "The product family \"" + _config.bucket + "\" is not supported by the certificate service. Use " +
+                L4_FAMILY_CX9 + " or " + L4_FAMILY_BF4U + ".";
+        return false;
+    }
     std::string token;
     bool fromCache = false;
     if (!getToken(token, fromCache, error))

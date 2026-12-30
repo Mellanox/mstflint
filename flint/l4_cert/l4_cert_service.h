@@ -69,10 +69,10 @@ public:
 
 struct CertServiceConfig
 {
-    CertServiceConfig() : bucket("CX9"), algorithm("ML-DSA-87") {}
+    CertServiceConfig() : algorithm("ML-DSA-87") {}
     std::string tokenUrl;
     std::string baseUrl;
-    std::string bucket;    // the product family: CX9, and BF4.1 has its own
+    std::string bucket;    // the product family (CX9 or BF4U): it must be set before a fetch
     std::string algorithm; // publicKeyAlgorithm filter, so one certificate matches
     std::string scope;     // empty: "read:<bucket>"
     std::string clientId;

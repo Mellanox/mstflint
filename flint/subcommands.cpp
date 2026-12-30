@@ -9032,11 +9032,13 @@ FlintStatus l4ExitCode(int code)
 L4CertSubCommand::L4CertSubCommand()
 {
     _name = "cert";
-    _desc = "Handles the L4 certificate of the device: identify, fetch, burn or dump.";
+    _desc = "Handles the L4 certificate of the device: identify, fetch, burn, "
+            "dump, or provision (identify, fetch and burn in one go).";
     _extendedDesc = "The operation is given after the command: identify reads the identifier "
                     "of the device, fetch gets the certificate from the certificate service, "
                     "burn burns a certificate to the device, and dump reads the two copies of "
-                    "the certificate from the device.\n"
+                    "the certificate from the device. provision runs identify, fetch and burn "
+                    "one after the other, and so does the command with no operation.\n"
                     "The address of the certificate service and the address of its token are "
                     "given with the environment variables CN_BASE_URL and CN_TOKEN_URL, and "
                     "have no default. Use only addresses that you trust: the credentials are "
@@ -9046,9 +9048,10 @@ L4CertSubCommand::L4CertSubCommand()
                     "given with --cn_access_token or CN_ACCESS_TOKEN.";
     _flagLong = "cert";
     _flagShort = "";
-    _param = "[identify|fetch|burn|dump]";
-    _paramExp = "identify, fetch, burn or dump.";
-    _example = FLINT_NAME " -d <device> --level L4 cert identify";
+    _param = "[identify|fetch|burn|dump|provision]";
+    _paramExp = "identify, fetch, burn, dump or provision. With no operation, "
+                "provision runs.";
+    _example = FLINT_NAME " -d <device> --level L4 cert provision";
     _v = Wtv_Uninitilized;
     _minCmdParamNum = 0;
     _maxCmdParamNum = 1;
@@ -9063,23 +9066,22 @@ bool L4CertSubCommand::identityNeedsDevice() const
 
 bool L4CertSubCommand::verifyParams()
 {
-    // The operation is the parameter of the command. There is no default operation, so a burn never runs by
-    // default.
-    if (_flintParams.cmd_params.empty())
-    {
-        reportErr(true, FLINT_L4_CERT_OPERATION_ERROR);
-        return false;
-    }
+    // The operation is the parameter of the command; none runs the full flow (provision).
     if (_flintParams.cmd_params.size() > 1)
     {
         reportErr(true, FLINT_CMD_ARGS_ERROR2, _name.c_str(), 1, (int)_flintParams.cmd_params.size());
         return false;
     }
-    const std::string operation = _flintParams.cmd_params[0];
-    if (operation != "identify" && operation != "fetch" && operation != "burn" && operation != "dump")
+    std::string operation = "provision";
+    if (!_flintParams.cmd_params.empty())
     {
-        reportErr(true, FLINT_L4_CERT_OPERATION_ERROR);
-        return false;
+        operation = _flintParams.cmd_params[0];
+        if (operation != "identify" && operation != "fetch" && operation != "burn" && operation != "dump" &&
+            operation != "provision")
+        {
+            reportErr(true, FLINT_L4_CERT_OPERATION_ERROR);
+            return false;
+        }
     }
     _flintParams.l4_operation = operation;
     return checkL4Params();
@@ -9109,7 +9111,7 @@ bool L4CertSubCommand::checkL4Params()
         reportErr(true, FLINT_L4_CERT_FLAGS_ERROR, "--identifier_file", "--identifier");
         return false;
     }
-    const bool takesIdentifier = operation == "identify" || operation == "fetch";
+    const bool takesIdentifier = operation == "identify" || operation == "fetch" || operation == "provision";
     if (hasIdentifier && !takesIdentifier)
     {
         reportErr(true, FLINT_L4_CERT_FLAG_ERROR, "--identifier", operation.c_str());
@@ -9154,7 +9156,7 @@ bool L4CertSubCommand::checkL4Params()
     const bool hasClientId = !_flintParams.l4_client_id.empty();
     const bool hasClientSecret = !_flintParams.l4_client_secret.empty();
     const bool hasCredentialFlag = hasClientId || hasClientSecret || !_flintParams.l4_access_token.empty();
-    if (hasCredentialFlag && operation != "fetch")
+    if (hasCredentialFlag && operation != "fetch" && operation != "provision")
     {
         reportErr(true, FLINT_L4_CERT_CLIENT_OPERATION_ERROR, operation.c_str());
         return false;
@@ -9359,6 +9361,11 @@ FlintStatus L4CertSubCommand::fetchOperation()
         }
         mf = deviceHandle();
     }
+    else if (!verifyParams())
+    {
+        // The offline fetch skips preFwOps(), so the parameters are checked here.
+        return FLINT_FAILED;
+    }
     L4CertOps ops;
     L4Identity identity;
     if (!getIdentity(mf, ops, identity))
@@ -9464,15 +9471,38 @@ FlintStatus L4CertSubCommand::dumpOperation()
     return FLINT_SUCCESS;
 }
 
-FlintStatus L4CertSubCommand::executeCommand()
+FlintStatus L4CertSubCommand::provisionOperation()
 {
-    // The operation is the parameter of the command. Anything else is an error: a burn must never run by default.
-    if (_flintParams.cmd_params.empty())
+    if (preFwOps() == FLINT_FAILED)
     {
-        reportErr(true, FLINT_L4_CERT_OPERATION_ERROR);
         return FLINT_FAILED;
     }
-    const std::string operation = _flintParams.cmd_params[0];
+    mfile* mf = deviceHandle();
+    L4CertOps ops;
+    L4Identity identity;
+    if (!getIdentity(mf, ops, identity))
+    {
+        return FLINT_FAILED;
+    }
+    printf("-I- Identifier: %s = %s\n", L4CertOps::idTypeName(identity.type), identity.value.c_str());
+    printf("-I- Fetching the L4 certificate.\n");
+    std::vector<u_int8_t> der;
+    if (!fetchCertificate(identity, der))
+    {
+        return FLINT_FAILED;
+    }
+    return burnStages(mf, ops, der);
+}
+
+FlintStatus L4CertSubCommand::executeCommand()
+{
+    // The operation is the parameter of the command; none runs the full flow.
+    // Anything else is an error: a burn must never run by default.
+    std::string operation = "provision";
+    if (!_flintParams.cmd_params.empty())
+    {
+        operation = _flintParams.cmd_params[0];
+    }
     FlintStatus rc = FLINT_FAILED;
     if (operation == "identify")
     {
@@ -9489,6 +9519,10 @@ FlintStatus L4CertSubCommand::executeCommand()
     else if (operation == "dump")
     {
         rc = dumpOperation();
+    }
+    else if (operation == "provision")
+    {
+        rc = provisionOperation();
     }
     else
     {

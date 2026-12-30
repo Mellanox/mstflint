@@ -163,7 +163,8 @@ bool L4CertOps::checkCert(const std::vector<u_int8_t>& der)
 
 const char* L4CertOps::flagNotForOperation(const std::string& operation, bool hasOutputFile)
 {
-    if (hasOutputFile && operation == "burn")
+    const bool burns = operation == "burn" || operation == "provision";
+    if (hasOutputFile && burns)
     {
         return "--output_file";
     }

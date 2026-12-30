@@ -143,7 +143,9 @@
 
 #define FLINT_L4_CERT_ERROR "%s\n"
 #define FLINT_L4_CERT_LEVEL_ERROR "The cert command needs --level L4.\n"
-#define FLINT_L4_CERT_OPERATION_ERROR "The cert command takes identify, fetch, burn or dump.\n"
+#define FLINT_L4_CERT_OPERATION_ERROR                                      \
+    "The cert command takes identify, fetch, burn, dump or provision, or " \
+    "nothing for the full flow.\n"
 #define FLINT_L4_CERT_NO_DEVICE_ERROR "The operation %s needs a device (-d).\n"
 #define FLINT_L4_CERT_FLAG_ERROR "The flag %s cannot be used with the operation %s.\n"
 #define FLINT_L4_CERT_FLAGS_ERROR "The flags %s and %s cannot be used together.\n"

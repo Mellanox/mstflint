@@ -32,6 +32,45 @@
 
 #include "flint/l4_cert/l4_cert_curl.h"
 
+namespace l4_cert
+{
+std::string curlErrorText(int code)
+{
+    switch (code)
+    {
+        case 5: // CURLE_COULDNT_RESOLVE_PROXY
+        case 6: // CURLE_COULDNT_RESOLVE_HOST
+            return "Cannot resolve the address of the certificate service.";
+        case 7: // CURLE_COULDNT_CONNECT
+            return "Cannot connect to the certificate service.";
+        case 28: // CURLE_OPERATION_TIMEDOUT
+            return "The request to the certificate service timed out.";
+        case 51: // CURLE_PEER_FAILED_VERIFICATION (old name)
+        case 60: // CURLE_SSL_CACERT
+        case 83: // CURLE_SSL_ISSUER_ERROR
+            return "The certificate of the service is not trusted: the root certificate is missing. Make sure the "
+                   "system trusts the root certificates of the service, or set CN_CA_BUNDLE to a file that has them.";
+        case 77: // CURLE_SSL_CACERT_BADFILE
+            return "The CA file given in CN_CA_BUNDLE cannot be read.";
+        case 35: // CURLE_SSL_CONNECT_ERROR
+        case 53: // CURLE_SSL_ENGINE_NOTFOUND
+        case 54: // CURLE_SSL_ENGINE_SETFAILED
+        case 58: // CURLE_SSL_CERTPROBLEM
+        case 59: // CURLE_SSL_CIPHER
+        case 64: // CURLE_USE_SSL_FAILED
+        case 66: // CURLE_SSL_ENGINE_INITFAILED
+        case 80: // CURLE_SSL_SHUTDOWN_FAILED
+        case 82: // CURLE_SSL_CRL_BADFILE
+        case 90: // CURLE_SSL_PINNEDPUBKEYNOTMATCH
+        case 91: // CURLE_SSL_INVALIDCERTSTATUS
+            return "The secure connection to the certificate service failed (libcurl error " + std::to_string(code) +
+                   ").";
+        default:
+            return "The connection to the certificate service failed (libcurl error " + std::to_string(code) + ").";
+    }
+}
+} // namespace l4_cert
+
 #ifdef USE_CURL
 #include <curl/curl.h>
 
@@ -90,12 +129,9 @@ static size_t collectBody(char* data, size_t size, size_t count, void* userData)
 // Runs one prepared request, and fills the response. The handle and the header list are freed here.
 static bool perform(CURL* curl, struct curl_slist* headerList, HttpResponse& response, std::string& error)
 {
-    char errorBuffer[CURL_ERROR_SIZE];
-    errorBuffer[0] = '\0';
     response = HttpResponse();
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, collectBody);
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response.body);
-    curl_easy_setopt(curl, CURLOPT_ERRORBUFFER, errorBuffer);
     curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 30L);
     curl_easy_setopt(curl, CURLOPT_TIMEOUT, 60L);
     curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 0L);
@@ -124,7 +160,7 @@ static bool perform(CURL* curl, struct curl_slist* headerList, HttpResponse& res
     }
     else
     {
-        error = errorBuffer[0] != '\0' ? std::string(errorBuffer) : std::string(curl_easy_strerror(code));
+        error = curlErrorText((int)code);
     }
     if (headerList != NULL)
     {

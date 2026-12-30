@@ -831,6 +831,7 @@ private:
     FlintStatus fetchOperation();
     FlintStatus burnOperation();
     FlintStatus dumpOperation();
+    FlintStatus provisionOperation();
 
     // The exit code of the last failure, by its kind.
     FlintStatus _l4Failure = FLINT_FAILED;

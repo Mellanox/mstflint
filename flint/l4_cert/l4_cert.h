@@ -123,7 +123,7 @@ public:
     };
 
     // The flag that the operation does not accept, or NULL if all are accepted. --output_file is not for the
-    // operations that burn.
+    // operations that burn (burn, provision).
     static const char* flagNotForOperation(const std::string& operation, bool hasOutputFile);
 
     // The name of an identifier type: ULT, MDIR_DEVID or SN.
