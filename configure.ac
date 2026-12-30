@@ -1200,6 +1200,7 @@ AC_CONFIG_FILES([\
     pldmlib/Makefile \
     reg_access/Makefile \
     nvpcie/Makefile \
+    nvltssm/Makefile \
     resourcetools/Makefile \
     resourcetools/resourcedump_lib/Makefile \
     resourcetools/resourcedump_lib/src/Makefile \
