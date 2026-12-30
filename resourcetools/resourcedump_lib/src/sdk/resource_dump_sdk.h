@@ -35,7 +35,7 @@
 
 #include "resource_dump_segments.h"
 #include "resource_dump_types.h"
-#include "mtcr_com_defs.h"
+#include "mtcr_icmd_target.h"
 
 #include <stdint.h>
 #include <stdlib.h>

@@ -57,6 +57,7 @@ resource_dump_sdk_so_DATA = libresource_dump_sdk.so
 libraryincludedir=$(includedir)/mstflint/sdk/
 libraryinclude_HEADERS = \
     resource_dump_sdk.h \
+    $(top_srcdir)/include/mtcr_ul/mtcr_icmd_target.h \
     $(top_srcdir)/resourcetools/resourcedump_lib/src/segments/resource_dump_segments.h \
     $(top_srcdir)/resourcetools/resourcedump_lib/src/segments/resource_dump_segments_le.h \
     $(top_srcdir)/resourcetools/resourcedump_lib/src/segments/resource_dump_segments_be.h \
