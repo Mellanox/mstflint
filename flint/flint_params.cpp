@@ -102,6 +102,7 @@ FlintParams::FlintParams()
     use_psid = false;
     congestion_control = false;
     use_cpu_utilization = false;
+    output_file_specified = false;
     hsm_password_specified = false;
     linkx_control = false;
     linkx_els_control = false;

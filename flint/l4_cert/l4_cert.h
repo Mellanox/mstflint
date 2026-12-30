@@ -126,8 +126,8 @@ public:
     // Parses the name of an identifier type, in any case.
     bool parseIdType(const std::string& name, L4IdType& type);
 
-    // The product family of the device: CX9 for ConnectX-9, BF4U for BlueField-4.1.
-    // Any other device fails. BF4.0 and BF4.1 cannot be told apart yet.
+    // The product family of the device: CX9 for ConnectX-9, BF4U for BlueField-4.
+    // Any other device fails. Every BlueField-4 uses the BF4U family.
     bool deviceFamily(mfile* mf, std::string& family);
 
     // Finds the identifier of the device.

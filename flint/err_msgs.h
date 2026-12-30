@@ -222,9 +222,7 @@
 #define L4_CERT_ERR_NO_IDENTIFIER "Cannot identify the device. %s %s"
 #define L4_CERT_ERR_MDIR_UNSUPPORTED "The MDIR_DEVID is not available in this build."
 #define L4_CERT_ERR_DEVICE_TYPE "Failed to read the device type."
-#define L4_CERT_ERR_DEVICE_UNSUPPORTED                                  \
-    "The device is not supported. The L4 certificate commands support " \
-    "ConnectX-9 and BlueField-4.1."
+#define L4_CERT_ERR_DEVICE_UNSUPPORTED "The device is not supported."
 #define L4_CERT_ERR_READ_COPY "Failed to read L4 certificate copy %d: %s."
 #define L4_CERT_ERR_NO_CERT "L4 certificate copy %d: no certificate."
 #define L4_CERT_ERR_BURN "Failed to burn the L4 certificate: %s."

@@ -284,7 +284,7 @@ bool L4CertOps::deviceFamily(mfile* mf, std::string& family)
     }
     else if (type == DeviceBlueField4)
     {
-        // BF4.0 and BF4.1 cannot be told apart yet (open question).
+        // Every BlueField-4 uses the BF4U family.
         family = L4_FAMILY_BF4U;
     }
     else
@@ -297,7 +297,7 @@ bool L4CertOps::deviceFamily(mfile* mf, std::string& family)
 
 bool L4CertOps::identify(mfile* mf, const L4IdChoice& choice, L4Identity& identity)
 {
-    // The device must be ConnectX-9 or BlueField-4.1. Its family goes with the
+    // The device must be ConnectX-9 or BlueField-4. Its family goes with the
     // identifier. With a key and no device there is nothing to check.
     if (mf != NULL && !deviceFamily(mf, identity.family))
     {
