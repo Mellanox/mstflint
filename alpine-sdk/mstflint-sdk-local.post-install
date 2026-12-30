@@ -1,0 +1,26 @@
+#!/bin/sh
+set -e
+umask 022
+
+MUSL_PATH="/etc/ld-musl-$(uname -m).path"
+SDK_LIBDIR="/opt/mellanox/mstflint_sdk_local/lib/mstflint/sdk"
+tmp="${MUSL_PATH}.tmp.$$"
+trap 'rm -f "$tmp"' EXIT
+
+if [ -f "$MUSL_PATH" ]; then
+	awk -v d="$SDK_LIBDIR" '
+		{
+			n = split($0, a, ":")
+			for (i = 1; i <= n; i++)
+				if (a[i] ~ /[^ \t]/ && !seen[a[i]]++)
+					print a[i]
+		}
+		END {
+			if (!seen[d])
+				print d
+		}
+	' "$MUSL_PATH" > "$tmp"
+else
+	printf "/lib\n/usr/local/lib\n/usr/lib\n%s\n" "$SDK_LIBDIR" > "$tmp"
+fi
+mv "$tmp" "$MUSL_PATH"

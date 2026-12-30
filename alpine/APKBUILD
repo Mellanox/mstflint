@@ -1,0 +1,80 @@
+# Maintainer: NVIDIA MFT Apps team <akiselman-org@nvidia.com>
+pkgname=mstflint
+pkgver=4.39.0
+pkgrel=0
+pkgdesc="Mellanox firmware burning and diagnostic tools"
+url="https://github.com/Mellanox/mstflint"
+arch="x86_64 aarch64"
+license="GPL-2.0-only OR BSD-2-Clause"
+options="!check"
+depends="python3 rdma-core-libs"
+subpackages="$pkgname-doc $pkgname-dev"
+makedepends="
+	autoconf
+	automake
+	build-base
+	curl-dev
+	expat-dev
+	libtool
+	linux-headers
+	openssl-dev
+	pkgconf
+	rdma-core-dev
+	xz
+	xz-dev
+	zlib-dev
+	"
+install="$pkgname.post-install $pkgname.post-upgrade"
+builddir="$srcdir/$pkgname-$pkgver"
+
+prepare() {
+	local topdir="${startdir%/*}"
+	rm -rf "$builddir"
+	mkdir -p "$builddir"
+	tar -C "$topdir" \
+		--exclude='.git' \
+		--exclude='*.o' \
+		--exclude='*.lo' \
+		--exclude='*.la' \
+		--exclude='*.a' \
+		--exclude='.libs' \
+		--exclude='.deps' \
+		--exclude='autom4te.cache' \
+		--exclude='alpine/src' \
+		--exclude='alpine/pkg' \
+		--exclude='alpine-sdk/src' \
+		--exclude='alpine-sdk/pkg' \
+		--exclude="${startdir##*/}/src" \
+		--exclude="${startdir##*/}/pkg" \
+		-cf - . | tar -C "$builddir" -xf -
+	cd "$builddir"
+	if [ -f Makefile ]; then
+		make distclean >/dev/null 2>&1 || true
+	fi
+}
+
+build() {
+	cd "$builddir"
+	./autogen.sh
+	./configure \
+		--build=$CBUILD \
+		--host=$CHOST \
+		--prefix=/usr \
+		--sysconfdir=/etc \
+		--mandir=/usr/share/man \
+		--enable-adb-generic-tools \
+		--enable-fw-mgr \
+		MSTFLINT_VERSION_STR="mstflint $pkgver-$pkgrel"
+	make
+}
+
+package() {
+	cd "$builddir"
+	make DESTDIR="$pkgdir" install
+	rm -f "$pkgdir"/usr/lib/*.la
+
+	mkdir -p "$pkgdir"/usr/include/mtcr_ul
+	for h in mtcr.h mtcr_com_defs.h mtcr_icmd_target.h mtcr_mf.h; do
+		ln -sf "../mstflint/$h" "$pkgdir/usr/include/mtcr_ul/$h"
+	done
+}
