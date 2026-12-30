@@ -63,6 +63,13 @@ struct AmberFieldNameEntry
     const char* name;
 };
 
+struct AmberSheetFieldNames
+{
+    AMBER_SHEET sheet;
+    const char* name;
+    vector<string> fields;
+};
+
 struct AmberPortReport
 {
     std::string port;
@@ -130,12 +137,14 @@ public:
     void setSheetsToDump(const vector<string>& sheetIds);
 
     static vector<string> validateFieldNames(const vector<string>& fieldNames);
-    void setFieldsToDump(const vector<string>& fieldNames);
+    void setFieldsToDump(const vector<string>& fieldNames, const string& unknownFieldsHint = "");
     const vector<string>& getUnreportedFields() const { return _unreportedFields; }
 
     virtual const AmberFieldNameEntry* getFieldNameList(size_t& count) const;
     virtual const char* getFieldNameListVersion() const;
     vector<AMBER_SHEET> findFieldSheets(const string& fieldName) const;
+    vector<AmberSheetFieldNames> getFieldNamesBySheet(const vector<string>& sheetIds) const;
+    Json::Value getFieldNamesJson(const vector<string>& sheetIds) const;
     static bool matchFieldName(const char* listedName, const string& fieldName);
 
     string exportToJSON() const;
@@ -165,6 +174,7 @@ public:
     vector<string> _fieldsToDump;
     std::set<string> _foundFields;
     vector<string> _unreportedFields;
+    string _unknownFieldsHint;
     bool _amberRewrite;
     string _lastCollectError;
 
@@ -211,6 +221,7 @@ private:
     void collect();
     vector<AmberField> collectSheet(AMBER_SHEET sheet);
     void initAmberSheetsToDump();
+    vector<AMBER_SHEET> parseSheetIds(const vector<string>& sheetIds) const;
     u_int32_t fixFieldsData();
     void appendPortToCsv();
     bool exportToCSV();

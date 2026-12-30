@@ -58,6 +58,7 @@ protected:
     virtual void printSynopsis();
     virtual void printHelp();
     virtual void initCmdParser();
+    void printAmberFieldNames();
     virtual void commandsCaller();
     virtual void validateMandatoryParams();
     virtual void validatePCIeParams();

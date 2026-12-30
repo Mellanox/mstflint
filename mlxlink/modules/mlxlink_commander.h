@@ -246,6 +246,8 @@
 #define AMBER_INDEX_FLAG_SHORT ' '
 #define AMBER_FIELDS_FLAG "amber_fields"
 #define AMBER_FIELDS_FLAG_SHORT ' '
+#define AMBER_LIST_FIELDS_FLAG "amber_list_fields"
+#define AMBER_LIST_FIELDS_FLAG_SHORT ' '
 #define AMBER_REWRITE_FLAG "amber_rewrite"
 #define AMBER_REWRITE_FLAG_SHORT ' '
 #define PPCNT_CLEAR_FLAG "pc"

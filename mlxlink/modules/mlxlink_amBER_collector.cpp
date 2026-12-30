@@ -774,12 +774,11 @@ const map<AMBER_SHEET, AmberSheetInfo>& MlxlinkAmBerCollector::getAmberSheets() 
     return catalog;
 }
 
-void MlxlinkAmBerCollector::setSheetsToDump(const vector<string>& sheetIds)
+vector<AMBER_SHEET> MlxlinkAmBerCollector::parseSheetIds(const vector<string>& sheetIds) const
 {
     const map<AMBER_SHEET, AmberSheetInfo>& sheets = getAmberSheets();
     u_int32_t sheetId = 0;
-
-    _sheetsToDump.clear();
+    vector<AMBER_SHEET> parsed;
 
     for (const string& sheetIdStr : sheetIds)
     {
@@ -789,14 +788,19 @@ void MlxlinkAmBerCollector::setSheetsToDump(const vector<string>& sheetIds)
             throw MlxRegException("Invalid sheet index [" + std::to_string(sheetId) +
                                   "], check the help menu for valid sheets indexes");
         }
-        if (isIn((AMBER_SHEET)sheetId, _sheetsToDump))
+        if (isIn((AMBER_SHEET)sheetId, parsed))
         {
             throw MlxRegException("Duplicated sheet index [" + std::to_string(sheetId) +
                                   "], please fix the duplication and run again");
         }
-        _sheetsToDump.push_back((AMBER_SHEET)sheetId);
+        parsed.push_back((AMBER_SHEET)sheetId);
     }
+    return parsed;
+}
 
+void MlxlinkAmBerCollector::setSheetsToDump(const vector<string>& sheetIds)
+{
+    _sheetsToDump = parseSheetIds(sheetIds);
     initAmberSheetsToDump();
 }
 
@@ -832,9 +836,10 @@ vector<string> MlxlinkAmBerCollector::validateFieldNames(const vector<string>& f
     return names;
 }
 
-void MlxlinkAmBerCollector::setFieldsToDump(const vector<string>& fieldNames)
+void MlxlinkAmBerCollector::setFieldsToDump(const vector<string>& fieldNames, const string& unknownFieldsHint)
 {
     _fieldsToDump = validateFieldNames(fieldNames);
+    _unknownFieldsHint = unknownFieldsHint;
 }
 
 bool MlxlinkAmBerCollector::isFieldRequested(const string& fieldName) const
@@ -916,6 +921,59 @@ vector<AMBER_SHEET> MlxlinkAmBerCollector::findFieldSheets(const string& fieldNa
     return vector<AMBER_SHEET>(sheets.begin(), sheets.end());
 }
 
+vector<AmberSheetFieldNames> MlxlinkAmBerCollector::getFieldNamesBySheet(const vector<string>& sheetIds) const
+{
+    const map<AMBER_SHEET, AmberSheetInfo>& catalog = getAmberSheets();
+    vector<AMBER_SHEET> sheets = parseSheetIds(sheetIds);
+    if (sheets.empty())
+    {
+        for (const auto& sheet : catalog)
+        {
+            sheets.push_back(sheet.first);
+        }
+    }
+
+    vector<AmberSheetFieldNames> result;
+    map<AMBER_SHEET, size_t> resultIndex;
+    for (AMBER_SHEET sheet : sheets)
+    {
+        resultIndex[sheet] = result.size();
+        result.push_back(AmberSheetFieldNames{sheet, catalog.at(sheet).name, {}});
+    }
+
+    size_t count = 0;
+    const AmberFieldNameEntry* list = getFieldNameList(count);
+    for (size_t i = 0; i < count; i++)
+    {
+        auto requested = resultIndex.find(list[i].sheet);
+        if (requested != resultIndex.end())
+        {
+            result[requested->second].fields.push_back(list[i].name);
+        }
+    }
+    return result;
+}
+
+Json::Value MlxlinkAmBerCollector::getFieldNamesJson(const vector<string>& sheetIds) const
+{
+    Json::Value output;
+    output["amber_version"] = getFieldNameListVersion();
+    output["sheets"] = Json::Value(Json::arrayValue);
+    for (const AmberSheetFieldNames& sheet : getFieldNamesBySheet(sheetIds))
+    {
+        Json::Value sheetJson;
+        sheetJson["index"] = static_cast<unsigned int>(sheet.sheet);
+        sheetJson["name"] = sheet.name;
+        sheetJson["fields"] = Json::Value(Json::arrayValue);
+        for (const string& field : sheet.fields)
+        {
+            sheetJson["fields"].append(field);
+        }
+        output["sheets"].append(sheetJson);
+    }
+    return output;
+}
+
 void MlxlinkAmBerCollector::resolveFieldSheets()
 {
     _foundFields.clear();
@@ -926,6 +984,7 @@ void MlxlinkAmBerCollector::resolveFieldSheets()
     }
 
     string unknown;
+    bool rangeCopied = false;
     string outside;
     std::set<AMBER_SHEET> needed;
     for (const string& fieldName : _fieldsToDump)
@@ -934,6 +993,7 @@ void MlxlinkAmBerCollector::resolveFieldSheets()
         if (holding.empty())
         {
             unknown += (unknown.empty() ? "" : ", ") + string("\"") + fieldName + "\"";
+            rangeCopied = rangeCopied || fieldName.find("{N:") != string::npos;
             continue;
         }
 
@@ -969,7 +1029,11 @@ void MlxlinkAmBerCollector::resolveFieldSheets()
         string error;
         if (!unknown.empty())
         {
-            error = "Unknown amBER field(s): " + unknown;
+            error = "Unknown amBER field(s): " + unknown +
+                    (rangeCopied ?
+                       ". A name with {N:lo-hi} stands for a number from lo to hi, write the number in its place" :
+                       "") +
+                    (_unknownFieldsHint.empty() ? "" : ". " + _unknownFieldsHint);
         }
         if (!outside.empty())
         {
