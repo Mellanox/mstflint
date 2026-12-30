@@ -71,19 +71,19 @@ class CResourceDump:
             return False
         return True
 
-    def c_create_resource_dump(device_attributes, *args):
+    def c_create_resource_dump_target(device_attributes, *args):
         if device_attributes.rdma_name and not CResourceDump.is_ofed_up():
             CResourceDump._mem_mode_blocked = True
             return CResourceDump.MEM_MODE_NOT_SUPPORTED
         CResourceDump._mem_mode_blocked = False
-        return CResourceDump._c_create_resource_dump(device_attributes, *args)
+        return CResourceDump._c_create_resource_dump_target(device_attributes, *args)
 
-    def c_dump_resource_to_file(device_attributes, *args):
+    def c_dump_resource_to_file_target(device_attributes, *args):
         if device_attributes.rdma_name and not CResourceDump.is_ofed_up():
             CResourceDump._mem_mode_blocked = True
             return CResourceDump.MEM_MODE_NOT_SUPPORTED
         CResourceDump._mem_mode_blocked = False
-        return CResourceDump._c_dump_resource_to_file(device_attributes, *args)
+        return CResourceDump._c_dump_resource_to_file_target(device_attributes, *args)
 
     def c_get_resource_dump_error():
         if CResourceDump._mem_mode_blocked:
@@ -107,13 +107,14 @@ class CResourceDump:
     except OSError as ose:
         raise Exception("Failed loading shared-library - {0}".format(ose))
 
-    _c_create_resource_dump = c_resource_dump_sdk.create_resource_dump
-    _c_create_resource_dump.restype = ctypes.c_uint16
-    _c_create_resource_dump.argtypes = [
+    _c_create_resource_dump_target = c_resource_dump_sdk.create_resource_dump_target
+    _c_create_resource_dump_target.restype = ctypes.c_uint16
+    _c_create_resource_dump_target.argtypes = [
         cresourcedump_types.c_device_attributes,
         cresourcedump_types.c_dump_request,
         ctypes.POINTER(cresourcedump_types.c_resource_dump_data),
-        ctypes.c_uint32
+        ctypes.c_uint32,
+        ctypes.c_uint8
     ]
 
     c_destroy_resource_dump = c_resource_dump_sdk.destroy_resource_dump
@@ -122,13 +123,14 @@ class CResourceDump:
         cresourcedump_types.c_resource_dump_data
     ]
 
-    _c_dump_resource_to_file = c_resource_dump_sdk.dump_resource_to_file
-    _c_dump_resource_to_file.restype = ctypes.c_uint16
-    _c_dump_resource_to_file.argtypes = [
+    _c_dump_resource_to_file_target = c_resource_dump_sdk.dump_resource_to_file_target
+    _c_dump_resource_to_file_target.restype = ctypes.c_uint16
+    _c_dump_resource_to_file_target.argtypes = [
         cresourcedump_types.c_device_attributes,
         cresourcedump_types.c_dump_request,
         ctypes.c_uint32,
         ctypes.c_char_p,
+        ctypes.c_uint8,
         ctypes.c_uint8
     ]
 

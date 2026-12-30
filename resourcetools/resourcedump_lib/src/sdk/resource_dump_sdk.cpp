@@ -98,9 +98,20 @@ enum result_t dump_resource_to_file(device_attributes_t device_attrs,
                                     const char* filename,
                                     endianess_t endianess)
 {
+    return dump_resource_to_file_target(device_attrs, segment_params, depth, filename, endianess, ICMD_TARGET_DEFAULT);
+}
+
+enum result_t dump_resource_to_file_target(device_attributes_t device_attrs,
+                                           dump_request_t segment_params,
+                                           uint32_t depth,
+                                           const char* filename,
+                                           endianess_t endianess,
+                                           icmd_target_t target)
+{
     try
     {
-        mft::resource_dump::DumpCommand dump_command{device_attrs, segment_params, depth, string(filename)};
+        mft::resource_dump::DumpCommand dump_command{device_attrs,     segment_params, depth,
+                                                     string(filename), false,          target};
         dump_command.execute();
         if (__BYTE_ORDER != __BIG_ENDIAN && endianess == endianess_t::RD_BIG_ENDIAN)
         {
@@ -180,10 +191,19 @@ enum result_t create_resource_dump(device_attributes_t device_attrs,
                                    resource_dump_data_t* dump_data,
                                    uint32_t depth)
 {
+    return create_resource_dump_target(device_attrs, segment_params, dump_data, depth, ICMD_TARGET_DEFAULT);
+}
+
+enum result_t create_resource_dump_target(device_attributes_t device_attrs,
+                                          dump_request_t segment_params,
+                                          resource_dump_data_t* dump_data,
+                                          uint32_t depth,
+                                          icmd_target_t target)
+{
     try
     {
         std::unique_ptr<mft::resource_dump::DumpCommand> dump_command{
-          new mft::resource_dump::DumpCommand{device_attrs, segment_params, depth}};
+          new mft::resource_dump::DumpCommand{device_attrs, segment_params, depth, false, target}};
         dump_command->execute();
 
         const size_t parsed_size = dump_command->get_dumped_size();

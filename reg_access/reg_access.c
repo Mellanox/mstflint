@@ -383,19 +383,35 @@ reg_access_status_t reg_access_res_dump(mfile                                  *
                                         reg_access_method_t                      method,
                                         struct reg_access_hca_resource_dump_ext* resource_dump)
 {
+    return reg_access_res_dump_target(mf, method, resource_dump, ICMD_TARGET_DEFAULT);
+}
+
+reg_access_status_t reg_access_res_dump_target(mfile                                  * mf,
+                                               reg_access_method_t                      method,
+                                               struct reg_access_hca_resource_dump_ext* resource_dump,
+                                               icmd_target_t                            target)
+{
     char* path_env = getenv("DUMP_DEBUG");
 
     if (path_env != NULL) {
         reg_access_hca_resource_dump_ext_dump(resource_dump, stdout);
     }
-    REG_ACCCESS(mf, method, REG_ID_RES_DUMP, resource_dump, resource_dump_ext, reg_access_hca);
+    REG_ACCCESS_TARGET(mf, method, REG_ID_RES_DUMP, resource_dump, resource_dump_ext, reg_access_hca, target);
 }
 
 reg_access_status_t reg_access_mord(mfile                                  * mf,
                                     reg_access_method_t                      method,
                                     struct reg_access_hca_resource_dump_ext* resource_dump)
 {
-    REG_ACCCESS(mf, method, REG_ID_MORD, resource_dump, resource_dump_ext, reg_access_hca);
+    return reg_access_mord_target(mf, method, resource_dump, ICMD_TARGET_DEFAULT);
+}
+
+reg_access_status_t reg_access_mord_target(mfile                                  * mf,
+                                           reg_access_method_t                      method,
+                                           struct reg_access_hca_resource_dump_ext* resource_dump,
+                                           icmd_target_t                            target)
+{
+    REG_ACCCESS_TARGET(mf, method, REG_ID_MORD, resource_dump, resource_dump_ext, reg_access_hca, target);
 }
 
 reg_access_status_t reg_access_mord_v2(mfile                                * mf,
@@ -403,7 +419,17 @@ reg_access_status_t reg_access_mord_v2(mfile                                * mf
                                        struct reg_access_switch_mord_v2_ext * mord,
                                        int                                    data_array_size)
 {
-    REG_ACCCESS_VAR_DYNAMIC_ARR(mf, method, REG_ID_MORD_V2, mord, mord_v2_ext, reg_access_switch, data_array_size);
+    return reg_access_mord_v2_target(mf, method, mord, data_array_size, ICMD_TARGET_DEFAULT);
+}
+
+reg_access_status_t reg_access_mord_v2_target(mfile                                * mf,
+                                              reg_access_method_t                    method,
+                                              struct reg_access_switch_mord_v2_ext * mord,
+                                              int                                    data_array_size,
+                                              icmd_target_t                          target)
+{
+    REG_ACCCESS_VAR_DYNAMIC_ARR_TARGET(mf, method, REG_ID_MORD_V2, mord, mord_v2_ext, reg_access_switch,
+                                       data_array_size, target);
 }
 /*================================================================================================================================= */
 

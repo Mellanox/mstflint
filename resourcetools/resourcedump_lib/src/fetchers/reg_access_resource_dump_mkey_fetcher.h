@@ -56,7 +56,8 @@ public:
     RegAccessResourceDumpMkeyFetcher(mfile_t* mfile,
                                      device_attributes device_attrs,
                                      dump_request segment_params,
-                                     uint32_t depth = (uint32_t)-1);
+                                     uint32_t depth = (uint32_t)-1,
+                                     icmd_target_t target = ICMD_TARGET_DEFAULT);
 
     ~RegAccessResourceDumpMkeyFetcher();
 

@@ -66,10 +66,11 @@ void ResourceDumpCommand::MfileCloser::operator()(mfile_t* mf) const
 ResourceDumpCommand::ResourceDumpCommand(device_attributes device_attrs,
                                          dump_request dump_request,
                                          uint32_t depth,
-                                         bool is_textual) :
+                                         bool is_textual,
+                                         icmd_target_t target) :
     _owned_mf{open_device(device_attrs.device_name)},
     _mf{_owned_mf.get()},
-    _fetcher{fetchers::create_fetcher(_mf, device_attrs, dump_request, depth)},
+    _fetcher{fetchers::create_fetcher(_mf, device_attrs, dump_request, depth, target)},
     _is_textual{is_textual}
 {
 }
@@ -78,8 +79,9 @@ ResourceDumpCommand::ResourceDumpCommand(mfile_t* mf,
                                          device_attributes device_attrs,
                                          dump_request dump_request,
                                          uint32_t depth,
-                                         bool is_textual) :
-    _mf(mf), _fetcher{fetchers::create_fetcher(_mf, device_attrs, dump_request, depth)}, _is_textual{is_textual}
+                                         bool is_textual,
+                                         icmd_target_t target) :
+    _mf(mf), _fetcher{fetchers::create_fetcher(_mf, device_attrs, dump_request, depth, target)}, _is_textual{is_textual}
 {
     if (_mf == nullptr)
     {

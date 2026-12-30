@@ -48,6 +48,11 @@ DEVICE_RDMA = "__AUTO__"
 INF_DEPTH = -1 + 2**32
 DEFAULT_VHCA = 0xFFFF
 
+# The constants below and their values must correspond to the values in the ICMD_TARGET enum in the Core firmware.
+ICMD_TARGET_DEFAULT = 0
+ICMD_TARGET_PCI = 1
+TARGET_SPACES = {"auto": ICMD_TARGET_DEFAULT, "pcie": ICMD_TARGET_PCI}
+
 DWORD_SIZE = 4
 
 # segment start/end specify where the 'type' attr starts and ends in the raw_data of each segment.

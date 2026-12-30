@@ -109,6 +109,12 @@ class MlxResDump:
             raise argparse.ArgumentTypeError("device name cannot be empty")
         return inp
 
+    @staticmethod
+    def _target_space_check(inp):
+        if inp not in cs.TARGET_SPACES:
+            raise argparse.ArgumentTypeError("target_space accepts the following values: {}".format(list(cs.TARGET_SPACES)))
+        return cs.TARGET_SPACES[inp]
+
     def parse_resourcedump_args(self):
         # main parser
         arg_parser = argparse.ArgumentParser(prog=self.tool_name,
@@ -150,6 +156,8 @@ Dump Arguments:
                                         ' a readable format')
         dump_optional_args.add_argument("-m", "--mem", metavar="RDMA_NAME", nargs="?", const=cs.DEVICE_RDMA, default="",
                                         help='Perform the dump through memory (ofed with rdma-core dependency). optionally accepts: [rdma device (for example "mlx5_4")]')
+        dump_optional_args.add_argument("--target_space", type=self._target_space_check, default=cs.ICMD_TARGET_DEFAULT,
+                                        help=argparse.SUPPRESS)
 
         resourceparse_help, resource_parse_usage = ResourceParse.get_help(arg_parser.prog)
 
@@ -173,6 +181,8 @@ Dump Arguments:
         query_parser.add_argument("-v", "--virtual-hca-id", dest="vHCAid", help='The virtual HCA (host channel adapter, NIC) ID', type=lambda x: int(x, 0), default=cs.DEFAULT_VHCA)
         query_parser.add_argument("-m", "--mem", metavar="RDMA_NAME", nargs="?", const=cs.DEVICE_RDMA, default="",
                                   help='Perform the dump through memory (ofed with rdma-core dependency). optionally accepts: [rdma device (for example "mlx5_4")]')
+        query_parser.add_argument("--target_space", type=self._target_space_check, default=cs.ICMD_TARGET_DEFAULT,
+                                  help=argparse.SUPPRESS)
         query_parser.set_defaults(resource_parser=MenuParser.PARSER_TYPE, bin=None)
 
         # required arguments by query sub parser

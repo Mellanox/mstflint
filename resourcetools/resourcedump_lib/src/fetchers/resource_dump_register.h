@@ -95,7 +95,7 @@ public:
                        uint64_t address = 0) = 0;
 
     // Issue the reg-access GET for this register variant.
-    virtual reg_access_status_t send(mfile_t* mf) = 0;
+    virtual reg_access_status_t send(mfile_t* mf, icmd_target_t target) = 0;
 
     virtual bool more_dump() const = 0;
 
@@ -137,7 +137,7 @@ public:
                uint32_t size = 0,
                uint64_t address = 0) override;
 
-    reg_access_status_t send(mfile_t* mf) override;
+    reg_access_status_t send(mfile_t* mf, icmd_target_t target) override;
 
     bool more_dump() const override { return _layout.more_dump; }
 
@@ -176,7 +176,7 @@ public:
                uint32_t size = 0,
                uint64_t address = 0) override;
 
-    reg_access_status_t send(mfile_t* mf) override;
+    reg_access_status_t send(mfile_t* mf, icmd_target_t target) override;
 
     bool more_dump() const override { return _layout.more_dump; }
 

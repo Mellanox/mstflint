@@ -49,17 +49,20 @@ namespace resource_dump
 namespace fetchers
 {
 
-unique_ptr<Fetcher>
-  create_fetcher(mfile_t* mf, device_attributes device_attrs, dump_request dump_request, uint32_t depth)
+unique_ptr<Fetcher> create_fetcher(mfile_t* mf,
+                                   device_attributes device_attrs,
+                                   dump_request dump_request,
+                                   uint32_t depth,
+                                   icmd_target_t target)
 {
     if (!device_attrs.rdma_name || std::string(device_attrs.rdma_name).size() == 0)
     {
-        return unique_ptr<Fetcher>{new RegAccessResourceDumpFetcher(mf, device_attrs, dump_request, depth)};
+        return unique_ptr<Fetcher>{new RegAccessResourceDumpFetcher(mf, device_attrs, dump_request, depth, target)};
     }
     else
     {
 #ifndef NO_RDMEM
-        return unique_ptr<Fetcher>{new RegAccessResourceDumpMkeyFetcher(mf, device_attrs, dump_request, depth)};
+        return unique_ptr<Fetcher>{new RegAccessResourceDumpMkeyFetcher(mf, device_attrs, dump_request, depth, target)};
 #else
         throw ResourceDumpException(ResourceDumpException::Reason::MEM_MODE_NOT_SUPPORTED);
 #endif
