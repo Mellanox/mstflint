@@ -99,7 +99,17 @@ class ResourceParseManager:
         """This method parse the segment according the the dumped input file and the
         current configurations.
         """
-        # parse all segments
+        self._parse_segments()
+
+        # print all segments
+        self._printer.print_parsed_segment(self._dumped_segment_db, self._parser.get_title(), self._parser.get_segment_separator())
+
+    def get_output(self):
+        self._parse_segments()
+
+        return self._printer.build_output_lines(self._dumped_segment_db, self._parser.get_title(), self._parser.get_segment_separator())
+
+    def _parse_segments(self):
         seg_parsed_counter = 0
         try:
             for seg in self._dumped_segment_db:
@@ -107,9 +117,6 @@ class ResourceParseManager:
                 self._parser.parse_segment(seg)
         except ResourceParseException as rpe:
             raise ResourceParseException("{0}\nFail to parse segments, failure occur at segment number {1}.".format(rpe, seg_parsed_counter))
-
-        # print all segments
-        self._printer.print_parsed_segment(self._dumped_segment_db, self._parser.get_title(), self._parser.get_segment_separator())
 
     def retrieve_adb_version_from_info_segment(self):
         """This method locate the info segment and if found, return the

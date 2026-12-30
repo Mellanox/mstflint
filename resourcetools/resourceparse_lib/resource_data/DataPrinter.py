@@ -60,14 +60,14 @@ class DataPrinter:
                                          "into a file per segment, use --out instead of --out-dir.".format(self._formatter.FORMATTER_TYPE))
 
         if self._out_file:
-            self._print_to_file(self._build_output_lines(parsed_segment_db, title, segment_separator), self._out_file)
+            self._print_to_file(self.build_output_lines(parsed_segment_db, title, segment_separator), self._out_file)
             print("write to file: ", self._out_file)
         elif self._out_dir:
             self._print_to_multiple_files(parsed_segment_db)
         else:
-            self._print_to_screen(self._build_output_lines(parsed_segment_db, title, segment_separator))
+            self._print_to_screen(self.build_output_lines(parsed_segment_db, title, segment_separator))
 
-    def _build_output_lines(self, parsed_segment_db, title, segment_separator):
+    def build_output_lines(self, parsed_segment_db, title, segment_separator):
         """This method build the lines to output.
 
         A formatter that produces a whole document (like JSON) returns it here,
@@ -109,7 +109,7 @@ class DataPrinter:
             # Aggregate segment occurence and use the value only if the segment has duplicates
             occurence = current_segment_occurence[parsed_segment.get_type()] = current_segment_occurence.get(parsed_segment.get_type(), 0) + 1
             segment_out_file = self._get_segment_out_file(parsed_segment, occurence if total_segment_occurence[parsed_segment.get_type()] > 1 else None)
-            self._print_to_file(self._build_output_lines([parsed_segment], "", ""), segment_out_file)
+            self._print_to_file(self.build_output_lines([parsed_segment], "", ""), segment_out_file)
             files.append(segment_out_file)
         if len(files):
             print("write to files: ", ", ".join(files))

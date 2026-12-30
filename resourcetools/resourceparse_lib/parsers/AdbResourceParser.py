@@ -36,6 +36,8 @@ from resourceparse_lib.parsers.AdbParser import AdbParser
 from resourceparse_lib.formatters.AdbBasicFormatter import AdbBasicFormatter
 from resourceparse_lib.formatters.PcieEventFormatter import PcieEventFormatter
 from resourceparse_lib.formatters.PcieEventJsonFormatter import PcieEventJsonFormatter
+from resourceparse_lib.formatters.LtssmFormatter import LtssmFormatter
+from resourceparse_lib.formatters.LtssmLegacyFormatter import LtssmLegacyFormatter
 import os
 import re
 import math
@@ -68,7 +70,9 @@ class AdbResourceParser(ResourceParser):
         # another parse method
         return [AdbBasicFormatter.FORMATTER_TYPE,
                 PcieEventFormatter.FORMATTER_TYPE,
-                PcieEventJsonFormatter.FORMATTER_TYPE]
+                PcieEventJsonFormatter.FORMATTER_TYPE,
+                LtssmFormatter.FORMATTER_TYPE,
+                LtssmLegacyFormatter.FORMATTER_TYPE]
 
     def __init__(self, parser_args, formatter):
         self._adb_file_path = parser_args.adb_file

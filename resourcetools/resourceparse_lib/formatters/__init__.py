@@ -28,4 +28,4 @@
 # CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
-from resourceparse_lib.formatters import AdbBasicFormatter, PcieEventFormatter, PcieEventJsonFormatter  # noqa
+from resourceparse_lib.formatters import AdbBasicFormatter, PcieEventFormatter, PcieEventJsonFormatter, LtssmFormatter, LtssmLegacyFormatter  # noqa
