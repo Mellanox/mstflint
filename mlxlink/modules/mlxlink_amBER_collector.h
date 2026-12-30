@@ -51,6 +51,12 @@ struct FIELDS_COUNT
     u_int32_t numOfPcieFields;
 };
 
+struct AmberSheetInfo
+{
+    const char* name;
+    FIELDS_COUNT fields;
+};
+
 struct AmberFieldNameEntry
 {
     AMBER_SHEET sheet;
@@ -118,6 +124,9 @@ public:
     void startCollector(AmberOutput output);
     void collectLine(AmberOutput output);
 
+    // The sheets this collector fills, keyed by sheet index. The key order sets the collected sheets order,
+    // and with it the CSV column order
+    const map<AMBER_SHEET, AmberSheetInfo>& getAmberSheets() const;
     void setSheetsToDump(const vector<string>& sheetIds);
 
     static vector<string> validateFieldNames(const vector<string>& fieldNames);
@@ -238,7 +247,6 @@ private:
     u_int32_t _secondSplit;
     bool _isFnmPort;
     map<AMBER_SHEET, vector<AmberField>> _amberCollection;
-    map<AMBER_SHEET, FIELDS_COUNT> _baseSheetsList;
     map<u_int32_t, vector<u_int32_t>> _registerCache;
 
     Json::Value _amberJson;
