@@ -44,6 +44,7 @@
 #include <cstring>
 #include <ctime>
 #include <fstream>
+#include <memory>
 #include <sstream>
 
 #ifndef _WIN32
@@ -69,8 +70,11 @@ namespace l4_cert
 static bool jsonGetString(const std::string& text, const std::string& key, std::string& value)
 {
     Json::Value root;
-    Json::Reader reader;
-    if (!reader.parse(text, root) || !root.isObject() || !root.isMember(key) || !root[key].isString())
+    Json::CharReaderBuilder builder;
+    std::unique_ptr<Json::CharReader> reader(builder.newCharReader());
+    std::string errs;
+    if (!reader->parse(text.data(), text.data() + text.size(), &root, &errs) || !root.isObject() ||
+        !root.isMember(key) || !root[key].isString())
     {
         return false;
     }
@@ -81,8 +85,11 @@ static bool jsonGetString(const std::string& text, const std::string& key, std::
 static bool jsonGetNumber(const std::string& text, const std::string& key, long& value)
 {
     Json::Value root;
-    Json::Reader reader;
-    if (!reader.parse(text, root) || !root.isObject() || !root.isMember(key) || !root[key].isNumeric())
+    Json::CharReaderBuilder builder;
+    std::unique_ptr<Json::CharReader> reader(builder.newCharReader());
+    std::string errs;
+    if (!reader->parse(text.data(), text.data() + text.size(), &root, &errs) || !root.isObject() ||
+        !root.isMember(key) || !root[key].isNumeric())
     {
         return false;
     }

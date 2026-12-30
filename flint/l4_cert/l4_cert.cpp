@@ -40,6 +40,7 @@
 #include <cctype>
 #include <cstdio>
 #include <cstring>
+#include <memory>
 
 #include "dev_mgt/tools_dev_types.h"
 #include "fw_comps_mgr/fw_comps_mgr.h"
@@ -540,8 +541,10 @@ std::string L4CertOps::identityToJson(const L4Identity& identity)
 bool L4CertOps::identityFromJson(const std::string& text, L4Identity& identity)
 {
     Json::Value root;
-    Json::Reader reader;
-    if (!reader.parse(text, root) || !root.isObject())
+    Json::CharReaderBuilder builder;
+    std::unique_ptr<Json::CharReader> reader(builder.newCharReader());
+    std::string errs;
+    if (!reader->parse(text.data(), text.data() + text.size(), &root, &errs) || !root.isObject())
     {
         errmsg(L4_ERR_USAGE, L4_CERT_ERR_ID_FILE, "it is not a JSON object");
         return false;
@@ -622,9 +625,11 @@ bool L4CertOps::certificateFromFile(const std::vector<u_int8_t>& file, std::vect
         return true;
     }
     Json::Value root;
-    Json::Reader reader;
-    std::string text(file.begin(), file.end());
-    if (!reader.parse(text, root) || !root.isObject())
+    Json::CharReaderBuilder builder;
+    std::unique_ptr<Json::CharReader> reader(builder.newCharReader());
+    std::string errs;
+    const char* begin = reinterpret_cast<const char*>(file.data());
+    if (!reader->parse(begin, begin + file.size(), &root, &errs) || !root.isObject())
     {
         errmsg(L4_ERR_USAGE, L4_CERT_ERR_CERT_FILE, "it is not a JSON object");
         return false;
