@@ -54,6 +54,7 @@ class QueryCommand(ResDumpCommand):
         self.numOfObj2 = 0
         self.depth = 0
         self.mem = kwargs.get('mem', "")
+        self.target_space = kwargs.get('target_space', cs.ICMD_TARGET_DEFAULT)
 
     def retrieve_data(self):
         """call the QueryData for getting the menu data.

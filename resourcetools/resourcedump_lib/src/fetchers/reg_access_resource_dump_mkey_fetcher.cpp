@@ -59,8 +59,9 @@ const uint16_t RegAccessResourceDumpMkeyFetcher::MLX5_CMD_OP_DESTROY_MKEY{0x202}
 RegAccessResourceDumpMkeyFetcher::RegAccessResourceDumpMkeyFetcher(mfile_t* mfile,
                                                                    device_attributes device_attrs,
                                                                    dump_request segment_params,
-                                                                   uint32_t depth) :
-    RegAccessResourceDumpFetcher{mfile, device_attrs, segment_params, depth}
+                                                                   uint32_t depth,
+                                                                   icmd_target_t target) :
+    RegAccessResourceDumpFetcher{mfile, device_attrs, segment_params, depth, target}
 {
     init_ibv_context(device_attrs.rdma_name);
     _pd = ibv_alloc_pd(_ibv_context);

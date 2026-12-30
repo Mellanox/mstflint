@@ -57,11 +57,13 @@ class DumpCommand(ResDumpCommand):
         self.depth = kwargs.get('depth', cs.INF_DEPTH)
         self.bin = kwargs.get('bin', None)
         self.mem = kwargs.get('mem', "")
+        self.target_space = kwargs.get('target_space', cs.ICMD_TARGET_DEFAULT)
 
     def retrieve_data(self):
         """Validate request availability with QueryCommand and retrieve dump data using SDK.
         """
-        menu = QueryCommand(device=self.device_name, vHCAid=self.vHCAid, mem=self.mem).get_segments()[0]
+        menu = QueryCommand(device=self.device_name, vHCAid=self.vHCAid, mem=self.mem,
+                            target_space=self.target_space).get_segments()[0]
 
         # validate that the dump supported by calling ArgToMenuVerifier
         menu.verify_support(segment=self.segment, index1=self.index1, index2=self.index2, numOfObj1=self.numOfObj1, numOfObj2=self.numOfObj2)
@@ -82,7 +84,8 @@ class DumpCommand(ResDumpCommand):
         dump_request = c_dump_request(self.segment, self.index1, self.index2, self.numOfObj1, self.numOfObj2)
         bin_filename = bytes(self.bin, "utf-8")
         # dump to file is done with BE as default as convention
-        if CResourceDump.c_dump_resource_to_file(device_attrs, dump_request, self.depth, bin_filename, 1) != 0:
+        if CResourceDump.c_dump_resource_to_file_target(device_attrs, dump_request, self.depth, bin_filename, 1,
+                                                        self.target_space) != 0:
             raise Exception(CResourceDump.c_get_resource_dump_error().decode("utf-8"))
         print("write to file: ", self.bin)
 

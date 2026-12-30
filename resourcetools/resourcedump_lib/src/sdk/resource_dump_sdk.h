@@ -35,6 +35,7 @@
 
 #include "resource_dump_segments.h"
 #include "resource_dump_types.h"
+#include "mtcr_com_defs.h"
 
 #include <stdint.h>
 #include <stdlib.h>
@@ -117,6 +118,30 @@ extern "C"
                                         endianess_t endianess);
 
     /*
+     * Function: dump_resource_to_file_target
+     * ----------------------------
+     * Dumps a requested resource of a given firmware into a binary file.
+     *
+     * device_attrs:    represents the input device.
+     *                  see device_attributes struct definition.
+     * dump_request_t:  the requested segment to dump, optionally with parameters.
+     * depth:           depth of reference segments.
+     * filename:        path to the output file.
+     * endianess:       required endianness of the data, data byte order can be reversed to match selection.
+     * target:          the firmware the resource is requested from, ICMD_TARGET_DEFAULT for the core FW,
+     *                  ICMD_TARGET_PCI for the PCIe FW. see icmd_target_t definition.
+     *
+     * returns: OK if returned a valid result.
+     *          Error reason from resource_dump_error_handling.h on error.
+     */
+    enum result_t dump_resource_to_file_target(device_attributes_t device_attrs,
+                                               dump_request_t segment_params,
+                                               uint32_t depth,
+                                               const char* filename,
+                                               endianess_t endianess,
+                                               icmd_target_t target);
+
+    /*
      * Function: dump_resource_to_buffer
      * ----------------------------
      * Dumps a requested resource into a binary file.
@@ -157,6 +182,28 @@ extern "C"
                                        dump_request_t segment_params,
                                        resource_dump_data_t* dump_data,
                                        uint32_t depth);
+
+    /*
+     * Function: create_resource_dump_target
+     * ----------------------------
+     * Requests the requested resource from a given firmware, allocates the required buffer and returns it.
+     *
+     * device_attrs:    represents the input device.
+     *                  see device_attributes struct definition.
+     * dump_request_t:  the requested segment to dump, optionally with parameters.
+     * dump_data:       pointer to the filled dump result data
+     * depth:           depth of reference segments.
+     * target:          the firmware the resource is requested from, ICMD_TARGET_DEFAULT for the core FW,
+     *                  ICMD_TARGET_PCI for the PCIe FW. see icmd_target_t definition.
+     *
+     * returns: OK if returned a valid result.
+     *          Error reason from resource_dump_error_handling.h on error.
+     */
+    enum result_t create_resource_dump_target(device_attributes_t device_attrs,
+                                              dump_request_t segment_params,
+                                              resource_dump_data_t* dump_data,
+                                              uint32_t depth,
+                                              icmd_target_t target);
 
     /*
      * Function: destroy_resource_dump create_resource_dump

@@ -51,14 +51,15 @@ namespace fetchers
 {
 using namespace std;
 
-thread_local bool RegAccessResourceDumpFetcher::_first_send_attempted = false;
-thread_local bool RegAccessResourceDumpFetcher::_mord_v2_selected = false;
+thread_local set<icmd_target_t> RegAccessResourceDumpFetcher::_first_send_attempted;
+thread_local set<icmd_target_t> RegAccessResourceDumpFetcher::_mord_v2_selected;
 
 RegAccessResourceDumpFetcher::RegAccessResourceDumpFetcher(mfile_t* mfile,
                                                            device_attributes device_attrs,
                                                            dump_request segment_params,
-                                                           uint32_t depth) :
-    _mf{mfile}, _vhca{device_attrs.vhca}, _segment_params{0, 0, {0, 0, 0, 0}}, _depth{depth}
+                                                           uint32_t depth,
+                                                           icmd_target_t target) :
+    _mf{mfile}, _vhca{device_attrs.vhca}, _segment_params{0, 0, {0, 0, 0, 0}}, _depth{depth}, _target{target}
 {
     if (!_mf)
     {
@@ -94,14 +95,18 @@ void RegAccessResourceDumpFetcher::init_by_device()
 
     if (dm_is_gpu(dev_id))
     {
-        if (_first_send_attempted && !_mord_v2_selected)
+        // The MORD v2 / MORD choice is made on the thread's first send and reused by later fetchers.
+        // Each target's FW supports its own registers, so the choice is kept per target: a fallback
+        // to MORD on one target must not decide the register used for another. That's why we use sets
+        // instead of simple bool flags.
+        if (_first_send_attempted.count(_target) && !_mord_v2_selected.count(_target))
         {
             _reg_handler.reset(new BasicResourceDumpRegister(REG_ID_MORD));
         }
         else
         {
             _reg_handler.reset(new MordV2ResourceDumpRegister(_mf));
-            _mord_v2_selected = true;
+            _mord_v2_selected.insert(_target);
         }
     }
     else if (dm_dev_is_hca(dev_id))
@@ -214,18 +219,16 @@ void RegAccessResourceDumpFetcher::retrieve_from_reg_access()
 
 reg_access_status_t RegAccessResourceDumpFetcher::safe_send()
 {
-    reg_access_status_t res = _reg_handler->send(_mf);
+    reg_access_status_t res = _reg_handler->send(_mf, _target);
 
-    if (!_first_send_attempted)
+    if (_first_send_attempted.insert(_target).second)
     {
-        _first_send_attempted = true;
-
-        if (_mord_v2_selected && res != ME_REG_ACCESS_OK)
+        if (_mord_v2_selected.count(_target) && res != ME_REG_ACCESS_OK)
         {
             _reg_handler.reset(new BasicResourceDumpRegister(REG_ID_MORD));
-            _mord_v2_selected = false;
+            _mord_v2_selected.erase(_target);
             init_reg_access_layout();
-            res = _reg_handler->send(_mf);
+            res = _reg_handler->send(_mf, _target);
         }
     }
 

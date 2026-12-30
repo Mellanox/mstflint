@@ -138,14 +138,27 @@ struct reg_access_hca_resource_dump_ext;
 reg_access_status_t reg_access_res_dump(mfile                                  * mf,
                                         reg_access_method_t                      method,
                                         struct reg_access_hca_resource_dump_ext* res_dump);
+reg_access_status_t reg_access_res_dump_target(mfile                                  * mf,
+                                               reg_access_method_t                      method,
+                                               struct reg_access_hca_resource_dump_ext* res_dump,
+                                               icmd_target_t                            target);
 reg_access_status_t reg_access_mord(mfile                                  * mf,
                                     reg_access_method_t                      method,
                                     struct reg_access_hca_resource_dump_ext* res_dump);
+reg_access_status_t reg_access_mord_target(mfile                                  * mf,
+                                           reg_access_method_t                      method,
+                                           struct reg_access_hca_resource_dump_ext* res_dump,
+                                           icmd_target_t                            target);
 struct reg_access_switch_mord_v2_ext;
 reg_access_status_t reg_access_mord_v2(mfile                                 * mf,
                                        reg_access_method_t                     method,
                                        struct reg_access_switch_mord_v2_ext  * mord,
                                        int                                     data_array_size);
+reg_access_status_t reg_access_mord_v2_target(mfile                                 * mf,
+                                              reg_access_method_t                     method,
+                                              struct reg_access_switch_mord_v2_ext  * mord,
+                                              int                                     data_array_size,
+                                              icmd_target_t                           target);
 
 struct switchen_ppcnt_reg;
 reg_access_status_t reg_access_ppcnt(mfile* mf, reg_access_method_t method, struct switchen_ppcnt_reg* ricnt);

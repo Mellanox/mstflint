@@ -33,6 +33,7 @@
 AM_CPPFLAGS = \
     -I$(srcdir) \
     -I$(top_srcdir) \
+    -I$(top_srcdir)/include/mtcr_ul \
     -I$(top_srcdir)/resourcetools/resourcedump_lib/src/commands \
     -I$(top_srcdir)/resourcetools/resourcedump_lib/src/common \
     -I$(top_srcdir)/resourcetools/resourcedump_lib/src/fetchers \

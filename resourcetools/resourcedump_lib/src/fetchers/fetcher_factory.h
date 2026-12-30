@@ -33,6 +33,8 @@
 #ifndef RESOURCE_DUMP_FETCHER_FACTORY_S
 #define RESOURCE_DUMP_FETCHER_FACTORY_S
 
+#include "mtcr_com_defs.h"
+
 struct mfile_t;
 
 namespace mft
@@ -46,8 +48,11 @@ namespace fetchers
 {
 class Fetcher;
 
-unique_ptr<Fetcher>
-  create_fetcher(mfile_t* mf, device_attributes device_attrs, dump_request dump_request, uint32_t depth);
+unique_ptr<Fetcher> create_fetcher(mfile_t* mf,
+                                   device_attributes device_attrs,
+                                   dump_request dump_request,
+                                   uint32_t depth,
+                                   icmd_target_t target = ICMD_TARGET_DEFAULT);
 
 } // namespace fetchers
 } // namespace resource_dump

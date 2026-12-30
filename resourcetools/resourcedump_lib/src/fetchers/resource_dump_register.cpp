@@ -97,10 +97,10 @@ void BasicResourceDumpRegister::reset(const reference_segment_data& params,
     _layout.address = address;
 }
 
-reg_access_status_t BasicResourceDumpRegister::send(mfile_t* mf)
+reg_access_status_t BasicResourceDumpRegister::send(mfile_t* mf, icmd_target_t target)
 {
-    auto reg_access_func = (_reg_id == REG_ID_RES_DUMP) ? reg_access_res_dump : reg_access_mord;
-    return reg_access_func(mf, REG_ACCESS_METHOD_GET, &_layout);
+    auto reg_access_func = (_reg_id == REG_ID_RES_DUMP) ? reg_access_res_dump_target : reg_access_mord_target;
+    return reg_access_func(mf, REG_ACCESS_METHOD_GET, &_layout, target);
 }
 
 void BasicResourceDumpRegister::write_payload(std::ostream& os) const
@@ -178,9 +178,10 @@ void MordV2ResourceDumpRegister::reset(const reference_segment_data& params,
     _layout.inline_data = _inline_data.data();
 }
 
-reg_access_status_t MordV2ResourceDumpRegister::send(mfile_t* mf)
+reg_access_status_t MordV2ResourceDumpRegister::send(mfile_t* mf, icmd_target_t target)
 {
-    return reg_access_mord_v2(mf, REG_ACCESS_METHOD_GET, &_layout, static_cast<int>(_inline_dwords * DWORD_SIZE));
+    return reg_access_mord_v2_target(mf, REG_ACCESS_METHOD_GET, &_layout, static_cast<int>(_inline_dwords * DWORD_SIZE),
+                                     target);
 }
 
 void MordV2ResourceDumpRegister::write_payload(std::ostream& os) const

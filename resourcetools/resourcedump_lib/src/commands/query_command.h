@@ -60,9 +60,9 @@ private:
 class QueryCommand : public ResourceDumpCommand
 {
 public:
-    QueryCommand(device_attributes device_attrs);
+    QueryCommand(device_attributes device_attrs, icmd_target_t target = ICMD_TARGET_DEFAULT);
     // Borrows an already-open device; the caller keeps ownership of the mfile.
-    QueryCommand(mfile_t* mf, device_attributes device_attrs);
+    QueryCommand(mfile_t* mf, device_attributes device_attrs, icmd_target_t target = ICMD_TARGET_DEFAULT);
 
     RecordList menu_records;
 

@@ -51,8 +51,9 @@ DumpCommand::DumpCommand(device_attributes device_attrs,
                          dump_request segment_params,
                          uint32_t depth,
                          const string bin_filename,
-                         bool is_textual) :
-    ResourceDumpCommand{device_attrs, segment_params, depth, is_textual}
+                         bool is_textual,
+                         icmd_target_t target) :
+    ResourceDumpCommand{device_attrs, segment_params, depth, is_textual, target}
 {
     _ostream = make_shared<ofstream>(bin_filename, ofstream::binary);
     if (_ostream->fail())
@@ -68,13 +69,18 @@ DumpCommand::DumpCommand(mfile_t* mf,
                          device_attributes device_attrs,
                          dump_request segment_params,
                          uint32_t depth,
-                         bool is_textual) :
-    ResourceDumpCommand{mf, device_attrs, segment_params, depth, is_textual}
+                         bool is_textual,
+                         icmd_target_t target) :
+    ResourceDumpCommand{mf, device_attrs, segment_params, depth, is_textual, target}
 {
     init_streams();
 }
-DumpCommand::DumpCommand(device_attributes device_attrs, dump_request segment_params, uint32_t depth, bool is_textual) :
-    ResourceDumpCommand{device_attrs, segment_params, depth, is_textual}
+DumpCommand::DumpCommand(device_attributes device_attrs,
+                         dump_request segment_params,
+                         uint32_t depth,
+                         bool is_textual,
+                         icmd_target_t target) :
+    ResourceDumpCommand{device_attrs, segment_params, depth, is_textual, target}
 {
     init_streams();
 }

@@ -46,15 +46,17 @@ namespace resource_dump
 {
 using namespace std;
 
-QueryCommand::QueryCommand(device_attributes device_attrs) :
-    ResourceDumpCommand{device_attrs, dump_request{static_cast<uint16_t>(SegmentType::menu), 0, 0, 0, 0}, 0, false},
+QueryCommand::QueryCommand(device_attributes device_attrs, icmd_target_t target) :
+    ResourceDumpCommand{device_attrs, dump_request{static_cast<uint16_t>(SegmentType::menu), 0, 0, 0, 0}, 0, false,
+                        target},
     _sstream{make_shared<stringstream>()}
 {
     init_streams();
 }
 
-QueryCommand::QueryCommand(mfile_t* mf, device_attributes device_attrs) :
-    ResourceDumpCommand{mf, device_attrs, dump_request{static_cast<uint16_t>(SegmentType::menu), 0, 0, 0, 0}, 0, false},
+QueryCommand::QueryCommand(mfile_t* mf, device_attributes device_attrs, icmd_target_t target) :
+    ResourceDumpCommand{mf, device_attrs, dump_request{static_cast<uint16_t>(SegmentType::menu), 0, 0, 0, 0},
+                        0,  false,        target},
     _sstream{make_shared<stringstream>()}
 {
     init_streams();

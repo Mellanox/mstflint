@@ -93,6 +93,7 @@ class ResDumpCommand(ABC):
 
         # dump for display is done with native endianess for ease and efficiency of calculations
         self._sdk_dump_data = ctypes.pointer(c_resource_dump_data(None, None, 0, 0))
-        if CResourceDump.c_create_resource_dump(device_attrs, dump_request, self._sdk_dump_data, self.depth) != 0:
+        if CResourceDump.c_create_resource_dump_target(device_attrs, dump_request, self._sdk_dump_data, self.depth,
+                                                       self.target_space) != 0:
             raise Exception(CResourceDump.c_get_resource_dump_error().decode("utf-8"))
         self.raw_data = bytes(self._sdk_dump_data.contents.data[0:self._sdk_dump_data.contents.size])

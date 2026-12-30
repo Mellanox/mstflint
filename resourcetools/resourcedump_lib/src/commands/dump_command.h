@@ -49,15 +49,21 @@ public:
                 dump_request segment_params,
                 uint32_t depth,
                 const std::string bin_filename,
-                bool is_textual = false);
+                bool is_textual = false,
+                icmd_target_t target = ICMD_TARGET_DEFAULT);
 
     // Buffer Stream c'tor
-    DumpCommand(device_attributes device_attrs, dump_request segment_params, uint32_t depth, bool is_textual = false);
+    DumpCommand(device_attributes device_attrs,
+                dump_request segment_params,
+                uint32_t depth,
+                bool is_textual = false,
+                icmd_target_t target = ICMD_TARGET_DEFAULT);
     DumpCommand(mfile_t* mf,
                 device_attributes device_attrs,
                 dump_request segment_params,
                 uint32_t depth,
-                bool is_textual = false);
+                bool is_textual = false,
+                icmd_target_t target = ICMD_TARGET_DEFAULT);
 
     std::string get_big_endian_string();
     void reverse_fstream_endianess();

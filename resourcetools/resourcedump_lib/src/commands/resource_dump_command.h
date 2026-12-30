@@ -39,6 +39,7 @@
 
 #include "resource_dump_types.h"
 #include "fetcher.h"
+#include "mtcr_com_defs.h"
 
 struct mfile_t;
 
@@ -61,12 +62,17 @@ public:
 
 protected:
     ResourceDumpCommand() = default;
-    ResourceDumpCommand(device_attributes device_attrs, dump_request dump_request, uint32_t depth, bool is_textual);
+    ResourceDumpCommand(device_attributes device_attrs,
+                        dump_request dump_request,
+                        uint32_t depth,
+                        bool is_textual,
+                        icmd_target_t target = ICMD_TARGET_DEFAULT);
     ResourceDumpCommand(mfile_t* mf,
                         device_attributes device_attrs,
                         dump_request dump_request,
                         uint32_t depth,
-                        bool is_textual);
+                        bool is_textual,
+                        icmd_target_t target = ICMD_TARGET_DEFAULT);
     virtual ~ResourceDumpCommand();
 
     virtual bool validate() = 0;

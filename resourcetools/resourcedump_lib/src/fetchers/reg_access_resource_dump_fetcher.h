@@ -39,6 +39,7 @@
 
 #include <iostream>
 #include <memory>
+#include <set>
 
 struct mfile_t;
 
@@ -56,7 +57,8 @@ public:
     RegAccessResourceDumpFetcher(mfile_t* mfile,
                                  device_attributes device_attrs,
                                  dump_request segment_params,
-                                 uint32_t depth = (uint32_t)-1);
+                                 uint32_t depth = (uint32_t)-1,
+                                 icmd_target_t target = ICMD_TARGET_DEFAULT);
 
     virtual ~RegAccessResourceDumpFetcher() = default;
     void set_streams(std::shared_ptr<std::ostream> os,
@@ -108,10 +110,11 @@ private:
     std::ios::iostate _orig_os_exceptions;
     std::ios::iostate _orig_is_exceptions;
     uint32_t _depth;
+    icmd_target_t _target;
 
     // Per thread: the SDK dumps from different devices on different threads at once.
-    static thread_local bool _first_send_attempted;
-    static thread_local bool _mord_v2_selected;
+    static thread_local std::set<icmd_target_t> _first_send_attempted;
+    static thread_local std::set<icmd_target_t> _mord_v2_selected;
 
 protected:
     uint8_t _current_seq_num{0};
