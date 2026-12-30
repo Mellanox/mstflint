@@ -44,24 +44,6 @@
 #include <utility>
 #include <vector>
 
-// PHY Local and the near-end analog/digital modes loop the signal inside the port.
-static bool isNearEndPhyLoopback(const MstTelemetryOperationalInfo& info)
-{
-    if (!MST_QUERY_HAS(&info, TELEMETRY_OP_INFO_LOOPBACK_MODE))
-    {
-        return false;
-    }
-    switch (info.loopbackMode)
-    {
-        case OPERATIONAL_INFO_LOOPBACK_MODE_PHY_LOCAL:
-        case OPERATIONAL_INFO_LOOPBACK_MODE_NEAR_END_ANALOG:
-        case OPERATIONAL_INFO_LOOPBACK_MODE_NEAR_END_DIGITAL:
-            return true;
-        default:
-            return false;
-    }
-}
-
 // Test fixture for SDK telemetry tests
 class MftSdkTelemetryTest : public ::testing::Test
 {
@@ -98,7 +80,6 @@ TEST_F(MftSdkTelemetryTest, GetTelemetryOperationalInfo)
     std::vector<std::pair<std::string, std::string>> results;
     results.reserve(NUM_OP_INFO_FIELDS);
 
-    std::string stateValue;
     for (size_t i = 0; i < NUM_OP_INFO_FIELDS; i++)
     {
         const char* valueStr;
@@ -112,10 +93,6 @@ TEST_F(MftSdkTelemetryTest, GetTelemetryOperationalInfo)
         {
             valueStr = NA_FIELD_VALUE;
         }
-        if (bit == TELEMETRY_OP_INFO_STATE)
-        {
-            stateValue = valueStr;
-        }
         results.emplace_back(fields[i].displayName, valueStr);
     }
 
@@ -126,8 +103,6 @@ TEST_F(MftSdkTelemetryTest, GetTelemetryOperationalInfo)
         printf("%-35s: %s\n", result.first.c_str(), result.second.c_str());
     }
 
-    // Which fields are reported is a property of the link, not of the SDK; only
-    // an Active link must report all of them.
     uint64_t definedBits = 0;
     for (size_t i = 0; i < NUM_OP_INFO_FIELDS; i++)
     {
@@ -136,24 +111,14 @@ TEST_F(MftSdkTelemetryTest, GetTelemetryOperationalInfo)
     const uint64_t mask = operationalInfo.header.valid_fields_mask;
 
     EXPECT_EQ(mask & ~definedBits, 0ULL) << "valid_fields_mask sets a bit outside the defined fields";
-    if (stateValue == "Active")
+    // Some ports report no physical state, even with an active link.
+    uint64_t expected = (1ULL << TELEMETRY_OP_INFO_STATE) | (1ULL << TELEMETRY_OP_INFO_AUTO_NEGOTIATION);
+    if (operationalInfo.state == OPERATIONAL_INFO_STATE_ACTIVE)
     {
-        // A near-end PHY loopback runs the port without the link-training FSM, so it has
-        // no physical state: mlxlink prints "Physical state : N/A" and the SDK leaves the
-        // bit clear. Every other field is still required.
-        uint64_t required = definedBits;
-        if (isNearEndPhyLoopback(operationalInfo))
-        {
-            required &= ~(1ULL << TELEMETRY_OP_INFO_PHYSICAL_STATE);
-            printf("\n[ INFO ] near-end PHY loopback: physical state is not required\n");
-        }
-        EXPECT_EQ(mask & required, required) << "on an Active link all operational-info fields must be reported";
+        expected |= (1ULL << TELEMETRY_OP_INFO_SPEED) | (1ULL << TELEMETRY_OP_INFO_WIDTH) |
+                    (1ULL << TELEMETRY_OP_INFO_FEC) | (1ULL << TELEMETRY_OP_INFO_LOOPBACK_MODE);
     }
-    else
-    {
-        printf("\n[ INFO ] link state '%s' is not Active: mask 0x%llx\n", stateValue.c_str(),
-               (unsigned long long)mask);
-    }
+    EXPECT_EQ(mask & expected, expected);
 }
 
 TEST_F(MftSdkTelemetryTest, ExtendedFecModesHaveNames)

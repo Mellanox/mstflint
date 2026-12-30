@@ -109,8 +109,8 @@ TEST_F(MftSdkCableDDMTest, GetCableDDMInfo)
     MstTelemetryContext context = makeTelemetryContext();
     status = mstGetCableDDMInfo(mstDevice, &context, &cableDDMInfo);
 
-    // With no cable plugged there is no DDM data to read; mstlink refuses too.
-    // Assert the refusal is well-formed rather than failing the suite.
+    // No cable, a cable without DDM, or a backplane port: mstlink refuses too.
+    // Any other error fails.
     if (status != MST_SUCCESS)
     {
         const std::string error = mstGetLastErrorString(mstDevice);
@@ -120,7 +120,10 @@ TEST_F(MftSdkCableDDMTest, GetCableDDMInfo)
         printf("\nFailed to get cable DDM info: %s\n", error.c_str());
         EXPECT_EQ(status, MST_ERROR_FAILED_TO_GET_TELEMETRY)
           << "unavailable DDM must report MST_ERROR_FAILED_TO_GET_TELEMETRY, got " << status;
-        EXPECT_FALSE(error.empty()) << "the SDK must explain why DDM is unavailable";
+        EXPECT_TRUE(error.find("No plugged cable detected") != std::string::npos ||
+                    error.find("Cable does not support DDM") != std::string::npos ||
+                    error.find("not supported for backplane ports") != std::string::npos)
+          << "the SDK must explain why DDM is unavailable, the way mstlink does; got: " << error;
         return;
     }
 
