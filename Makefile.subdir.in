@@ -1,0 +1,41 @@
+# @configure_input@
+#
+# compat: TO BE REMOVED in two releases (April GA).
+#
+# mstflint builds from the one top-level Makefile. configure writes this file
+# into every directory that used to have a Makefile of its own, so that
+# `cd <dir> && make' still builds what it built before:
+#   * `make' here runs `make compat-subdir-all COMPAT_SUBDIR=<dir>' at the top of
+#     the build tree;
+#   * that goal builds this directory's targets and whatever they need, and then
+#     says that this way of building is deprecated and which command replaces it:
+#     `make <dir>/<target>' at the top of the build tree.
+# The end of the top-level Makefile.am explains the rest, and how to remove it.
+
+# When this tree goes back to a version without Makefile.subdir.in, configure
+# writes the real Makefiles again, but ibdump/GNUmakefile stays, and make would
+# read it first: hand over to the real one.
+ifeq ($(wildcard @abs_top_srcdir@/Makefile.subdir.in),)
+include $(filter-out $(notdir $(MAKEFILE_LIST)),Makefile)
+else
+
+top_builddir = @top_builddir@
+abs_top_builddir = @abs_top_builddir@
+abs_builddir = @abs_builddir@
+subdir = $(patsubst $(abs_top_builddir)/%,%,$(abs_builddir))
+
+all:
+	@$(MAKE) -C $(top_builddir) compat-subdir-all COMPAT_SUBDIR=$(subdir)
+
+# Only `make' is forwarded; any other goal is meant for the top.
+.DEFAULT:
+	@echo '*** "make $@" is not supported in a subdirectory; run it from the top of the build tree.' >&2; \
+	exit 2
+
+# This file is not remade by make (configure writes it); without these rules
+# .DEFAULT would claim it.
+Makefile GNUmakefile: ;
+
+.PHONY: all
+
+endif
