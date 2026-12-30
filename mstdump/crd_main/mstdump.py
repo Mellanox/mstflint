@@ -85,7 +85,13 @@ def cmd_exec(cmd, device, write_line):
         # Skip section prints
         if "=====" in line or "section=mstdump" in line:
             continue
-        write_line(modify_output(line, device))
+        # mstregdump-bin prints its errors to stdout too, only the dump lines start with an address
+        if line.startswith("0x"):
+            write_line(line.strip())
+        else:
+            # flush keeps the error after the dump lines when both streams go to one file
+            sys.stdout.flush()
+            print(modify_output(line, device), file=sys.stderr)
     return p.wait()
 
 
@@ -156,7 +162,11 @@ def run_mstregdump(mstdump_args, write_line):
         mstregdump_cmd.append("--cause={0}.{1}".format(mstdump_args.cause_addr, mstdump_args.cause_offset))
     if mstdump_args.i2c_secondary:
         mstregdump_cmd.append(str(mstdump_args.i2c_secondary))
-    return cmd_exec(mstregdump_cmd, mstdump_args.device, write_line)
+    exit_code = cmd_exec(mstregdump_cmd, mstdump_args.device, write_line)
+    if exit_code:
+        sys.stdout.flush()
+        print("-E- {0} failed to dump {1}, exit code {2}".format(DUMP_EXEC, mstdump_args.device, exit_code), file=sys.stderr)
+    return exit_code
 
 ######################################################################
 # Description:  Check whether the fast dump is available on this machine
