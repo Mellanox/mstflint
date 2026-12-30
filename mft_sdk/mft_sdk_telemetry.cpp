@@ -265,6 +265,7 @@ MstStatus MftSdk::initMlxLinkSdk(MlxLinkInitMode initMode,
             _portModeInitialized[key] = true;
             _mlxLinkPortBound = true;
         }
+        _mstMlxLinkSdkInstance->refreshAmBerCollector();
     }
     catch (const std::exception& e)
     {

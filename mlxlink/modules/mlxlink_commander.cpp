@@ -498,18 +498,24 @@ void MlxlinkCommander::queryPddrModuleInfoPage(const string flags)
     }
 }
 
+void MlxlinkCommander::loadPemiPage(uint8_t pageSelect)
+{
+    initAmBerCollector();
+    vector<u_int32_t> pageBuffer = _amberCollector->getPemiPageBuffer(
+      pageSelect, _isCpo && _protoActive == IB, static_cast<MODULE_IND_TYPE>(_userInput._moduleIndType));
+    resetParser(ACCESS_REG_PEMI);
+    _buffer = pageBuffer;
+}
+
 uint32_t MlxlinkCommander::queryPemi(uint32_t pageSelect, bool getCap)
 {
     // If getCap is true, the function returns the pages cap mask and ignores pageSelect,
     // otherwise queries the requested page
     try
     {
-        string flagsLst = getCap ? "" : "page_select=" + to_string(pageSelect);
-        if (_isCpo && _protoActive == IB)
-        {
-            flagsLst += ",module_ind_type=" + to_string(_userInput._moduleIndType);
-        }
-        sendPrmReg(ACCESS_REG_PEMI, REG_GET, flagsLst.c_str());
+        // The cap mask is in the header of every page. Page 0 is the one a read without page_select returns
+        uint8_t pageToRead = getCap ? 0 : pageSelect;
+        loadPemiPage(pageToRead);
         return getCap ? getFieldValue("group_cap_mask") : 0;
     }
     catch (MlxRegException& exc)
@@ -2548,9 +2554,9 @@ void MlxlinkCommander::pushSnrModuleInfoFields(bool valid)
     {
         if (!_userInput._isEls)
         {
-            vector<AmberField> moduleInfoFields = _amberCollector->getExtModuleStatus();
-            snrMediaLanes = AmberField::getValueFromFields(moduleInfoFields, "snr_media_lane", false);
-            snrHostLanes = AmberField::getValueFromFields(moduleInfoFields, "snr_host_lane", false);
+            vector<AmberField> snrFields = _amberCollector->getSnrStatus();
+            snrMediaLanes = AmberField::getValueFromFields(snrFields, "snr_media_lane", false);
+            snrHostLanes = AmberField::getValueFromFields(snrFields, "snr_host_lane", false);
 
             if (snrMediaLanes.find(NA_FIELD_VALUE) != string::npos)
             {
@@ -9260,7 +9266,7 @@ void MlxlinkCommander::initPortInfo()
     }
 }
 
-void MlxlinkCommander::setAmBerCollectorFields()
+void MlxlinkCommander::setAmBerCollectorPortFields()
 {
     _amberCollector->_regLib = _regLib;
     _amberCollector->_pnat = _pnat;
@@ -9284,6 +9290,11 @@ void MlxlinkCommander::setAmBerCollectorFields()
     _amberCollector->_isCpo = _isCpo;
     _amberCollector->_originalModuleIndexType = _userInput._moduleIndType;
     _amberCollector->_amberRewrite = _userInput.amberRewrite;
+}
+
+void MlxlinkCommander::setAmBerCollectorFields()
+{
+    setAmBerCollectorPortFields();
     _amberCollector->setSheetsToDump(_userInput._amberPagesStr);
     _amberCollector->setFieldsToDump(_userInput._amberFieldsStr);
 }
@@ -9294,6 +9305,17 @@ void MlxlinkCommander::initAmBerCollector()
     {
         _amberCollector = new MlxlinkAmBerCollector(_jsonRoot);
         setAmBerCollectorFields();
+    }
+}
+
+// Prepares a long-lived commander (the SDK) for a new query: hands the collector the current port and drops the
+// cached registers
+void MlxlinkCommander::refreshAmBerCollector()
+{
+    if (_amberCollector)
+    {
+        setAmBerCollectorPortFields();
+        _amberCollector->clearRegisterCache();
     }
 }
 
