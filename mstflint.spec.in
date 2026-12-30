@@ -201,6 +201,7 @@ fi
 %{_bindir}/mstresourcedump
 %{_bindir}/mstresourceparse
 %{_bindir}/mstpcie
+%{_bindir}/mstltssm
 %{_bindir}/mstdevices_info
 %{_bindir}/mstflintlogger
 %if %{enableremote}
@@ -297,6 +298,9 @@ fi
 %{mstflint_python_tools}/mstpcie/__init__.py
 %{mstflint_python_tools}/mstpcie/commands/*.py
 %{mstflint_python_tools}/mstpcie/data/*.adb
+%{mstflint_python_tools}/mstltssm/mstltssm.py
+%{mstflint_python_tools}/mstltssm/nvltssm_lib/*.py
+%{mstflint_python_tools}/mstltssm/data/*.adb
 %{mstflint_python_tools}/mstdump/mstdump.py
 %{mstflint_python_tools}/mstdump/mstregdump.py
 %{mstflint_python_tools}/mstdump/mstregdump-bin

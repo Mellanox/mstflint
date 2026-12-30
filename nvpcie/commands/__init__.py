@@ -33,3 +33,4 @@
 from commands import CountersCommand  # noqa
 from commands import EventsCommand  # noqa
 from commands import LinkCommand  # noqa
+from commands import LtssmTraceCommand  # noqa
