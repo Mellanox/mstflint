@@ -168,16 +168,18 @@ class LtssmFormatter(SegmentFormatter):
         if seg_type == cs.RESOURCE_DUMP_SEGMENT_TYPE_COMMAND:
             self._request_resource_id = seg.unpack_command()[0]
             self._logger_type = seg.index2
-            dpn = LtssmDpn(seg.index1)
-            self._logger_header.dpn = dpn if dpn.index1_holds() else cs.LABEL_NOT_AVAILABLE
         elif seg_type == cs.RESOURCE_DUMP_SEGMENT_TYPE_INFO:
             self._logger_header.fw_version = seg.get_display_fw_version() or cs.LABEL_NOT_AVAILABLE
         elif seg_type in self.MESSAGE_SEGMENT_TYPES:
             self._collect_segment_message(seg)
         elif is_resource_segment(seg_type):
             self._verify_log_request()
-            if self._current_section is None and self._section(seg_name) is not self.Section.PCIE_LTSSM_CONTROL:
+            section = self._section(seg_name)
+            if self._current_section is None and section is not self.Section.PCIE_LTSSM_CONTROL:
                 raise self._missing_segment(self.CONTROL_SEGMENT)
+            if section is self.Section.PCIE_LTSSM_CONTROL:
+                dpn = LtssmDpn(seg.index1)
+                self._logger_header.dpn = dpn if dpn.index1_holds() else cs.LABEL_NOT_AVAILABLE
         elif seg_type == cs.RESOURCE_DUMP_SEGMENT_TYPE_TERMINATE:
             self._verify_log_request()
 
