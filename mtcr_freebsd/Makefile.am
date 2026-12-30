@@ -82,4 +82,5 @@ libraryincludedir=$(includedir)/mstflint
 
 libraryinclude_HEADERS = \
     $(top_srcdir)/include/mtcr_ul/mtcr.h \
-    $(top_srcdir)/include/mtcr_ul/mtcr_com_defs.h
+    $(top_srcdir)/include/mtcr_ul/mtcr_com_defs.h \
+    $(top_srcdir)/include/mtcr_ul/mtcr_icmd_target.h

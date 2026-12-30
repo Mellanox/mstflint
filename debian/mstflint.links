@@ -1,2 +1,3 @@
 usr/include/mstflint/mtcr.h		usr/include/mtcr_ul/mtcr.h
 usr/include/mstflint/mtcr_com_defs.h	usr/include/mtcr_ul/mtcr_com_defs.h
+usr/include/mstflint/mtcr_icmd_target.h	usr/include/mtcr_ul/mtcr_icmd_target.h

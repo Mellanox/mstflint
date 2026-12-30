@@ -35,6 +35,8 @@
 #ifndef _MTCR_COM_DEFS_H
 #define _MTCR_COM_DEFS_H
 
+#include "mtcr_icmd_target.h"
+
 // Flash and TLV register access definitions
 #define FLASH_REG_ACCESS 0x9001
 #define REG_ACCESS_STRING_TLV 0x9003
@@ -141,13 +143,6 @@ typedef unsigned int u_int;
 #define MST_META_DATA_MAJOR 1
 #define MST_META_DATA_MINOR 0
 #define MTCR_SUPP_MST_API_MAJOR_VERSION 1
-
-/* FW that receives a register access sent over ICMD. */
-typedef enum
-{
-    ICMD_TARGET_DEFAULT = 0, /* Core FW */
-    ICMD_TARGET_PCI          /* PCI FW */
-} icmd_target_t;
 
 /* Service name. */
 #define MST_PREFIX_64_BIT "mst64_"
