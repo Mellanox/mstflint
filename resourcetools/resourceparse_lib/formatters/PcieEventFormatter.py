@@ -119,7 +119,7 @@ class PcieEventFormatter(SegmentFormatter):
         LOCATION_LINES = ((BDF_LABEL, "bdf"), (DPN_LABEL, "dpn"))
 
         TIME_HIGH_SHIFT = 32
-        SYNCED_TIME_FORMAT = "%Y-%m-%d %H:%M:%S.%f"
+        SYNCED_TIME_FORMAT = "%Y-%m-%d %H:%M:%S.%f %Z %z"
         # The seconds are right aligned on a field wide enough for a multi-year uptime, so
         # that uptimes of a different magnitude line up on their decimal point. A narrower
         # field is only a minimum width, and the point walks right once it overflows
@@ -154,7 +154,7 @@ class PcieEventFormatter(SegmentFormatter):
             try:
                 event_time = datetime.datetime.fromtimestamp(seconds, datetime.timezone.utc) \
                     + datetime.timedelta(microseconds=remainder)
-                return event_time.strftime(cls.SYNCED_TIME_FORMAT)
+                return event_time.astimezone().strftime(cls.SYNCED_TIME_FORMAT)
             except (OverflowError, OSError, ValueError):
                 return cls._format_uptime(seconds, remainder)
 

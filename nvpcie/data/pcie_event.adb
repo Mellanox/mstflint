@@ -83,9 +83,9 @@
         <field name="pcie_index" offset="0x0.16" size="0x0.4" />
         <field name="depth" offset="0x0.12" size="0x0.4" />
         <field name="tag_type" descr="Widest tag the requester is enabled for" offset="0x4.12" size="0x0.3" enum="TAG_5BIT=0x0,TAG_8BIT=0x1,TAG_10BIT=0x2,TAG_14BIT=0x3" />
-        <field name="max_tx_payload_size" offset="0x4.8" size="0x0.4" enum="NONE=0x0,B128=0x1,B256=0x2,B512=0x3,B1024=0x4,B2048=0x5,B4096=0x6" />
-        <field name="max_rx_payload_size" offset="0x4.4" size="0x0.4" enum="NONE=0x0,B128=0x1,B256=0x2,B512=0x3,B1024=0x4,B2048=0x5,B4096=0x6" />
-        <field name="max_read_request" offset="0x4.0" size="0x0.4" enum="NONE=0x0,B128=0x1,B256=0x2,B512=0x3,B1024=0x4,B2048=0x5,B4096=0x6" />
+        <field name="max_tx_payload_size" offset="0x4.8" size="0x0.4" enum="B128=0x0,B256=0x1,B512=0x2,B1024=0x3,B2048=0x4,B4096=0x5" />
+        <field name="max_rx_payload_size" offset="0x4.4" size="0x0.4" enum="B128=0x0,B256=0x1,B512=0x2,B1024=0x3,B2048=0x4,B4096=0x5" />
+        <field name="max_read_request" offset="0x4.0" size="0x0.4" enum="B128=0x0,B256=0x1,B512=0x2,B1024=0x3,B2048=0x4,B4096=0x5" />
     </node>
 
     <node name="dpc_payload" size="0x4.0" descr="Event ID 0x7, Length = 0DW">
