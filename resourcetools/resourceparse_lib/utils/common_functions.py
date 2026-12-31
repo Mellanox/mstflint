@@ -35,7 +35,7 @@ from pathlib import Path
 import sys
 
 
-def calculate_aligned_offset(offset, size, alignment=32):
+def calculate_aligned_offset(offset, size, alignment=cs.DWORD_BITS):
     """This method calculate the new offset inside the dword
     since the data inside has a different bit index
     """

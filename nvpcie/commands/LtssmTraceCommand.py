@@ -32,6 +32,7 @@ import sys
 
 from commands.PcieSwCommand import PcieSwCommand
 from commands.CommandFactory import CommandFactory
+from nvltssm_lib.LtssmTraceCli import LtssmTraceCli
 from nvltssm_lib.LtssmTraceManager import LtssmTraceManager
 from resourceparse_lib.formatters.LtssmFormatter import LtssmFormatter
 
@@ -53,11 +54,11 @@ class LtssmTraceCommand(PcieSwCommand):
     @classmethod
     def set_argument_parser(cls, parser):
         super().set_argument_parser(parser)
-        LtssmTraceManager.add_arguments(parser, parser.add_argument_group('link selection arguments'), parser)
+        LtssmTraceCli.add_arguments(parser, parser.add_argument_group('link selection arguments'), parser)
 
     @classmethod
     def validate_arguments(cls, arguments):
-        LtssmTraceManager.validate_args(arguments, cls._arg_parser)
+        LtssmTraceCli.validate_args(arguments, cls._arg_parser)
 
     def __init__(self, device, input_file=None, dpn=None, out_file=None):
         self._device = device

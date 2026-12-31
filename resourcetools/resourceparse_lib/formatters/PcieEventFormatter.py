@@ -96,6 +96,7 @@ class PcieEventFormatter(SegmentFormatter):
         __slots__ = ("time", "event_class", "bdf", "dpn", "event", "details", "details_format")
 
         EVENT_HEADER_SEPARATOR = "  "
+        EVENT_DETAILS_SEPARATOR = " -- "
         TIME_BRACKET_FORMAT = "[{0}]"
         EVENT_CLASS_BRACKET_FORMAT = "[{0}]"
         EVENT_NAME_FORMAT = "**{0}**"
@@ -118,8 +119,7 @@ class PcieEventFormatter(SegmentFormatter):
         LOCATION_LINE_FORMAT = "{0}  {1}"
         LOCATION_LINES = ((BDF_LABEL, "bdf"), (DPN_LABEL, "dpn"))
 
-        TIME_HIGH_SHIFT = 32
-        SYNCED_TIME_FORMAT = "%Y-%m-%d %H:%M:%S.%f"
+        SYNCED_TIME_FORMAT = "%Y-%m-%d %H:%M:%S.%f %Z %z"
         # The seconds are right aligned on a field wide enough for a multi-year uptime, so
         # that uptimes of a different magnitude line up on their decimal point. A narrower
         # field is only a minimum width, and the point walks right once it overflows
@@ -145,7 +145,7 @@ class PcieEventFormatter(SegmentFormatter):
 
             # the seconds and the microseconds are kept apart in both forms, a float
             # loses microseconds at the magnitude of an epoch time
-            microseconds = (time_high << cls.TIME_HIGH_SHIFT) | time_low
+            microseconds = (time_high << cs.DWORD_BITS) | time_low
             seconds, remainder = divmod(microseconds, int(1e6))
 
             if not cls._to_int(header_fields.get(cls.TIME_SYNCED_FIELD)):
@@ -154,7 +154,7 @@ class PcieEventFormatter(SegmentFormatter):
             try:
                 event_time = datetime.datetime.fromtimestamp(seconds, datetime.timezone.utc) \
                     + datetime.timedelta(microseconds=remainder)
-                return event_time.strftime(cls.SYNCED_TIME_FORMAT)
+                return event_time.astimezone().strftime(cls.SYNCED_TIME_FORMAT)
             except (OverflowError, OSError, ValueError):
                 return cls._format_uptime(seconds, remainder)
 
@@ -518,23 +518,21 @@ class PcieEventFormatter(SegmentFormatter):
 
     @classmethod
     def _build_event_block(cls, event_fields):
-        """This method present one event as the line that identifies it and the
-        detail lines indented under it.
-
-        A part the event has nothing to state contributes nothing: an arm that
-        declares no class opens the block with the time alone, and an arm with
-        neither BDF nor DPN fields has no location line.
-        """
-        header_parts = [cls.EventFields.TIME_BRACKET_FORMAT.format(event_fields.time)]
+        event_parts = [cls.EventFields.TIME_BRACKET_FORMAT.format(event_fields.time)]
         if event_fields.event_class != cs.LABEL_NOT_AVAILABLE:
-            header_parts.append(cls.EventFields.EVENT_CLASS_BRACKET_FORMAT.format(event_fields.event_class.upper()))
-        header_parts.append(cls.EventFields.EVENT_NAME_FORMAT.format(event_fields.event))
+            event_parts.append(cls.EventFields.EVENT_CLASS_BRACKET_FORMAT.format(event_fields.event_class.upper()))
+        event_parts.append(cls.EventFields.EVENT_NAME_FORMAT.format(event_fields.event))
 
-        lines = [cls.EventFields.EVENT_HEADER_SEPARATOR.join(header_parts)]
         location = cls._format_location(event_fields)
         if location:
-            lines.append(cls.DEFAULT_INDENT + location)
-        lines.extend(cls.DEFAULT_INDENT + detail for detail in cls._format_details(event_fields))
+            event_parts.append(location)
+        first_line = cls.EventFields.EVENT_HEADER_SEPARATOR.join(event_parts)
+        details = cls._format_details(event_fields)
+        if details:
+            first_line += cls.EventFields.EVENT_DETAILS_SEPARATOR + details[0]
+
+        lines = [first_line]
+        lines.extend(cls.DEFAULT_INDENT + detail for detail in details[1:])
         return lines
 
     @classmethod

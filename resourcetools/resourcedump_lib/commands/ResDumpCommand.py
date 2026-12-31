@@ -72,7 +72,7 @@ class ResDumpCommand(ABC):
 
     def get_segments(self, aggregate=False):
         if self.segments is None:
-            self.segments = SegmentCreator().create(self.get_raw_data(), aggregate)
+            self.segments = SegmentCreator().create_from_raw_data(self.get_raw_data(), aggregate)
         return self.segments
 
     def __init__(self):

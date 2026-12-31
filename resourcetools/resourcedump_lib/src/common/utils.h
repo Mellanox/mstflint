@@ -51,9 +51,7 @@ using namespace std;
 template<typename ISTREAM, typename OSTREAM>
 std::string get_big_endian_string_impl(ISTREAM& is, OSTREAM& os)
 {
-    stringstream be_stream;
-    be_stream.exceptions(ios::badbit); // a failed write (std::bad_alloc) throws instead of shortening the result
-    is.seekg(0);
+    std::string result;
     union
     {
         char as_bytes[4];
@@ -62,16 +60,20 @@ std::string get_big_endian_string_impl(ISTREAM& is, OSTREAM& os)
 
     try
     {
-        for (typename OSTREAM::pos_type i = 0; i < os.tellp() / 4; i += 1)
+        const typename OSTREAM::pos_type end_pos = os.tellp();
+        const size_t dword_count = end_pos > 0 ? static_cast<size_t>(end_pos / 4) : 0;
+        result.reserve(dword_count * 4);
+        is.seekg(0);
+        for (size_t i = 0; i < dword_count; i += 1)
         {
             is.read(dword.as_bytes, 4);
             if (__BYTE_ORDER != __BIG_ENDIAN)
             {
                 dword.as_int = mft_cpu_to_be32(dword.as_int);
             }
-            be_stream.write(dword.as_bytes, 4);
+            result.append(dword.as_bytes, 4);
         }
-        return be_stream.str();
+        return result;
     }
     catch (const std::ios_base::failure&)
     {

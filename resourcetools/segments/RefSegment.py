@@ -39,10 +39,12 @@ class RefSegment(CommandSegment):
 
     _segment_type_id = cs.RESOURCE_DUMP_SEGMENT_TYPE_REFERENCE
 
-    def __init__(self, data):
+    def __init__(self, data=None, **command_fields):
         """initialize the class by setting the class data.
+        command_fields are the CommandSegment fields, the segment is built out of them
+        when no data is given.
         """
-        super().__init__(data)
+        super().__init__(data, **command_fields)
 
 
 SegmentFactory.register(cs.RESOURCE_DUMP_SEGMENT_TYPE_REFERENCE, RefSegment)

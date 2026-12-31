@@ -111,13 +111,17 @@ void ResourceDumpCommand::execute()
 void ResourceDumpCommand::parse_data()
 {
     resource_dump_segment_header header_buffer{0, 0};
-
-    _istream->seekg(0);
-    for (size_t pos = _istream->tellg(); pos < _dumped_size; pos = _istream->tellg())
+    size_t segment_size = 0;
+    for (size_t pos = 0; pos < _dumped_size; pos += segment_size)
     {
-        _segment_offsets.push_back(pos);
+        _istream->seekg(pos);
         _istream->read(reinterpret_cast<char*>(&header_buffer), sizeof(resource_dump_segment_header));
-        _istream->seekg(header_buffer.length_dw * 4 - sizeof(resource_dump_segment_header), istream::cur);
+        segment_size = header_buffer.length_dw * 4;
+        if (!*_istream || segment_size < sizeof(resource_dump_segment_header) || segment_size > _dumped_size - pos)
+        {
+            throw ResourceDumpException(ResourceDumpException::Reason::SEGMENT_DATA_TOO_SHORT, pos);
+        }
+        _segment_offsets.push_back(pos);
     }
 }
 

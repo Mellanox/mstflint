@@ -186,7 +186,7 @@ const string& AdbField_impl<T_OFFSET>::unbounded_element_name(uint32_t index) co
     size_t bounded = table.bounded.size();
     if (!table.unbounded)
     {
-        table.unbounded.reset(new deque<string>());
+        table.unbounded = std::unique_ptr<deque<string>>(new deque<string>());
     }
     deque<string>& names = *table.unbounded;
     while (bounded + names.size() <= index)
