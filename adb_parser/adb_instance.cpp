@@ -95,7 +95,7 @@ _AdbLayoutTree_impl<e, T_OFFSET>::_AdbLayoutTree_impl(AdbField* i_fieldDesc,
             suffix = path_array_wildcards ? string("[*]") : "[" + to_string(fieldDesc->lowBound) + "]";
         }
         const string& parent_path = parent ? parent->stored_full_path() : EMPTY_NAME;
-        _extras.reset(new InstanceExtras());
+        _extras = std::unique_ptr<InstanceExtras>(new InstanceExtras());
         string& path = _extras->full_path;
         path.reserve(parent_path.size() + 1 + i_fieldDesc->name.size() + suffix.size());
         if (parent)
@@ -525,7 +525,7 @@ const string& _AdbLayoutTree_impl<e, O>::get_field_name() const
 template<bool e, typename O>
 void _AdbLayoutTree_impl<e, O>::set_field_name(const string& name)
 {
-    rare_data().name_override.reset(new string(name));
+    rare_data().name_override = std::unique_ptr<string>(new string(name));
 }
 
 template<bool e, typename O>
@@ -558,7 +558,7 @@ typename _AdbLayoutTree_impl<e, O>::InstanceExtras& _AdbLayoutTree_impl<e, O>::e
 {
     if (!_extras)
     {
-        _extras.reset(new InstanceExtras());
+        _extras = std::unique_ptr<InstanceExtras>(new InstanceExtras());
     }
     return *_extras;
 }
@@ -569,7 +569,7 @@ typename _AdbLayoutTree_impl<e, O>::InstanceRareData& _AdbLayoutTree_impl<e, O>:
     InstanceExtras& item_extras = extras();
     if (!item_extras.rare)
     {
-        item_extras.rare.reset(new InstanceRareData());
+        item_extras.rare = std::unique_ptr<InstanceRareData>(new InstanceRareData());
     }
     return *item_extras.rare;
 }
