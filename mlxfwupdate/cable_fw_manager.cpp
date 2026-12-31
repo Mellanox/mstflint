@@ -2229,6 +2229,13 @@ int CableFwManager::selectAsics()
         _errMsg = "Failed to read MGIR from " + devName + ": " + reg_access_err2str(status);
         return ERR_CODE_CABLE_UPDATE_FAILED;
     }
+    // An ASIC the scan did not find owns no cable here, so every cable would be skipped.
+    if (_asics.find(_selectedGa) == _asics.end())
+    {
+        _errMsg = devName + " is ASIC " + int_to_string((int)_selectedGa) +
+                  ", which is not one of the switch ASICs found on this system";
+        return ERR_CODE_BAD_CMD_ARGS;
+    }
     FWMANAGER_LOG_DEBUG("-d %s is ASIC %u", devName.c_str(), (unsigned)_selectedGa);
     emitProgress("-I- Selected ASIC " + int_to_string((int)_selectedGa) + " (" + devName + ")\n");
     return MLX_FWM_SUCCESS;

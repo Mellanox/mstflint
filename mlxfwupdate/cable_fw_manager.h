@@ -473,8 +473,8 @@ private:
     /* Walk MMAM over `total` global indexes on `mf` and append every port to _cables. */
     int walkCableMap(mfile* mf, u_int32_t total);
 
-    /* Find the ASIC -d names from its own MGIR, and refuse a device that is not a switch. Without
-     * -d every ASIC is kept.
+    /* Find the ASIC -d names from its own MGIR, and refuse a device that is not a switch or not one
+     * of the ASICs found on this system. Without -d every ASIC is kept.
      */
     int selectAsics();
 
