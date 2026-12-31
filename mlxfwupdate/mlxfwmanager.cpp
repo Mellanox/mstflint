@@ -1989,6 +1989,12 @@ bool checkCmdParams(CmdLineParams& cmd_params, config_t& config)
         fprintf(stderr, "-E- Please specify only one of --module_query, --module_dry_run and --module_update\n");
         return false;
     }
+    // One ASIC per run, as flint takes one device; parallel runs cover several.
+    if (cable_mode && cmd_params.device_names.size() > 1)
+    {
+        fprintf(stderr, "-E- -d takes one device with --module_query, --module_dry_run or --module_update\n");
+        return false;
+    }
     if (plans_update && cmd_params.cable_package.empty())
     {
         fprintf(stderr, "-E- Please specify a firmware package with -i\n");
@@ -2085,16 +2091,22 @@ bool checkCmdParams(CmdLineParams& cmd_params, config_t& config)
                         "--module_update\n");
         return false;
     }
+    bool has_range_start = cmd_params.cable_module_start_index > 0;
+    bool has_range_count = cmd_params.cable_module_count > 0;
+    if (has_range_start != has_range_count)
+    {
+        fprintf(stderr, "-E- --module_start_index and --module_count must be given together\n");
+        return false;
+    }
+    if (has_range_start && !cable_mode)
+    {
+        fprintf(stderr, "-E- --module_start_index and --module_count are only valid with --module_query, "
+                        "--module_dry_run or --module_update\n");
+        return false;
+    }
     if (cable_mode && (cmd_params.use_mfa_file || cmd_params.use_mfa_dir))
     {
         fprintf(stderr, "-E- --module_query, --module_dry_run and --module_update cannot be combined with -D\n");
-        return false;
-    }
-    if (cable_mode && cmd_params.device_names.size() != 0)
-    {
-        fprintf(stderr,
-                "-E- --module_query, --module_dry_run and --module_update cannot be combined with -d: the whole "
-                "system is scanned, and the device selects the cables itself\n");
         return false;
     }
     // The cable flow returns before the device list is built, and the modes dispatched before it
