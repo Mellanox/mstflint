@@ -987,7 +987,7 @@ int _getopt_internal(int argc,
                 }
                 else if (tools_optind == argc)
                 {
-                    if (tools_opterr)
+                    if (tools_opterr || temp[0] == 'd')
                     {
                         /* 1003.2 specifies the format of this message.  */
                         fprintf(stderr, _("%s: option requires an argument -- %c\n"), argv[0], c);

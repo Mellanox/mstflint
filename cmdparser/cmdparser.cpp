@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2013-2021 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ * Copyright (c) 2013-2024 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
  *
  * This software is available to you under a choice of one of two
  * licenses.  You may choose to be licensed under the terms of the GNU
@@ -620,7 +620,7 @@ ParseStatus CommandLineParser::ParseOptions(int argc,
         }
         else if (option_type == '?')
         {
-            if (to_ignore_unknown_options == true)
+            if (to_ignore_unknown_options == true && tools_optind != 2)
             {
                 continue;
             }
