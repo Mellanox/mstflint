@@ -2421,6 +2421,26 @@ int maccess_reg(mfile* mf, u_int16_t reg_id, maccess_reg_method_t reg_method, vo
     return ME_OK;
 }
 
+/* The PCI target keeps its state in the Linux ul_ctx, which FreeBSD handles do not have, so only the default target
+ * (the Core FW) is served here. */
+int maccess_reg_target(mfile              * mf,
+                       u_int16_t            reg_id,
+                       maccess_reg_method_t reg_method,
+                       void               * reg_data,
+                       u_int32_t            reg_size,
+                       u_int32_t            r_size_reg,
+                       u_int32_t            w_size_reg,
+                       int                * reg_status,
+                       icmd_target_t        target)
+{
+    if (target == ICMD_TARGET_DEFAULT)
+    {
+        return maccess_reg(mf, reg_id, reg_method, reg_data, reg_size, r_size_reg, w_size_reg, reg_status);
+    }
+    MTCR_LOG_ERROR("maccess_reg_target: target %d is not supported on FreeBSD (reg_id=0x%04x)", (int)target, reg_id);
+    return ME_ICMD_NOT_SUPPORTED;
+}
+
 /*/////////////////  Function that sends the register via the correct interface /////////////////////////// */
 
 static int mreg_send_wrapper(mfile* mf, u_int8_t* data, int r_icmd_size, int w_icmd_size)
