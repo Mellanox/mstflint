@@ -46,6 +46,7 @@ import os  # noqa: E402
 sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "resourcetools"))
 
 import tools_version  # noqa: E402
+from nvltssm_lib.LtssmTraceCli import LtssmTraceCli  # noqa: E402
 from nvltssm_lib.LtssmTraceException import LtssmTraceException  # noqa: E402
 from nvltssm_lib.LtssmTraceManager import LtssmTraceManager  # noqa: E402
 
@@ -58,7 +59,7 @@ class LtssmTrace:
     @classmethod
     def run(cls):
         tool_name = os.path.basename(__file__).split('.')[0]
-        args = LtssmTraceManager.parse_args(tool_name, tools_version.GetVersionString(tool_name, None))
+        args = LtssmTraceCli.parse_args(tool_name, tools_version.GetVersionString(tool_name, None))
 
         manager = LtssmTraceManager(args.formatter, device=args.device, input_file=args.input_file, dpn=args.dpn)
         output = "\n".join(manager.get_output()) + "\n"
