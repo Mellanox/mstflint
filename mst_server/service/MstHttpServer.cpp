@@ -218,7 +218,7 @@ int main(int argc, char* argv[])
             std::cout << "mstserver " << MSTSERVER_VERSION << std::endl;
             return 0;
         }
-        else if ((arg == "-p") && (i + 1 < argc))
+        else if (((arg == "-p") || (arg == "--port")) && (i + 1 < argc))
         {
             char* end = NULL;
             long value = strtol(argv[++i], &end, 10);
@@ -230,7 +230,7 @@ int main(int argc, char* argv[])
             }
             port = static_cast<int>(value);
         }
-        else if ((arg == "-s") && (i + 1 < argc))
+        else if (((arg == "-s") || (arg == "--passphrase")) && (i + 1 < argc))
         {
             passphrase = argv[++i];
         }
