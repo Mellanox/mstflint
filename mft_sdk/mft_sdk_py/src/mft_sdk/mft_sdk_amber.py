@@ -107,6 +107,8 @@ LIB.mstGetAmberReport.argtypes = [
 LIB.mstGetAmberReport.restype = c_uint  # MstStatus
 LIB.mstFreeAmberReport.argtypes = [POINTER(MstAmberReport.c_type)]
 LIB.mstFreeAmberReport.restype = None  # void
+LIB.mstGetAmberFieldNamesJson.argtypes = [POINTER(c_uint), c_uint, POINTER(c_char_p)]
+LIB.mstGetAmberFieldNamesJson.restype = c_uint  # MstStatus
 
 
 def _build_amber_context(port: str, sheets: Sequence[int], fields: Sequence[str] = (), *, port_type: TelemetryPortType = TelemetryPortType.NETWORK,
@@ -153,3 +155,19 @@ def mstGetAmberReport(device_handle: MstDevice, port: str = "", sheets: Sequence
         return MstAmberReport.from_c(report).as_dict()
     finally:
         LIB.mstFreeAmberReport(byref(report))
+
+
+def mstGetAmberFieldNamesJson(sheets: Sequence[int] = ()) -> dict:
+    """List the valid amBER field names, grouped by sheet, as a dict; needs no device.
+
+    An empty sheets lists every sheet. A numbered field keeps its range, for example "Raw_BER_lane{N:0-7}".
+    """
+    sheet_ids = (c_uint * len(sheets))(*sheets) if sheets else None
+    json_ptr = c_char_p()
+    status = LIB.mstGetAmberFieldNamesJson(sheet_ids, len(sheets), byref(json_ptr))
+    check_status(MstStatus(status))
+    try:
+        return json.loads(json_ptr.value.decode('utf-8'))
+    finally:
+        if json_ptr.value:
+            LIB.mstFreeJsonString(json_ptr)

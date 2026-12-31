@@ -183,6 +183,22 @@ extern "C"
     /** @brief Release the ports and fields allocated by mstGetAmberReport(). */
     void mstFreeAmberReport(MstAmberReport* report);
 
+    /**
+     * @brief List the valid amBER field names, grouped by sheet, as a JSON string. Equivalent to Mlxlink's
+     * "--amber_list_fields --json" command; the string is the content of that command's "result.output" section,
+     * without its "status" wrapper.
+     *
+     * A numbered field is listed with its range, for example Raw_BER_lane{N:0-7}. The call needs no device, so a
+     * failure is described by mstGetInitErrorString() and not by a per-device last error string. A sheet that does
+     * not exist, or that is listed twice, returns MST_ERROR_INVALID_ARGUMENT and the message names that sheet.
+     *
+     * @param sheet_ids   MstAmberSheet values, or NULL to list every sheet.
+     * @param sheet_count Number of entries in @p sheet_ids.
+     * @param jsonOut     Receives a heap-allocated NUL-terminated JSON string; release with mstFreeJsonString().
+     * @return The status of the operation.
+     */
+    MstStatus mstGetAmberFieldNamesJson(const unsigned int* sheet_ids, unsigned int sheet_count, char** jsonOut);
+
 #ifdef __cplusplus
 }
 #endif

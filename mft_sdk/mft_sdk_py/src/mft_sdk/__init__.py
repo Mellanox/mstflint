@@ -111,6 +111,7 @@ from .mft_sdk_amber import (
     MST_AMBER_VALUE_MAX,
     MST_AMBER_VERSION_MAX,
     AmberSheet,
+    mstGetAmberFieldNamesJson,
     mstGetAmberJson,
     mstGetAmberReport,
 )
@@ -176,6 +177,7 @@ __all__ = [
     "TelemetryPortType",
     "TelemetryView",
 
+    "mstGetAmberFieldNamesJson",
     "mstGetAmberJson",
     "mstGetAmberReport",
 

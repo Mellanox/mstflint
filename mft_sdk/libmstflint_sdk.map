@@ -17,6 +17,7 @@
     global:
         /* mft_sdk_amber.h */
         mstFreeAmberReport;
+        mstGetAmberFieldNamesJson;
         mstGetAmberJson;
         mstGetAmberReport;
         /* mft_sdk_cr_space_access.h */

@@ -184,6 +184,8 @@ void MftSdk::applyAmberSelection(const std::vector<unsigned int>& sheets, const 
         _mstMlxLinkSdkInstance->_userInput._amberPagesStr.push_back(std::to_string(sheet));
     }
     _mstMlxLinkSdkInstance->_userInput._amberFieldsStr = fields;
+    _mstMlxLinkSdkInstance->_userInput._amberUnknownFieldsHint =
+      "Use mstGetAmberFieldNamesJson() to see the valid field names";
 }
 
 void MftSdk::clearAmberSelection()
@@ -399,6 +401,53 @@ extern "C"
             free(report->ports);
             report->ports = nullptr;
             report->port_count = 0;
+        }
+    }
+
+    MstStatus mstGetAmberFieldNamesJson(const unsigned int* sheet_ids, unsigned int sheet_count, char** jsonOut)
+    {
+        const MstStatus entry = MftSdkCall::usable();
+        if (entry != MST_SUCCESS)
+        {
+            return entry;
+        }
+        MftSdk::setInitError(MST_SUCCESS, "");
+        if (!jsonOut)
+        {
+            return mftSdkRecord(MST_ERROR_INVALID_ARGUMENT, "jsonOut is NULL", nullptr);
+        }
+        *jsonOut = nullptr;
+        if (sheet_ids != nullptr && sheet_count > static_cast<unsigned int>(AMBER_SHEET_ALL))
+        {
+            MftSdk::setInitError(MST_ERROR_INVALID_ARGUMENT, "Too many amBER sheets were requested");
+            return MST_ERROR_INVALID_ARGUMENT;
+        }
+
+        try
+        {
+            std::vector<std::string> sheets;
+            for (unsigned int i = 0; sheet_ids != nullptr && i < sheet_count; ++i)
+            {
+                sheets.push_back(std::to_string(sheet_ids[i]));
+            }
+
+            Json::Value unusedRoot;
+            MlxlinkAmBerCollector collector(unusedRoot);
+            *jsonOut = strdup(collector.getFieldNamesJson(sheets).toStyledString().c_str());
+            if (!*jsonOut)
+            {
+                return mftSdkRecord(MST_ERROR_FAILED_TO_ALLOCATE_MEMORY, "Failed to allocate the JSON string", nullptr);
+            }
+            return MST_SUCCESS;
+        }
+        catch (const MlxRegException& e)
+        {
+            MftSdk::setInitError(MST_ERROR_INVALID_ARGUMENT, e.what());
+            return MST_ERROR_INVALID_ARGUMENT;
+        }
+        catch (...)
+        {
+            return mftSdkCaught(MST_ERROR_FAILED_TO_COLLECT_AMBER);
         }
     }
 
