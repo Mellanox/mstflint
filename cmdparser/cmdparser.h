@@ -151,6 +151,7 @@ private:
     std::string last_error;
     std::string last_unknown_options;
     bool reject_empty_args;
+    bool lone_letter_is_short;
 
     // methods
     void SetLastError(const char* fmt, ...);
@@ -158,7 +159,11 @@ private:
 public:
     // methods
     CommandLineParser(std::string parser_name) :
-        name(parser_name), last_error(""), last_unknown_options(""), reject_empty_args(false)
+        name(parser_name),
+        last_error(""),
+        last_unknown_options(""),
+        reject_empty_args(false),
+        lone_letter_is_short(false)
     {
     }
     ~CommandLineParser() {}
@@ -167,6 +172,7 @@ public:
     inline const char* GetUnknownOptions() { return this->last_unknown_options.c_str(); }
     inline void setParserName(std::string parser_name) { name = parser_name; }
     inline void SetRejectEmptyArgs(bool enable) { reject_empty_args = enable; }
+    inline void SetLoneLetterIsShort(bool enable) { lone_letter_is_short = enable; }
     int AddRequester(CommandLineRequester* p_req); // if multiple option than fail
 
     ParseStatus ParseOptions(int argc,

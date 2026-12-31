@@ -152,6 +152,8 @@ static char* nextchar;
 
 int tools_opterr = 1;
 
+int tools_getopt_lone_letter_is_short = 0;
+
 /* Set to an option character which was unrecognized.
    This must be initialized on some systems to avoid linking in the
    system's own getopt implementation.  */
@@ -647,7 +649,8 @@ int _getopt_internal(int argc,
        This distinction seems to be the most useful approach.  */
 
     if (longopts != NULL && (argv[tools_optind][1] == '-' ||
-                             (long_only && (argv[tools_optind][2] || !my_index(optstring, argv[tools_optind][1])))))
+                             (long_only && (argv[tools_optind][2] || (!tools_getopt_lone_letter_is_short &&
+                                                                      !my_index(optstring, argv[tools_optind][1]))))))
     {
         char* nameend;
         const struct option* p;

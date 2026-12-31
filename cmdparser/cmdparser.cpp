@@ -582,12 +582,15 @@ ParseStatus CommandLineParser::ParseOptions(int argc,
     if (ignore_unknown_options == true)
     {
         tools_opterr = 0;
+        // a leading ':' makes getopt report a known option with no value as ':' and not as the '?' of an unknown one
+        options_str.insert(0, ":");
     }
     else
     {
         tools_opterr = 1;
     }
     tools_optind = 0;
+    tools_getopt_lone_letter_is_short = lone_letter_is_short ? 1 : 0;
 
     ParseStatus curr_result;
     while ((option_type =
@@ -600,6 +603,11 @@ ParseStatus CommandLineParser::ParseOptions(int argc,
         {
             long_opt_name = options_arr[option_index].name;
             goto do_handle_option;
+        }
+        else if (option_type == ':')
+        {
+            this->SetLastError("The %s flag requires an argument.", internal_argv[tools_optind - 1]);
+            goto parse_exit;
         }
         else if (option_type == '?')
         {
@@ -681,12 +689,14 @@ ParseStatus CommandLineParser::ParseOptions(int argc,
 
     rc = PARSE_OK;
 parse_exit:
+    tools_getopt_lone_letter_is_short = 0;
     for (int i = 0; i < argc; ++i)
         delete[] internal_argv[i];
     delete[] internal_argv;
     delete[] options_arr;
     return rc;
 argv_err_exit:
+    tools_getopt_lone_letter_is_short = 0;
     for (int i = 0; i < argc; ++i)
         delete[] internal_argv[i];
     delete[] internal_argv;
