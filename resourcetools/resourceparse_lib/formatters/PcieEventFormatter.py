@@ -96,6 +96,7 @@ class PcieEventFormatter(SegmentFormatter):
         __slots__ = ("time", "event_class", "bdf", "dpn", "event", "details", "details_format")
 
         EVENT_HEADER_SEPARATOR = "  "
+        EVENT_DETAILS_SEPARATOR = " -- "
         TIME_BRACKET_FORMAT = "[{0}]"
         EVENT_CLASS_BRACKET_FORMAT = "[{0}]"
         EVENT_NAME_FORMAT = "**{0}**"
@@ -518,23 +519,21 @@ class PcieEventFormatter(SegmentFormatter):
 
     @classmethod
     def _build_event_block(cls, event_fields):
-        """This method present one event as the line that identifies it and the
-        detail lines indented under it.
-
-        A part the event has nothing to state contributes nothing: an arm that
-        declares no class opens the block with the time alone, and an arm with
-        neither BDF nor DPN fields has no location line.
-        """
-        header_parts = [cls.EventFields.TIME_BRACKET_FORMAT.format(event_fields.time)]
+        event_parts = [cls.EventFields.TIME_BRACKET_FORMAT.format(event_fields.time)]
         if event_fields.event_class != cs.LABEL_NOT_AVAILABLE:
-            header_parts.append(cls.EventFields.EVENT_CLASS_BRACKET_FORMAT.format(event_fields.event_class.upper()))
-        header_parts.append(cls.EventFields.EVENT_NAME_FORMAT.format(event_fields.event))
+            event_parts.append(cls.EventFields.EVENT_CLASS_BRACKET_FORMAT.format(event_fields.event_class.upper()))
+        event_parts.append(cls.EventFields.EVENT_NAME_FORMAT.format(event_fields.event))
 
-        lines = [cls.EventFields.EVENT_HEADER_SEPARATOR.join(header_parts)]
         location = cls._format_location(event_fields)
         if location:
-            lines.append(cls.DEFAULT_INDENT + location)
-        lines.extend(cls.DEFAULT_INDENT + detail for detail in cls._format_details(event_fields))
+            event_parts.append(location)
+        first_line = cls.EventFields.EVENT_HEADER_SEPARATOR.join(event_parts)
+        details = cls._format_details(event_fields)
+        if details:
+            first_line += cls.EventFields.EVENT_DETAILS_SEPARATOR + details[0]
+
+        lines = [first_line]
+        lines.extend(cls.DEFAULT_INDENT + detail for detail in details[1:])
         return lines
 
     @classmethod

@@ -12,12 +12,12 @@
 
     <node name="pcie_event_payload_union" size="0x30.0" attr_is_union="1">
         <field name="fw_information" offset="0x0.0" size="0xc.0" selected_by="FW_INFORMATION" subnode="fw_information_payload" event_class="non-critical" format="fw major {fw_major} | minor {fw_minor} | sub minor {fw_sub_minor} | hash {fw_hash_1}" />
-        <field name="link_status_change" offset="0x0.0" size="0x8.0" selected_by="LINK_STATUS_CHANGE" subnode="link_status_change_payload" event_class="critical" format="link {link_status} {link_width} {link_speed} | dl {dlactive} | flit {flit_status}\nperst {is_perst} | directed {is_directed}" />
+        <field name="link_status_change" offset="0x0.0" size="0x8.0" selected_by="LINK_STATUS_CHANGE" subnode="link_status_change_payload" event_class="critical" format="link {link_status} {link_width} {link_speed} | dl {dlactive} | flit {flit_status} | perst {is_perst} | directed {is_directed}" />
         <field name="hot_plug" offset="0x0.0" size="0x8.0" selected_by="HOT_PLUG" subnode="hot_plug_payload" event_class="non-critical" format="slot {physical_slot_number} | event {slot_events} | value {event_value}" />
-        <field name="aer_uncorrectable" offset="0x0.0" size="0x30.0" selected_by="AER_UNCORRECTABLE" subnode="aer_uncorrectable_payload" event_class="critical" format="status {error_status} | mask {mask} | severity {severity} | first error pointer {first_error_pointer}\nheader log {header_log[0]} {header_log[1]} {header_log[2]} {header_log[3]}\nprefix {prefix[0]} {prefix[1]} {prefix[2]} {prefix[3]}" />
+        <field name="aer_uncorrectable" offset="0x0.0" size="0x30.0" selected_by="AER_UNCORRECTABLE" subnode="aer_uncorrectable_payload" event_class="critical" format="status {error_status} | mask {mask} | severity {severity} | first error pointer {first_error_pointer} | header log {header_log[0]} {header_log[1]} {header_log[2]} {header_log[3]} | prefix {prefix[0]} {prefix[1]} {prefix[2]} {prefix[3]}" />
         <field name="aer_correctable" offset="0x0.0" size="0xc.0" selected_by="AER_CORRECTABLE" subnode="aer_correctable_payload" event_class="non-critical" format="status {error_status} | mask {mask}" />
-        <field name="pcie_configuration" offset="0x0.0" size="0x8.0" selected_by="PCIE_CONFIGURATION" subnode="pcie_configuration_payload" event_class="non-critical" format="mse {mse} | bme {bme} | tag {tag_type}\nmax payload tx {max_tx_payload_size} rx {max_rx_payload_size} | max read request {max_read_request}" />
-        <field name="dpc" offset="0x0.0" size="0x4.0" selected_by="DPC" subnode="dpc_payload" event_class="critical" format="dpc {dpc_triggered} | trigger {trigger_reason} | extended {extended_reason}\ninterrupt {interrupt_triggered} | err_cor {error_correctable_triggered}" />
+        <field name="pcie_configuration" offset="0x0.0" size="0x8.0" selected_by="PCIE_CONFIGURATION" subnode="pcie_configuration_payload" event_class="non-critical" format="mse {mse} | bme {bme} | tag {tag_type} | max payload tx {max_tx_payload_size} rx {max_rx_payload_size} | max read request {max_read_request}" />
+        <field name="dpc" offset="0x0.0" size="0x4.0" selected_by="DPC" subnode="dpc_payload" event_class="critical" format="dpc {dpc_triggered} | trigger {trigger_reason} | extended {extended_reason} | interrupt {interrupt_triggered} | err_cor {error_correctable_triggered}" />
         <field name="l23" offset="0x0.0" size="0x4.0" selected_by="L23" subnode="l23_payload" format="" />
     </node>
 
@@ -36,10 +36,10 @@
         <field name="is_perst" offset="0x4.20" size="0x0.1" enum="none=0x0,asserted=0x1" />
         <field name="dlactive" offset="0x4.19" size="0x0.1" enum="inactive=0x0,active=0x1" />
         <field name="is_directed" offset="0x4.18" size="0x0.1" enum="no=0x0,yes=0x1" />
-        <field name="flit_status" offset="0x4.17" size="0x0.1" enum="disabled=0x0,enabled=0x1" />
+        <field name="flit_status" offset="0x4.17" size="0x0.1" enum="DISABLED=0x0,ENABLED=0x1" />
         <field name="link_status" offset="0x4.16" size="0x0.1" enum="DOWN=0x0,UP=0x1" />
         <field name="link_width" offset="0x4.12" size="0x0.4" enum="_N/A_=0x0,x1=0x1,x2=0x2,x4=0x3,x8=0x4,x16=0x5,x32=0x6" />
-        <field name="link_speed" offset="0x4.8" size="0x0.4" enum="_N/A_=0x0,Gen1=0x1,Gen2=0x2,Gen3=0x3,Gen4=0x4,Gen5=0x5,Gen6=0x6" />
+        <field name="link_speed" offset="0x4.8" size="0x0.4" enum="_N/A_=0x0,2.5GTps=0x1,5GTps=0x2,8GTps=0x3,16GTps=0x4,32GTps=0x5,64GTps=0x6" />
         <field name="function" offset="0x4.5" size="0x0.3" />
         <field name="device" offset="0x4.0" size="0x0.5" />
     </node>
@@ -77,8 +77,8 @@
     </node>
 
     <node name="pcie_configuration_payload" size="0x8.0" descr="Event ID 0x6, Length = 1DW">
-        <field name="mse" descr="Memory Space Enable" offset="0x0.25" size="0x0.1" enum="DISABLE=0x0,ENABLE=0x1" />
-        <field name="bme" descr="Bus Master Enable" offset="0x0.24" size="0x0.1" enum="DISABLE=0x0,ENABLE=0x1" />
+        <field name="mse" descr="Memory Space Enable" offset="0x0.25" size="0x0.1" enum="DISABLED=0x0,ENABLED=0x1" />
+        <field name="bme" descr="Bus Master Enable" offset="0x0.24" size="0x0.1" enum="DISABLED=0x0,ENABLED=0x1" />
         <field name="node" offset="0x0.20" size="0x0.4" />
         <field name="pcie_index" offset="0x0.16" size="0x0.4" />
         <field name="depth" offset="0x0.12" size="0x0.4" />
