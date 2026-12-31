@@ -420,6 +420,33 @@ bool Fs5Operations::FwQuery(fw_info_t* fwInfo, bool, bool isStripedImage, bool q
         return errmsg("%s", err());
     }
 
+    bool image_encrypted = false;
+    if (!isEncrypted(image_encrypted))
+    {
+        return false;
+    }
+
+    if (!image_encrypted)
+    {
+        if (!verifyToolsArea(nullptr))
+        {
+            return false;
+        }
+        struct QueryOptions queryOptions;
+        queryOptions.readRom = true;
+        queryOptions.quickQuery = true;
+
+        u_int32_t log2_chunk_size = _ioAccess->get_log2_chunk_size();
+        bool is_image_in_odd_chunks = _ioAccess->get_is_image_in_odd_chunks();
+        _ioAccess->set_address_convertor(_fwImgInfo.cntxLog2ChunkSize, _fwImgInfo.imgStart != 0);
+        if (!verifyTocEntries(_itoc_ptr, false, false, queryOptions, nullptr, verbose))
+        {
+            return false;
+        }
+        memcpy(&(fwInfo->fw_info.roms_info), &(_fwImgInfo.ext_info.roms_info), sizeof(roms_info_t));
+        _ioAccess->set_address_convertor(log2_chunk_size, is_image_in_odd_chunks);
+    }
+
     return NCoreQuery(fwInfo);
 }
 
@@ -585,6 +612,12 @@ bool Fs5Operations::CheckAndDealWithChunkSizes(u_int32_t cntxLog2ChunkSize, u_in
     {
         return errmsg("Device and Image partition size differ(0x%x/0x%x), use non failsafe (-nofs) burn flow.", cntxLog2ChunkSize, imageCntxLog2ChunkSize);
     }
+    return true;
+}
+
+bool Fs5Operations::GetImgSigInfo(u_int32_t*)
+{
+    _signatureExists = 0;
     return true;
 }
 

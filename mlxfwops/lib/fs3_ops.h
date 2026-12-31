@@ -249,7 +249,7 @@ protected:
     bool IsFs3SectionReadable(u_int8_t type, QueryOptions queryOptions);
     virtual bool GetImageInfo(u_int8_t* buff);
     bool GetRomInfo(u_int8_t* buff, u_int32_t size);
-    bool GetImgSigInfo(u_int32_t keypair_uuid[4]);
+    virtual bool GetImgSigInfo(u_int32_t keypair_uuid[4]);
     bool GetImgSigInfo256(u_int8_t* buff);
     bool GetImgSigInfo512(u_int8_t* buff);
     bool invalidateOldFWImages(const u_int32_t magic_pattern[], Flash* f, u_int32_t new_image_start);
