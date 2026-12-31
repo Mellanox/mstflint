@@ -755,6 +755,7 @@ public:
     void prepareSpc6EyeInfo(u_int32_t numOfLanesToUse);
     void getPddrOperInfo();
     void queryPddrModuleInfoPage(const string = "");
+    virtual void loadPemiPage(uint8_t pageSelect);
     uint32_t queryPemi(uint32_t pageSelect, bool getCap = false);
     void getPrecodingStatus();
     void setPrecoding();
@@ -815,8 +816,10 @@ public:
     void initEyeOpener();
     void initErrInj();
     void initPortInfo();
+    void setAmBerCollectorPortFields();
     void setAmBerCollectorFields();
     virtual void initAmBerCollector();
+    void refreshAmBerCollector();
     void runAmberCollection(AmberOutput output);
     void runHft();
     void setHftCollectorFields();

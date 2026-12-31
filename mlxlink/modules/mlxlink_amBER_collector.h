@@ -95,6 +95,11 @@ public:
     virtual vector<AmberField> getTestModeModuleInfo();
     virtual vector<AmberField> getPhyDebugInfo();
     virtual vector<AmberField> getExtModuleStatus();
+    virtual vector<AmberField> getSnrStatus();
+    void clearRegisterCache();
+    vector<u_int32_t> getPemiPageBuffer(uint8_t pageSelect,
+                                        bool withModuleIndType = false,
+                                        MODULE_IND_TYPE moduleIndType = MODULE_IND_TYPE_DEFAULT_CPO);
     virtual vector<AmberField> getRecoveryCounters();
     virtual vector<AmberField> getSerdesGen8NVLink();
 
@@ -226,6 +231,7 @@ private:
     bool createPemiCacheKey(u_int32_t& keyOut,
                             uint8_t pemiPage,
                             MODULE_IND_TYPE moduleIndType = MODULE_IND_TYPE_DEFAULT_CPO);
+    u_int32_t readPemiGroupCap();
     bool isCached(u_int32_t cacheKey);
     void cacheRegister(u_int32_t cacheKey);
     void loadCachedRegister(u_int32_t cacheKey);
@@ -307,6 +313,8 @@ protected:
     u_int32_t _protoActive;
     u_int32_t _moduleIndex;
     u_int32_t _slotIndex;
+    u_int32_t _subModuleIndex;
+    bool _pemiCacheKeyValid;
     u_int32_t _maxLanes;
 
     // ---------- SLTR functions ----------

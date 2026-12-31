@@ -2770,9 +2770,11 @@ enum AMBER_CACHE_REG_ID
 enum PEMI_CACHE_KEY_POS
 {
     PEMI_CACHE_KEY_POS_PAGE = 0,             // 8 bits
-    PEMI_CACHE_KEY_POS_REG_ID = 8,           // 8 bits
-    PEMI_CACHE_KEY_POS_MODULE_IND_TYPE = 16, // 2 bits
-    PEMI_CACHE_KEY_POS_MODULE = 18           // 8 bits
+    PEMI_CACHE_KEY_POS_REG_ID = 8,           // 4 bits
+    PEMI_CACHE_KEY_POS_MODULE_IND_TYPE = 12, // 2 bits
+    PEMI_CACHE_KEY_POS_MODULE = 14,          // 8 bits
+    PEMI_CACHE_KEY_POS_SLOT = 22,            // 4 bits
+    PEMI_CACHE_KEY_POS_SUB_MODULE = 26       // 4 bits
 };
 
 enum LINK_HEALTH

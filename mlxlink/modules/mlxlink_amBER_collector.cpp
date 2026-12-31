@@ -71,6 +71,8 @@ MlxlinkAmBerCollector::MlxlinkAmBerCollector(Json::Value& jsonRoot) : _jsonRoot(
     _devID = 0;
     _moduleIndex = 0;
     _slotIndex = 0;
+    _subModuleIndex = 0;
+    _pemiCacheKeyValid = false;
     _pllGroup = 0;
 
     _isPortIB = false;
@@ -166,15 +168,17 @@ void MlxlinkAmBerCollector::sendRegister(const string& regName, maccess_reg_meth
 
 bool MlxlinkAmBerCollector::createPemiCacheKey(u_int32_t& keyOut, uint8_t pemiPage, MODULE_IND_TYPE moduleIndType)
 {
-    if (!(_isCpo && dm_is_qt3(static_cast<dm_dev_id_t>(_devID))))
-    {
-        return false;
-    }
     keyOut = ((uint32_t)moduleIndType << PEMI_CACHE_KEY_POS_MODULE_IND_TYPE) |
-             (_moduleIndex << PEMI_CACHE_KEY_POS_MODULE) |
+             (_moduleIndex << PEMI_CACHE_KEY_POS_MODULE) | (_slotIndex << PEMI_CACHE_KEY_POS_SLOT) |
+             (_subModuleIndex << PEMI_CACHE_KEY_POS_SUB_MODULE) |
              ((uint32_t)AMBER_CACHE_REG_ID_PEMI << PEMI_CACHE_KEY_POS_REG_ID) |
              ((uint32_t)pemiPage << PEMI_CACHE_KEY_POS_PAGE);
-    return true;
+    return _pemiCacheKeyValid;
+}
+
+void MlxlinkAmBerCollector::clearRegisterCache()
+{
+    _registerCache.clear();
 }
 
 bool MlxlinkAmBerCollector::isCached(u_int32_t cacheKey)
@@ -213,6 +217,7 @@ void MlxlinkAmBerCollector::sendLocalPrmRegVaList(const string& regName,
             {
                 if (isCached(cacheKey))
                 {
+                    resetParser(regName);
                     loadCachedRegister(cacheKey);
                 }
                 else
@@ -602,6 +607,7 @@ string MlxlinkAmBerCollector::exportToJSON() const
 void MlxlinkAmBerCollector::init()
 {
     _lastCollectError.clear();
+    _pemiCacheKeyValid = false;
 
     try
     {
@@ -719,6 +725,16 @@ void MlxlinkAmBerCollector::init()
 
             _moduleIndex = getFieldValue("module_0");
             _slotIndex = getFieldValue("slot_index_0");
+            try
+            {
+                _subModuleIndex = getFieldValue("sub_module_0");
+            }
+            catch (MlxRegException&)
+            {
+                // Only the switch PMLP layout has the sub-module
+                _subModuleIndex = 0;
+            }
+            _pemiCacheKeyValid = AmberField::_dataValid;
 
             resetLocalParser(ACCESS_REG_PMPT);
             updateField("module", _moduleIndex);
@@ -3808,6 +3824,66 @@ void MlxlinkAmBerCollector::pushOpticalChannelTemperatureFields(vector<AmberFiel
     fields.push_back(AmberField("optical_channel7_temperature", getLocalFieldStr("optical_channel7_temperature")));
 }
 
+u_int32_t MlxlinkAmBerCollector::readPemiGroupCap()
+{
+    AmberField::_dataValid = true;
+    // A refused page fails the access and leaves the buffer zeroed, taking group_cap_mask
+    // with it. A properties page is readable whatever group_cap_mask says, while a samples
+    // page, the SNR one included, is readable only once its capability bit is on.
+    u_int32_t cacheKey = 0;
+    bool useCache = createPemiCacheKey(cacheKey, PEMI_GROUP_SEL_MODULE_STATUS_PROP);
+    sendLocalPrmRegCached(ACCESS_REG_PEMI, REG_GET, useCache, cacheKey, "local_port=%d,page_select=%d", _localPort,
+                          PEMI_GROUP_SEL_MODULE_STATUS_PROP);
+
+    return getLocalFieldValue("group_cap_mask");
+}
+
+vector<u_int32_t>
+  MlxlinkAmBerCollector::getPemiPageBuffer(uint8_t pageSelect, bool withModuleIndType, MODULE_IND_TYPE moduleIndType)
+{
+    AmberField::_dataValid = true;
+    u_int32_t cacheKey = 0;
+    bool useCache = createPemiCacheKey(cacheKey, pageSelect, moduleIndType);
+    if (withModuleIndType)
+    {
+        sendLocalPrmRegCached(ACCESS_REG_PEMI, REG_GET, useCache, cacheKey,
+                              "local_port=%d,page_select=%d,module_ind_type=%d", _localPort, pageSelect, moduleIndType);
+    }
+    else
+    {
+        sendLocalPrmRegCached(ACCESS_REG_PEMI, REG_GET, useCache, cacheKey, "local_port=%d,page_select=%d", _localPort,
+                              pageSelect);
+    }
+
+    if (!AmberField::_dataValid)
+    {
+        AmberField::_dataValid = true;
+        throw MlxRegException("Failed to read PEMI page %d", pageSelect);
+    }
+    return RegAccessParser::_buffer;
+}
+
+vector<AmberField> MlxlinkAmBerCollector::getSnrStatus()
+{
+    vector<AmberField> fields;
+
+    try
+    {
+        if (!_isPortPCIE)
+        {
+            u_int32_t groupCapMask = readPemiGroupCap();
+
+            getPemiSnr(fields, groupCapMask & PEMI_GROUP_CAP_SNR);
+        }
+    }
+    catch (const std::exception& exc)
+    {
+        throw MlxRegException("Failed to get SNR information: %s", exc.what());
+    }
+
+    return fields;
+}
+
 vector<AmberField> MlxlinkAmBerCollector::getExtModuleStatus()
 {
     vector<AmberField> fields;
@@ -3816,14 +3892,9 @@ vector<AmberField> MlxlinkAmBerCollector::getExtModuleStatus()
     {
         if (!_isPortPCIE)
         {
-            u_int32_t cacheKey = 0;
-            bool useCache = createPemiCacheKey(cacheKey, PEMI_GROUP_SEL_SNR_SAMPLES);
-            sendLocalPrmRegCached(ACCESS_REG_PEMI, REG_GET, useCache, cacheKey, "local_port=%d,page_select=%d",
-                                  _localPort, PEMI_GROUP_SEL_SNR_SAMPLES);
+            u_int32_t groupCapMask = readPemiGroupCap();
 
-            u_int32_t groupCapMask = getLocalFieldValue("group_cap_mask");
-
-            getPemiSnr(fields, true); // Change to groupCapMask & PEMI_GROUP_CAP_SNR when become supported
+            getPemiSnr(fields, groupCapMask & PEMI_GROUP_CAP_SNR);
             getPemiModuleStatus(fields, groupCapMask & PEMI_GROUP_CAP_MODULE_STATUS);
             getPemiLaserMonitors(fields, groupCapMask & PEMI_GROUP_CAP_LASER_MONITORS);
             getPemiPreFecBer(fields, groupCapMask & PEMI_GROUP_CAP_PRE_FEC_BER);
