@@ -2979,7 +2979,8 @@ def reset_flow_host(device, args, command):
 
         if is_bluefield and reset_level != CmdRegMfrl.WARM_REBOOT:
             print("Please be aware that resetting the Bluefield may take several minutes. Exiting the process in the middle of the waiting period will not halt the reset.")
-            if reset_type not in [CmdRegMfrl.PHY_LESS, CmdRegMfrl.NIC_ONLY]:
+            # Live patch keeps the ARM side up.
+            if reset_level != CmdRegMfrl.LIVE_PATCH and reset_type not in [CmdRegMfrl.PHY_LESS, CmdRegMfrl.NIC_ONLY]:
                 if reset_type is CmdRegMfrl.ARM_ONLY:
                     print("The ARM side will be restarted, and it will be unavailable for a while.")
                 else:
