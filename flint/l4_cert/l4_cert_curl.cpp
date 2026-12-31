@@ -38,6 +38,20 @@
 
 #include "nvtoolslogger/NvToolsLogger.h"
 
+#include <fstream>
+
+#include "common/compatibility.h"
+
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
+
 #ifndef USE_CURL
 // A build without libcurl has no curl.h, and curlErrorText still needs the names: these are the stable numbers of
 // CURLcode.
@@ -102,11 +116,80 @@ std::string curlErrorText(int code)
             return "The connection to the certificate service failed (libcurl error " + std::to_string(code) + ").";
     }
 }
+
+bool isTrustError(int code)
+{
+    // 51 is CURLE_PEER_FAILED_VERIFICATION in libcurl before 7.62.
+    return code == 51 || code == CURLE_PEER_FAILED_VERIFICATION || code == CURLE_SSL_ISSUER_ERROR;
+}
+
+std::string firstReadableFile(const std::vector<std::string>& files)
+{
+    for (size_t i = 0; i < files.size(); i++)
+    {
+        if (!files[i].empty() && std::ifstream(files[i].c_str()).good())
+        {
+            return files[i];
+        }
+    }
+    return "";
+}
+
+std::vector<std::string> systemCaCandidates()
+{
+    std::vector<std::string> files;
+#ifndef _WIN32 // Windows has no CA file; libcurl reads its certificate store (CURLSSLOPT_NATIVE_CA).
+    files.push_back("/etc/pki/tls/certs/ca-bundle.crt");
+    files.push_back("/etc/ssl/certs/ca-certificates.crt");
+    files.push_back("/etc/ssl/ca-bundle.pem");
+    // FreeBSD
+    files.push_back("/etc/ssl/cert.pem");
+#endif
+    return files;
+}
+
+std::string systemCaFile()
+{
+    return firstReadableFile(systemCaCandidates());
+}
+
+std::string shippedCaPath()
+{
+#ifdef _WIN32
+    // The folder of the running exe, where the installer puts ca-bundle.crt.
+    char exe[MAX_PATH];
+    const DWORD length = GetModuleFileNameA(NULL, exe, MAX_PATH);
+    const std::string exePath(exe, length < MAX_PATH ? length : 0);
+    const size_t slash = exePath.find_last_of("\\/");
+    return slash == std::string::npos ? "" : exePath.substr(0, slash + 1) + "ca-bundle.crt";
+#elif defined(MSTFLINT)
+    return std::string(ROOT_PATH) + "etc/mstflint/ca-bundle.crt"; // the path mlxfwupdate uses (cmd_line_params.cpp)
+#else
+    return std::string(ROOT_PATH) + "etc/mft/ca-bundle.crt"; // the path mlxfwupdate uses (cmd_line_params.cpp)
+#endif
+}
+
+std::string shippedCaFile()
+{
+    return firstReadableFile(std::vector<std::string>(1, shippedCaPath()));
+}
+
+std::string caSourceName(bool hasOverride, bool hasSystemFile, bool nativeStore)
+{
+    if (hasOverride)
+    {
+        return "override";
+    }
+    if (hasSystemFile)
+    {
+        return "system file";
+    }
+    return nativeStore ? "Windows store" : "libcurl default";
+}
 } // namespace l4_cert
 
 #ifdef USE_CURL
 #include <cstdlib>
-#include <fstream>
 
 namespace l4_cert
 {
@@ -128,28 +211,6 @@ CurlHttpClient::~CurlHttpClient()
     }
 }
 
-// The certificates that the server is checked against. The check is never turned off. CN_CA_BUNDLE gives a file;
-// without it, the first of the usual system files that exists is used, because the libcurl of the build does not
-// know where the system keeps them.
-static std::string caBundle()
-{
-    const char* given = getenv("CN_CA_BUNDLE");
-    if (given != NULL && given[0] != '\0')
-    {
-        return given;
-    }
-    static const char* const FILES[] = {"/etc/pki/tls/certs/ca-bundle.crt", "/etc/ssl/certs/ca-certificates.crt",
-                                        "/etc/ssl/ca-bundle.pem"};
-    for (size_t i = 0; i < sizeof(FILES) / sizeof(FILES[0]); i++)
-    {
-        if (std::ifstream(FILES[i]).good())
-        {
-            return FILES[i];
-        }
-    }
-    return "";
-}
-
 static size_t collectBody(char* data, size_t size, size_t count, void* userData)
 {
     std::vector<uint8_t>* body = static_cast<std::vector<uint8_t>*>(userData);
@@ -168,16 +229,49 @@ static bool perform(CURL* curl, struct curl_slist* headerList, HttpResponse& res
     curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 0L);
     // libcurl sends no User-Agent by itself, and some gateways refuse a request without one.
     curl_easy_setopt(curl, CURLOPT_USERAGENT, "flint-l4-cert");
-    const std::string bundle = caBundle();
-    if (!bundle.empty())
+    // The check of the server is never turned off. The CA sources, in order: CN_CA_BUNDLE (used alone), the trust of
+    // the system, and the ca-bundle.crt that is installed with the tool, which is tried once, and only when the trust
+    // of the system fails.
+    const char* given = getenv("CN_CA_BUNDLE");
+    const bool hasOverride = given != NULL && given[0] != '\0';
+    std::string systemFile;
+    if (hasOverride)
     {
-        curl_easy_setopt(curl, CURLOPT_CAINFO, bundle.c_str());
+        curl_easy_setopt(curl, CURLOPT_CAINFO, given);
     }
+    else
+    {
+        systemFile = systemCaFile();
+        if (!systemFile.empty())
+        {
+            curl_easy_setopt(curl, CURLOPT_CAINFO, systemFile.c_str());
+        }
+#ifdef _WIN32
+        curl_easy_setopt(curl, CURLOPT_SSL_OPTIONS, (long)CURLSSLOPT_NATIVE_CA);
+#endif
+    }
+#ifdef _WIN32
+    const bool nativeStore = true;
+#else
+    const bool nativeStore = false;
+#endif
+    MLXFWOPS_LOG_DEBUG("CA source: %s", caSourceName(hasOverride, !systemFile.empty(), nativeStore).c_str());
     if (headerList != NULL)
     {
         curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headerList);
     }
     CURLcode code = curl_easy_perform(curl);
+    if (!hasOverride && isTrustError((int)code))
+    {
+        const std::string shipped = shippedCaFile();
+        if (!shipped.empty())
+        {
+            MLXFWOPS_LOG_DEBUG("CA source: shipped (libcurl error %d with the trust of the system)", (int)code);
+            response = HttpResponse();
+            curl_easy_setopt(curl, CURLOPT_CAINFO, shipped.c_str());
+            code = curl_easy_perform(curl);
+        }
+    }
     bool ok = (code == CURLE_OK);
     if (ok)
     {

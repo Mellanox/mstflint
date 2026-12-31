@@ -39,6 +39,30 @@ namespace l4_cert
 // Our own text for a libcurl error code (a CURLcode). The text of libcurl names the host, so it is never shown.
 std::string curlErrorText(int code);
 
+// True for the libcurl codes of a server certificate that the CA file in use does not vouch for.
+bool isTrustError(int code);
+
+// The first of the files that can be opened, or an empty string when none can.
+std::string firstReadableFile(const std::vector<std::string>& files);
+
+// The CA files of the system, in the order they are tried; empty on Windows.
+std::vector<std::string> systemCaCandidates();
+
+// The first of systemCaCandidates() that can be opened, or an empty string when none can (Windows has a certificate
+// store instead, and libcurl reads it with CURLSSLOPT_NATIVE_CA).
+std::string systemCaFile();
+
+// Where the tool installs ca-bundle.crt: the folder of the running exe on Windows, ROOT_PATH + "etc/mstflint/" in
+// mstflint.
+std::string shippedCaPath();
+
+// shippedCaPath(), or an empty string when the file is not there. It is the last CA source, used only when the trust
+// of the system fails.
+std::string shippedCaFile();
+
+// The name the DEBUG log gives to the CA source of a request. The shipped file, used on the retry, is named there.
+std::string caSourceName(bool hasOverride, bool hasSystemFile, bool nativeStore);
+
 // The libcurl implementation of HttpClient. curl_global_init() runs for the first client, and curl_global_cleanup()
 // when the last one is gone.
 class CurlHttpClient : public HttpClient
