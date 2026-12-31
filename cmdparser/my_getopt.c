@@ -513,7 +513,7 @@ int _getopt_internal(int argc,
                      const struct option* longopts,
                      int* longind,
                      int long_only,
-                     int longOptSize)
+                     int longoptsSize)
 {
     tools_optarg = NULL;
 
@@ -665,8 +665,8 @@ int _getopt_internal(int argc,
 
         /* Test all long options for either exact match
            or abbreviated matches.  */
-           for (p = longopts, option_index = 0;
-            (longOptSize != LONG_OPTS_SIZE_DEFAULT && option_index < longOptSize) && p->name; p++, option_index++)
+        for (p = longopts, option_index = 0;
+             (longoptsSize != LONG_OPTS_SIZE_DEFAULT && option_index < longoptsSize) && p->name; p++, option_index++)
             if (!strncmp(p->name, nextchar, nameend - nextchar))
             {
                 if ((unsigned int)(nameend - nextchar) == (unsigned int)strlen(p->name))
@@ -1033,9 +1033,9 @@ int tools_getopt_long_only(int argc,
                            const char* optstring,
                            const struct option* longopts,
                            int* longindex,
-                           int longOptSize)
+                           int longoptsSize)
 {
-    return _getopt_internal(argc, argv, optstring, longopts, longindex, 1, longOptSize);
+    return _getopt_internal(argc, argv, optstring, longopts, longindex, 1, longoptsSize);
 }
 
 #ifdef TEST

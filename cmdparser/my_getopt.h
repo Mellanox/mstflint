@@ -111,7 +111,7 @@ extern "C"
                                const char* shortopts,
                                const struct option* longopts,
                                int* longind,
-                               int longOptSize);
+                               int longoptsSize);
 
 #ifdef __cplusplus
 }
