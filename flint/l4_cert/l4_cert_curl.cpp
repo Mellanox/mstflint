@@ -32,37 +32,70 @@
 
 #include "flint/l4_cert/l4_cert_curl.h"
 
+#ifdef USE_CURL
+#include <curl/curl.h>
+#endif
+
+#include "nvtoolslogger/NvToolsLogger.h"
+
+#ifndef USE_CURL
+// A build without libcurl has no curl.h, and curlErrorText still needs the names: these are the stable numbers of
+// CURLcode.
+enum
+{
+    CURLE_COULDNT_RESOLVE_PROXY = 5,
+    CURLE_COULDNT_RESOLVE_HOST = 6,
+    CURLE_COULDNT_CONNECT = 7,
+    CURLE_OPERATION_TIMEDOUT = 28,
+    CURLE_SSL_CONNECT_ERROR = 35,
+    CURLE_SSL_ENGINE_NOTFOUND = 53,
+    CURLE_SSL_ENGINE_SETFAILED = 54,
+    CURLE_SSL_CERTPROBLEM = 58,
+    CURLE_SSL_CIPHER = 59,
+    CURLE_PEER_FAILED_VERIFICATION = 60,
+    CURLE_USE_SSL_FAILED = 64,
+    CURLE_SSL_ENGINE_INITFAILED = 66,
+    CURLE_SSL_CACERT_BADFILE = 77,
+    CURLE_SSL_SHUTDOWN_FAILED = 80,
+    CURLE_SSL_CRL_BADFILE = 82,
+    CURLE_SSL_ISSUER_ERROR = 83,
+    CURLE_SSL_PINNEDPUBKEYNOTMATCH = 90,
+    CURLE_SSL_INVALIDCERTSTATUS = 91
+};
+#endif
+
 namespace l4_cert
 {
 std::string curlErrorText(int code)
 {
     switch (code)
     {
-        case 5: // CURLE_COULDNT_RESOLVE_PROXY
-        case 6: // CURLE_COULDNT_RESOLVE_HOST
+        case CURLE_COULDNT_RESOLVE_PROXY:
+            return "Cannot resolve the address of the proxy. Check the proxy setting (the https_proxy variable).";
+        case CURLE_COULDNT_RESOLVE_HOST:
             return "Cannot resolve the address of the certificate service.";
-        case 7: // CURLE_COULDNT_CONNECT
+        case CURLE_COULDNT_CONNECT:
             return "Cannot connect to the certificate service.";
-        case 28: // CURLE_OPERATION_TIMEDOUT
+        case CURLE_OPERATION_TIMEDOUT:
             return "The request to the certificate service timed out.";
-        case 51: // CURLE_PEER_FAILED_VERIFICATION (old name)
-        case 60: // CURLE_SSL_CACERT
-        case 83: // CURLE_SSL_ISSUER_ERROR
+        case 51: // CURLE_PEER_FAILED_VERIFICATION in libcurl before 7.62; CURLE_OBSOLETE51 in the current one
+        case CURLE_PEER_FAILED_VERIFICATION:
+        case CURLE_SSL_ISSUER_ERROR:
             return "The certificate of the service is not trusted: the root certificate is missing. Make sure the "
                    "system trusts the root certificates of the service, or set CN_CA_BUNDLE to a file that has them.";
-        case 77: // CURLE_SSL_CACERT_BADFILE
+        case CURLE_SSL_CACERT_BADFILE:
             return "The CA file given in CN_CA_BUNDLE cannot be read.";
-        case 35: // CURLE_SSL_CONNECT_ERROR
-        case 53: // CURLE_SSL_ENGINE_NOTFOUND
-        case 54: // CURLE_SSL_ENGINE_SETFAILED
-        case 58: // CURLE_SSL_CERTPROBLEM
-        case 59: // CURLE_SSL_CIPHER
-        case 64: // CURLE_USE_SSL_FAILED
-        case 66: // CURLE_SSL_ENGINE_INITFAILED
-        case 80: // CURLE_SSL_SHUTDOWN_FAILED
-        case 82: // CURLE_SSL_CRL_BADFILE
-        case 90: // CURLE_SSL_PINNEDPUBKEYNOTMATCH
-        case 91: // CURLE_SSL_INVALIDCERTSTATUS
+        case CURLE_SSL_CONNECT_ERROR:
+        case CURLE_SSL_ENGINE_NOTFOUND:
+        case CURLE_SSL_ENGINE_SETFAILED:
+        case CURLE_SSL_CERTPROBLEM:
+        case CURLE_SSL_CIPHER:
+        case CURLE_USE_SSL_FAILED:
+        case CURLE_SSL_ENGINE_INITFAILED:
+        case CURLE_SSL_SHUTDOWN_FAILED:
+        case CURLE_SSL_CRL_BADFILE:
+        case CURLE_SSL_PINNEDPUBKEYNOTMATCH:
+        case CURLE_SSL_INVALIDCERTSTATUS:
             return "The secure connection to the certificate service failed (libcurl error " + std::to_string(code) +
                    ").";
         default:
@@ -72,8 +105,6 @@ std::string curlErrorText(int code)
 } // namespace l4_cert
 
 #ifdef USE_CURL
-#include <curl/curl.h>
-
 #include <cstdlib>
 #include <fstream>
 
@@ -160,6 +191,8 @@ static bool perform(CURL* curl, struct curl_slist* headerList, HttpResponse& res
     }
     else
     {
+        // Our own text hides the host name that the libcurl text carries, so the libcurl text goes to the log only.
+        MLXFWOPS_LOG_DEBUG("libcurl error %d: %s", (int)code, curl_easy_strerror(code));
         error = curlErrorText((int)code);
     }
     if (headerList != NULL)

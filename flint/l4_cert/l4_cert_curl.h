@@ -36,8 +36,7 @@
 
 namespace l4_cert
 {
-// Our own text for a libcurl error code. The text of libcurl names the host, so it is never shown. The codes are the
-// stable numbers of CURLcode, so the function does not need libcurl.
+// Our own text for a libcurl error code (a CURLcode). The text of libcurl names the host, so it is never shown.
 std::string curlErrorText(int code);
 
 // The libcurl implementation of HttpClient. curl_global_init() runs for the first client, and curl_global_cleanup()

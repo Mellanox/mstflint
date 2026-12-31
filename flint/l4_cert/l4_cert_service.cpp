@@ -93,7 +93,13 @@ static bool jsonGetNumber(const std::string& text, const std::string& key, long&
     {
         return false;
     }
-    value = (long)root[key].asDouble();
+    // Server value: one year at most, so now() + value cannot overflow a 32-bit long. Also rejects NaN.
+    const double number = root[key].asDouble();
+    if (!(number >= 0.0 && number <= 31536000.0))
+    {
+        return false;
+    }
+    value = (long)number;
     return true;
 }
 

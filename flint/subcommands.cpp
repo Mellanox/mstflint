@@ -9045,7 +9045,26 @@ L4CertSubCommand::L4CertSubCommand()
                     "sent to them. Its credentials are given "
                     "with the flags --client_id and --client_secret, or with the environment "
                     "variables CN_CLIENT_ID and CN_CLIENT_SECRET (the flag wins). A token is "
-                    "given with --cn_access_token or CN_ACCESS_TOKEN.";
+                    "given with --cn_access_token or CN_ACCESS_TOKEN.\n"
+                    "\n"
+                    "The JSON file that identify writes (with --output_file) and fetch reads (with "
+                    "--identifier_file). identifier_type is ULT or MDIR_DEVID: the SN cannot be read "
+                    "from the device. product_family is CX9 or BF4U, and is written only when it is "
+                    "known:\n"
+                    "{\n"
+                    "   \"identifier\" : \"<the ULT of the device>\",\n"
+                    "   \"identifier_type\" : \"ULT\",\n"
+                    "   \"product_family\" : \"CX9\"\n"
+                    "}\n"
+                    "\n"
+                    "The JSON file that fetch writes (L4_certificate_container.json, or the file given "
+                    "with --output_file) and burn reads (with --cert_file). identifier_type is ULT or "
+                    "MDIR_DEVID, or SN when fetch got it with --identifier:\n"
+                    "{\n"
+                    "   \"certificate_der_base64\" : \"<base64 of the DER>\",\n"
+                    "   \"identifier\" : \"<the ULT of the device>\",\n"
+                    "   \"identifier_type\" : \"ULT\"\n"
+                    "}";
     _flagLong = "cert";
     _flagShort = "";
     _param = "[identify|fetch|burn|dump|provision]";
