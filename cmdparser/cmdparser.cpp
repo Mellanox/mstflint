@@ -420,10 +420,14 @@ int CommandLineParser::AddRequester(CommandLineRequester* p_req)
     // finally add the requester
     for (const auto& option : p_req->GetOptions())
     {
-        this->long_opt_to_req_map[option.option_name] = p_req;
+        // Build keys from c_str() so they are not COW-aliased to option strings in the
+        // requester (GCC 4.8 libstdc++). SubCommands are deleted in ~Flint before
+        // ~CommandLineParser; aliased keys would reference freed buffers.
+        const std::string long_opt_key(option.option_name.c_str());
+        this->long_opt_to_req_map[long_opt_key] = p_req;
         if (option.option_short_name != ' ')
         { // if space than no short option
-            this->short_opt_to_long_opt[option.option_short_name] = option.option_name;
+            this->short_opt_to_long_opt[option.option_short_name] = std::string(option.option_name.c_str());
         }
     }
     this->p_requesters_list.push_back(p_req);
