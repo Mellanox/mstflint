@@ -65,12 +65,30 @@ typedef enum mtcr_access_method {
 int mread4(mfile* mf, unsigned int offset, u_int32_t* value);
 
 /*
+ * Read 4 bytes from an address space of up to 64 bits, return number of succ. read bytes or -1 on failure
+ */
+int mread4_v2(mfile* mf, u_int64_t offset, u_int32_t* value);
+
+/*
  * Write 4 bytes, return number of succ. written bytes or -1 on failure
  */
 int mwrite4(mfile* mf, unsigned int offset, u_int32_t value);
 
+/*
+ * Write 4 bytes to an address space of up to 64 bits, return number of succ. written bytes or -1 on failure
+ */
+int mwrite4_v2(mfile* mf, u_int64_t offset, u_int32_t value);
+
 int mread4_block(mfile* mf, unsigned int offset, u_int32_t* data, int byte_len);
 int mwrite4_block(mfile* mf, unsigned int offset, u_int32_t* data, int byte_len);
+
+/*
+ * 64-bit-address variants of mread4_block/mwrite4_block (see mread4_v2).
+ * byte_len must be a multiple of 4. Returns the number of bytes
+ * transferred (byte_len on success).
+ */
+int mread4_block_v2(mfile* mf, u_int64_t offset, u_int32_t* data, int byte_len);
+int mwrite4_block_v2(mfile* mf, u_int64_t offset, u_int32_t* data, int byte_len);
 
 int msw_reset(mfile* mf);
 int mhca_reset(mfile* mf);

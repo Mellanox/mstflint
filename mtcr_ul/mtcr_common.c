@@ -35,6 +35,8 @@
 #include "mtcr_int_defs.h"
 #include "nvtoolslogger/nvtoolslogger_c.h"
 
+#include <errno.h>
+#include <limits.h>
 #include <stdarg.h>
 #include <string.h>
 
@@ -487,4 +489,36 @@ const char* m_err2str(MError status)
     default:
         return "Unknown error code";
     }
+}
+
+/* An MST_UL build has no 64-bit-address path: the _v2 calls are the 32-bit calls, and an offset that does not fit
+   in 32 bits fails instead of reaching the register its low bits name. */
+static int fits_32bit_addr(u_int64_t offset)
+{
+    if (offset > UINT_MAX)
+    {
+        errno = EINVAL;
+        return 0;
+    }
+    return 1;
+}
+
+int mread4_v2(mfile* mf, u_int64_t offset, u_int32_t* data)
+{
+    return fits_32bit_addr(offset) ? mread4(mf, (unsigned int)offset, data) : -1;
+}
+
+int mwrite4_v2(mfile* mf, u_int64_t offset, u_int32_t value)
+{
+    return fits_32bit_addr(offset) ? mwrite4(mf, (unsigned int)offset, value) : -1;
+}
+
+int mread4_block_v2(mfile* mf, u_int64_t offset, u_int32_t* data, int byte_len)
+{
+    return fits_32bit_addr(offset) ? mread4_block(mf, (unsigned int)offset, data, byte_len) : -1;
+}
+
+int mwrite4_block_v2(mfile* mf, u_int64_t offset, u_int32_t* data, int byte_len)
+{
+    return fits_32bit_addr(offset) ? mwrite4_block(mf, (unsigned int)offset, data, byte_len) : -1;
 }
