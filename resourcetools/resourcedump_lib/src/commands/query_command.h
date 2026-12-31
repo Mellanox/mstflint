@@ -52,9 +52,10 @@ public:
     uint16_t size();
 
 private:
-    uint16_t _size;
+    // Defaults needed: RecordList() = default otherwise leaves these uninitialized.
+    uint16_t _size{0};
     std::string _full_data;
-    menu_record_data* _record_data;
+    menu_record_data* _record_data{nullptr};
 };
 
 class QueryCommand : public ResourceDumpCommand
