@@ -39,10 +39,11 @@ class TerminateSegment(Segment):
 
     _segment_type_id = constants.RESOURCE_DUMP_SEGMENT_TYPE_TERMINATE
 
-    def __init__(self, data):
+    def __init__(self, data=None):
         """initialize the class by setting the class data.
+        given no data, the segment is built as its header alone.
         """
-        super().__init__(data)
+        super().__init__(self.build_data() if data is None else data)
 
 
 SegmentFactory.register(constants.RESOURCE_DUMP_SEGMENT_TYPE_TERMINATE, TerminateSegment)

@@ -102,7 +102,7 @@ class RawData:
         """This method return a list of segments objects according the dumped file input.
         """
         self._gathered_raw_data_according_dump_type()
-        return SegmentCreator().create(self._segments_raw_data, aggregate)
+        return SegmentCreator().create_from_raw_data(self._segments_raw_data, aggregate)
 
     @classmethod
     def _build_dw_from_bytes(cls, byte_0, byte_1, byte_2, byte_3):

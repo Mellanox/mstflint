@@ -348,7 +348,7 @@ class AdbParser:
         return sub_items
 
     @staticmethod
-    def _calculate_array_item_offset(offset, element_size, idx, align=32, be_array=True):
+    def _calculate_array_item_offset(offset, element_size, idx, align=CONST.DWORD_BITS, be_array=True):
         if be_array and element_size < align:
             array_dword_offset = offset // align * align
             element_dword_offset = (align - offset % align + (idx - 1) * element_size) // align * align  # calculating the offset as if elements were reversed inside the dword

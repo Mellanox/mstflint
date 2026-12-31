@@ -32,6 +32,8 @@ from abc import ABC, abstractmethod
 import struct
 import sys
 
+from resourcedump_lib.utils import constants
+
 
 def unpack_segment_header(raw_data, offset):
     short_1, short_2 = Segment.segment_header_struct.unpack_from(raw_data, offset)
@@ -53,6 +55,32 @@ class Segment(ABC):
         self._messages = []  # list of strings representing errors/warning/notices
         self._name = ""
         self.raw_data = data
+
+    def init_fields(self, data, fields, pack, unpack, defaults=None):
+        """set the segment raw data and return its fields, for an initializer that takes
+        either the raw data or the fields.
+        given data, the fields are what unpack() returns out of it, and none may be given.
+        given no data, the fields are the given ones with the default of every field left
+        None, 0 unless defaults says otherwise, and the raw data is the segment header
+        followed by what pack(*fields) returns.
+        """
+        if data is None:
+            defaults = defaults or (0,) * len(fields)
+            fields = tuple(default if field is None else field for field, default in zip(fields, defaults))
+            self.raw_data = self.build_data(pack(*fields))
+            return fields
+
+        if any(field is not None for field in fields):
+            raise ValueError("{} takes either raw data or fields, not both".format(type(self).__name__))
+        self.raw_data = data
+        return unpack()
+
+    @classmethod
+    def build_data(cls, body=b""):
+        """return the raw data of a segment of this class that holds body.
+        """
+        length_dw = (cls.segment_header_struct.size + len(body)) // constants.DWORD_SIZE
+        return cls.pack_segment_header(length_dw, cls._segment_type_id) + body
 
     def get_size(self):
         return self.size
@@ -82,6 +110,13 @@ class Segment(ABC):
 
     def unpack_segment_header(self):
         return unpack_segment_header(self.raw_data, 0)
+
+    @classmethod
+    def pack_segment_header(cls, length_dw, segment_type):
+        """pack the segment header, the inverse of unpack_segment_header.
+        """
+        shorts = (length_dw, segment_type) if sys.byteorder == "big" else (segment_type, length_dw)
+        return cls.segment_header_struct.pack(*shorts)
 
     def add_parsed_data(self, parsed_line):
         self._parsed_data.append(parsed_line)

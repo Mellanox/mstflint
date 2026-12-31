@@ -40,10 +40,12 @@ class NoticeSegment(ErrorSegment):
     message_name = "notice msg"
     _segment_type_id = constants.RESOURCE_DUMP_SEGMENT_TYPE_NOTICE
 
-    def __init__(self, data):
+    def __init__(self, data=None, **error_fields):
         """initialize the class by setting the class data.
+        error_fields are the ErrorSegment fields, the segment is built out of them when
+        no data is given.
         """
-        super().__init__(data)
+        super().__init__(data, **error_fields)
 
 
 SegmentFactory.register(constants.RESOURCE_DUMP_SEGMENT_TYPE_NOTICE, NoticeSegment)

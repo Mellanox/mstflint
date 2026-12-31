@@ -52,37 +52,53 @@ class InfoSegment(Segment):
 
     info_segment_struct = struct.Struct(INFO_SEGMENT_FMT_BE if sys.byteorder == 'big' else INFO_SEGMENT_FMT_LE)
 
-    def __init__(self, data):
+    def __init__(self, data=None, dump_version=None, hw_version=None, fw_version=None):
         """initialize the class by setting the class data.
+        given data, the info fields are unpacked from it, all None when it carries no
+        info data. given no data, the segment is built out of the given fields, 0 for
+        each one left out.
         """
         super().__init__(data)
+        self.dump_version, self.hw_version, self.fw_version = self.init_fields(
+            data, (dump_version, hw_version, fw_version), self.pack_info, self._unpack_present_info)
 
     def get_version(self):
-        start = self.segment_header_struct.size
-        if len(self.raw_data) > start:
-            dump_version, hw_version, fw_version = self.unpack_info()
-            return "{}.{}.{}".format(dump_version, hw_version, fw_version)
-        return ""
+        if self.fw_version is None:
+            return ""
+        return "{}.{}.{}".format(self.dump_version, self.hw_version, self.fw_version)
 
     def get_display_fw_version(self):
         """This method return the firmware version of the device at the format
-        XX.XX.XXXX, or an empty string when the segment carries no info data.
+        XX.XX.XXXX, or an empty string when the segment carries no firmware version,
+        no info data or a zero version, which no firmware reports.
 
         get_version() joins the three numbers of the segment for the adb name
         comparison; this is the firmware version alone, out of its own dword.
         """
-        if len(self.raw_data) <= self.segment_header_struct.size:
+        if not self.fw_version:
             return ""
-        _, _, fw_version = self.unpack_info()
-        return self.FW_VERSION_FORMAT.format((fw_version >> self.FW_MAJOR_SHIFT) & self.FW_VERSION_PART_MASK,
-                                             (fw_version >> self.FW_MINOR_SHIFT) & self.FW_VERSION_PART_MASK,
-                                             fw_version & self.FW_SUBMINOR_MASK)
+        return self.FW_VERSION_FORMAT.format((self.fw_version >> self.FW_MAJOR_SHIFT) & self.FW_VERSION_PART_MASK,
+                                             (self.fw_version >> self.FW_MINOR_SHIFT) & self.FW_VERSION_PART_MASK,
+                                             self.fw_version & self.FW_SUBMINOR_MASK)
+
+    def _unpack_present_info(self):
+        if len(self.raw_data) <= self.segment_header_struct.size:
+            return None, None, None
+        return self.unpack_info()
 
     def unpack_info(self):
         fields = self.info_segment_struct.unpack_from(self.raw_data, self.segment_header_struct.size)
         dump_version = fields[1] if sys.byteorder == 'big' else fields[0]
         hw_version, fw_version = fields[2:]
         return dump_version, hw_version, fw_version
+
+    @classmethod
+    def pack_info(cls, dump_version, hw_version, fw_version):
+        """pack the info fields, the inverse of unpack_info.
+        """
+        reserved = b""
+        first_dword = (reserved, dump_version) if sys.byteorder == 'big' else (dump_version, reserved)
+        return cls.info_segment_struct.pack(*first_dword, hw_version, fw_version)
 
 
 SegmentFactory.register(constants.RESOURCE_DUMP_SEGMENT_TYPE_INFO, InfoSegment)

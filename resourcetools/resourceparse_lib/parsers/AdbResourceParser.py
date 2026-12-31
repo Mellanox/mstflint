@@ -116,7 +116,7 @@ class AdbResourceParser(ResourceParser):
             if segment_parse_method == "adb" and not self._is_seg_size_match_adb_seg_size(len(seg.get_data()), seg.get_type()):
                 seg.add_parsed_data("Warning:{}".format(cs.WARNING_SIZE_DOESNT_MATCH.format(
                     (len(seg.get_data()) // cs.DWORD_SIZE) - cs.RESOURCE_SEGMENT_START_OFFSET_IN_DW,
-                    math.ceil(segment_layout.size / 32))))
+                    math.ceil(segment_layout.size / cs.DWORD_BITS))))
             seg.set_name(segment_name)
         else:
             # reference segment is missing in the adb (this will help the user understand the type)

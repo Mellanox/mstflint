@@ -46,18 +46,26 @@ class ErrorSegment(Segment):
 
     error_struct = struct.Struct('HHII32s')
 
-    def __init__(self, data):
+    def __init__(self, data=None, syndrome_id=None, error_message=None):
         """initialize the class by setting the class data.
+        given data, the error fields are unpacked from it, both None when it carries no
+        error data. given no data, the segment is built out of the given fields, 0 or
+        empty for each one left out.
         """
         super().__init__(data)
+        self.syndrome_id, self.error_message = self.init_fields(data, (syndrome_id, error_message), self.pack_error,
+                                                                self._unpack_present_error, defaults=(0, ""))
 
     def get_messages(self):
-        start = self.segment_header_struct.size
-        if len(self.raw_data) > start:
-            syndrome_id, error_message = self.unpack_error()
-            self.add_message("{}{} = {}".format(self.message_name, " ({})".format(syndrome_id) if syndrome_id else "", error_message))
+        if self.error_message is not None:
+            self.add_message("{}{} = {}".format(self.message_name, " ({})".format(self.syndrome_id) if self.syndrome_id else "", self.error_message))
 
         return self._messages
+
+    def _unpack_present_error(self):
+        if len(self.raw_data) <= self.segment_header_struct.size:
+            return None, None
+        return self.unpack_error()
 
     def unpack_error(self):
         fields = self.error_struct.unpack_from(self.raw_data, self.segment_header_struct.size)
@@ -70,6 +78,17 @@ class ErrorSegment(Segment):
         # syndrome_id, error_message = fields[1], fields[4]
         error_message = error_message.decode('utf-8', errors='replace').replace('\x00', '')
         return syndrome_id, error_message
+
+    @classmethod
+    def pack_error(cls, syndrome_id, error_message):
+        """pack the error fields, the inverse of unpack_error.
+        the message is cut or zero padded to the size the segment holds.
+        """
+        if sys.byteorder == 'big':
+            return cls.error_struct.pack(0, syndrome_id, 0, 0, error_message.encode('utf-8'))
+        padded = cls.error_struct.pack(0, 0, 0, 0, error_message.encode('utf-8'))
+        message = cls.error_struct.unpack(padded)[-1]
+        return cls.error_struct.pack(syndrome_id, 0, 0, 0, reverse_string_endian(message))
 
 
 SegmentFactory.register(constants.RESOURCE_DUMP_SEGMENT_TYPE_ERROR, ErrorSegment)

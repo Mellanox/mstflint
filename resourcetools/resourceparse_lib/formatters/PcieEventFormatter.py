@@ -119,7 +119,6 @@ class PcieEventFormatter(SegmentFormatter):
         LOCATION_LINE_FORMAT = "{0}  {1}"
         LOCATION_LINES = ((BDF_LABEL, "bdf"), (DPN_LABEL, "dpn"))
 
-        TIME_HIGH_SHIFT = 32
         SYNCED_TIME_FORMAT = "%Y-%m-%d %H:%M:%S.%f %Z %z"
         # The seconds are right aligned on a field wide enough for a multi-year uptime, so
         # that uptimes of a different magnitude line up on their decimal point. A narrower
@@ -146,7 +145,7 @@ class PcieEventFormatter(SegmentFormatter):
 
             # the seconds and the microseconds are kept apart in both forms, a float
             # loses microseconds at the magnitude of an epoch time
-            microseconds = (time_high << cls.TIME_HIGH_SHIFT) | time_low
+            microseconds = (time_high << cs.DWORD_BITS) | time_low
             seconds, remainder = divmod(microseconds, int(1e6))
 
             if not cls._to_int(header_fields.get(cls.TIME_SYNCED_FIELD)):

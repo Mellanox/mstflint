@@ -82,10 +82,16 @@ class LtssmFormatter(SegmentFormatter):
     LOG_RESOURCE_NAME = "PCIE_PCI_LOG"
     LOG_RESOURCE_ID = 0x1801
     LTSSM_LOGGER_TYPE = 0x0
+    LOGGER_CONTROL_SEGMENT_ID = 0x1802
+    LOGGER_DATA_SEGMENT_ID = 0x1803
 
     LOG_SIZE_FIELD = "log_size"
     CURRENT_INDEX_FIELD = "current_index"
     LTSSM_VERSION_FIELD = "ltssm_version"
+    CURRENT_STATE_FIELD = "current_state"
+    DETAILS_FIELD = "details"
+    TRANSITION_FIELD = "transition"
+    ENTRY_FIELD = "entry"
     XPL_VERSION = "XPL"
     NOTABLE_STATES_ATTR = "notable_states"
 
