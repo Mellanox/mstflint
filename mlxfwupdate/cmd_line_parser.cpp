@@ -270,6 +270,12 @@ using namespace mft_utils;
 #define MODULE_INCLUDE_SERVICE_PORTS_L "module_include_service_ports"
 #define MODULE_INCLUDE_SERVICE_PORTS_S ' '
 
+#define MODULE_START_INDEX_L "module_start_index"
+#define MODULE_START_INDEX_S ' '
+
+#define MODULE_COUNT_L "module_count"
+#define MODULE_COUNT_S ' '
+
 string toolName = "";
 /************************************
  * Function: CmdLineParser
@@ -549,7 +555,9 @@ void CmdLineParser::initOptions()
 
     this->AddOptions(MODULE_DRY_RUN_L, MODULE_DRY_RUN_S, "", "Show the module update plan without updating anything");
 
-    this->AddOptions(MODULE_UPDATE_L, MODULE_UPDATE_S, "", "Update module firmware from the package given by -i");
+    this->AddOptions(
+      MODULE_UPDATE_L, MODULE_UPDATE_S, "",
+      "Update module firmware from the package given by -i, on every switch ASIC or on the one -d names");
 
     this->AddOptions(MODULE_ACTIVATION_WAIT_L, MODULE_ACTIVATION_WAIT_S, "Seconds",
                      "Seconds to wait between downloading the module firmware and activating it (default 0)");
@@ -578,6 +586,14 @@ void CmdLineParser::initOptions()
 
     this->AddOptions(MODULE_INCLUDE_SERVICE_PORTS_L, MODULE_INCLUDE_SERVICE_PORTS_S, "",
                      "Include the switch's service (FNM) ports in the module scan, which skips them by default");
+
+    this->AddOptions(
+      MODULE_START_INDEX_L, MODULE_START_INDEX_S, "LabelPort",
+      "First label port of the range the module update is limited to, on every ASIC or on the one -d names (used with "
+      "--" MODULE_COUNT_L ")");
+
+    this->AddOptions(MODULE_COUNT_L, MODULE_COUNT_S, "Count",
+                     "Number of label ports in the range, 1 to 255 (used with --" MODULE_START_INDEX_L ")");
 }
 
 bool csvSplit(string str, vector<string>& strv, char delimiter = ';')
@@ -1066,6 +1082,27 @@ ParseStatus CmdLineParser::HandleOption(string name, string value)
     else if (name == MODULE_INCLUDE_SERVICE_PORTS_L)
     {
         _cmdLineParams->cable_include_service_ports = true;
+        return PARSE_OK;
+    }
+    else if (name == MODULE_START_INDEX_L || name == MODULE_COUNT_L)
+    {
+        bool isStart = (name == MODULE_START_INDEX_L);
+        int& number = isStart ? _cmdLineParams->cable_module_start_index : _cmdLineParams->cable_module_count;
+        std::istringstream iss(value);
+        iss >> number;
+        if (iss.fail() || !iss.eof())
+        {
+            cout << "-E- Invalid value for --" << name << ": " << value << "\n";
+            return PARSE_ERROR_SHOW_USAGE;
+        }
+        // The count takes flint's limit on --num_of_downstream_devices; the start is checked against
+        // each ASIC's last port once the ASICs are known.
+        if (number < 1 || (!isStart && number > 255))
+        {
+            cout << "-E- --" << name << (isStart ? " must be at least 1: " : " must be between 1 and 255: ") << value
+                 << "\n";
+            return PARSE_ERROR;
+        }
         return PARSE_OK;
     }
     else if (name == MODULE_REPORT_VERBOSE_L)

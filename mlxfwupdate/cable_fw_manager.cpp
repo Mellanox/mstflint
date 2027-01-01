@@ -55,6 +55,7 @@
 #include <openssl/sha.h>
 #endif
 #include <zlib.h>
+#include <algorithm>
 #include <chrono>
 #include <iomanip>
 #include <fstream>
@@ -129,7 +130,9 @@ enum MmamModuleType
     MMAM_MODULE_TYPE_ELS_16 = 26,
     MMAM_MODULE_TYPE_CPO_64X = 27,
     MMAM_MODULE_TYPE_QSFP_1X = 28,
-    MMAM_MODULE_TYPE_NPO_16X = 29
+    MMAM_MODULE_TYPE_NPO_16X = 29,
+    MMAM_MODULE_TYPE_OSFP_4X = 30,
+    MMAM_MODULE_TYPE_BACKPLANE_16X = 32
 };
 
 /* The name of a module type whose MMAM.ga does not name the ASIC that owns the module, or NULL for
@@ -150,6 +153,8 @@ static const char* reservedGaModuleTypeName(u_int8_t moduleType)
             return "Backplane_with_4_lanes";
         case MMAM_MODULE_TYPE_BACKPLANE_8X:
             return "Backplane_with_8_lanes";
+        case MMAM_MODULE_TYPE_BACKPLANE_16X:
+            return "Backplane_with_16_lanes";
         case MMAM_MODULE_TYPE_CHIP2CHIP_1X:
             return "Chip2Chip1x";
         case MMAM_MODULE_TYPE_CHIP2CHIP_2X:
@@ -214,6 +219,7 @@ static reg_access_status_t readCableMapEntry(mfile* mf, u_int32_t globalIndex, s
 
 CableFwManager::CableFwManager(const CmdLineParams& cmdParams, ProgressPrinter printer, InterruptQuery interrupted) :
     _cmdParams(cmdParams),
+    _selectedGa(0),
     _errMsg(""),
     _printer(printer),
     _interrupted(interrupted),
@@ -1578,7 +1584,8 @@ string CableExtHeaderKey::groupKey() const
     // Length prefixed rather than delimited, so two headers whose fields differ never produce one
     // key: they would share a burn that only one of them describes.
     return int_to_string((int)partNumber.size()) + ':' + partNumber + int_to_string((int)vendorRev.size()) + ':' +
-           vendorRev + ':' + int_to_string((int)hwRevMajor) + ':' + int_to_string((int)productId);
+           vendorRev + ':' + int_to_string((int)hwRevMajor) + ':' + int_to_string((int)productId) + ':' +
+           int_to_string((int)fwMinor) + ':' + int_to_string((int)fwBuild);
 }
 
 string CableExtHeaderKey::text() const
@@ -1588,7 +1595,8 @@ string CableExtHeaderKey::text() const
     string hw = (hwRevMajor == 0) ? string("any") : int_to_string((int)hwRevMajor);
 
     return "part number '" + partNumber + "', vendor revision " + rev + ", hardware major " + hw + ", product id " +
-           int_to_string((int)productId);
+           int_to_string((int)productId) + ", firmware minor " + int_to_string((int)fwMinor) + ", build " +
+           int_to_string((int)fwBuild);
 }
 
 /* How the device will decide whether this group's image belongs on a cable. */
@@ -1629,6 +1637,8 @@ static CableExtHeaderKey cableExtHeaderKey(const FwPackageEntry& entry)
         key.hwRevMajor = (u_int8_t)hwRevMajor;
     }
     key.productId = entry.fwVersion.major;
+    key.fwMinor = entry.fwVersion.minor;
+    key.fwBuild = entry.fwVersion.subminor;
     return key;
 }
 
@@ -1659,8 +1669,12 @@ static vector<u_int8_t> withExtendedHeader(const CableExtHeaderKey& key, const v
         u_int8_t pad = key.vendorRev.empty() ? 0 : (u_int8_t)' ';
         wrapped.push_back((i < key.vendorRev.size()) ? (u_int8_t)key.vendorRev[i] : pad);
     }
-    wrapped.push_back(key.productId);    // the LinkX product id
-    wrapped.insert(wrapped.end(), 3, 0); // firmware minor and build
+    wrapped.push_back(key.productId); // the LinkX product id
+    wrapped.push_back(key.fwMinor);
+    // Most significant byte first; the device compares it with the running build, and a zero here
+    // would make a cable already on this version look outdated.
+    wrapped.push_back((u_int8_t)(key.fwBuild >> 8));
+    wrapped.push_back((u_int8_t)(key.fwBuild & 0xff));
     wrapped.insert(wrapped.end(), sizeBytes, sizeBytes + sizeof(sizeBytes));
     wrapped.insert(wrapped.end(), CABLE_EXT_HEADER_RESERVED, 0);
     wrapped.insert(wrapped.end(), image.begin(), image.end());
@@ -1725,8 +1739,8 @@ static string extendedHeaderMismatch(const vector<u_int8_t>& data, const FwPacka
     u_int8_t hwRevMajor = header[25];
     u_int8_t productId = header[28];
     u_int8_t minor = header[29];
-    // Least significant byte first, as the device and withExtendedHeader lay it out.
-    u_int16_t build = (u_int16_t)(header[30] | (header[31] << 8));
+    // Most significant byte first, as withExtendedHeader lays it out.
+    u_int16_t build = (u_int16_t)((header[30] << 8) | header[31]);
     u_int32_t imageSize = header[32] | (header[33] << 8) | (header[34] << 16) | ((u_int32_t)header[35] << 24);
 
     // flint reads only these two versions, and only version 1 states the image size.
@@ -2118,6 +2132,10 @@ static const char* cableActionName(CableUpdateAction action)
             return "SKIP_NO_FW_FILE";
         case CABLE_ACTION_SKIP_CURRENT:
             return "SKIP_CURRENT";
+        case CABLE_ACTION_SKIP_OUT_OF_RANGE:
+            return "SKIP_OUT_OF_RANGE";
+        case CABLE_ACTION_SKIP_ASIC_NOT_SELECTED:
+            return "SKIP_ASIC_NOT_SELECTED";
         case CABLE_ACTION_UNDECIDED:
             break;
     }
@@ -2169,8 +2187,136 @@ int CableFwManager::discoverSystem()
     {
         return rc;
     }
+    rc = selectAsics();
+    if (rc != MLX_FWM_SUCCESS)
+    {
+        return rc;
+    }
 
     return buildCableMap();
+}
+
+int CableFwManager::selectAsics()
+{
+    if (!hasAsicSelection())
+    {
+        return MLX_FWM_SUCCESS;
+    }
+    // The device is opened as given, the way flint opens -d, and its own MGIR names the ASIC. Every
+    // ASIC stays discovered: MMAM is read from GA 0, and the other ASICs' cables are still read
+    // and reported, only not planned.
+    const string& devName = _cmdParams.device_names[0];
+    mfile* mf = mopen(devName.c_str());
+    if (mf == NULL)
+    {
+        _errMsg = "Failed to open " + devName;
+        return ERR_CODE_BAD_CMD_ARGS;
+    }
+    dm_dev_id_t devType = DeviceUnknown;
+    u_int32_t hwDevId = 0;
+    u_int32_t hwRev = 0;
+    bool isSwitch = dm_get_device_id_without_prints(mf, &devType, &hwDevId, &hwRev) == 0 && dm_dev_is_switch(devType);
+    string fwVersion;
+    reg_access_status_t status = isSwitch ? readAsicGa(mf, _selectedGa, fwVersion) : ME_OK;
+    mclose(mf);
+    if (!isSwitch)
+    {
+        _errMsg = devName + " is not a switch ASIC";
+        return ERR_CODE_BAD_CMD_ARGS;
+    }
+    if (status != ME_OK)
+    {
+        _errMsg = "Failed to read MGIR from " + devName + ": " + reg_access_err2str(status);
+        return ERR_CODE_CABLE_UPDATE_FAILED;
+    }
+    // An ASIC the scan did not find owns no cable here, so every cable would be skipped.
+    if (_asics.find(_selectedGa) == _asics.end())
+    {
+        _errMsg = devName + " is ASIC " + int_to_string((int)_selectedGa) +
+                  ", which is not one of the switch ASICs found on this system";
+        return ERR_CODE_BAD_CMD_ARGS;
+    }
+    FWMANAGER_LOG_DEBUG("-d %s is ASIC %u", devName.c_str(), (unsigned)_selectedGa);
+    emitProgress("-I- Selected ASIC " + int_to_string((int)_selectedGa) + " (" + devName + ")\n");
+    return MLX_FWM_SUCCESS;
+}
+
+bool CableFwManager::hasAsicSelection() const
+{
+    return !_cmdParams.device_names.empty();
+}
+
+bool CableFwManager::isAsicSelected(u_int8_t ga) const
+{
+    return !hasAsicSelection() || ga == _selectedGa;
+}
+
+int CableFwManager::checkPortRange()
+{
+    if (!hasPortRange())
+    {
+        return MLX_FWM_SUCCESS;
+    }
+    u_int32_t first = (u_int32_t)_cmdParams.cable_module_start_index;
+    u_int32_t last = first + (u_int32_t)_cmdParams.cable_module_count - 1;
+
+    // The last label port of each ASIC, from the cages MMAM gives it. Where every local index equals
+    // its global one the ASICs share one numbering, and an ASIC owns only some of its ports, so each
+    // one's last port is the system's.
+    map<u_int8_t, u_int32_t> lastPortByGa;
+    u_int32_t systemLastPort = 0;
+    bool sharedNumbering = true;
+    for (size_t i = 0; i < _cables.size(); i++)
+    {
+        if (_cables[i].action == CABLE_ACTION_SKIP_ASIC_DETECTION_NOT_SUPPORTED)
+        {
+            continue;
+        }
+        u_int32_t labelPort = cableLabelPort(_cables[i].localIndex);
+        lastPortByGa[_cables[i].asicGa] = std::max(lastPortByGa[_cables[i].asicGa], labelPort);
+        systemLastPort = std::max(systemLastPort, labelPort);
+        sharedNumbering = sharedNumbering && (_cables[i].localIndex == _cables[i].globalIndex);
+    }
+
+    string range = "label ports " + std::to_string(first) + "-" + std::to_string(last);
+    for (map<u_int8_t, u_int32_t>::const_iterator asic = lastPortByGa.begin(); asic != lastPortByGa.end(); ++asic)
+    {
+        // An ASIC -d left out is not burned, so the range need not fit it.
+        if (!isAsicSelected(asic->first))
+        {
+            continue;
+        }
+        u_int32_t lastPort = sharedNumbering ? systemLastPort : asic->second;
+        FWMANAGER_LOG_DEBUG("Port range %u-%u: ASIC %u's last label port is %u", first, last, (unsigned)asic->first,
+                            lastPort);
+        if (last <= lastPort)
+        {
+            continue;
+        }
+        _errMsg = "The " + range + " are out of bounds for ASIC " + int_to_string((int)asic->first) + " (" +
+                  _asics[asic->first].devName + "), whose last port is " + std::to_string(lastPort) +
+                  ".\n    To update only an ASIC the range fits, select it with -d";
+        return ERR_CODE_BAD_CMD_ARGS;
+    }
+    emitProgress("-I- Port range: " + range + "\n");
+    return MLX_FWM_SUCCESS;
+}
+
+bool CableFwManager::hasPortRange() const
+{
+    // Both flags default to -1 and the parser refuses anything below 1, so a set range starts at 1.
+    return _cmdParams.cable_module_start_index != -1;
+}
+
+bool CableFwManager::isInPortRange(const CableInfo& cable) const
+{
+    if (!hasPortRange())
+    {
+        return true;
+    }
+    u_int32_t labelPort = cableLabelPort(cable.localIndex);
+    u_int32_t first = (u_int32_t)_cmdParams.cable_module_start_index;
+    return labelPort >= first && labelPort < first + (u_int32_t)_cmdParams.cable_module_count;
 }
 
 int CableFwManager::collectSwitchAsics(dev_info* devs, int devsNum)
@@ -2342,6 +2488,21 @@ int CableFwManager::walkCableMap(mfile* mf, u_int32_t total)
     return MLX_FWM_SUCCESS;
 }
 
+/* Whether a populated cage is one the plan skips as unreadable. An NVIDIA cable whose firmware did
+ * not read is as unreadable as one whose identity did not, and neither is updatable. An MFCDR verdict
+ * of fake or non-NVIDIA outranks both, as it does in the plan; a query that ran out of time outranks
+ * everything, whatever its reads returned.
+ */
+static bool isCableUnreadable(const CableInfo& cable)
+{
+    bool isThirdParty =
+      cable.vendorStatus == CABLE_VENDOR_STATUS_FAKE || cable.vendorStatus == CABLE_VENDOR_STATUS_NON_NVIDIA;
+    return cable.isPlugged &&
+           (cable.queryTimedOut ||
+            (!isThirdParty && (!hasUsableIdentity(cable) || cable.vendorStatus == CABLE_VENDOR_STATUS_READ_FAILED ||
+                               (cable.isNvidia && !cable.fwRead))));
+}
+
 int CableFwManager::discoverCables()
 {
     u_int32_t plugged = 0;
@@ -2364,6 +2525,12 @@ int CableFwManager::discoverCables()
         }
     }
     setAsideServicePorts();
+    // Service ports are named only now, and a skipped one is no ASIC's last port.
+    int rc = checkPortRange();
+    if (rc != MLX_FWM_SUCCESS)
+    {
+        return rc;
+    }
     // Every map is built before any cage is queried: a cage can be served by an ASIC later in the
     // order than its owner.
     for (AsicsByGa::iterator asic = _asics.begin(); asic != _asics.end(); ++asic)
@@ -2401,18 +2568,7 @@ int CableFwManager::discoverCables()
         {
             plugged++;
         }
-        // Counted the way the plan skips them: an NVIDIA cable whose firmware did not read is as
-        // unreadable as one whose identity did not, and neither is updatable. An MFCDR verdict of
-        // fake or non-NVIDIA outranks both, as it does in the plan; a query that ran out of time
-        // outranks everything, whatever its reads returned.
-        bool isThirdParty = _cables[i].vendorStatus == CABLE_VENDOR_STATUS_FAKE ||
-                            _cables[i].vendorStatus == CABLE_VENDOR_STATUS_NON_NVIDIA;
-        bool isUnreadable =
-          _cables[i].isPlugged &&
-          (_cables[i].queryTimedOut || (!isThirdParty && (!hasUsableIdentity(_cables[i]) ||
-                                                          _cables[i].vendorStatus == CABLE_VENDOR_STATUS_READ_FAILED ||
-                                                          (_cables[i].isNvidia && !_cables[i].fwRead))));
-        if (isUnreadable)
+        if (isCableUnreadable(_cables[i]))
         {
             unreadable++;
         }
@@ -3403,6 +3559,19 @@ int CableFwManager::decideCableActions()
             cable.action = CABLE_ACTION_SKIP_NOT_PLUGGED;
             continue;
         }
+        // Read and reported like any other cable, but not matched: -d named other ASICs.
+        if (!isAsicSelected(cable.asicGa) && !isCableUnreadable(cable))
+        {
+            cable.action = CABLE_ACTION_SKIP_ASIC_NOT_SELECTED;
+            continue;
+        }
+        // Not matched, so a cable outside the range can neither be burned nor make the package
+        // ambiguous. An unreadable one keeps that status, which says more about it.
+        if (!isInPortRange(cable) && !isCableUnreadable(cable))
+        {
+            cable.action = CABLE_ACTION_SKIP_OUT_OF_RANGE;
+            continue;
+        }
         // A cage that answered PMAOS but whose identity did not read is not a third party cable -
         // nothing was learned about it either way.
         //
@@ -3624,6 +3793,9 @@ int CableFwManager::groupUpdatePlan(const map<string, vector<u_int8_t> >& conten
         // bill of health and a package that matches nothing is not one.
         u_int32_t current = 0;
         u_int32_t unmatched = 0;
+        // Cables outside a range or on an ASIC -d left out are never matched, so the outcome speaks
+        // only for the cables that were.
+        string scope = hasPortRange() ? "the range" : (hasAsicSelection() ? "the selected ASIC" : "the system");
 
         for (size_t i = 0; i < _cables.size(); i++)
         {
@@ -3643,11 +3815,11 @@ int CableFwManager::groupUpdatePlan(const map<string, vector<u_int8_t> >& conten
         }
         else if (unmatched > 0)
         {
-            emitProgress("-W- No cable in the system matches any image in " + _cmdParams.cable_package + "\n");
+            emitProgress("-W- No cable in " + scope + " matches any image in " + _cmdParams.cable_package + "\n");
         }
         else
         {
-            emitProgress("-I- No cable in the system is eligible for a firmware update\n");
+            emitProgress("-I- No cable in " + scope + " is eligible for a firmware update\n");
         }
         return MLX_FWM_SUCCESS;
     }
@@ -4075,10 +4247,21 @@ bool CableFwManager::runBurnStage(mfile* mf,
     _stageStart = clock.start;
 
     fwComps.GenerateHandle();
-    // No index and no range: with auto update set the device matches the image against its own
-    // cables, and the plan's list is what the group is expected to cover rather than an
-    // instruction. no_stop_on_error is what keeps one bad cable from stranding the rest.
-    fwComps.SetIndexAndSize(0, 0, true, activate, download, 0, true);
+    // The device matches the image against its own cables, and the plan's list is what the group
+    // is expected to cover rather than an instruction. Without a range that is auto update with no
+    // index; with one it is the range burn flint does, label port N on the wire as N + 1.
+    // no_stop_on_error is what keeps one bad cable from stranding the rest.
+    if (hasPortRange())
+    {
+        int deviceIndex = _cmdParams.cable_module_start_index + 1;
+        FWMANAGER_LOG_DEBUG("%s stage: range burn, device_index %d, device_index_size %d", stageName.c_str(),
+                            deviceIndex, _cmdParams.cable_module_count);
+        fwComps.SetIndexAndSize(deviceIndex, _cmdParams.cable_module_count, false, activate, download, 0, true);
+    }
+    else
+    {
+        fwComps.SetIndexAndSize(0, 0, true, activate, download, 0, true);
+    }
     if (!fwComps.RefreshComponentsStatus())
     {
         errMsg = stage + string((const char*)fwComps.getLastErrMsg());
@@ -4721,15 +4904,17 @@ void CableFwManager::appendPlanTable(std::ostringstream& report)
         files.push_back(orNotAvailable(_cables[i].packageImagePath));
     }
     int fileWidth = columnWidth("FW File", files);
+    // The range is in label ports and -d names ASICs, which only these columns show.
+    bool withAsic = hasPortRange() || hasAsicSelection();
 
-    appendCableColumns(report, false);
+    appendCableColumns(report, withAsic);
     report << std::setw(14) << "Target FW" << std::setw(fileWidth) << "FW File"
            << "Action\n";
     for (size_t i = 0; i < _cables.size(); i++)
     {
         const CableInfo& cable = _cables[i];
 
-        appendCableRow(report, cable, false);
+        appendCableRow(report, cable, withAsic);
         report << std::setw(14)
                << ((cable.action == CABLE_ACTION_UPDATE) ? cableFwVersionText(cable.targetVersion) :
                                                            string(CABLE_REPORT_NOT_AVAILABLE))
@@ -4748,7 +4933,8 @@ void CableFwManager::appendVerificationTable(std::ostringstream& report)
         report << CABLE_REPORT_NOT_AVAILABLE << "\n\n";
         return;
     }
-    appendCableColumns(report, false);
+    bool withAsic = hasPortRange() || hasAsicSelection();
+    appendCableColumns(report, withAsic);
     report << "Status\n";
     for (size_t i = 0; i < _results.size(); i++)
     {
@@ -4771,7 +4957,7 @@ void CableFwManager::appendVerificationTable(std::ostringstream& report)
         after.isRunningImage = result.isRunningImage;
         after.fwRead = result.readBack;
 
-        appendCableRow(report, after, false);
+        appendCableRow(report, after, withAsic);
         report << orNotAvailable(result.status) << "\n";
     }
     report << "\n";

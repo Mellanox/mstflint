@@ -118,6 +118,10 @@ public:
     // No report directory was given and the current one cannot be written, so the report is only printed.
     bool cable_report_screen_only;
     bool cable_include_service_ports;
+    // The label ports the update is limited to on every ASIC: cable_module_count of them from
+    // cable_module_start_index. Both -1 when no range was given, which covers the whole system.
+    int cable_module_start_index;
+    int cable_module_count;
     int cable_verify_wait;
     // Seconds one cable's reads, one group's download (or download and activation in one go) and
     // one group's activation may take; resolved to the defaults once the mode is known.

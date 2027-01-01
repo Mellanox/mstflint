@@ -101,6 +101,8 @@ CmdLineParams::CmdLineParams()
     cable_report_file_only = false;
     cable_report_screen_only = false;
     cable_include_service_ports = false;
+    cable_module_start_index = -1;
+    cable_module_count = -1;
 
 #ifdef __WIN__
     char execName[1024];

@@ -122,9 +122,11 @@ enum CableUpdateAction
                                   // Not an NVIDIA cable. A counterfeit is reported as one of these too;
                                   // which of the two the firmware said is in the debug trace.
     CABLE_ACTION_SKIP_3RD_PARTY,
-    CABLE_ACTION_SKIP_NOT_BURNABLE, // MCQI reports neither firmware-update procedure
-    CABLE_ACTION_SKIP_NO_FW_FILE,   // nothing in the package matched it
-    CABLE_ACTION_SKIP_CURRENT       // already running the version the package offers
+    CABLE_ACTION_SKIP_NOT_BURNABLE,     // MCQI reports neither firmware-update procedure
+    CABLE_ACTION_SKIP_NO_FW_FILE,       // nothing in the package matched it
+    CABLE_ACTION_SKIP_CURRENT,          // already running the version the package offers
+    CABLE_ACTION_SKIP_OUT_OF_RANGE,     // its label port is outside --module_start_index/--module_count
+    CABLE_ACTION_SKIP_ASIC_NOT_SELECTED // owned by an ASIC that -d did not name
 };
 
 /* A firmware version as the cable reports it. */
@@ -296,7 +298,7 @@ struct FwPackageEntry
 
 /* The fields the device matches an image against before it will write it to a cable, all taken
  * from the metadata entry. A zero field is a wildcard, so a CM/JDM (contract or joint-design
- * manufacturer) entry yields a header that names only the part number and the product id; an ODM
+ * manufacturer) entry yields a header that names only the part number and the firmware version; an ODM
  * (original design manufacturer) entry adds its vendor revision and hardware major. The key
  * doubles as the grouping key, since cables matched by different entries need different headers.
  */
@@ -306,12 +308,14 @@ struct CableExtHeaderKey
     string vendorRev;        // VendorRev when the metadata states it, empty (zero bytes) otherwise
     u_int8_t hwRevMajor = 0; // the hardware major when the metadata states it, zero otherwise
     u_int8_t productId = 0;  // the LinkX product id, which is the metadata firmware major
+    u_int8_t fwMinor = 0;    // the metadata firmware minor and build: the device skips a cable that
+    u_int16_t fwBuild = 0;   // already runs the version the header states
 
     /* An image can only be wrapped when the part number and product id are known and fit. */
     bool isComplete() const;
     /* The fields as one string, so cables that can share a wrapped image group together. */
     string groupKey() const;
-    /* The four fields as a sentence, for the debug trace that says how an image was wrapped. */
+    /* The fields as a sentence, for the debug trace that says how an image was wrapped. */
     string text() const;
 };
 
@@ -390,9 +394,11 @@ struct CableUpdateResult
  * Scope, which is narrower than the general cable-update problem:
  *  - only NVIDIA LinkX images and images carrying the 48-byte extended header are
  *    updated; third-party and fake cables are reported and skipped, never burned;
- *  - the whole system is scanned and every cable with a matching binary is updated.
- *    There is no single-ASIC and no port-range selection - the device picks the
- *    cables, in auto-update mode;
+ *  - the whole system is scanned and every cable with a matching binary is updated,
+ *    the device picking the cables in auto-update mode. --module_start_index and
+ *    --module_count limit the update to one range of label ports, the same on every ASIC,
+ *    and the device then burns the matching cables inside that range only. There is no
+ *    single-ASIC selection;
  *  - the device firmware has to support no_stop_on_error, since a fleet burn that
  *    stops at the first bad cable defeats the purpose.
  *
@@ -466,6 +472,28 @@ private:
 
     /* Walk MMAM over `total` global indexes on `mf` and append every port to _cables. */
     int walkCableMap(mfile* mf, u_int32_t total);
+
+    /* Find the ASIC -d names from its own MGIR, and refuse a device that is not a switch or not one
+     * of the ASICs found on this system. Without -d every ASIC is kept.
+     */
+    int selectAsics();
+
+    /* Whether -d named an ASIC. */
+    bool hasAsicSelection() const;
+
+    /* Whether the cables of this ASIC are planned: it was named by -d, or -d was not given. */
+    bool isAsicSelected(u_int8_t ga) const;
+
+    /* Refuse a --module_start_index/--module_count range that runs past the last label port of any
+     * selected ASIC, once the service ports are set aside and before any cable is read.
+     */
+    int checkPortRange();
+
+    /* Whether --module_start_index/--module_count were given. */
+    bool hasPortRange() const;
+
+    /* Whether a cable's label port is inside the range; every cable is when no range was given. */
+    bool isInPortRange(const CableInfo& cable) const;
 
     /* Phase 2 - Cable discovery.
      *
@@ -558,8 +586,12 @@ private:
      * A cable that more than one entry matches makes the package invalid, and the error names every
      * candidate.
      *
+     * With a range, a cable outside it is SKIP_OUT_OF_RANGE and is not matched, unless it is
+     * already known to be empty or unreadable. A cable owned by an ASIC that -d did not name is
+     * SKIP_ASIC_NOT_SELECTED, with the same exceptions, and comes first.
+     *
      * Give every cable an outcome, not only the ones to burn, and leave none UNDECIDED -
-     * SKIP_NOT_PLUGGED,
+     * SKIP_NOT_PLUGGED, SKIP_ASIC_NOT_SELECTED, SKIP_OUT_OF_RANGE,
      * SKIP_3RD_PARTY, SKIP_NOT_BURNABLE, SKIP_NO_FW_FILE, SKIP_CURRENT or UPDATE - because the
      * report has to account for every port. An UPDATE whose target is older than the running
      * version still goes ahead but is flagged as a downgrade. The target slot is
@@ -613,9 +645,13 @@ private:
      * of the group. FwCompsMgr::SetIndexAndSize() takes both flags, and drives the
      * transfer into the non-running slot and then the activation.
      *
-     * One burn per group, and no index range on the wire: with auto_update set,
-     * FwCompsMgr clears device_index_size and never sends device_index, so the device
-     * picks the cables by matching the image itself. The plan's cable list is what the
+     * One burn per group. Without a range there is no index on the wire: with auto_update
+     * set, FwCompsMgr clears device_index_size and never sends device_index, so the device
+     * picks the cables by matching the image itself. With a range the burn is the one flint
+     * sends for --downstream_device_id_start_index and --num_of_downstream_devices: no
+     * auto_update, and the user's range as device_index and device_index_size. The range is
+     * the same for every group; the device burns only the cables in it that match the image,
+     * and skips the cages another ASIC owns. Either way the plan's cable list is what the
      * group is expected to cover, not an instruction to the device.
      *
      * A failed group is recorded and the run continues to the next one; never abandon
@@ -714,9 +750,9 @@ private:
      * phase that fills it, so the shape of the report does not depend on the mode.
      */
     void appendPackagesTable(std::ostringstream& report);
-    /* withAsic adds the owning ASIC and its label port. Only DISCOVERY offers them, and only
-     * under --module_report_verbose: the plan and the verification tables already carry columns of their own.
-     * ERRORS builds its own header and carries both unconditionally.
+    /* withAsic adds the owning ASIC and its label port. DISCOVERY shows them under
+     * --module_report_verbose; the plan and the verification tables show them when a range was
+     * given, which is in label ports. ERRORS builds its own header and carries both unconditionally.
      */
     void appendCableColumns(std::ostringstream& report, bool withAsic);
     void appendCableRow(std::ostringstream& report, const CableInfo& cable, bool withAsic);
@@ -747,6 +783,8 @@ private:
 
     const CmdLineParams& _cmdParams;
     AsicsByGa _asics;
+    // The ASIC -d names; meaningful only when hasAsicSelection().
+    u_int8_t _selectedGa;
     // One open handle per switch, so a run that touches an ASIC once per cable, once per burn
     // group and again per result does not reopen it each time. FwCompsMgr does not take
     // ownership of a handle it is constructed with, so sharing one is safe.
