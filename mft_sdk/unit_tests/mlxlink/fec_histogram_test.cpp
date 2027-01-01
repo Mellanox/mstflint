@@ -70,7 +70,7 @@ TEST_F(MftSdkFecHistogramTest, GetFecHistogram)
     MstTelemetryContext context = makeTelemetryContext();
     status = mstGetFecHistogram(mstDevice, &context, &fecHistogram);
 
-    // A FEC histogram only exists while the link is up; mstlink and the SDK
+    // The link is down or the device has no FEC histogram; mstlink and the SDK
     // refuse with the same text, so assert that refusal.
     if (status != MST_SUCCESS)
     {
@@ -79,7 +79,7 @@ TEST_F(MftSdkFecHistogramTest, GetFecHistogram)
         printf("\nFailed to get FEC histogram: %s\n", error.c_str());
         EXPECT_EQ(status, MST_ERROR_FAILED_TO_GET_TELEMETRY)
           << "an unavailable histogram must report MST_ERROR_FAILED_TO_GET_TELEMETRY, got " << status;
-        EXPECT_NE(error.find("active link operation only"), std::string::npos)
+        EXPECT_NE(error.find("FEC Histogram is "), std::string::npos)
           << "the SDK must explain WHY the histogram is unavailable, the way mstlink does; got: " << error;
         return;
     }

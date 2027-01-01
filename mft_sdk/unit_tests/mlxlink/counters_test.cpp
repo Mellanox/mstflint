@@ -98,8 +98,6 @@ TEST_F(MftSdkCountersTest, GetCountersInfo)
         printf("%-35s: %s\n", result.first.c_str(), result.second.c_str());
     }
 
-    // Which counters exist is a property of the link, not of the SDK: a down
-    // port legitimately reports an empty mask, so only reject undefined bits.
     uint64_t definedBits = 0;
     for (size_t i = 0; i < NUM_COUNTER_FIELDS; i++)
     {
@@ -107,6 +105,13 @@ TEST_F(MftSdkCountersTest, GetCountersInfo)
     }
     EXPECT_EQ(countersInfo.header.valid_fields_mask & ~definedBits, 0ULL)
       << "valid_fields_mask claims a counter outside the defined ones";
+    if (countersInfo.header.valid_fields_mask == 0u)
+    {
+        MstTelemetryOperationalInfo operationalInfo;
+        MST_QUERY_INIT(&operationalInfo);
+        ASSERT_EQ(mstGetTelemetryOperationalInfo(mstDevice, &context, &operationalInfo), MST_SUCCESS);
+        EXPECT_NE(operationalInfo.state, OPERATIONAL_INFO_STATE_ACTIVE) << "No counters on an active link";
+    }
 
     if (countersInfo.numberOfLanes > 0)
     {
