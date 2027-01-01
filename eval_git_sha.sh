@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/sh
 
 # Copyright (c) 2023 NVIDIA CORPORATION & AFFILIATES. ALL RIGHTS RESERVED.
 #
@@ -42,7 +42,7 @@ else
   # If not in a Git repository, check if GIT_SHA_FILENAME exists.
   if [ -f "$GIT_SHA_FILENAME" ]; then
     # If the file exists, assume it contains the commit hash.
-    GIT_SHA=$(<"$GIT_SHA_FILENAME")
+    GIT_SHA=$(cat "$GIT_SHA_FILENAME")
   else
     GIT_SHA="N/A"
   fi

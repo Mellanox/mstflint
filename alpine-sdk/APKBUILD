@@ -1,0 +1,78 @@
+# Maintainer: NVIDIA MFT Apps team <akiselman-org@nvidia.com>
+pkgname=mstflint-sdk-local
+pkgver=4.39.0
+pkgrel=0
+pkgdesc="mstflint SDK - standalone shared library and headers"
+url="https://github.com/Mellanox/mstflint"
+arch="x86_64 aarch64"
+license="GPL-2.0-only OR BSD-2-Clause"
+options="!check !fhs"
+depends="rdma-core-libs"
+_prefix="/opt/mellanox/mstflint_sdk_local"
+_sdklibdir="$_prefix/lib/mstflint/sdk"
+ldpath="$_sdklibdir"
+install="$pkgname.post-install $pkgname.post-upgrade $pkgname.post-deinstall"
+makedepends="
+	autoconf
+	automake
+	build-base
+	expat-dev
+	libtool
+	linux-headers
+	openssl-dev
+	pkgconf
+	rdma-core-dev
+	xz-dev
+	zlib-dev
+	"
+builddir="$srcdir/$pkgname-$pkgver"
+
+prepare() {
+	local topdir="${startdir%/*}"
+	rm -rf "$builddir"
+	mkdir -p "$builddir"
+	tar -C "$topdir" \
+		--exclude='.git' \
+		--exclude='*.o' \
+		--exclude='*.lo' \
+		--exclude='*.la' \
+		--exclude='*.a' \
+		--exclude='.libs' \
+		--exclude='.deps' \
+		--exclude='autom4te.cache' \
+		--exclude='alpine/src' \
+		--exclude='alpine/pkg' \
+		--exclude='alpine-sdk/src' \
+		--exclude='alpine-sdk/pkg' \
+		--exclude="${startdir##*/}/src" \
+		--exclude="${startdir##*/}/pkg" \
+		-cf - . | tar -C "$builddir" -xf -
+	cd "$builddir"
+	if [ -f Makefile ]; then
+		make distclean >/dev/null 2>&1 || true
+	fi
+}
+
+build() {
+	cd "$builddir"
+	./autogen.sh
+	./configure \
+		--build=$CBUILD \
+		--host=$CHOST \
+		--prefix="$_prefix" \
+		--libdir="$_prefix/lib" \
+		--enable-adb-generic-tools \
+		--enable-mstflint-sdk \
+		--disable-rdmem \
+		--without-ldsoconfdir
+	make sdk
+}
+
+package() {
+	cd "$builddir"
+	make install-sdk DESTDIR="$pkgdir"
+
+	mkdir -p "$pkgdir"/usr/lib/pkgconfig
+	ln -sf "../../..$_prefix/lib/pkgconfig/mstflint_sdk.pc" \
+		"$pkgdir"/usr/lib/pkgconfig/mstflint_sdk.pc
+}

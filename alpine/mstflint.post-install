@@ -1,0 +1,6 @@
+#!/bin/sh
+set -e
+
+if [ -d /var/lib/mstflint ]; then
+	rm -rf /var/lib/mstflint
+fi

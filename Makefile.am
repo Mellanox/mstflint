@@ -45,6 +45,13 @@ EXTRA_DIST = \
 	mstflint-sdk.spec \
 	tools_git_sha \
 	debian \
+	alpine/APKBUILD \
+	alpine/mstflint.post-install \
+	alpine/mstflint.post-upgrade \
+	alpine-sdk/APKBUILD \
+	alpine-sdk/mstflint-sdk-local.post-install \
+	alpine-sdk/mstflint-sdk-local.post-upgrade \
+	alpine-sdk/mstflint-sdk-local.post-deinstall \
 	$(man_MANS)
 
 # ---------------------------------------------------------------------------

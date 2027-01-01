@@ -74,3 +74,9 @@ build-tests/
 
 # Compressed mstdump device DBs, generated at build time from the .csv sources.
 /mstdump/mstdump_dbs/*.csv.xz
+
+# Alpine abuild working directories.
+/alpine/src/
+/alpine/pkg/
+/alpine-sdk/src/
+/alpine-sdk/pkg/

@@ -129,6 +129,15 @@ typedef unsigned long u_long;
 typedef unsigned int u_int;
 #endif
 
+#if defined(__linux__) && !defined(__GLIBC__) && !defined(__BIONIC__) && !defined(_GNU_SOURCE) && !defined(_BSD_SOURCE)
+/* musl <sys/types.h> hides u_int*_t under strict -std=c11 / _POSIX_C_SOURCE. */
+#include <stdint.h>
+typedef uint8_t u_int8_t;
+typedef uint16_t u_int16_t;
+typedef uint32_t u_int32_t;
+typedef uint64_t u_int64_t;
+#endif
+
 #define DEV_NAME_SZ 512
 /* "dddddddd:bb:dd.f" - the PCI domain is 32 bits, so up to 8 hex digits. */
 #define PCI_DBDF_STR_SZ 20
