@@ -33,14 +33,8 @@
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 
-#ifdef USE_BOOST
-#include <boost/filesystem/operations.hpp>
-#include <boost/filesystem/path.hpp>
-namespace fs = boost::filesystem;
-#else
 #include "tools_filesystem.h"
 namespace fs = mstflint::common::filesystem;
-#endif
 
 #define SANDBOX_PREFIX "data/"
 
@@ -123,12 +117,30 @@ TEST(exists, DeadSoftLink) {
   ASSERT_FALSE(fs::exists(p));
 }
 
-TEST(exists, HardLinkToFile) {
+#if defined(__VMKERNEL_UW_NATIVE__)
+// It appears ESXi vfat doesn't support hard links
+//   $ uname -a
+//   VMkernel 8.0.0 #1 SMP Release build-20613240 Oct 11 2022 13:11:34 x86_64 x86_64 x86_64 ESXi
+//   $ ln /etc/vmware/config /tmp/config
+//   ln: /tmp/config: Function not implemented
+//   $ cp -l /etc/vmware/config /tmp/config
+//   cp: can't create '/tmp/config': Function not implemented
+//
+TEST(exists, DISABLED_HardLinkToFile)
+#else
+TEST(exists, HardLinkToFile)
+#endif
+{
   fs::path p(SANDBOX_PREFIX "hard-link-to-file");
   ASSERT_TRUE(fs::exists(p));
 }
 
-TEST(exists, HardLinkToFileAbsolutePath) {
+#if defined(__VMKERNEL_UW_NATIVE__)
+TEST(exists, DISABLED_HardLinkToFileAbsolutePath)
+#else
+TEST(exists, HardLinkToFileAbsolutePath)
+#endif
+{
   fs::path p(SANDBOX_PREFIX "hard-link-to-file-absolute-path");
   ASSERT_TRUE(fs::exists(p));
 }
@@ -203,12 +215,22 @@ TEST(is_regular_file, DeadSoftLink) {
   ASSERT_FALSE(fs::is_regular_file(p));
 }
 
-TEST(is_regular_file, HardLinkToFile) {
+#if defined(__VMKERNEL_UW_NATIVE__)
+TEST(is_regular_file, DISABLED_HardLinkToFile)
+#else
+TEST(is_regular_file, HardLinkToFile)
+#endif
+{
   fs::path p(SANDBOX_PREFIX "hard-link-to-file");
   ASSERT_TRUE(fs::is_regular_file(p));
 }
 
-TEST(is_regular_file, HardLinkToFileAbsolutePath) {
+#if defined(__VMKERNEL_UW_NATIVE__)
+TEST(is_regular_file, DISABLED_HardLinkToFileAbsolutePath)
+#else
+TEST(is_regular_file, HardLinkToFileAbsolutePath)
+#endif
+{
   fs::path p(SANDBOX_PREFIX "hard-link-to-file-absolute-path");
   ASSERT_TRUE(fs::is_regular_file(p));
 }
@@ -368,10 +390,17 @@ TEST(path, ParentPathMessed) {
             "VetItiVe/..//..////..wOrmIl/zugtrompete");
 }
 
+#if defined(USE_STD_FILESYSTEM)
+TEST(path, ParentPathRoot) {
+  fs::path p("/");
+  ASSERT_EQ(p.parent_path().string(), "/");
+}
+#else
 TEST(path, ParentPathRoot) {
   fs::path p("/");
   ASSERT_TRUE(p.parent_path().string().empty());
 }
+#endif
 
 TEST(path, Extension) {
   fs::path p("enigMaTic.docx");
@@ -522,12 +551,14 @@ std::vector<std::string> all_entries = {
     SANDBOX_PREFIX "folder with spaces in the name",
     SANDBOX_PREFIX "folder-0311",
     SANDBOX_PREFIX "folder-with-content",
+#if !defined(__VMKERNEL_UW_NATIVE__)
     SANDBOX_PREFIX "hard-link-to-file",
     SANDBOX_PREFIX "hard-link-to-file-absolute-path",
     SANDBOX_PREFIX "hard-link-to-file-absolute-path.another-extension",
     SANDBOX_PREFIX "hard-link-to-file-absolute-path.extension",
     SANDBOX_PREFIX "hard-link-to-file.another-extension",
     SANDBOX_PREFIX "hard-link-to-file.extension",
+#endif
     SANDBOX_PREFIX "regular-file",
     SANDBOX_PREFIX "regular-file.another-extension",
     SANDBOX_PREFIX "regular-file.extension",
@@ -556,7 +587,7 @@ TEST(directory_iterator, EmptyFolder) {
   ASSERT_TRUE(actual.empty());
 }
 
-#ifdef USE_BOOST
+#ifdef USE_BOOST_FILESYSTEM
 TEST(directory_iterator, FolderDoesNotExist) {
   std::vector<std::string> actual;
   EXPECT_THROW(
@@ -566,6 +597,18 @@ TEST(directory_iterator, FolderDoesNotExist) {
         actual.push_back(entry.path().string());
       },
       boost::filesystem::filesystem_error);
+  ASSERT_TRUE(actual.empty());
+}
+#elif defined(USE_STD_FILESYSTEM)
+TEST(directory_iterator, FolderDoesNotExist) {
+  std::vector<std::string> actual;
+  EXPECT_THROW(
+      for (const auto &entry
+           : fs::directory_iterator(
+               fs::path(SANDBOX_PREFIX "does-not-exist"))) {
+        actual.push_back(entry.path().string());
+      },
+      std::filesystem::filesystem_error);
   ASSERT_TRUE(actual.empty());
 }
 #else
@@ -579,7 +622,7 @@ TEST(directory_iterator, FolderDoesNotExist) {
 }
 #endif
 
-#ifdef USE_BOOST
+#ifdef USE_BOOST_FILESYSTEM
 TEST(directory_iterator, NotAFolder) {
   std::vector<std::string> actual;
   EXPECT_THROW(
@@ -588,6 +631,17 @@ TEST(directory_iterator, NotAFolder) {
         actual.push_back(entry.path().string());
       },
       boost::filesystem::filesystem_error);
+  ASSERT_TRUE(actual.empty());
+}
+#elif defined(USE_STD_FILESYSTEM)
+TEST(directory_iterator, NotAFolder) {
+  std::vector<std::string> actual;
+  EXPECT_THROW(
+      for (const auto &entry
+           : fs::directory_iterator(fs::path(SANDBOX_PREFIX "regular-file"))) {
+        actual.push_back(entry.path().string());
+      },
+      std::filesystem::filesystem_error);
   ASSERT_TRUE(actual.empty());
 }
 #else
@@ -601,18 +655,18 @@ TEST(directory_iterator, NotAFolder) {
 }
 #endif
 
-// it appears that Boost behaviour is non-consistent here
 std::vector<std::string> expectedRedundantSeparators = {
-#ifdef USE_BOOST
-    "data/////folder-with-content////file", // Boost doesn't strip redundant
-                                            // separators for files
-    "data/////folder-with-content/folder",  // but does strip those for folders
-#else
     "data/////folder-with-content////file",
     "data/////folder-with-content////folder",
-#endif
 };
-TEST(directory_iterator, RedundantSeparators) {
+// It appears that Boost behaviour is non-consistent here, it may strip
+// redundant separators for files and folders and may not.
+#ifdef USE_BOOST_FILESYSTEM
+TEST(DISABLED_directory_iterator, RedundantSeparators)
+#else
+TEST(directory_iterator, RedundantSeparators)
+#endif
+{
   std::vector<std::string> actual;
   for (const auto &entry : fs::directory_iterator(
            fs::path(SANDBOX_PREFIX "////folder-with-content////"))) {
@@ -662,7 +716,7 @@ TEST(directory_iterator, ForEachLambda) {
   std::vector<std::string> &expected = all_entries;
   std::for_each(fs::directory_iterator(fs::path("data")),
                 fs::directory_iterator(),
-                [&actual](fs::directory_entry &entry) {
+                [&actual](const fs::directory_entry &entry) {
                   actual.push_back(entry.path().string());
                 });
   ASSERT_THAT(actual, ::testing::UnorderedElementsAreArray(expected));
@@ -699,12 +753,14 @@ TEST(directory_iterator, FilterByType) {
           SANDBOX_PREFIX "file with spaces in the name",
           SANDBOX_PREFIX "file with spaces in the name.with another extension",
           SANDBOX_PREFIX "file with spaces in the name.with extension",
+#if !defined(__VMKERNEL_UW_NATIVE__)
           SANDBOX_PREFIX "hard-link-to-file",
           SANDBOX_PREFIX "hard-link-to-file-absolute-path",
           SANDBOX_PREFIX "hard-link-to-file-absolute-path.another-extension",
           SANDBOX_PREFIX "hard-link-to-file-absolute-path.extension",
           SANDBOX_PREFIX "hard-link-to-file.another-extension",
           SANDBOX_PREFIX "hard-link-to-file.extension",
+#endif
           SANDBOX_PREFIX "regular-file",
           SANDBOX_PREFIX "regular-file.another-extension",
           SANDBOX_PREFIX "regular-file.extension",
@@ -743,8 +799,10 @@ TEST(directory_iterator, FilterByTypeAndExtension) {
   ASSERT_THAT(regular_files_with_extension,
               ::testing::UnorderedElementsAreArray({
                   //
+#if !defined(__VMKERNEL_UW_NATIVE__)
                   SANDBOX_PREFIX "hard-link-to-file-absolute-path.extension",
                   SANDBOX_PREFIX "hard-link-to-file.extension",
+#endif
                   SANDBOX_PREFIX "regular-file.extension",
                   SANDBOX_PREFIX "soft-link-to-file-absolute-path.extension",
                   SANDBOX_PREFIX "soft-link-to-file.extension",
@@ -755,8 +813,10 @@ TEST(directory_iterator, FilterByTypeAndExtension) {
       regular_files_with_other_extension,
       ::testing::UnorderedElementsAreArray({
           //
+#if !defined(__VMKERNEL_UW_NATIVE__)
           SANDBOX_PREFIX "hard-link-to-file-absolute-path.another-extension",
           SANDBOX_PREFIX "hard-link-to-file.another-extension",
+#endif
           SANDBOX_PREFIX "regular-file.another-extension",
           SANDBOX_PREFIX "soft-link-to-file-absolute-path.another-extension",
           SANDBOX_PREFIX "soft-link-to-file.another-extension",

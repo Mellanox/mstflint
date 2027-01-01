@@ -40,7 +40,8 @@
 #include <string>
 #endif
 
-namespace mstflint {
+namespace nbu {
+namespace mft {
 namespace common {
 namespace algorithm {
 
@@ -55,6 +56,7 @@ using boost::algorithm::to_lower_copy;
 using boost::algorithm::to_upper;
 using boost::algorithm::to_upper_copy;
 using boost::algorithm::trim;
+using boost::algorithm::trim_copy;
 using boost::algorithm::trim_left;
 using boost::algorithm::trim_right;
 #else
@@ -168,9 +170,23 @@ inline void trim(std::string &input) {
   trim_left(input);
   trim_right(input);
 }
+
+inline std::string trim_copy(const std::string &input) {
+  std::string output = input;
+  trim(output);
+  return output;
+}
 #endif
 
 } // namespace algorithm
+} // namespace common
+} // namespace mft
+} // namespace nbu
+
+// mstflint's name of this namespace
+namespace mstflint {
+namespace common {
+namespace algorithm = ::nbu::mft::common::algorithm;
 } // namespace common
 } // namespace mstflint
 

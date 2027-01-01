@@ -32,3 +32,20 @@
 
 // purpose of this file is to verify compilation of tools time library against C++ code
 #include "tools_time.h"
+
+#if defined(__WIN__)
+
+// For Windows platforms usleep for C code is dispatched to the C++ sleep_for.
+
+#include <chrono>
+#include <thread>
+
+extern "C"
+{
+    int mft_usleep(uint64_t usecs)
+    {
+        ::std::this_thread::sleep_for(std::chrono::microseconds(usecs));
+        return 0;
+    }
+}
+#endif
