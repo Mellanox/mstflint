@@ -38,6 +38,7 @@
 #include <exception>
 #include <stdarg.h>
 #include "common/compatibility.h"
+#include "mlxfwops/lib/mlxfwops_com.h"
 
 #define MLX_TOKEN_LOG_DEBUG(...) MFT_LOG_DEBUGF(nvtoolslogger::Layer::MLXTOKENGENERATOR, __VA_ARGS__)
 #define MLX_TOKEN_LOG_INFO(...) MFT_LOG_INFOF(nvtoolslogger::Layer::MLXTOKENGENERATOR, __VA_ARGS__)
@@ -52,6 +53,7 @@ struct DebugFwFileData
     string filename;
     string psid;
     string debugFwVersion;
+    fw_info_t fwInfo;
 };
 
 vector<u_int8_t> ReadFromFile(string filename);

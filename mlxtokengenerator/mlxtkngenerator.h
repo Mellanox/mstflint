@@ -36,6 +36,7 @@
 #include <string>
 #include <cmdparser/cmdparser.h>
 #include <map>
+#include <set>
 #include "mlxtoken.h"
 #include "mlxpsctoken.h"
 #include "mlxconfig/mlxcfg_ui.h"
@@ -53,25 +54,29 @@ public:
     MlxTknGenerator();
     ~MlxTknGenerator();
 
-    void Run(int argc, char** argv);
+    int Run(int argc, char** argv);
     void GenerateTokenXML();
     void GenerateLegacyTokenXML();
-    void GeneratePSCTokenXML();
+    virtual void GeneratePSCTokenXML();
     void AggregateTokensXML();
     void AutoGenerateTokensXML();
-    TokenFormat CheckTokenFormatByDeviceId();
+    virtual TokenFormat CheckTokenFormatByDeviceId();
 
-private:
+protected:
     void InitCmdParser();
-    void PrintHelp();
+    virtual void PrintHelp();
     ParseStatus ParseCommandLine(int argc, char** argv);
     bool ParseAndFindCommand(int argc, char** argv);
     ParseStatus HandleOption(string name, string value);
-    void ParamValidate();
+    virtual void ParamValidate();
+    virtual void RunCommand();
     void ValidateDeviceType(mfile* mf, Device_Type deviceType);
-    void ValidateByTokenFormat(TokenFormat tokenFormat);
+    virtual void ValidateByTokenFormat(TokenFormat tokenFormat);
 
-    string GetDebugFwVersion(string filePath);
+    static dm_dev_id_t GetDeviceId(const string& device);
+    virtual shared_ptr<MlxToken> CreateToken(Device_Type deviceType);
+    virtual void WriteTokenFiles(const vector<pair<string, string>>& fileNamesAndContents);
+    virtual string GetDebugFwVersion(string filePath);
     vector<TLVParamsData>
       GetDataForToken(string device, MlxCfgTokenType tokenType, Device_Type deviceType, bool isNestedToken);
     vector < TLVParamsData > GetDataForToken(MlxCfgTokenType tokenType, string blobFile);
@@ -80,16 +85,16 @@ private:
     void FromGetMeasurementIndex50ToChallenge(struct tokens_layout_get_measurment_index_50& getMeasurementIndex50,
                                               struct reg_access_switch_mtcq_reg_ext&        challenge);
     void IsValidGetMeasurementIndex50(const struct tokens_layout_get_measurment_index_50& getMeasurementIndex50);
-    vector < TLVParamsData >
+    virtual vector < TLVParamsData >
     GetTokenDataFromChallenge(mfile * mf, MlxCfgTokenType tokenType, bool isNestedToken);
-    void GetTokenDataFromChallenge(mfile* mf, shared_ptr<MlxPSCtoken> token);
+    virtual void GetTokenDataFromChallenge(mfile* mf, shared_ptr<MlxPSCtoken> token);
     void SetTokenDataToToken(shared_ptr<MlxPSCtoken> token);
     vector < TLVParamsData > GetRemoteTokenData(struct reg_access_switch_mtcq_reg_ext challenge,
                                                 MlxCfgTokenType tokenType,
                                                 string debugFwVersion);
-    vector < TLVParamsData > GetChallengeBasedTokenData(struct reg_access_switch_mtcq_reg_ext challenge,
-                                                        MlxCfgTokenType tokenType,
-                                                        string debugFwVersion);
+    virtual vector < TLVParamsData > GetChallengeBasedTokenData(struct reg_access_switch_mtcq_reg_ext challenge,
+                                                                MlxCfgTokenType tokenType,
+                                                                string debugFwVersion);
     vector < TLVParamsData > GetTokenDataFromQuery(string device, MlxCfgTokenType tokenType, Device_Type deviceType);
     vector<string> AggregateLegacyTokenXmlStrings(const vector<string>& xmlStrings, bool isMultiAggregate = false);
     void ValidatePSCTokenType(MlxCfgTokenType tokenType);
@@ -97,14 +102,14 @@ private:
     void CheckTokenType(MlxCfgTokenType tokenType);
     void AggregatePSCTokensXML(const vector<string>& tokenFiles);
 
-    enum MlxTknGeneratorCmd {
+    enum MlxTknGeneratorCmd : int {
         GenerateToken,
         AggregateTokens,
         AutoGenerateTokens,
         Unknown
     };
 
-    static const        map < string, MlxTknGeneratorCmd > _cmdStringToEnum;
+    static              map < string, MlxTknGeneratorCmd > _cmdStringToEnum;
     static const string DEVICE_FLAG;
     static const char   DEVICE_FLAG_SHORT;
     static const string HELP_FLAG;
@@ -147,6 +152,12 @@ private:
     MlxTknGeneratorCmd _command;
     int                _i2cSecondaryAddr;
     string             _tokenConfig;
+    // The token types that can be generated for a device type; a device type that is not here is not checked
+    map<Device_Type, set<MlxCfgTokenType>> _tokenTypesPerDevice;
+    set<MlxCfgTokenType>                   _aggregatedTokenTypes;
 };
+
+string DWordToAscii(u_int32_t dword);
+string DWordArrayToString(u_int32_t arr[], u_int32_t length);
 
 #endif /* MLXTKNGNERATOR_H_ */

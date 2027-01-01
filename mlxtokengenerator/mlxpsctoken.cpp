@@ -37,9 +37,12 @@
 #include <fstream>
 #include <iostream>
 #include <algorithm>
+#include <cctype>
 #include <sstream>
 #include <iomanip>
 #include <cstring>
+#include <cstdlib>
+#include <limits>
 #include "mlxpsctoken.h"
 #include "mlxtkngenerator_utils.h"
 #include "dev_mgt/tools_dev_types.h"
@@ -58,6 +61,9 @@
 #define NONCE_VERSION_KEY "nonce_version"
 #define TOKENS_LAYOUT_PSC_TOKEN_HEADER_SIZE \
     0x20 // header identifier + header version + structure size + reserved header
+
+static const int MAX_DEVICE_UNIQUE_ENTRIES =
+  sizeof(tokens_layout_psc_debug_token::device_unique) / sizeof(tokens_layout_psc_debug_token_device_unique_entry);
 
 TlvType MlxPSCtoken::StrToTlvType(const std::string& tlvName)
 {
@@ -125,9 +131,17 @@ DeviceType MlxPSCtoken::StrToDeviceType(const std::string& deviceType)
     {
         return DeviceType::NIC;
     }
+    else if (deviceType == "Arcus")
+    {
+        return DeviceType::Arcus;
+    }
     else if (deviceType == "EthSwitch")
     {
         return DeviceType::EthSwitch;
+    }
+    else if (deviceType == "LinkX")
+    {
+        return DeviceType::LinkX;
     }
     else
     {
@@ -242,8 +256,14 @@ std::string MlxPSCtoken::GetDeviceTypeString() const
         case DeviceType::NIC:
             return "NIC";
 
+        case DeviceType::Arcus:
+            return "Arcus";
+
         case DeviceType::EthSwitch:
             return "EthSwitch";
+
+        case DeviceType::LinkX:
+            return "LinkX";
 
         default:
             return "Unknown";
@@ -309,7 +329,8 @@ std::string MlxPSCtoken::GetPSIDString() const
 std::string MlxPSCtoken::GetFWVersionString() const
 {
     int major, minor, subminor;
-    if (_deviceType == DeviceType::NIC || _deviceType == DeviceType::CX7 || _deviceType == DeviceType::SOC)
+    if (_deviceType == DeviceType::NIC || _deviceType == DeviceType::CX7 || _deviceType == DeviceType::Arcus ||
+        _deviceType == DeviceType::SOC || _deviceType == DeviceType::LinkX)
     {
         u_int32_t fw = _token.fw_version[0];
         major = (fw >> 24) & 0xFF;
@@ -334,7 +355,7 @@ int MlxPSCtoken::GetValidEntries() const
 {
     int validEntries = 0;
 
-    for (int i = 0; i < 32; i++)
+    for (int i = 0; i < MAX_DEVICE_UNIQUE_ENTRIES; i++)
     {
         if (_token.device_unique[i].serial_number[0] != 0 || _token.device_unique[i].serial_number[1] != 0)
         {
@@ -550,7 +571,7 @@ std::vector<std::string> MlxPSCtoken::SplitByComma(const std::string& tokenConfi
 
 void MlxPSCtoken::SetTokenConfig(const string& tokenConfig)
 {
-    if (_tokenType == McTokenTypeCRDT)
+    if (_tokenType != McTokenTypeCRCS)
     {
         std::vector<std::string> tokenConfigVector = SplitByComma(tokenConfig);
         _token.token_config = 0x0000;
@@ -698,7 +719,8 @@ void MlxPSCtoken::SetFWVersionFromMap(const string& fwVersion)
     {
         return;
     }
-    if (_deviceType == DeviceType::NIC || _deviceType == DeviceType::CX7 || _deviceType == DeviceType::SOC)
+    if (_deviceType == DeviceType::NIC || _deviceType == DeviceType::CX7 || _deviceType == DeviceType::Arcus ||
+        _deviceType == DeviceType::SOC || _deviceType == DeviceType::LinkX)
     {
         _token.fw_version[0] = ((u_int32_t)(major & 0xFF) << 24) | ((u_int32_t)(minor & 0xFF) << 16) | (patch & 0xFFFF);
         _token.fw_version[1] = 0;
@@ -731,6 +753,16 @@ void MlxPSCtoken::SetTokenConfigFromMap(const string& tokenConfig)
     _token.token_config = std::stoul(tokenConfig, nullptr, 16);
 }
 
+void MlxPSCtoken::SetRatchetFromMap(const string& ratchet)
+{
+    if (ratchet.length() != 16 ||
+        !std::all_of(ratchet.begin(), ratchet.end(), [](unsigned char c) { return std::isxdigit(c) != 0; }))
+    {
+        throw MlxTknGeneratorException("Invalid ratchet value '%s', expected 16 hex digits.", ratchet.c_str());
+    }
+    SetRatchet(std::stoull(ratchet, nullptr, 16));
+}
+
 string MlxPSCtoken::FindValueInDeviceUnique(const string& value, const string& key)
 {
     string result;
@@ -744,6 +776,26 @@ string MlxPSCtoken::FindValueInDeviceUnique(const string& value, const string& k
     return result;
 }
 
+// Accepts surrounding whitespace, a leading '+' and leading zeros, but not trailing text or a value
+// strtoul would silently change, such as a negative number or one that overflows.
+static bool ParseUnsignedField(const string& str, int base, unsigned long maxValue, unsigned long& value)
+{
+    if (str.find('-') != string::npos)
+    {
+        return false;
+    }
+    const char* begin = str.c_str();
+    char* end = nullptr;
+    value = std::strtoul(begin, &end, base);
+    if (end == begin)
+    {
+        return false;
+    }
+    bool onlySpaceLeft = std::all_of(static_cast<const char*>(end), begin + str.length(),
+                                     [](unsigned char c) { return std::isspace(c) != 0; });
+    return onlySpaceLeft && value <= maxValue;
+}
+
 void MlxPSCtoken::SetDeviceUniqueFromMap(const map<string, string>& tokenData)
 {
     auto it = tokenData.find(TlvTypeToStr(TlvType::DEVICE_UNIQUE));
@@ -754,10 +806,32 @@ void MlxPSCtoken::SetDeviceUniqueFromMap(const map<string, string>& tokenData)
 
     string nonceVer = FindValueInDeviceUnique(value, NONCE_VERSION_KEY);
     if (!nonceVer.empty())
-        _nonceVersion = std::stoul(nonceVer, nullptr, 0);
+    {
+        const unsigned long maxNonceVersion = std::numeric_limits<u_int8_t>::max();
+        unsigned long parsed = 0;
+        if (!ParseUnsignedField(nonceVer, 0, maxNonceVersion, parsed))
+        {
+            throw MlxTknGeneratorException("Invalid %s value %s, must be between 0 and %lu.", NONCE_VERSION_KEY,
+                                           nonceVer.c_str(), maxNonceVersion);
+        }
+        _nonceVersion = static_cast<u_int8_t>(parsed);
+    }
 
     string validEntriesStr = FindValueInDeviceUnique(value, VALID_ENTRIES_KEY);
-    _validEntries = validEntriesStr.empty() ? 1 : std::stoi(validEntriesStr);
+    if (validEntriesStr.empty())
+    {
+        _validEntries = 1;
+    }
+    else
+    {
+        unsigned long parsed = 0;
+        if (!ParseUnsignedField(validEntriesStr, 10, MAX_DEVICE_UNIQUE_ENTRIES, parsed))
+        {
+            throw MlxTknGeneratorException("Invalid %s value %s, must be between 0 and %d.", VALID_ENTRIES_KEY,
+                                           validEntriesStr.c_str(), MAX_DEVICE_UNIQUE_ENTRIES);
+        }
+        _validEntries = static_cast<int>(parsed);
+    }
 
     for (int i = 0; i < _validEntries; i++)
     {
@@ -863,6 +937,12 @@ void MlxPSCtoken::ValidateValidEntries(const MlxPSCtoken& token)
 void MlxPSCtoken::Aggregate(const MlxPSCtoken& token)
 {
     ValidateValidEntries(token);
+    if (_validEntries >= MAX_DEVICE_UNIQUE_ENTRIES)
+    {
+        throw MlxTknGeneratorException(MlxTknGeneratorErrorCode::AggregatedTokenFull,
+                                       "Aggregated token is full, it holds up to %d device unique entries.",
+                                       MAX_DEVICE_UNIQUE_ENTRIES);
+    }
     AddDeviceUnique(token.GetDeviceUnique());
     AddNonce(token.GetNonce());
     UpdateValidEntries();
@@ -903,6 +983,12 @@ void MlxPSCtoken::LoadParamsFromMap(const std::map<std::string, std::string>& to
                 break;
             case TlvType::KEYPAIR_UUID:
                 SetKeypairUUIDFromMap(value);
+                break;
+            case TlvType::RATCHET:
+                if (_deviceType == DeviceType::Arcus || _deviceType == DeviceType::LinkX)
+                {
+                    SetRatchetFromMap(value);
+                }
                 break;
             default:
                 break;

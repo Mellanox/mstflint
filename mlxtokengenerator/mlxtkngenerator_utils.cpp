@@ -35,11 +35,18 @@
 #include <iomanip>
 #include <memory>
 #include <sstream>
+#include "mft_utils/mft_utils.h"
 #include "mlxfwops/lib/mlxfwops_com.h"
 #include "mlxfwops/lib/fw_ops.h"
 
 vector<u_int8_t> ReadFromFile(string filename)
 {
+    if (mft_utils::IsDirectory(filename))
+    {
+        fprintf(stderr, "Error opening '%s': Is not a file\n", filename.c_str());
+        exit(1);
+    }
+
     // open the file:
     std::ifstream file(filename, std::ios::binary);
     if ((file.rdstate() & std::ifstream::failbit) != 0)
@@ -73,8 +80,8 @@ string GetSafePsid(const string& psid)
 DebugFwFileData GetDebugFwFileData(const string& filePath)
 {
     char errBuff[1024];
-    fw_info_t fwQueryResult;
-    DebugFwFileData debugFwFileData;
+    DebugFwFileData debugFwFileData = {};
+    fw_info_t& fwQueryResult = debugFwFileData.fwInfo;
     debugFwFileData.filename = filePath;
 
     unique_ptr<FwOperations> ops = unique_ptr<FwOperations>(

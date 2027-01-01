@@ -51,11 +51,6 @@
 #include <tools_layouts/reg_access_switch_layouts.h>
 #include <tools_layouts/tokens_layout_layouts.h>
 
-#ifdef ENABLE_MST_DEV_I2C
-#include "mtcr_ul/mtcr_ul_com.h"
-#endif
-
-#include <dirent.h>
 #include "common/tools_endianness.h"
 
 #define INDENT  "    "
@@ -91,32 +86,6 @@ const string MlxTknGenerator::SECONDARY_ADDR_FLAG = "i2c_secondary";
 const char   MlxTknGenerator::SECONDARY_ADDR_FLAG_SHORT = 's';
 const string MlxTknGenerator::TOKEN_CONFIG_FLAG = "token_config";
 const char   MlxTknGenerator::TOKEN_CONFIG_FLAG_SHORT = 'c';
-
-vector < string > GetListOfFiles(string dirPath)
-{
-#ifdef __WIN__
-    const string seperator = "\\";
-#else
-    const string seperator = "/";
-#endif
-    const string CWD = ".";
-    const string PARENT = "..";
-    vector < string > files;
-    DIR          * dir;
-    struct dirent* ent;
-
-    if ((dir = opendir(dirPath.c_str())) != NULL) {
-        while ((ent = readdir(dir)) != NULL) {
-            if ((string(ent->d_name) != CWD) && (string(ent->d_name) != PARENT)) {
-                files.push_back(dirPath + seperator + ent->d_name);
-            }
-        }
-        closedir(dir);
-    } else {
-        throw MlxTknGeneratorException("Failed to process tokens: %s.", strerror(errno));
-    }
-    return files;
-}
 
 static void printFlagLine(string flag_l, char flag_s, string param, string desc)
 {
@@ -181,7 +150,7 @@ u_int64_t FlipDWords(u_int64_t num)
     return ((num >> 32) & 0xffffffff) | ((num & 0xffffffff) << 32);
 }
 
-const map < string, MlxTknGenerator::MlxTknGeneratorCmd > MlxTknGenerator::_cmdStringToEnum = {
+map < string, MlxTknGenerator::MlxTknGeneratorCmd > MlxTknGenerator::_cmdStringToEnum = {
     {"generate_token", GenerateToken},
     {"aggregate_tokens", AggregateTokens},
     {"auto_generate_tokens", AutoGenerateTokens}
@@ -199,7 +168,9 @@ MlxTknGenerator::MlxTknGenerator() :
     _debugFwDir(),
     _command(Unknown),
     _i2cSecondaryAddr(0),
-    _tokenConfig("")
+    _tokenConfig(""),
+    _tokenTypesPerDevice({{HCA, {McTokenTypeCS, McTokenTypeDBG, McTokenTypeCRCS, McTokenTypeCRDT}}}),
+    _aggregatedTokenTypes({McTokenTypeCRCS, McTokenTypeCRDT})
 {
     InitCmdParser();
 }
@@ -613,7 +584,7 @@ void MlxTknGenerator::AutoGenerateTokensXML()
             }
 
             vector<TLVParamsData> tlvsConfsData = GetChallengeBasedTokenData(challenge, _tokenType, debugFwVersion);
-            shared_ptr<MlxToken> token = MlxTokenFactory::CreateToken(_tokenType, _deviceType);
+            shared_ptr<MlxToken> token = CreateToken(_deviceType);
             token->LoadFromParams(tlvsConfsData);
 
             string xmlToken = token->ToXML();
@@ -656,7 +627,17 @@ void MlxTknGenerator::AutoGenerateTokensXML()
 
     fileNamesAndContents.push_back(make_pair("errors.txt", errors));
 
+    WriteTokenFiles(fileNamesAndContents);
+}
+
+void MlxTknGenerator::WriteTokenFiles(const vector<pair<string, string>>& fileNamesAndContents)
+{
     mft_utils::WriteNamedFilesToDirectory(_outputFile, fileNamesAndContents);
+}
+
+shared_ptr<MlxToken> MlxTknGenerator::CreateToken(Device_Type deviceType)
+{
+    return MlxTokenFactory::CreateToken(_tokenType, deviceType);
 }
 
 void MlxTknGenerator::GenerateLegacyTokenXML()
@@ -673,7 +654,7 @@ void MlxTknGenerator::GenerateLegacyTokenXML()
             if (_isNestedToken) {
                 vector < TLVParamsData > tlvsConfsDataNested;
                 shared_ptr < MlxToken > nestedToken =
-                    MlxTokenFactory::CreateToken(_tokenType, Device_Type::Retimer); /* ArcusE type */
+                    CreateToken(Device_Type::Retimer); /* ArcusE type */
 
                 while (!tlvsConfsData.empty() && tlvsConfsData.back()._isFromNested) {
                     tlvsConfsDataNested.push_back(tlvsConfsData.back());
@@ -684,7 +665,7 @@ void MlxTknGenerator::GenerateLegacyTokenXML()
                 nestedToken->SaveToXMLFile(_outputFile + ".nested.xml");
             }
         }
-        shared_ptr < MlxToken > token = MlxTokenFactory::CreateToken(_tokenType, _deviceType);
+        shared_ptr < MlxToken > token = CreateToken(_deviceType);
         token->LoadFromParams(tlvsConfsData);
         token->SaveToXMLFile(_outputFile);
     }
@@ -696,12 +677,10 @@ void MlxTknGenerator::GenerateLegacyTokenXML()
 
 void MlxTknGenerator::SetI2CSecondaryAddr()
 {
-#ifdef ENABLE_MST_DEV_I2C
-    if (_i2cSecondaryAddr != -1)
+    if (_i2cSecondaryAddr != 0)
     {
         set_force_i2c_address(_i2cSecondaryAddr);
     }
-#endif
 }
 
 void MlxTknGenerator::SetTokenDataToToken(shared_ptr<MlxPSCtoken> token)
@@ -718,7 +697,7 @@ void MlxTknGenerator::SetTokenDataToToken(shared_ptr<MlxPSCtoken> token)
     mclose(mf);
 }
 
-static dm_dev_id_t GetDeviceId(const string& device)
+dm_dev_id_t MlxTknGenerator::GetDeviceId(const string& device)
 {
     mfile* mf = mopen_adv(device.c_str(), (MType)(MST_DEFAULT | MST_CABLE));
     dm_dev_id_t deviceId = DeviceUnknown;
@@ -812,8 +791,8 @@ vector<string> MlxTknGenerator::AggregateLegacyTokenXmlStrings(const vector<stri
     vector<string> chunks;
     if (!xmlStrings.empty())
     {
-        shared_ptr<MlxToken> current = MlxTokenFactory::CreateToken(_tokenType, _deviceType);
-        shared_ptr<MlxToken> other = MlxTokenFactory::CreateToken(_tokenType, _deviceType);
+        shared_ptr<MlxToken> current = CreateToken(_deviceType);
+        shared_ptr<MlxToken> other = CreateToken(_deviceType);
 
         current->LoadFromXMLFile(xmlStrings[0]);
         for (size_t i = 1; i < xmlStrings.size(); i++)
@@ -830,7 +809,7 @@ vector<string> MlxTknGenerator::AggregateLegacyTokenXmlStrings(const vector<stri
                     throw;
                 }
                 chunks.push_back(current->ToXML());
-                current = MlxTokenFactory::CreateToken(_tokenType, _deviceType);
+                current = CreateToken(_deviceType);
                 current->LoadFromXMLFile(xmlStrings[i]);
             }
         }
@@ -872,7 +851,7 @@ void MlxTknGenerator::AggregatePSCTokensXML(const vector<string>& tokenFiles)
 
 void MlxTknGenerator::AggregateTokensXML()
 {
-    vector < string > tokensXML = GetListOfFiles(_tokensDir);
+    vector < string > tokensXML = mft_utils::GetListOfFiles(_tokensDir);
     MLX_TOKEN_LOG_DEBUG("aggregating token XMLs from %s (%d found)", _tokensDir.c_str(), (int)tokensXML.size());
 
     vector<string> tokenFiles;
@@ -1018,8 +997,6 @@ void MlxTknGenerator::InitCmdParser()
     AddOptions(TOKEN_CONFIG_FLAG, TOKEN_CONFIG_FLAG_SHORT, "Token configuration", "Token configuration");
     AddOptions(HELP_FLAG, HELP_FLAG_SHORT, "", "Show help message and exit");
     AddOptions(VERSION_FLAG, VERSION_FLAG_SHORT, "", "Show version and exit");
-
-    _cmdParser.AddRequester(this);
 }
 
 ParseStatus MlxTknGenerator::HandleOption(string name, string value)
@@ -1125,6 +1102,10 @@ void MlxTknGenerator::ValidateDeviceType(mfile* mf, Device_Type deviceType)
         throw MlxTknGeneratorException("Provided device is not a Switch device.");
     }
 
+    if ((deviceType == LinkX) && !dm_dev_is_cable(deviceId)) {
+        throw MlxTknGeneratorException("Provided device is not a Linkx device.");
+    }
+
     if ((deviceType == Retimer) && !dm_dev_is_retimer(deviceId)) {
         throw MlxTknGeneratorException("Provided device is not a Retimer device.");
     }
@@ -1170,10 +1151,11 @@ void MlxTknGenerator::ParamValidate()
         if (_outputFile.empty()) {
             throw MlxTknGeneratorException("Output file path must be specified to generate a token.");
         }
-        if ((_deviceType == HCA) && !((_tokenType == McTokenTypeCS) || (_tokenType == McTokenTypeDBG) ||
-                                      (_tokenType == McTokenTypeCRCS) || (_tokenType == McTokenTypeCRDT))) {
-            throw MlxTknGeneratorException("%s token is unsupported for HCA devices.",
-                                           MlxCfgToken::getTokenString(_tokenType).c_str());
+        auto tokenTypes = _tokenTypesPerDevice.find(_deviceType);
+        if ((tokenTypes != _tokenTypesPerDevice.end()) && (tokenTypes->second.count(_tokenType) == 0)) {
+            throw MlxTknGeneratorException("%s token is unsupported for %s devices.",
+                                           MlxCfgToken::getTokenString(_tokenType).c_str(),
+                                           deviceTypeToString(_deviceType).c_str());
         }
     } 
     else if (_command == AggregateTokens)
@@ -1190,7 +1172,7 @@ void MlxTknGenerator::ParamValidate()
         if (_tokenType == McTokenTypeUnknown) {
             throw MlxTknGeneratorException("Token type must be specified to aggregate tokens.");
         }
-        if ((_tokenType != McTokenTypeCRCS) && (_tokenType != McTokenTypeCRDT)) {
+        if (_aggregatedTokenTypes.count(_tokenType) == 0) {
             throw MlxTknGeneratorException("Aggregation is not supported for %s token on given device.",
                                            MlxCfgToken::getTokenString(_tokenType).c_str());
         }
@@ -1222,12 +1204,8 @@ ParseStatus MlxTknGenerator::ParseCommandLine(int argc, char** argv)
     return rc;
 }
 
-void MlxTknGenerator::Run(int argc, char** argv)
+void MlxTknGenerator::RunCommand()
 {
-    if (ParseCommandLine(argc, argv) != PARSE_OK) {
-        return;
-    }
-
     switch (_command)
     {
     case GenerateToken:
@@ -1244,12 +1222,15 @@ void MlxTknGenerator::Run(int argc, char** argv)
     }
 }
 
-int main(int argc, char** argv)
+int MlxTknGenerator::Run(int argc, char** argv)
 {
     try
     {
-        MlxTknGenerator mlxCfgGen;
-        mlxCfgGen.Run(argc, argv);
+        _cmdParser.AddRequester(this); // here, so that the constructor of a derived class can add options
+        if (ParseCommandLine(argc, argv) == PARSE_OK)
+        {
+            RunCommand();
+        }
     }
     catch(const MlxTknGeneratorException& ex)
     {
@@ -1264,4 +1245,10 @@ int main(int argc, char** argv)
         return 1;
     }
     return 0;
+}
+
+int main(int argc, char** argv)
+{
+    MlxTknGenerator mlxCfgGen;
+    return mlxCfgGen.Run(argc, argv);
 }
