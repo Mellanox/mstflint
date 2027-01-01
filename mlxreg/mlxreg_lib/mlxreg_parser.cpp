@@ -443,7 +443,7 @@ void _RegAccessParser_impl<dynamic>::strToUint32(char* str, u_int32_t& uint)
 {
     char* endp;
     errno = 0;
-    uint = strtoul(str, &endp, 0);
+    unsigned long long value = strtoull(str, &endp, 0);
     if (*endp || errno == ERANGE)
     {
         throw MlxRegException("Argument: %s is invalid.", str);
@@ -452,6 +452,12 @@ void _RegAccessParser_impl<dynamic>::strToUint32(char* str, u_int32_t& uint)
     {
         throw MlxRegException("Argument: %s is invalid. It must be non-negative.", str);
     }
+    // ERANGE is only reported above ULLONG_MAX, so the 32-bit limit has to be checked separately
+    if (value > 0xffffffffULL)
+    {
+        throw MlxRegException("Argument: %s is invalid. It must not exceed 0xffffffff.", str);
+    }
+    uint = (u_int32_t)value;
     return;
 }
 
