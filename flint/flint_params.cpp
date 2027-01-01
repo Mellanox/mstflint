@@ -116,7 +116,11 @@ FlintParams::FlintParams()
     l4_operation.clear();
     l4_identifier.clear();
     l4_identifier_key.clear();
+    l4_identifier_file.clear();
     l4_cert_file.clear();
+    l4_client_id.clear();
+    l4_client_secret.clear();
+    l4_access_token.clear();
     no_stop_on_error = false;
     activate = false;
     run_module_image = false;

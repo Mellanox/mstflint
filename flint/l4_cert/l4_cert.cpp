@@ -32,6 +32,7 @@
 
 #include "flint/l4_cert/l4_cert.h"
 
+#include <json/reader.h>
 #include <json/value.h>
 #include <json/writer.h>
 
@@ -39,6 +40,7 @@
 #include <cctype>
 #include <cstdio>
 #include <cstring>
+#include <memory>
 
 #include "dev_mgt/tools_dev_types.h"
 #include "fw_comps_mgr/fw_comps_mgr.h"
@@ -68,6 +70,76 @@ std::string hexText(const std::vector<u_int8_t>& bytes)
     }
     return text;
 }
+
+// Standard base64 (RFC 4648, with padding), for the certificate file. Flint has no base64 helper of its own.
+const char BASE64_ALPHABET[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+std::string base64Encode(const u_int8_t* data, size_t size)
+{
+    std::string out;
+    for (size_t i = 0; i < size; i += 3)
+    {
+        u_int32_t chunk = (u_int32_t)data[i] << 16;
+        chunk |= (i + 1 < size) ? (u_int32_t)data[i + 1] << 8 : 0;
+        chunk |= (i + 2 < size) ? (u_int32_t)data[i + 2] : 0;
+        out += BASE64_ALPHABET[(chunk >> 18) & 0x3F];
+        out += BASE64_ALPHABET[(chunk >> 12) & 0x3F];
+        out += (i + 1 < size) ? BASE64_ALPHABET[(chunk >> 6) & 0x3F] : '=';
+        out += (i + 2 < size) ? BASE64_ALPHABET[chunk & 0x3F] : '=';
+    }
+    return out;
+}
+
+// White space is skipped. Anything else that is not in the alphabet, or a wrong padding, fails.
+bool base64Decode(const std::string& text, std::vector<u_int8_t>& out)
+{
+    out.clear();
+    u_int32_t chunk = 0;
+    int count = 0;
+    int padding = 0;
+    for (size_t i = 0; i < text.size(); i++)
+    {
+        const char c = text[i];
+        if (isspace((unsigned char)c))
+        {
+            continue;
+        }
+        if (c == '=')
+        {
+            padding++;
+            continue;
+        }
+        const char* pos = (c != '\0') ? strchr(BASE64_ALPHABET, c) : NULL;
+        if (pos == NULL || padding > 0)
+        {
+            return false;
+        }
+        chunk = (chunk << 6) | (u_int32_t)(pos - BASE64_ALPHABET);
+        if (++count == 4)
+        {
+            out.push_back((u_int8_t)(chunk >> 16));
+            out.push_back((u_int8_t)(chunk >> 8));
+            out.push_back((u_int8_t)chunk);
+            chunk = 0;
+            count = 0;
+        }
+    }
+    if (count == 1 || padding > 2 || (count == 0) != (padding == 0) || (count > 0 && count + padding != 4))
+    {
+        return false;
+    }
+    if (count == 2)
+    {
+        out.push_back((u_int8_t)(chunk >> 4));
+    }
+    else if (count == 3)
+    {
+        out.push_back((u_int8_t)(chunk >> 10));
+        out.push_back((u_int8_t)(chunk >> 2));
+    }
+    return true;
+}
+
 // The MCC error codes of FW for a failure in the APPLY step of a burn.
 const unsigned MCC_ERR_FLASH_ERASE = 0x10;
 const unsigned MCC_ERR_ACCESS_FLASH = 0x21;
@@ -92,7 +164,8 @@ bool L4CertOps::checkCert(const std::vector<u_int8_t>& der)
 
 const char* L4CertOps::flagNotForOperation(const std::string& operation, bool hasOutputFile)
 {
-    if (hasOutputFile && operation == "burn")
+    const bool burns = operation == "burn" || operation == "provision";
+    if (hasOutputFile && burns)
     {
         return "--output_file";
     }
@@ -126,6 +199,18 @@ bool L4CertOps::ultText(const u_int8_t lot[ULT_LOT_LEN], u_int8_t wafer, u_int8_
     }
     text = lotText + "_" + std::to_string(wafer) + "_" + std::to_string(x) + "_" + std::to_string(y);
     return true;
+}
+
+std::string L4CertOps::mdirText(const u_int32_t deviceId[MDIR_DWORDS])
+{
+    std::string text;
+    for (int i = 0; i < MDIR_DWORDS; i++)
+    {
+        std::string dword = mft_utils::ToHexString(deviceId[i], 8, false);
+        std::transform(dword.begin(), dword.end(), dword.begin(), ::toupper);
+        text += dword;
+    }
+    return text;
 }
 
 bool L4CertOps::readUlt(mfile* mf, std::string& ult)
@@ -177,6 +262,33 @@ bool L4CertOps::readUlt(mfile* mf, std::string& ult)
         errmsg(L4_ERR_IDENTIFIER_UNAVAILABLE, L4_CERT_ERR_READ_ULT, "the fields of the register do not form a ULT");
         return false;
     }
+    return true;
+}
+
+bool L4CertOps::readMdir(mfile* mf, std::string& mdirDevId)
+{
+    bool supported = false;
+    reg_access_status_t mcamRc = isRegisterValidAccordingToMcamReg(mf, REG_ID_MDIR, &supported);
+    if (mcamRc != ME_OK)
+    {
+        errmsg(L4_ERR_IDENTIFIER_UNAVAILABLE, L4_CERT_ERR_READ_MDIR, reg_access_err2str(mcamRc));
+        return false;
+    }
+    if (!supported)
+    {
+        errmsg(L4_ERR_IDENTIFIER_UNAVAILABLE, L4_CERT_ERR_READ_MDIR,
+               "the MDIR register is not supported by this device");
+        return false;
+    }
+    struct reg_access_hca_mdir_reg_ext reg;
+    memset(&reg, 0, sizeof(reg));
+    reg_access_status_t rc = reg_access_mdir(mf, REG_ACCESS_METHOD_GET, &reg);
+    if (rc != ME_OK)
+    {
+        errmsg(L4_ERR_IDENTIFIER_UNAVAILABLE, L4_CERT_ERR_READ_MDIR, reg_access_err2str(rc));
+        return false;
+    }
+    mdirDevId = mdirText(reg.device_id);
     return true;
 }
 
@@ -305,15 +417,21 @@ bool L4CertOps::identify(mfile* mf, const L4IdChoice& choice, L4Identity& identi
     }
     if (!choice.chosen)
     {
-        // The default is the ULT.
+        // The default is the ULT, with the MDIR_DEVID as the fallback.
         identity.type = L4_ID_ULT;
         if (readUlt(mf, identity.value))
         {
             return true;
         }
-        // The MDIR_DEVID, the fallback of the ULT, is not available in this build.
         const std::string ultError = err();
-        errmsg(L4_ERR_IDENTIFIER_UNAVAILABLE, L4_CERT_ERR_NO_IDENTIFIER, ultError.c_str(), L4_CERT_ERR_MDIR_UNSUPPORTED);
+        printf("-I- %s Using the MDIR_DEVID.\n", ultError.c_str());
+        identity.type = L4_ID_MDIR_DEVID;
+        if (readMdir(mf, identity.value))
+        {
+            return true;
+        }
+        const std::string mdirError = err();
+        errmsg(L4_ERR_IDENTIFIER_UNAVAILABLE, L4_CERT_ERR_NO_IDENTIFIER, ultError.c_str(), mdirError.c_str());
         return false;
     }
     identity.type = choice.type;
@@ -327,8 +445,7 @@ bool L4CertOps::identify(mfile* mf, const L4IdChoice& choice, L4Identity& identi
         case L4_ID_ULT:
             return readUlt(mf, identity.value);
         case L4_ID_MDIR_DEVID:
-            errmsg(L4_ERR_IDENTIFIER_UNAVAILABLE, L4_CERT_ERR_MDIR_UNSUPPORTED);
-            return false;
+            return readMdir(mf, identity.value);
         case L4_ID_SN:
             break;
     }
@@ -419,6 +536,117 @@ std::string L4CertOps::identityToJson(const L4Identity& identity)
     }
     Json::StyledWriter writer;
     return writer.write(root);
+}
+
+bool L4CertOps::identityFromJson(const std::string& text, L4Identity& identity)
+{
+    Json::Value root;
+    Json::CharReaderBuilder builder;
+    std::unique_ptr<Json::CharReader> reader(builder.newCharReader());
+    std::string errs;
+    if (!reader->parse(text.data(), text.data() + text.size(), &root, &errs) || !root.isObject())
+    {
+        errmsg(L4_ERR_USAGE, L4_CERT_ERR_ID_FILE, "it is not a JSON object");
+        return false;
+    }
+    if (!root.isMember("identifier_type") || !root["identifier_type"].isString())
+    {
+        errmsg(L4_ERR_USAGE, L4_CERT_ERR_ID_FILE, "identifier_type is missing");
+        return false;
+    }
+    std::string value;
+    if (root.isMember("identifier") && root["identifier"].isString())
+    {
+        value = root["identifier"].asString();
+    }
+    else if (root.isMember("value") && root["value"].isString())
+    {
+        value = root["value"].asString();
+    }
+    if (value.empty())
+    {
+        errmsg(L4_ERR_USAGE, L4_CERT_ERR_ID_FILE, "identifier is missing");
+        return false;
+    }
+    L4IdType type;
+    if (!parseIdType(root["identifier_type"].asString(), type))
+    {
+        return false;
+    }
+    identity.type = type;
+    identity.value = value;
+    identity.family.clear();
+    if (root.isMember("product_family") && root["product_family"].isString())
+    {
+        identity.family = root["product_family"].asString();
+        // The family names a folder of the token cache and the bucket of the
+        // request, so only the known ones pass.
+        if (identity.family != L4_FAMILY_CX9 && identity.family != L4_FAMILY_BF4U)
+        {
+            identity.family.clear();
+            errmsg(L4_ERR_USAGE, L4_CERT_ERR_ID_FILE, "product_family must be CX9 or BF4U");
+            return false;
+        }
+    }
+    return true;
+}
+
+bool L4CertOps::certificateToJson(const L4Identity& identity, const std::vector<u_int8_t>& der, std::string& json)
+{
+    std::string encoded;
+    if (!der.empty())
+    {
+        encoded = base64Encode(&der[0], der.size());
+    }
+    if (encoded.empty())
+    {
+        errmsg(L4_ERR_USAGE, L4_CERT_ERR_CERT_FILE, "the certificate cannot be encoded");
+        return false;
+    }
+    Json::Value root;
+    root["identifier_type"] = idTypeName(identity.type);
+    root["identifier"] = identity.value;
+    root["certificate_der_base64"] = encoded;
+    Json::StyledWriter writer;
+    json = writer.write(root);
+    return true;
+}
+
+bool L4CertOps::certificateFromFile(const std::vector<u_int8_t>& file, std::vector<u_int8_t>& der)
+{
+    size_t first = 0;
+    while (first < file.size() && isspace(file[first]))
+    {
+        first++;
+    }
+    if (first >= file.size() || file[first] != '{')
+    {
+        der = file; // a raw DER
+        return true;
+    }
+    Json::Value root;
+    Json::CharReaderBuilder builder;
+    std::unique_ptr<Json::CharReader> reader(builder.newCharReader());
+    std::string errs;
+    const char* begin = reinterpret_cast<const char*>(file.data());
+    if (!reader->parse(begin, begin + file.size(), &root, &errs) || !root.isObject())
+    {
+        errmsg(L4_ERR_USAGE, L4_CERT_ERR_CERT_FILE, "it is not a JSON object");
+        return false;
+    }
+    if (!root.isMember("certificate_der_base64") || !root["certificate_der_base64"].isString())
+    {
+        errmsg(L4_ERR_USAGE, L4_CERT_ERR_CERT_FILE, "certificate_der_base64 is missing");
+        return false;
+    }
+    std::vector<u_int8_t> decoded;
+    if (!base64Decode(root["certificate_der_base64"].asString(), decoded) || decoded.empty())
+    {
+        errmsg(L4_ERR_USAGE, L4_CERT_ERR_CERT_FILE, "the certificate is not valid base64");
+        return false;
+    }
+    der = decoded;
+    return true;
 }
 
 bool L4CertOps::readEcid(mfile*, std::vector<u_int8_t>& ecid)

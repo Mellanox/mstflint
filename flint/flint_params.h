@@ -197,7 +197,11 @@ public:
     std::string l4_operation;
     std::string l4_identifier;
     std::string l4_identifier_key;
+    std::string l4_identifier_file;
     std::string l4_cert_file;
+    std::string l4_client_id;
+    std::string l4_client_secret;
+    std::string l4_access_token;
     bool no_stop_on_error;
     bool activate;
     bool run_module_image;

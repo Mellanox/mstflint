@@ -55,6 +55,9 @@
      // The exit codes of the L4 certificate commands.
      FLINT_L4_IDENTIFIER_UNAVAILABLE = 20,
      FLINT_L4_DEVICE_UNSUPPORTED = 21,
+     FLINT_L4_FETCH_UNREACHABLE = 22,
+     FLINT_L4_FETCH_NOT_FOUND = 23,
+     FLINT_L4_FETCH_FAILED = 24,
      FLINT_L4_PRE_BURN_CHECK = 25,
      FLINT_L4_BURN_REJECTED = 26,
      FLINT_L4_BURN_WRITE = 27,
@@ -140,14 +143,26 @@
 
 #define FLINT_L4_CERT_ERROR "%s\n"
 #define FLINT_L4_CERT_LEVEL_ERROR "The cert command needs --level L4.\n"
-#define FLINT_L4_CERT_OPERATION_ERROR "The cert command takes identify, burn or dump.\n"
-#define FLINT_L4_CERT_FETCH_UNSUPPORTED_ERROR "The cert operation fetch is not available in this build.\n"
+#define FLINT_L4_CERT_OPERATION_ERROR                                      \
+    "The cert command takes identify, fetch, burn, dump or provision, or " \
+    "nothing for the full flow.\n"
 #define FLINT_L4_CERT_NO_DEVICE_ERROR "The operation %s needs a device (-d).\n"
 #define FLINT_L4_CERT_FLAG_ERROR "The flag %s cannot be used with the operation %s.\n"
+#define FLINT_L4_CERT_FLAGS_ERROR "The flags %s and %s cannot be used together.\n"
 #define FLINT_L4_CERT_MISSING_FLAG_ERROR "%s needs the flag %s.\n"
 #define FLINT_L4_CERT_SN_ERROR "--identifier SN needs its string.\n"
+#define FLINT_L4_CERT_CLIENT_OPERATION_ERROR                                  \
+    "The credential flags (--client_id, --client_secret, --cn_access_token) " \
+    "cannot be used with the operation %s.\n"
+#define FLINT_L4_CERT_FETCH_NO_DEVICE_ERROR                                   \
+    "The operation fetch needs a device (-d), or the identifier file "        \
+    "(--identifier_file) that cert identify wrote: the product family comes " \
+    "from one of them.\n"
+#define FLINT_L4_CERT_NO_FAMILY_ERROR                                  \
+    "The product family is not known. Give a device (-d), or use the " \
+    "identifier file that cert identify wrote.\n"
 #define FLINT_L4_CERT_IDENTIFY_TYPE_ERROR \
-    "The operation identify supports only the identifier type ULT.\n"
+    "The operation identify supports only the identifier types ULT and MDIR_DEVID.\n"
 #define FLINT_SET_KEY_ERROR "Failed to set the HW access key: %s\n"
 #define FLINT_RESET_CFG_ERROR "Failed to reset Configuration: %s\n"
 #define FLINT_FIX_IMG_ERROR "Failed to fix device image: %s\n"
@@ -216,17 +231,19 @@
 #define L4_CERT_ERR_ECID_UNSUPPORTED "Failed to read the device ECID: reading it is not supported yet."
 #define L4_CERT_ERR_ECID_COMPARE_UNSUPPORTED \
     "The device ECID cannot be compared with the L4 certificate: the comparison is not available in this build."
-#define L4_CERT_ERR_ID_TYPE "Invalid identifier type \"%s\". Use ULT."
+#define L4_CERT_ERR_ID_TYPE "Invalid identifier type \"%s\". Use ULT, MDIR_DEVID or SN."
 #define L4_CERT_ERR_SN_MISSING "The SN must be given."
 #define L4_CERT_ERR_READ_ULT "Failed to read the ULT: %s."
+#define L4_CERT_ERR_READ_MDIR "Failed to read the MDIR_DEVID: %s."
 #define L4_CERT_ERR_NO_IDENTIFIER "Cannot identify the device. %s %s"
-#define L4_CERT_ERR_MDIR_UNSUPPORTED "The MDIR_DEVID is not available in this build."
 #define L4_CERT_ERR_DEVICE_TYPE "Failed to read the device type."
 #define L4_CERT_ERR_DEVICE_UNSUPPORTED "The device is not supported."
 #define L4_CERT_ERR_READ_COPY "Failed to read L4 certificate copy %d: %s."
 #define L4_CERT_ERR_NO_CERT "L4 certificate copy %d: no certificate."
 #define L4_CERT_ERR_BURN "Failed to burn the L4 certificate: %s."
 #define L4_CERT_ERR_DUMP_DIFFER "The two L4 certificate copies differ."
+#define L4_CERT_ERR_ID_FILE "The identifier file is not valid: %s."
+#define L4_CERT_ERR_CERT_FILE "The certificate file is not valid: %s."
 #define L4_CERT_ERR_REJECTED                                                      \
     "The device rejected the L4 certificate: the header, the CRC or the size is " \
     "wrong (MCC code 0x%X)."
@@ -234,6 +251,13 @@
     "Failed to write the L4 certificate to the flash: %s (MCC code 0x%X). " \
     "A copy may be invalid."
 #define L4_CERT_ERR_BURN_CODE "Failed to burn the L4 certificate: %s (MCC code 0x%X)."
+#define L4_CERT_ERR_BASE_URL_NOT_SET \
+    "The address of the certificate service is not set. Set the environment variable CN_BASE_URL."
+#define L4_CERT_ERR_TOKEN_URL_NOT_SET \
+    "The address of the certificate service token is not set. Set the environment variable CN_TOKEN_URL."
+#define L4_CERT_ERR_URLS_NOT_SET                                                                              \
+    "The addresses of the certificate service and of its token are not set. Set the environment variables " \
+    "CN_BASE_URL and CN_TOKEN_URL."
 #define L4_CERT_ERR_COPY_DIFFERS "L4 certificate copy %d differs from the certificate that was burned."
 
 #endif
