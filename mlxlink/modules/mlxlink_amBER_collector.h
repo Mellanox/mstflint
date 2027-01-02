@@ -51,10 +51,23 @@ struct FIELDS_COUNT
     u_int32_t numOfPcieFields;
 };
 
+struct AmberSheetInfo
+{
+    const char* name;
+    FIELDS_COUNT fields;
+};
+
 struct AmberFieldNameEntry
 {
     AMBER_SHEET sheet;
     const char* name;
+};
+
+struct AmberSheetFieldNames
+{
+    AMBER_SHEET sheet;
+    const char* name;
+    vector<string> fields;
 };
 
 struct AmberPortReport
@@ -118,15 +131,20 @@ public:
     void startCollector(AmberOutput output);
     void collectLine(AmberOutput output);
 
+    // The sheets this collector fills, keyed by sheet index. The key order sets the collected sheets order,
+    // and with it the CSV column order
+    const map<AMBER_SHEET, AmberSheetInfo>& getAmberSheets() const;
     void setSheetsToDump(const vector<string>& sheetIds);
 
     static vector<string> validateFieldNames(const vector<string>& fieldNames);
-    void setFieldsToDump(const vector<string>& fieldNames);
+    void setFieldsToDump(const vector<string>& fieldNames, const string& unknownFieldsHint = "");
     const vector<string>& getUnreportedFields() const { return _unreportedFields; }
 
     virtual const AmberFieldNameEntry* getFieldNameList(size_t& count) const;
     virtual const char* getFieldNameListVersion() const;
     vector<AMBER_SHEET> findFieldSheets(const string& fieldName) const;
+    vector<AmberSheetFieldNames> getFieldNamesBySheet(const vector<string>& sheetIds) const;
+    Json::Value getFieldNamesJson(const vector<string>& sheetIds) const;
     static bool matchFieldName(const char* listedName, const string& fieldName);
 
     string exportToJSON() const;
@@ -156,6 +174,7 @@ public:
     vector<string> _fieldsToDump;
     std::set<string> _foundFields;
     vector<string> _unreportedFields;
+    string _unknownFieldsHint;
     bool _amberRewrite;
     string _lastCollectError;
 
@@ -202,6 +221,7 @@ private:
     void collect();
     vector<AmberField> collectSheet(AMBER_SHEET sheet);
     void initAmberSheetsToDump();
+    vector<AMBER_SHEET> parseSheetIds(const vector<string>& sheetIds) const;
     u_int32_t fixFieldsData();
     void appendPortToCsv();
     bool exportToCSV();
@@ -238,7 +258,6 @@ private:
     u_int32_t _secondSplit;
     bool _isFnmPort;
     map<AMBER_SHEET, vector<AmberField>> _amberCollection;
-    map<AMBER_SHEET, FIELDS_COUNT> _baseSheetsList;
     map<u_int32_t, vector<u_int32_t>> _registerCache;
 
     Json::Value _amberJson;

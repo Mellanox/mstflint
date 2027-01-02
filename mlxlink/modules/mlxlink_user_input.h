@@ -163,6 +163,9 @@ public:
     std::vector<std::string> _ptysSpeeds;
     std::vector<string> _amberPagesStr;
     std::vector<string> _amberFieldsStr;
+    string _amberUnknownFieldsHint;
+    std::vector<string> _amberListFieldsSheets;
+    bool _amberListFields;
     bool amberRewrite;
     u_int32_t _lane;
     u_int32_t _bkvGroupId;

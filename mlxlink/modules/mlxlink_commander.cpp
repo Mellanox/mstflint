@@ -9285,7 +9285,7 @@ void MlxlinkCommander::setAmBerCollectorFields()
     _amberCollector->_originalModuleIndexType = _userInput._moduleIndType;
     _amberCollector->_amberRewrite = _userInput.amberRewrite;
     _amberCollector->setSheetsToDump(_userInput._amberPagesStr);
-    _amberCollector->setFieldsToDump(_userInput._amberFieldsStr);
+    _amberCollector->setFieldsToDump(_userInput._amberFieldsStr, _userInput._amberUnknownFieldsHint);
 }
 
 void MlxlinkCommander::initAmBerCollector()
