@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2013-2021 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ * Copyright (c) 2013-2025 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
  *
  * This software is available to you under a choice of one of two
  * licenses.  You may choose to be licensed under the terms of the GNU
@@ -34,12 +34,17 @@
 #include <stdlib.h>
 #include <stdarg.h>
 #include <string.h>
-#include <algorithm>
 #include <stdio.h>
 #include <errno.h>
-#include "compatibility.h"
+
+#include <algorithm>
+
+#include "common/compatibility.h"
 #include "my_getopt.h"
 #include "cmdparser.h"
+
+using std::string;
+using std::vector;
 
 /*Constants*/
 #define IDENT_LENGTH 4
@@ -66,7 +71,7 @@ static bool FindAndHandleNewLinePos(string& str,
 /************class CommandLineRequester**************/
 /****************************************************/
 /* private methods */
-string CommandLineRequester::BuildOptStr(option_ifc_t& opt)
+string CommandLineRequester::BuildOptStr(const option_ifc_t& opt) const
 {
     string str;
     str += CreateIndentFromInt(opt.numOfSpaces * 4);
@@ -90,7 +95,7 @@ string CommandLineRequester::FormatUsageStr(string str,
                                             int str_type_len,
                                             int ident_size,
                                             int is_not_description,
-                                            bool is_left_side)
+                                            bool is_left_side) const
 {
     string ident = CreateIndentFromInt(ident_size);
     string newline_and_ident = "\n" + ident;
@@ -147,31 +152,24 @@ string CommandLineRequester::FormatUsageStr(string str,
 
 /* public methods */
 
-// Add the data str1 and/or str2 to the optional help section "section_name".
-// If "section_name" does not exist, don't worry, it would be created."
+// Add the data str1 and/or str2 to the optional help section "section_name", create a new if doesn't exist
 void CommandLineRequester::AddOptionalSectionData(string section_name, string str1, string str2)
 {
-    int pos;
     optional_sec_data_t sec_data;
     sec_data.name = section_name;
     sec_data.str1 = str1;
     sec_data.str2 = str2;
-
-    for (optional_sections_t::iterator it = this->optional_sections_vec.begin();
-         it != this->optional_sections_vec.end();
-         ++it)
+    for (auto& optional_section : this->optional_sections_vec)
     {
-        if (it->first == section_name)
+        if (optional_section.first == section_name)
         {
-            pos = distance(optional_sections_vec.begin(), it);
-            this->optional_sections_vec[pos].second.push_back(sec_data);
+            optional_section.second.push_back(sec_data);
             return;
         }
     }
-    this->optional_sections_vec.push_back(pair<string, vector<struct optional_help_section_data> >(
-      section_name, vector<struct optional_help_section_data>()));
-    pos = optional_sections_vec.size() - 1;
-    this->optional_sections_vec[pos].second.push_back(sec_data);
+    vector<optional_help_section_data> optional_section_data;
+    optional_section_data.push_back(sec_data);
+    this->optional_sections_vec.push_back(std::make_pair(section_name, optional_section_data));
 }
 
 string CommandLineRequester::GetUsageSynopsis(bool hidden_options)
@@ -183,25 +181,25 @@ string CommandLineRequester::GetUsageSynopsis(bool hidden_options)
     int curr_line_len = PREFIX_SPACE_SIZE;
     int new_line_pos;
 
-    for (vec_option_t::iterator it = this->options.begin(); it != this->options.end(); ++it)
+    for (const auto& option : this->options)
     {
         if (hidden_options == false)
         { // display only not hidden options
-            if ((*it).hidden == true)
+            if (option.hidden == true)
             {
                 continue;
             }
         }
         else
         { // display only hidden options
-            if ((*it).hidden == false)
+            if (option.hidden == false)
             {
                 continue;
             }
         }
-        curr_str += (*it).is_mandatory ? "<" : "[";
-        curr_str += this->BuildOptStr(*it);
-        curr_str += (*it).is_mandatory ? ">" : "]";
+        curr_str += option.is_mandatory ? "<" : "[";
+        curr_str += this->BuildOptStr(option);
+        curr_str += option.is_mandatory ? ">" : "]";
         if (curr_str.size() + curr_line_len < RIGHT_STR_MAX_LEN + LEFT_STR_MAX_LEN)
         {
             if (curr_line_len > PREFIX_SPACE_SIZE)
@@ -278,27 +276,27 @@ string CommandLineRequester::GetUsageOptions(bool hidden_options)
     string prefix_space = CreateIndentFromInt(PREFIX_SPACE_SIZE);
     string prefix_short_space = CreateIndentFromInt(IDENT_LENGTH);
 
-    for (vec_option_t::iterator it = this->options.begin(); it != this->options.end(); ++it)
+    for (const auto& option : this->options)
     {
         if (hidden_options == false)
         { // display only not hidden options
-            if ((*it).hidden == true)
+            if (option.hidden == true)
             {
                 continue;
             }
         }
         else
         { // display only hidden options
-            if ((*it).hidden == false)
+            if (option.hidden == false)
             {
                 continue;
             }
         }
         opt_str = prefix_space;
-        opt_str += this->BuildOptStr(*it);
+        opt_str += this->BuildOptStr(option);
         opt_str = FormatUsageStr(opt_str, LEFT_STR_MAX_LEN, PREFIX_SPACE_SIZE, 1, true);
         str += opt_str;
-        desc_str = FormatUsageStr((*it).description, RIGHT_STR_MAX_LEN,
+        desc_str = FormatUsageStr(option.description, RIGHT_STR_MAX_LEN,
                                   LEFT_STR_MAX_LEN + PREFIX_SPACE_SIZE + COLON_AND_SPACE_SIZE, 0, false);
         str += desc_str;
         str += "\n";
@@ -327,46 +325,37 @@ string CommandLineRequester::GetUsageOptionalSections(vector<string> excluded_se
     return res;
 }
 
-string CommandLineRequester::GetUsageOptional1Str(vector<struct optional_help_section_data>::iterator it)
+string CommandLineRequester::GetUsageOptional1Str(const optional_help_section_data& section_data) const
 {
-    string data_string("");
-    string prefix_space = CreateIndentFromInt(PREFIX_SPACE_SIZE);
-    data_string +=
-      FormatUsageStr(prefix_space + it->str1, LEFT_STR_MAX_LEN + RIGHT_STR_MAX_LEN, PREFIX_SPACE_SIZE, 1, false);
-    data_string += "\n";
-    return data_string;
+    return FormatUsageStr(CreateIndentFromInt(PREFIX_SPACE_SIZE).append(section_data.str1),
+                          LEFT_STR_MAX_LEN + RIGHT_STR_MAX_LEN, PREFIX_SPACE_SIZE, 1, false)
+      .append(1, '\n');
 }
 
-string CommandLineRequester::GetUsageOptional2Str(vector<struct optional_help_section_data>::iterator it)
+#include <iostream>
+string CommandLineRequester::GetUsageOptional2Str(const optional_help_section_data& section_data) const
 {
-    string data_string("");
-    string prefix_space = CreateIndentFromInt(PREFIX_SPACE_SIZE);
-    data_string += FormatUsageStr(prefix_space + it->str1, LEFT_STR_MAX_LEN, PREFIX_SPACE_SIZE, 1, true);
-    data_string += FormatUsageStr(it->str2, RIGHT_STR_MAX_LEN,
-                                  LEFT_STR_MAX_LEN + PREFIX_SPACE_SIZE + COLON_AND_SPACE_SIZE, 0, false);
-    data_string += "\n";
-    return data_string;
+    return FormatUsageStr(CreateIndentFromInt(PREFIX_SPACE_SIZE).append(section_data.str1), LEFT_STR_MAX_LEN,
+                          PREFIX_SPACE_SIZE, 1, true)
+      .append(FormatUsageStr(section_data.str2, RIGHT_STR_MAX_LEN,
+                             LEFT_STR_MAX_LEN + PREFIX_SPACE_SIZE + COLON_AND_SPACE_SIZE, 0, false))
+      .append(1, '\n');
 }
 
-string CommandLineRequester::GetUsageOptionalSection(vector<struct optional_help_section_data> section_vec)
+string CommandLineRequester::GetUsageOptionalSection(const vector<optional_help_section_data>& section_vec) const
 {
-    string section_str("");
     if (section_vec.empty())
+        return "";
+
+    string out;
+    for (const auto& section : section_vec)
     {
-        return section_str;
-    }
-    for (vector<struct optional_help_section_data>::iterator it = section_vec.begin(); it != section_vec.end(); ++it)
-    {
-        if (it->str2 != "")
-        {
-            section_str += this->GetUsageOptional2Str(it);
-        }
+        if (!section.str2.empty())
+            out.append(GetUsageOptional2Str(section));
         else
-        {
-            section_str += this->GetUsageOptional1Str(it);
-        }
+            out.append(GetUsageOptional1Str(section));
     }
-    return section_str;
+    return out;
 }
 
 /****************************************************/
@@ -391,120 +380,115 @@ void CommandLineParser::SetLastError(const char* fmt, ...)
 /* public methods */
 int CommandLineParser::AddRequester(CommandLineRequester* p_req)
 {
-    for (vec_option_t::iterator it = p_req->GetOptions().begin(); it != p_req->GetOptions().end(); ++it)
+    for (const auto& option : p_req->GetOptions())
     {
         // long option must be valid
-        if ((*it).option_name == "")
+        if (option.option_name == "")
         {
             this->SetLastError("Requester \"%s\" has long option empty", p_req->GetName().c_str());
             return 1;
         }
 
         // check if long option already exists
-        map_str_p_command_line_req::iterator it2 = this->long_opt_to_req_map.find((*it).option_name);
-        if (it2 != this->long_opt_to_req_map.end())
+        auto long_option = this->long_opt_to_req_map.find(option.option_name);
+        if (this->long_opt_to_req_map.end() != long_option)
         {
             this->SetLastError("Option \"%s\" from requester \"%s\" "
                                "already exists in requester \"%s\"",
-                               (*it).option_name.c_str(),
+                               option.option_name.c_str(),
                                p_req->GetName().c_str(),
-                               (*it2).second->GetName().c_str());
+                               long_option->second->GetName().c_str());
             return 1;
         }
 
         // check if short option already exists
-        if ((*it).option_short_name != ' ')
-        { // if space than no short option
-            map_char_str::iterator it2 = this->short_opt_to_long_opt.find((*it).option_short_name);
-            if (it2 != this->short_opt_to_long_opt.end())
+        if (option.option_short_name != ' ') // if space than no short option
+        {
+            auto short_option = this->short_opt_to_long_opt.find(option.option_short_name);
+            if (this->short_opt_to_long_opt.end() != short_option)
             {
                 this->SetLastError("Option \'%c\' from requester \"%s\" "
                                    "already exists in requester \"%s\"",
-                                   (*it).option_short_name,
+                                   option.option_short_name,
                                    p_req->GetName().c_str(),
-                                   this->long_opt_to_req_map[(*it2).second]->GetName().c_str());
+                                   this->long_opt_to_req_map[short_option->second]->GetName().c_str());
                 return 1;
             }
         }
     }
 
     // finally add the requester
-    for (vec_option_t::iterator it = p_req->GetOptions().begin(); it != p_req->GetOptions().end(); ++it)
+    for (const auto& option : p_req->GetOptions())
     {
-        this->long_opt_to_req_map[(*it).option_name] = p_req;
-        if ((*it).option_short_name != ' ')
+        // Build keys from c_str() so they are not COW-aliased to option strings in the
+        // requester (GCC 4.8 libstdc++). SubCommands are deleted in ~Flint before
+        // ~CommandLineParser; aliased keys would reference freed buffers.
+        const std::string long_opt_key(option.option_name.c_str());
+        this->long_opt_to_req_map[long_opt_key] = p_req;
+        if (option.option_short_name != ' ')
         { // if space than no short option
-            this->short_opt_to_long_opt[(*it).option_short_name] = (*it).option_name;
+            this->short_opt_to_long_opt[option.option_short_name] = std::string(option.option_name.c_str());
         }
     }
     this->p_requesters_list.push_back(p_req);
     return 0;
 }
 
-string CommandLineParser::GetSynopsis(bool hidden_options)
+string CommandLineParser::GetSynopsis(bool hidden_options) const
 {
-    string res;
-    string prefix_short_space = CreateIndentFromInt(IDENT_LENGTH);
+    string out;
 
     // name
-    res = "NAME\n";
-    res += prefix_short_space;
-    res += this->name;
-    res += "\n\n";
+    out = "NAME\n";
+    out.append(CreateIndentFromInt(IDENT_LENGTH));
+    out.append(this->name);
+    out.append(2, '\n');
 
     // synopsis
-    res += "SYNOPSIS\n";
-    for (list_p_command_line_req::iterator it = this->p_requesters_list.begin(); it != this->p_requesters_list.end();
-         ++it)
+    out.append("SYNOPSIS\n");
+    for (const auto& requester : this->p_requesters_list)
     {
-        res += (*it)->GetUsageSynopsis(hidden_options);
+        out.append(requester->GetUsageSynopsis(hidden_options));
     }
-    res += "\n";
+    out.append(1, '\n');
 
-    return res;
+    return out;
 }
 
-string CommandLineParser::GetUsage(bool hidden_options, vector<string> excluded_sections)
+string CommandLineParser::GetUsage(bool hidden_options, const vector<string>& excluded_sections) const
 {
-    string res;
-
     // synopsis
-    res = GetSynopsis(hidden_options);
+    string out = GetSynopsis(hidden_options);
 
     // description
-    if (hidden_options == false)
+    if (!hidden_options)
     {
-        res += "DESCRIPTION\n";
-        for (list_p_command_line_req::iterator it = this->p_requesters_list.begin();
-             it != this->p_requesters_list.end();
-             ++it)
+        out.append("DESCRIPTION\n");
+        for (const auto& requester : this->p_requesters_list)
         {
-            res += (*it)->GetUsageDescription() + "\n";
+            out.append(requester->GetUsageDescription()).append(1, '\n');
         }
     }
 
     // options
-    res += "OPTIONS\n";
-    for (list_p_command_line_req::iterator it = this->p_requesters_list.begin(); it != this->p_requesters_list.end();
-         ++it)
+    out.append("OPTIONS\n");
+    for (const auto& requester : this->p_requesters_list)
     {
-        res += (*it)->GetUsageOptions(hidden_options) + "\n";
+        out.append(requester->GetUsageOptions(hidden_options)).append(1, '\n');
     }
 
-    // optinal sections
-    for (list_p_command_line_req::iterator req_it = this->p_requesters_list.begin();
-         req_it != this->p_requesters_list.end();
-         ++req_it)
+    // optional sections
+    for (const auto& requester : this->p_requesters_list)
     {
-        res += (*req_it)->GetUsageOptionalSections(excluded_sections);
+        out.append(requester->GetUsageOptionalSections(excluded_sections));
     }
-    return res;
+    return out;
 }
 
 ParseStatus CommandLineParser::ParseOptions(int argc,
                                             char** argv,
-                                            bool to_ignore_unknown_options,
-                                            list_p_command_line_req* p_ignored_requesters_list)
+                                            bool ignore_unknown_options,
+                                            const list_p_command_line_req& ignored_requesters)
 {
     char** internal_argv;
     struct option* options_arr = NULL;
@@ -557,14 +541,13 @@ ParseStatus CommandLineParser::ParseOptions(int argc,
      * that can be return by getopt_long_only()
      */
     i = 0;
-    for (list_p_command_line_req::iterator it = this->p_requesters_list.begin(); it != this->p_requesters_list.end();
-         ++it)
+    for (const auto& requester : this->p_requesters_list)
     {
-        for (vec_option_t::iterator it2 = (*it)->GetOptions().begin(); it2 != (*it)->GetOptions().end(); ++it2)
+        for (const auto& option : requester->GetOptions())
         {
-            options_str += (*it2).option_short_name;
-            options_arr[i].name = (char*)(*it2).option_name.c_str();
-            if ((*it2).option_value != "")
+            options_str += option.option_short_name;
+            options_arr[i].name = (char*)(option.option_name.c_str());
+            if (option.option_value != "")
             {
                 options_arr[i].has_arg = 1;
                 options_str += ":";
@@ -574,9 +557,9 @@ ParseStatus CommandLineParser::ParseOptions(int argc,
                 options_arr[i].has_arg = 0;
             }
             options_arr[i].flag = 0;
-            if ((*it2).option_short_name != ' ')
+            if (option.option_short_name != ' ')
             {
-                options_arr[i].val = (*it2).option_short_name;
+                options_arr[i].val = option.option_short_name;
             }
             else
             {
@@ -596,15 +579,18 @@ ParseStatus CommandLineParser::ParseOptions(int argc,
     }
 
     // finally parse all options
-    if (to_ignore_unknown_options == true)
+    if (ignore_unknown_options == true)
     {
         tools_opterr = 0;
+        // a leading ':' makes getopt report a known option with no value as ':' and not as the '?' of an unknown one
+        options_str.insert(0, ":");
     }
     else
     {
         tools_opterr = 1;
     }
     tools_optind = 0;
+    tools_getopt_lone_letter_is_short = lone_letter_is_short ? 1 : 0;
 
     ParseStatus curr_result;
     while ((option_type =
@@ -618,9 +604,14 @@ ParseStatus CommandLineParser::ParseOptions(int argc,
             long_opt_name = options_arr[option_index].name;
             goto do_handle_option;
         }
+        else if (option_type == ':')
+        {
+            this->SetLastError("The %s flag requires an argument.", internal_argv[tools_optind - 1]);
+            goto parse_exit;
+        }
         else if (option_type == '?')
         {
-            if (to_ignore_unknown_options == true)
+            if (ignore_unknown_options && tools_optind != 2)
             {
                 continue;
             }
@@ -642,17 +633,12 @@ ParseStatus CommandLineParser::ParseOptions(int argc,
     do_handle_option:
         CommandLineRequester* p_req = this->long_opt_to_req_map[long_opt_name];
         bool ignore_this_req = false;
-        if (p_ignored_requesters_list)
+        for (const auto& ignored_requester : ignored_requesters)
         {
-            for (list_p_command_line_req::iterator it = p_ignored_requesters_list->begin();
-                 it != p_ignored_requesters_list->end();
-                 ++it)
+            if (p_req == ignored_requester)
             {
-                if (p_req == (*it))
-                {
-                    ignore_this_req = true;
-                    break;
-                }
+                ignore_this_req = true;
+                break;
             }
         }
         if (ignore_this_req == false)
@@ -692,7 +678,7 @@ ParseStatus CommandLineParser::ParseOptions(int argc,
         /*if (this->last_unknown_options != "")   //remove last space
             this->last_unknown_options.erase(this->last_unknown_options.end() - 1,
                     this->last_unknown_options.end());*/
-        if (to_ignore_unknown_options == false)
+        if (!ignore_unknown_options)
         {
             string str = "Found some non-option ARGV-elements ";
             str += this->last_unknown_options;
@@ -703,12 +689,14 @@ ParseStatus CommandLineParser::ParseOptions(int argc,
 
     rc = PARSE_OK;
 parse_exit:
+    tools_getopt_lone_letter_is_short = 0;
     for (int i = 0; i < argc; ++i)
         delete[] internal_argv[i];
     delete[] internal_argv;
     delete[] options_arr;
     return rc;
 argv_err_exit:
+    tools_getopt_lone_letter_is_short = 0;
     for (int i = 0; i < argc; ++i)
         delete[] internal_argv[i];
     delete[] internal_argv;

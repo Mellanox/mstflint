@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2013-2021 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ * Copyright (c) 2013-2025 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
  *
  * This software is available to you under a choice of one of two
  * licenses.  You may choose to be licensed under the terms of the GNU
@@ -30,15 +30,14 @@
  * SOFTWARE.
  */
 
-#ifndef _OPT_PARSER_H_
-#define _OPT_PARSER_H_
+#pragma once
 
 #include <stdlib.h>
+
 #include <list>
 #include <vector>
 #include <map>
 #include <string>
-using namespace std;
 
 /******************************************************/
 typedef enum
@@ -52,10 +51,10 @@ typedef enum
 
 typedef struct option_ifc
 {
-    string option_name;     // must be valid
-    char option_short_name; // can be used as short option, if space than no short flag
-    string option_value;    // if "" has no argument
-    string description;     // will be display in usage
+    std::string option_name;  // must be valid
+    char option_short_name;   // can be used as short option, if space than no short flag
+    std::string option_value; // if "" has no argument
+    std::string description;  // will be display in usage
     int numOfSpaces;
     bool hidden; // if hidden than will not be diaplayed in regular usage
     bool is_mandatory;
@@ -65,44 +64,45 @@ typedef struct optional_help_section_data
 {
     // format is:
     // <str1>: <str2> (with alignments)
-    string name; // section's name
-    string str1; // left string
-    string str2; // right string
+    std::string name; // section's name
+    std::string str1; // left string
+    std::string str2; // right string
 } optional_sec_data_t;
 
-typedef vector<struct option_ifc> vec_option_t;
-typedef vector<pair<string, vector<struct optional_help_section_data> > > optional_sections_t;
+typedef std::vector<option_ifc> vec_option_t;
+typedef std::vector<std::pair<std::string, std::vector<optional_help_section_data>>> optional_sections_t;
 
 class CommandLineRequester
 {
 protected:
     // members
     vec_option_t options;
-    string name;
-    string description;
+    std::string name;
+    std::string description;
     optional_sections_t optional_sections_vec;
 
     // methods
-    string BuildOptStr(option_ifc_t& opt);
-    string FormatUsageStr(string str, int str_type_len, int ident_size, int is_not_description, bool is_left_side);
-    string GetUsageOptionalSection(vector<struct optional_help_section_data> section_vec);
-    string GetUsageOptional1Str(vector<struct optional_help_section_data>::iterator it);
-    string GetUsageOptional2Str(vector<struct optional_help_section_data>::iterator it);
+    std::string BuildOptStr(const option_ifc_t& opt) const;
+    std::string
+      FormatUsageStr(std::string str, int str_type_len, int ident_size, int is_not_description, bool is_left_side) const;
+    std::string GetUsageOptionalSection(const std::vector<optional_help_section_data>& section_vec) const;
+    std::string GetUsageOptional1Str(const optional_help_section_data& section_data) const;
+    std::string GetUsageOptional2Str(const optional_help_section_data& section_data) const;
 
 public:
     // methods
-    CommandLineRequester(string req_name) : name(req_name) {}
+    CommandLineRequester(std::string req_name) : name(req_name) {}
     virtual ~CommandLineRequester() {}
-    inline void setToolName(string req_name) { name = req_name; }
+    inline void setToolName(std::string req_name) { name = req_name; }
     inline void AddOptions(option_ifc_t options[], int arr_size)
     {
         for (int i = 0; i < arr_size; ++i)
             this->options.push_back(options[i]);
     }
-    inline void AddOptions(string option_name,
+    inline void AddOptions(std::string option_name,
                            char option_short_name,
-                           string option_value,
-                           string description,
+                           std::string option_value,
+                           std::string description,
                            bool hidden = false,
                            bool is_mandatory = false,
                            int numOfSpaces = 0)
@@ -117,27 +117,27 @@ public:
         opt.is_mandatory = is_mandatory;
         this->options.push_back(opt);
     }
-    inline void AddDescription(string desc) { this->description = desc; }
+    inline void AddDescription(std::string desc) { this->description = desc; }
 
     inline vec_option_t& GetOptions() { return this->options; }
-    inline string& GetName() { return this->name; }
+    inline std::string& GetName() { return this->name; }
 
     // Add the data str1 and/or str2 to the optional help section "section_name".
     // If "section_name" does not exist, don't worry, it would be created."
-    void AddOptionalSectionData(string section_name = "", string str1 = "", string str2 = "");
+    void AddOptionalSectionData(std::string section_name = "", std::string str1 = "", std::string str2 = "");
 
-    string GetUsageSynopsis(bool hidden_options = false);
-    string GetUsageDescription();
-    string GetUsageOptions(bool hidden_options = false);
-    string GetUsageOptionalSections(vector<string> excluded_sections = vector<string>());
+    std::string GetUsageSynopsis(bool hidden_options = false);
+    std::string GetUsageDescription();
+    std::string GetUsageOptions(bool hidden_options = false);
+    std::string GetUsageOptionalSections(std::vector<std::string> excluded_sections = std::vector<std::string>());
 
-    virtual ParseStatus HandleOption(string name, string value) = 0;
+    virtual ParseStatus HandleOption(std::string name, std::string value) = 0;
 };
 
 /******************************************************/
-typedef list<CommandLineRequester*> list_p_command_line_req;
-typedef map<char, string> map_char_str;
-typedef map<string, CommandLineRequester*> map_str_p_command_line_req;
+typedef std::list<CommandLineRequester*> list_p_command_line_req;
+typedef std::map<char, std::string> map_char_str;
+typedef std::map<std::string, CommandLineRequester*> map_str_p_command_line_req;
 
 class CommandLineParser
 {
@@ -147,35 +147,40 @@ private:
     map_char_str short_opt_to_long_opt;
     map_str_p_command_line_req long_opt_to_req_map;
 
-    string name;
-    string last_error;
-    string last_unknown_options;
+    std::string name;
+    std::string last_error;
+    std::string last_unknown_options;
     bool reject_empty_args;
+    bool lone_letter_is_short;
 
     // methods
     void SetLastError(const char* fmt, ...);
 
 public:
     // methods
-    CommandLineParser(string parser_name) :
-        name(parser_name), last_error(""), last_unknown_options(""), reject_empty_args(false)
+    CommandLineParser(std::string parser_name) :
+        name(parser_name),
+        last_error(""),
+        last_unknown_options(""),
+        reject_empty_args(false),
+        lone_letter_is_short(false)
     {
     }
     ~CommandLineParser() {}
 
     inline const char* GetErrDesc() { return this->last_error.c_str(); }
     inline const char* GetUnknownOptions() { return this->last_unknown_options.c_str(); }
-    inline void setParserName(string parser_name) { name = parser_name; }
+    inline void setParserName(std::string parser_name) { name = parser_name; }
     inline void SetRejectEmptyArgs(bool enable) { reject_empty_args = enable; }
+    inline void SetLoneLetterIsShort(bool enable) { lone_letter_is_short = enable; }
     int AddRequester(CommandLineRequester* p_req); // if multiple option than fail
 
     ParseStatus ParseOptions(int argc,
                              char** argv,
-                             bool to_ignore_unknown_options = false,
-                             list_p_command_line_req* p_ignored_requesters_list = NULL);
+                             bool ignore_unknown_options = false,
+                             const list_p_command_line_req& ignored_requesters = list_p_command_line_req());
 
-    string GetSynopsis(bool hidden_options = false);
-    string GetUsage(bool hidden_options = false, vector<string> excluded_sections = vector<string>());
+    std::string GetSynopsis(bool hidden_options = false) const;
+    std::string GetUsage(bool hidden_options = false,
+                         const std::vector<std::string>& excluded_sections = std::vector<std::string>()) const;
 };
-
-#endif /* not defined _OPT_PARSER_H_ */

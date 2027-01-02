@@ -54,6 +54,8 @@ extern "C"
 
     extern int tools_opterr;
 
+    extern int tools_getopt_lone_letter_is_short;
+
     /* Set to an option character which was unrecognized.  */
 
     extern int tools_optopt;
@@ -109,7 +111,7 @@ extern "C"
                                const char* shortopts,
                                const struct option* longopts,
                                int* longind,
-                               int longOptSize);
+                               int longoptsSize);
 
 #ifdef __cplusplus
 }
