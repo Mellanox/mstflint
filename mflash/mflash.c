@@ -2545,22 +2545,24 @@ int icmd_init(mflash* mfl)
     /* Clear  semaphore when asked to by flint or any tool using mflash */
     if (mfl->opts[MFO_IGNORE_SEM_LOCK])
     {
-        if (!is_cr_space_accessible(mfl->mf))
-        { /* fwctl has no ICMD semaphore; its flash semaphore is MSEM, free it whoever holds it */
-            int rc = msem_flash_unlock(mfl->mf, 1);
-            if (rc == ME_NOT_IMPLEMENTED)
-            {
-                MFLASH_LOG_ERROR("-clear_semaphore is not supported on this device (no CR space and no MSEM)");
-                return MFE_NOT_SUPPORTED_OPERATION;
-            }
-            if (rc != ME_OK)
-            {
-                MFLASH_LOG_ERROR("Failed to free the MSEM flash semaphore: %s (rc = 0x%x)", m_err2str((MError)rc), rc);
-                return MFE_CR_ERROR;
-            }
+        /* The flash semaphore of fwctl is MSEM: free it whoever holds it, before flash init reads MFPA */
+        int cr_space = is_cr_space_accessible(mfl->mf);
+        int rc = msem_flash_unlock(mfl->mf, 1);
+        if (rc == ME_NOT_IMPLEMENTED && !cr_space)
+        {
+            MFLASH_LOG_ERROR("-clear_semaphore is not supported on this device (no CR space and no MSEM)");
+            return MFE_NOT_SUPPORTED_OPERATION;
+        }
+        if (rc != ME_OK && rc != ME_NOT_IMPLEMENTED)
+        {
+            MFLASH_LOG_ERROR("Failed to free the MSEM flash semaphore: %s (rc = 0x%x)", m_err2str((MError)rc), rc);
+            return MFE_CR_ERROR;
+        }
+        if (!cr_space)
+        {
             return MFE_OK;
         }
-        int rc = icmd_clear_semaphore(mfl->mf);
+        rc = icmd_clear_semaphore(mfl->mf);
         if (rc != ME_OK)
         {
             MFLASH_LOG_ERROR("Failed to clear the ICMD semaphore: %s (rc = 0x%x)", m_err2str((MError)rc), rc);
