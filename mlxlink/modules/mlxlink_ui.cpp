@@ -36,6 +36,7 @@
 #include "mft_utils/mft_utils.h"
 #include <mlxreg/mlxreg_lib/mlxreg_parser.h>
 #include <algorithm>
+#include <cstring>
 MlxlinkUi::MlxlinkUi() : CommandLineRequester(MLXLINK_EXEC " OPTIONS"), _cmdParser(MLXLINK_EXEC)
 {
     _mlxlinkCommander = nullptr;
@@ -410,6 +411,11 @@ void MlxlinkUi::printSynopsisCommands()
       "PRBS lanes to set (one or more lane separated by comma)[0,1,2,...,7] (Optional - Default all lanes)");
     MlxlinkRecord::printFlagLine(BER_COLLECT_FLAG_SHORT, BER_COLLECT_FLAG, "csv_file",
                                  "Port Extended Information Collection [CSV File]");
+    MlxlinkRecord::printFlagLine(AMBER_LIST_FIELDS_FLAG_SHORT, AMBER_LIST_FIELDS_FLAG, "sheets",
+                                 "AmBER field names listing, standalone (no device and no " AMBER_COLLECT_FLAG
+                                 " needed) [all/page indexes, as in " AMBER_INDEX_FLAG
+                                 "]. Add --" PRINT_JSON_OUTPUT_FLAG
+                                 " for a json output. A name with {N:lo-hi} stands for a number from lo to hi");
     MlxlinkRecord::printFlagLine(AMBER_COLLECT_FLAG_SHORT, AMBER_COLLECT_FLAG, "csv_file",
                                  "AmBER Port Extended Information Collection For 16nm Products and Later [CSV File]");
     printf(IDENT);
@@ -1797,6 +1803,7 @@ void MlxlinkUi::initCmdParser()
     AddOptions(PMLR_STATE_FLAG, PMLR_STATE_FLAG_SHORT, "state",
                "Transceiver loopback state (only with -l TRAN) [input|output|disable]");
     AddOptions(BER_COLLECT_FLAG, BER_COLLECT_FLAG_SHORT, "BERCollectFile", "BER Collection csv file");
+    AddOptions(AMBER_LIST_FIELDS_FLAG, AMBER_LIST_FIELDS_FLAG_SHORT, "sheets", "Show the valid amBER field names and exit");
     AddOptions(AMBER_COLLECT_FLAG, AMBER_COLLECT_FLAG_SHORT, "AMBERCollectFile", "AMBER Collection csv file");
     AddOptions(AMBER_INDEX_FLAG, AMBER_INDEX_FLAG_SHORT, "Page index", "Amber pages to dump");
     AddOptions(AMBER_FIELDS_FLAG, AMBER_FIELDS_FLAG_SHORT, "Field names", "Amber fields to dump");
@@ -2697,6 +2704,13 @@ ParseStatus MlxlinkUi::HandleOption(string name, string value)
     else if (name == AMBER_FIELDS_FLAG)
     {
         _userInput._amberFieldsStr = parseParamsFromLine(value);
+        _userInput._amberUnknownFieldsHint = "Use --" AMBER_LIST_FIELDS_FLAG " all to see the valid field names";
+        return PARSE_OK;
+    }
+    else if (name == AMBER_LIST_FIELDS_FLAG)
+    {
+        _userInput._amberListFields = true;
+        _userInput._amberListFieldsSheets = (value == "all") ? vector<string>() : parseParamsFromLine(value);
         return PARSE_OK;
     }
     else if (name == AMBER_REWRITE_FLAG)
@@ -3122,6 +3136,43 @@ ParseStatus MlxlinkUi::HandleOption(string name, string value)
     return PARSE_ERROR;
 }
 
+void MlxlinkUi::printAmberFieldNames()
+{
+    Json::Value jsonRoot;
+    MlxlinkAmBerCollector collector(jsonRoot);
+    if (MlxlinkRecord::jsonFormat)
+    {
+        jsonRoot[JSON_RESULT_SECTION][JSON_OUTPUT_SECTION] =
+          collector.getFieldNamesJson(_userInput._amberListFieldsSheets);
+        jsonRoot[JSON_STATUS_SECTION][JSON_STATUS_CODE] = 0;
+        jsonRoot[JSON_STATUS_SECTION][JSON_MSG] = "success";
+        cout << jsonRoot.toStyledString() << endl;
+        return;
+    }
+
+    vector<AmberSheetFieldNames> sheets = collector.getFieldNamesBySheet(_userInput._amberListFieldsSheets);
+    const string version = collector.getFieldNameListVersion();
+
+    printf("amBER version %s\n\n", version.c_str());
+    const size_t lineWidth = 100 - strlen(IDENT);
+    for (const AmberSheetFieldNames& sheet : sheets)
+    {
+        printf("Sheet %u - %s\n", static_cast<unsigned int>(sheet.sheet), sheet.name);
+        string line;
+        for (size_t i = 0; i < sheet.fields.size(); i++)
+        {
+            string field = sheet.fields[i] + (i + 1 < sheet.fields.size() ? "," : "");
+            if (!line.empty() && line.size() + 1 + field.size() > lineWidth)
+            {
+                printf(IDENT "%s\n", line.c_str());
+                line.clear();
+            }
+            line += (line.empty() ? "" : " ") + field;
+        }
+        printf(IDENT "%s\n\n", line.c_str());
+    }
+}
+
 int MlxlinkUi::run(int argc, char** argv)
 {
     int exit_code = 0;
@@ -3157,6 +3208,12 @@ int MlxlinkUi::run(int argc, char** argv)
     if (_userInput._elsModuleProvided || _userInput._hft)
     {
         removeCmd(SHOW_PDDR);
+    }
+
+    if (_userInput._amberListFields)
+    {
+        printAmberFieldNames();
+        return exit_code;
     }
 
     paramValidate();

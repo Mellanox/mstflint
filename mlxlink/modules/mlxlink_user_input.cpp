@@ -219,6 +219,7 @@ UserInput::UserInput()
     _showModuleCap = false;
 
     amberRewrite = false;
+    _amberListFields = false;
 
     _hft = false;
     _hftConfigPath = "";

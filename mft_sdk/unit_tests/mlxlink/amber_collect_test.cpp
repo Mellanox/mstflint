@@ -530,6 +530,7 @@ TEST_F(MftSdkAmberCollectTest, UnknownFields_AreListedTogetherInTheMessage)
         return;
     }
     EXPECT_NE(message.find("Unknown amBER field(s)"), std::string::npos) << message;
+    EXPECT_NE(message.find("mstGetAmberFieldNamesJson()"), std::string::npos) << message;
     EXPECT_NE(message.find("\"No_Such_Field\""), std::string::npos) << message;
     EXPECT_NE(message.find("\"Another_Missing_Field\""), std::string::npos) << message;
     EXPECT_EQ(message.find("\"Link_Down\""), std::string::npos) << message;

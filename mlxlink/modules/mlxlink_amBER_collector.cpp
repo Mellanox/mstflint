@@ -95,29 +95,10 @@ MlxlinkAmBerCollector::MlxlinkAmBerCollector(Json::Value& jsonRoot) : _jsonRoot(
 
     _mlxlinkMaps = NULL;
 
-    _baseSheetsList[AMBER_SHEET_GENERAL] = FIELDS_COUNT{6, 6, 6};
-    _baseSheetsList[AMBER_SHEET_INDEXES] = FIELDS_COUNT{8, 3, 4};
-    _baseSheetsList[AMBER_SHEET_LINK_STATUS] = FIELDS_COUNT{100, 99, 41};
-    _baseSheetsList[AMBER_SHEET_MODULE_STATUS] = FIELDS_COUNT{106, 117, 0};
-    _baseSheetsList[AMBER_SHEET_SYSTEM] = FIELDS_COUNT{22, 19, 10};
-    _baseSheetsList[AMBER_SHEET_SERDES_16NM] = FIELDS_COUNT{376, 736, 0};
-    _baseSheetsList[AMBER_SHEET_SERDES_7NM] = FIELDS_COUNT{182, 362, 406};
-    _baseSheetsList[AMBER_SHEET_SERDES_5NM_GEN7] = FIELDS_COUNT{102, 102, 0};
-    _baseSheetsList[AMBER_SHEET_PORT_COUNTERS] = FIELDS_COUNT{45, 0, 50};
-    _baseSheetsList[AMBER_SHEET_TROUBLESHOOTING] = FIELDS_COUNT{6, 2, 0};
-    _baseSheetsList[AMBER_SHEET_PHY_OPERATION_INFO] = FIELDS_COUNT{18, 17, 15};
-    _baseSheetsList[AMBER_SHEET_LINK_UP_INFO] = FIELDS_COUNT{12, 12, 0};
-    _baseSheetsList[AMBER_SHEET_LINK_DOWN_INFO] = FIELDS_COUNT{19, 18, 0};
-    _baseSheetsList[AMBER_SHEET_TEST_MODE_INFO] = FIELDS_COUNT{68, 136, 0};
-    _baseSheetsList[AMBER_SHEET_TEST_MODE_MODULE_INFO] = FIELDS_COUNT{70, 110, 0};
-    _baseSheetsList[AMBER_SHEET_EXT_MODULE_STATUS] = FIELDS_COUNT{335, 269, 0};
-    _baseSheetsList[AMBER_SHEET_RECOVERY_COUNTERS] = FIELDS_COUNT{38, 25, 0};
-    _baseSheetsList[AMBER_SHEET_SERDES_5NM_GEN8] = FIELDS_COUNT{1482, 0, 0};
-
-    for_each(_baseSheetsList.begin(), _baseSheetsList.end(),
-             [&](pair<AMBER_SHEET, FIELDS_COUNT> sheet) {
-                 _sheetsList.push_back({sheet.first, sheet.second});
-             });
+    for (const auto& sheet : getAmberSheets())
+    {
+        _sheetsList.push_back({sheet.first, sheet.second.fields});
+    }
 }
 
 MlxlinkAmBerCollector::~MlxlinkAmBerCollector() {}
@@ -764,28 +745,62 @@ void MlxlinkAmBerCollector::init()
     }
 }
 
-void MlxlinkAmBerCollector::setSheetsToDump(const vector<string>& sheetIds)
+const map<AMBER_SHEET, AmberSheetInfo>& MlxlinkAmBerCollector::getAmberSheets() const
 {
-    u_int32_t sheetId = 0;
+    static const map<AMBER_SHEET, AmberSheetInfo> catalog = []()
+    {
+        map<AMBER_SHEET, AmberSheetInfo> sheets;
+        sheets[AMBER_SHEET_GENERAL] = AmberSheetInfo{"GENERAL", {6, 6, 6}};
+        sheets[AMBER_SHEET_INDEXES] = AmberSheetInfo{"INDEXES", {8, 3, 4}};
+        sheets[AMBER_SHEET_LINK_STATUS] = AmberSheetInfo{"Link_STATUS", {100, 99, 41}};
+        sheets[AMBER_SHEET_MODULE_STATUS] = AmberSheetInfo{"MODULE_STATUS", {106, 117, 0}};
+        sheets[AMBER_SHEET_SYSTEM] = AmberSheetInfo{"SYSTEM", {22, 19, 10}};
+        sheets[AMBER_SHEET_SERDES_16NM] = AmberSheetInfo{"HDR_SERDES", {376, 736, 0}};
+        sheets[AMBER_SHEET_SERDES_7NM] = AmberSheetInfo{"NDR_SERDES", {182, 362, 406}};
+        sheets[AMBER_SHEET_SERDES_5NM_GEN7] = AmberSheetInfo{"SERDES_5NM_GEN7", {102, 102, 0}};
+        sheets[AMBER_SHEET_PORT_COUNTERS] = AmberSheetInfo{"PORT_COUNTERS", {45, 0, 50}};
+        sheets[AMBER_SHEET_TROUBLESHOOTING] = AmberSheetInfo{"TROUBLESHOOTING", {6, 2, 0}};
+        sheets[AMBER_SHEET_PHY_OPERATION_INFO] = AmberSheetInfo{"PHY_OP", {18, 17, 15}};
+        sheets[AMBER_SHEET_LINK_UP_INFO] = AmberSheetInfo{"LINK_UP", {12, 12, 0}};
+        sheets[AMBER_SHEET_LINK_DOWN_INFO] = AmberSheetInfo{"LINK_DOWN", {19, 18, 0}};
+        sheets[AMBER_SHEET_TEST_MODE_INFO] = AmberSheetInfo{"TEST_MODE", {68, 136, 0}};
+        sheets[AMBER_SHEET_TEST_MODE_MODULE_INFO] = AmberSheetInfo{"MODULE_TEST_MODE", {70, 110, 0}};
+        sheets[AMBER_SHEET_EXT_MODULE_STATUS] = AmberSheetInfo{"EXT_MODULE_STATUS", {335, 269, 0}};
+        sheets[AMBER_SHEET_RECOVERY_COUNTERS] = AmberSheetInfo{"RECOVERY_COUNTERS", {38, 25, 0}};
+        sheets[AMBER_SHEET_SERDES_5NM_GEN8] = AmberSheetInfo{"SERDES_5NM_GEN8", {1482, 0, 0}};
+        return sheets;
+    }();
 
-    _sheetsToDump.clear();
+    return catalog;
+}
+
+vector<AMBER_SHEET> MlxlinkAmBerCollector::parseSheetIds(const vector<string>& sheetIds) const
+{
+    const map<AMBER_SHEET, AmberSheetInfo>& sheets = getAmberSheets();
+    u_int32_t sheetId = 0;
+    vector<AMBER_SHEET> parsed;
 
     for (const string& sheetIdStr : sheetIds)
     {
         strToUint32((char*)sheetIdStr.c_str(), sheetId);
-        if (_baseSheetsList.find((AMBER_SHEET)sheetId) == _baseSheetsList.end())
+        if (sheets.find((AMBER_SHEET)sheetId) == sheets.end())
         {
             throw MlxRegException("Invalid sheet index [" + std::to_string(sheetId) +
                                   "], check the help menu for valid sheets indexes");
         }
-        if (isIn((AMBER_SHEET)sheetId, _sheetsToDump))
+        if (isIn((AMBER_SHEET)sheetId, parsed))
         {
             throw MlxRegException("Duplicated sheet index [" + std::to_string(sheetId) +
                                   "], please fix the duplication and run again");
         }
-        _sheetsToDump.push_back((AMBER_SHEET)sheetId);
+        parsed.push_back((AMBER_SHEET)sheetId);
     }
+    return parsed;
+}
 
+void MlxlinkAmBerCollector::setSheetsToDump(const vector<string>& sheetIds)
+{
+    _sheetsToDump = parseSheetIds(sheetIds);
     initAmberSheetsToDump();
 }
 
@@ -821,9 +836,10 @@ vector<string> MlxlinkAmBerCollector::validateFieldNames(const vector<string>& f
     return names;
 }
 
-void MlxlinkAmBerCollector::setFieldsToDump(const vector<string>& fieldNames)
+void MlxlinkAmBerCollector::setFieldsToDump(const vector<string>& fieldNames, const string& unknownFieldsHint)
 {
     _fieldsToDump = validateFieldNames(fieldNames);
+    _unknownFieldsHint = unknownFieldsHint;
 }
 
 bool MlxlinkAmBerCollector::isFieldRequested(const string& fieldName) const
@@ -905,6 +921,59 @@ vector<AMBER_SHEET> MlxlinkAmBerCollector::findFieldSheets(const string& fieldNa
     return vector<AMBER_SHEET>(sheets.begin(), sheets.end());
 }
 
+vector<AmberSheetFieldNames> MlxlinkAmBerCollector::getFieldNamesBySheet(const vector<string>& sheetIds) const
+{
+    const map<AMBER_SHEET, AmberSheetInfo>& catalog = getAmberSheets();
+    vector<AMBER_SHEET> sheets = parseSheetIds(sheetIds);
+    if (sheets.empty())
+    {
+        for (const auto& sheet : catalog)
+        {
+            sheets.push_back(sheet.first);
+        }
+    }
+
+    vector<AmberSheetFieldNames> result;
+    map<AMBER_SHEET, size_t> resultIndex;
+    for (AMBER_SHEET sheet : sheets)
+    {
+        resultIndex[sheet] = result.size();
+        result.push_back(AmberSheetFieldNames{sheet, catalog.at(sheet).name, {}});
+    }
+
+    size_t count = 0;
+    const AmberFieldNameEntry* list = getFieldNameList(count);
+    for (size_t i = 0; i < count; i++)
+    {
+        auto requested = resultIndex.find(list[i].sheet);
+        if (requested != resultIndex.end())
+        {
+            result[requested->second].fields.push_back(list[i].name);
+        }
+    }
+    return result;
+}
+
+Json::Value MlxlinkAmBerCollector::getFieldNamesJson(const vector<string>& sheetIds) const
+{
+    Json::Value output;
+    output["amber_version"] = getFieldNameListVersion();
+    output["sheets"] = Json::Value(Json::arrayValue);
+    for (const AmberSheetFieldNames& sheet : getFieldNamesBySheet(sheetIds))
+    {
+        Json::Value sheetJson;
+        sheetJson["index"] = static_cast<unsigned int>(sheet.sheet);
+        sheetJson["name"] = sheet.name;
+        sheetJson["fields"] = Json::Value(Json::arrayValue);
+        for (const string& field : sheet.fields)
+        {
+            sheetJson["fields"].append(field);
+        }
+        output["sheets"].append(sheetJson);
+    }
+    return output;
+}
+
 void MlxlinkAmBerCollector::resolveFieldSheets()
 {
     _foundFields.clear();
@@ -915,6 +984,7 @@ void MlxlinkAmBerCollector::resolveFieldSheets()
     }
 
     string unknown;
+    bool rangeCopied = false;
     string outside;
     std::set<AMBER_SHEET> needed;
     for (const string& fieldName : _fieldsToDump)
@@ -923,6 +993,7 @@ void MlxlinkAmBerCollector::resolveFieldSheets()
         if (holding.empty())
         {
             unknown += (unknown.empty() ? "" : ", ") + string("\"") + fieldName + "\"";
+            rangeCopied = rangeCopied || fieldName.find("{N:") != string::npos;
             continue;
         }
 
@@ -958,7 +1029,11 @@ void MlxlinkAmBerCollector::resolveFieldSheets()
         string error;
         if (!unknown.empty())
         {
-            error = "Unknown amBER field(s): " + unknown;
+            error = "Unknown amBER field(s): " + unknown +
+                    (rangeCopied ?
+                       ". A name with {N:lo-hi} stands for a number from lo to hi, write the number in its place" :
+                       "") +
+                    (_unknownFieldsHint.empty() ? "" : ". " + _unknownFieldsHint);
         }
         if (!outside.empty())
         {
@@ -996,16 +1071,16 @@ void MlxlinkAmBerCollector::initAmberSheetsToDump()
 
     if (_sheetsToDump.empty())
     {
-        for (const auto& sheet : _baseSheetsList)
+        for (const auto& sheet : getAmberSheets())
         {
-            _sheetsList.push_back({sheet.first, sheet.second});
+            _sheetsList.push_back({sheet.first, sheet.second.fields});
         }
     }
     else
     {
         for (AMBER_SHEET sheet : _sheetsToDump)
         {
-            _sheetsList.push_back({sheet, _baseSheetsList.at(sheet)});
+            _sheetsList.push_back({sheet, getAmberSheets().at(sheet).fields});
         }
     }
 }
